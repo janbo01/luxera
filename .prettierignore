@@ -4,3 +4,4 @@ project
 package-lock.json
 public
 .astro
+docs

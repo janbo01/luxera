@@ -43,11 +43,7 @@ interface OrderSummaryProps {
 const inputCls =
   'flex-1 bg-bg border border-rule rounded-sm px-3.5 py-[11px] text-[14.5px] text-ink font-body outline-none placeholder:text-muted placeholder:font-light transition-all focus:border-ink focus:bg-surface focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-ink)_8%,transparent)]'
 
-const PERKS = [
-  'ارسالِ بیمه‌شده · بیمه‌ی البرز',
-  '۴ روز بازگشتِ بدونِ پرسش',
-  'گواهیِ اصالتِ همراهِ کالا',
-]
+const PERKS = ['ارسالِ بیمه‌شده · بیمه‌ی البرز', '۴ روز بازگشتِ بدونِ پرسش', 'گواهیِ اصالتِ همراهِ کالا']
 
 const OrderSummary: FC<OrderSummaryProps> = ({
   items,

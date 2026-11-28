@@ -1,4 +1,4 @@
-import { useId, useState, type FC, type FormEvent } from 'react'
+import { useId, useState, type FC, type SubmitEvent } from 'react'
 import { Star } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { toFa } from '../../utils/format'
@@ -25,7 +25,7 @@ const ReviewForm: FC<ReviewFormProps> = ({ productId, onCancel, onSaved }) => {
   const shown = hover || rating
   const trimmed = content.trim()
 
-  const submit = async (e: FormEvent) => {
+  const submit = async (e: SubmitEvent) => {
     e.preventDefault()
     if (!rating) return setError('لطفاً امتیاز خود را انتخاب کنید.')
     if (trimmed.length < MIN_LENGTH)
