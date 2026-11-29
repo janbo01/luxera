@@ -18,16 +18,17 @@
 /* Static tokens: fonts, radii, animations — baked at build time, not per-theme */
 @theme {
   /* Fonts */
-  --font-heading: 'Morabba', 'Tahoma', sans-serif;
-  --font-body: 'Yekan Bakh', 'Tahoma', sans-serif;
-  /* Two families carry the whole store: Morabba for headings, Yekan Bakh for text.
-     The "Luxera" wordmark is SVG outlines (Wordmark.tsx); font-wordmark (upright
-     Cormorant) only draws the blog quote mark.
+  --font-heading: 'Yekan Bakh', 'Tahoma', sans-serif;
+  --font-body: 'IRANSans X', 'Tahoma', sans-serif;
+  /* Two families carry the whole store: Yekan Bakh for headings and prices, IRANSans X
+     for text. The "Luxera" wordmark is SVG outlines (Wordmark.tsx); font-wordmark
+     (upright Cormorant) only draws the blog quote mark.
      font-display / font-mono are aliases, so older classes render in the Persian
-     families; font-mono keeps tabular figures for prices and counters. */
+     families. IRANSans X has no tabular Persian digits, so font-mono numbers are
+     proportional; Yekan Bakh's are tabular (tnum), which keeps heading-font prices aligned. */
   --font-wordmark: 'Cormorant Garamond', 'Times New Roman', serif;
-  --font-display: 'Morabba', 'Tahoma', sans-serif;
-  --font-mono: 'Yekan Bakh', 'Tahoma', sans-serif;
+  --font-display: 'Yekan Bakh', 'Tahoma', sans-serif;
+  --font-mono: 'IRANSans X', 'Tahoma', sans-serif;
 
   /* Border radius */
   --radius-xs: 4px;
@@ -76,76 +77,39 @@
 
 /* ── Font loading: optional, never swap ────────────────────── */
 /* Every face is font-display: optional. With swap, text first painted in Tahoma and
-   re-flowed when Morabba / Yekan Bakh arrived — their widths and metrics differ, so
+   re-flowed when Yekan Bakh / IRANSans X arrived — their widths and metrics differ, so
    headings, tables and whole page bodies jumped 10–30px (a layout shift on most first
    visits). optional never swaps: the faces BaseLayout preloads are almost always ready
    for the first paint (Chrome holds that paint up to ~100ms for preloaded optional
    fonts), and if one isn't, that page view keeps the fallback and the next full load
    gets the font from cache. Don't switch back to swap; preload a face instead. */
 
-/* ── Morabba (Persian Heading) ─────────────────────────────── */
-@font-face {
-  font-family: 'Morabba';
-  src: url('/fonts/Morabba-Bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: optional;
-}
-
-@font-face {
-  font-family: 'Morabba';
-  src: url('/fonts/Morabba-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: optional;
-}
-
-/* ── Yekan Bakh (Persian Body) ─────────────────────────────── */
-/* The font's own metrics (ascent 0.90 / descent 0.60) centre the line box 0.15em
-   above the baseline, but Persian letters and digits centre at about 0.24em, so all
-   text sat ~1px high in pills, buttons and fields (Latin ~3px). These overrides keep
-   the same 1.5em box and move its centre onto the glyphs. Browsers without support
-   (Safari) keep the old metrics. */
+/* ── Yekan Bakh (Persian Heading) ──────────────────────────── */
+/* Variable, one file for every weight. CSS weights map straight onto its wght axis,
+   but the font's own named styles sit lower on it (Regular 325, Bold 600), so
+   font-bold (700) draws a little heavier than the font's "Bold".
+   Its metrics (ascent 1.00 / descent 0.55) centre the line box 0.225em above the
+   baseline while digits and letters centre at ~0.28em, so text sat ~0.06em high next
+   to icons. The overrides keep the 1.55em box and move its centre onto the glyphs;
+   Safari ignores them. */
 @font-face {
   font-family: 'Yekan Bakh';
-  src: url('/fonts/yekanbakh-Light.woff2') format('woff2');
-  ascent-override: 99%;
-  descent-override: 51%;
-  line-gap-override: 5%;
-  font-weight: 300;
+  src: url('/fonts/YekanBakh-VF.woff2') format('woff2');
+  ascent-override: 106%;
+  descent-override: 49%;
+  font-weight: 1 1000;
   font-style: normal;
   font-display: optional;
 }
 
+/* ── IRANSans X (Persian Body) ─────────────────────────────── */
+/* Variable, 100–900 with standard weights (400 Regular, 500 Medium, 600 DemiBold,
+   700 Bold). Its glyphs already sit within 0.02em of the line box centre, so no
+   metric overrides. */
 @font-face {
-  font-family: 'Yekan Bakh';
-  src: url('/fonts/yekanbakh-Regular.woff2') format('woff2');
-  ascent-override: 99%;
-  descent-override: 51%;
-  line-gap-override: 5%;
-  font-weight: 400;
-  font-style: normal;
-  font-display: optional;
-}
-
-@font-face {
-  font-family: 'Yekan Bakh';
-  src: url('/fonts/yekanbakh-Medium.woff2') format('woff2');
-  ascent-override: 99%;
-  descent-override: 51%;
-  line-gap-override: 5%;
-  font-weight: 500;
-  font-style: normal;
-  font-display: optional;
-}
-
-@font-face {
-  font-family: 'Yekan Bakh';
-  src: url('/fonts/yekanbakh-Bold.woff2') format('woff2');
-  ascent-override: 99%;
-  descent-override: 51%;
-  line-gap-override: 5%;
-  font-weight: 700;
+  font-family: 'IRANSans X';
+  src: url('/fonts/IRANSansX-VF.woff2') format('woff2');
+  font-weight: 100 900;
   font-style: normal;
   font-display: optional;
 }
@@ -326,7 +290,7 @@
     color: #1a0e06;
     color: var(--color-ink);
     font-family: var(--font-body);
-    /* Regular (400) at 16px: Yekan Bakh Light read as washed-out grey at 15px,
+    /* Regular (400) at 16px: Light body text read as washed-out grey at 15px,
        and 16px is the floor that keeps iOS from auto-zooming form fields. */
     font-weight: 400;
     font-size: 16px;
@@ -1011,7 +975,8 @@ html[data-focus] .focus-only {
   display: inline-flex !important;
 }
 
-/* Prices, counters and codes line up in columns (font-mono now uses Yekan Bakh). */
+/* Lines up Latin digits in codes and counters. font-mono is IRANSans X, which has no
+   tabular Persian digits, so ۰–۹ stay proportional here. */
 .font-mono {
   font-variant-numeric: tabular-nums;
 }

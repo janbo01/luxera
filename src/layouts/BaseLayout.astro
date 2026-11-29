@@ -80,18 +80,14 @@ const canonicalUrl = rawCanonical.replace(/\/+$/, '') || SITE_URL
     <link rel="preconnect" href="https://api.luxera.ir" crossorigin />
     <link rel="dns-prefetch" href="https://api.luxera.ir" />
 
-    <!-- Preload every face the first screen of any page draws (~20 KB each). The faces
-         are font-display: optional (index.css), so a face that isn't ready for the first
-         paint is skipped for that page view rather than swapped in later — the swap was
-         the store's biggest layout shift. Yekan Bakh 400 body, 500 labels/prices,
-         700 (also serves semibold) buttons; Morabba 700 headings, 400 their <em>.
-         Light (300) only styles form fields, so it isn't preloaded.
+    <!-- Preload both faces: every page's first screen draws them. Each is one variable
+         file covering all weights (Yekan Bakh ~47 KB for headings and prices, IRANSans X
+         ~62 KB for text). The faces are font-display: optional (index.css), so a face
+         that isn't ready for the first paint is skipped for that page view rather than
+         swapped in later — the swap was the store's biggest layout shift.
          URLs must match the @font-face src in index.css exactly. -->
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/yekanbakh-Regular.woff2" crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/yekanbakh-Medium.woff2" crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/yekanbakh-Bold.woff2" crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/Morabba-Bold.woff2" crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/Morabba-Regular.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/YekanBakh-VF.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/IRANSansX-VF.woff2" crossorigin />
 
     <!-- Hold the first paint until the header's markup is parsed (and, on pages that
          pass foldId, their first screen). On a slow connection the browser otherwise

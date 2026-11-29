@@ -25,9 +25,10 @@ Use the 4px Tailwind scale. Page gutters come from `--pad`, section rhythm from 
 
 ## Type roles
 
-- Headings: Morabba (`font-heading`)
-- Body: Yekan Bakh (`font-body`)
-- Latin brand and kickers only: Cormorant Garamond (`font-display`), JetBrains Mono (`font-mono`)
+- Headings and prices: Yekan Bakh, variable (`font-heading`; `font-display` is an alias)
+- Body, UI and small numbers: IRANSans X, variable (`font-body`; `font-mono` is an alias)
+- Blog quote mark only: Cormorant Garamond (`font-wordmark`)
+- IRANSans X has no tabular Persian digits; Yekan Bakh does (`tnum`)
 - Persian text sizes: 12 / 13 / 14.5 / 18 / 24 / 32+ with line-height 1.7 for running text
 
 ## Motion

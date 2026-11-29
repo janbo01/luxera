@@ -192,8 +192,8 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
 
       {/* Body */}
       <div className="pt-3 px-0.5 flex flex-col gap-2 flex-1">
-        {/* Titles are body text, not display: Yekan Bakh stays legible over two lines at
-            small sizes where the Morabba display face turned into a dense block. */}
+        {/* Titles are body text, not headings: the body face stays legible over two lines
+            at small sizes, where a heading face turns into a dense block. */}
         <h3 className="font-body text-[14.5px] sm:text-[15.5px] font-medium leading-[1.6] text-ink m-0 line-clamp-2 transition-colors duration-200 group-hover:text-plum">
           <a
             href={href}
