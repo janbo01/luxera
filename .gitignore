@@ -6,6 +6,9 @@ dist/
 dist-ssr/
 graphify-out
 
+# Astro generated types and dev state
+.astro/
+
 # Logs
 *.log
 npm-debug.log*
