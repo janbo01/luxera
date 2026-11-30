@@ -2,14 +2,14 @@ import { isRedTone } from './colorSwatch'
 import { RAIL_SIZE } from './stock'
 import type { Product } from '../types'
 
-export const ONE_OFF_LABEL = 'تک‌نسخه'
+export const LAST_UNIT_LABEL = '۱ عدد مانده'
 
-/** Pieces with exactly one unit left, tagged with the calm gold «تک‌نسخه» badge. */
+/** Pieces with exactly one unit left, tagged with the calm gold «۱ عدد مانده» badge. */
 export function oneOffs(list: Product[]): Product[] {
   return list
     .filter((p) => p.stockCount === 1)
     .slice(0, RAIL_SIZE)
-    .map((p) => (p.oldPrice ? p : { ...p, badge: ONE_OFF_LABEL, badgeKind: 'limited' as const }))
+    .map((p) => (p.oldPrice ? p : { ...p, badge: LAST_UNIT_LABEL, badgeKind: 'limited' as const }))
 }
 
 const GIFT_PRICE_CAP = 1_000_000

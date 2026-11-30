@@ -48,10 +48,10 @@ const HomePage: FC<HomePageProps> = ({ banners, lists }) => {
       <ProductCarousel
         sectionId="oneoff"
         select={oneOffs}
-        kicker="از هر کدام فقط یکی"
+        kicker="از هر کدام فقط ۱ عدد باقی مانده"
         title={
           <>
-            تک‌<em>نسخه‌ها</em>
+            آخرین <em>موجودی‌ها</em>
           </>
         }
       />

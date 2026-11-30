@@ -275,8 +275,8 @@ const InfoPanel: FC<InfoPanelProps> = ({
       {!outOfStock && effectiveStock === 1 && (
         <p className="mt-4 mb-0 self-start inline-flex items-center gap-2 rounded-full bg-gold/15 px-3.5 py-2 text-[13px] text-copper-dark">
           <Icon name="spark" size={14} />
-          <b className="font-heading font-semibold">قطعه‌ی تک</b>
-          <span className="text-ink-2">فقط یکی موجود است</span>
+          <b className="font-heading font-semibold">آخرین موجودی</b>
+          <span className="text-ink-2">فقط ۱ عدد باقی مانده</span>
         </p>
       )}
       {!outOfStock && effectiveStock > 1 && effectiveStock <= 5 && (
