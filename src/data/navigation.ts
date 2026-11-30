@@ -12,8 +12,6 @@ export const NAV_LINKS: NavLink[] = [
   { to: '/category/rings', label: 'انگشتر' },
   { to: '/category/earrings', label: 'گوشواره' },
   { to: '/category/sets', label: 'ست' },
-  { to: '/category/bridal', label: 'عروس' },
-  { to: '/category/mens', label: 'مردانه' },
   { to: '/gift', label: 'راهنمای هدیه' },
   { to: '/blog', label: 'مجله' },
 ]

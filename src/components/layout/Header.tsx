@@ -98,7 +98,7 @@ function isActive(pathname: string, to: string): boolean {
   return pathname === to || pathname.startsWith(`${to}/`)
 }
 
-const MEGA_CATS = CATEGORIES.filter((c) => !['new'].includes(c.id))
+const MEGA_CATS = CATEGORIES.filter((c) => !['new', 'bridal', 'mens'].includes(c.id))
 const DESKTOP_LINKS = NAV_LINKS.filter((l) => !isCategoryLink(l))
 
 /** Mobile menu: shop, then categories, then help — each under its own label. */

@@ -54,8 +54,9 @@ export const useSearchStore = create<SearchState>()(
 
           const categories = CATEGORIES.filter(
             (c) =>
-              c.fa.includes(normalizeQuery(trimmed)) ||
-              c.en.toLowerCase().includes(trimmed.toLowerCase()),
+              !['bridal', 'mens'].includes(c.id) &&
+              (c.fa.includes(normalizeQuery(trimmed)) ||
+                c.en.toLowerCase().includes(trimmed.toLowerCase())),
           ).slice(0, SEARCH_MAX_CATEGORIES)
 
           set({ results: { products: get().results.products, categories } })
