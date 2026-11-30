@@ -26,7 +26,6 @@ const LoginModal: FC<Props> = ({ onClose, message }) => {
   const verifyOTP = useAuthStore((s) => s.verifyOTP)
   const syncWishlist = useWishlistStore((s) => s.syncFromServer)
   const localCartItems = useCartStore((s) => s.items)
-  const clearLocalCart = useCartStore((s) => s.clearCart)
   const otpRefs = useRef<Array<HTMLInputElement | null>>(Array(OTP_LENGTH).fill(null))
 
   useEffect(() => {
@@ -68,10 +67,13 @@ const LoginModal: FC<Props> = ({ onClose, message }) => {
       setError('')
       try {
         await verifyOTP(phone, next.join(''))
-        if (localCartItems.length > 0) {
-          await Promise.all(localCartItems.map((item) => setCartItem(item.id, item.qty)))
-          clearLocalCart()
+        // Checkout sends the local cart's lines with the order, so it must survive sign-in.
+        // The server copy is best-effort: a failed push must not turn a good code into an error.
+        const qtyByProduct = new Map<string, number>()
+        for (const it of localCartItems) {
+          qtyByProduct.set(it.id, (qtyByProduct.get(it.id) ?? 0) + it.qty)
         }
+        for (const [id, qty] of qtyByProduct) setCartItem(id, qty).catch(() => {})
         syncWishlist().catch(() => {})
         onClose()
       } catch (e) {

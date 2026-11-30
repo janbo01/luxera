@@ -1,6 +1,7 @@
 import { type FC } from 'react'
 import type { ApiBanner } from '../api/store'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { SITE_TITLE_TAG } from '../data/claims'
 import Hero from '../components/home/Hero'
 import CategoriesSection from '../components/home/CategoriesSection'
 import ProductCarousel from '../components/home/ProductCarousel'
@@ -10,6 +11,11 @@ import CategoryTabs from '../components/home/CategoryTabs'
 import GiftBanner from '../components/home/GiftBanner'
 import RecentlyViewed from '../components/product/RecentlyViewed'
 import { HomeListsContext, type HomeInitialData } from '../components/home/homeInitial'
+import YaldaTakeover from '../components/home/YaldaTakeover'
+import { dropHeading, oneOffs, weeklyDrop } from '../utils/rails'
+import type { Product } from '../types'
+
+const dropItems = (pool: Product[]) => weeklyDrop(pool).items
 
 // Structured data for the home page is rendered once, on the server, in pages/index.astro.
 interface HomePageProps {
@@ -19,28 +25,36 @@ interface HomePageProps {
 }
 
 const HomePage: FC<HomePageProps> = ({ banners, lists }) => {
-  usePageMeta({ title: 'فروشگاه جواهرات فانتزی دست‌ساز' })
+  usePageMeta({ title: SITE_TITLE_TAG })
   return (
     <HomeListsContext.Provider value={lists}>
       <Hero banners={banners} />
       <TrustStrip />
       {/* First paint waits for this (BaseLayout foldId): hero and trust strip land whole. */}
       <div id="lx-fold" hidden />
-      {/* Products first: the newest pieces sit right under the hero, then the categories. */}
+      <YaldaTakeover />
+      {/* Products first: this week's drop sits right under the hero, then the categories. */}
       <ProductCarousel
         sectionId="new"
         band
-        kicker="تازه‌های لوکسرا"
-        title={
-          <>
-            جدیدترین <em>محصولات</em>
-          </>
-        }
+        select={dropItems}
+        kicker={(products) => dropHeading(products).kicker}
+        title={(products) => dropHeading(products).title}
         link="/category/new"
       />
       <CategoriesSection />
       {/* Returning visitors pick up where they left off, right after what's new. */}
       <RecentlyViewed min={3} />
+      <ProductCarousel
+        sectionId="oneoff"
+        select={oneOffs}
+        kicker="از هر کدام فقط یکی"
+        title={
+          <>
+            تک‌<em>نسخه‌ها</em>
+          </>
+        }
+      />
       <CollectionSpotlight />
       <CategoryTabs />
       <GiftBanner />

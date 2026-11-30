@@ -1,0 +1,138 @@
+import { type FC, type ChangeEvent } from 'react'
+import { formatToman, toFa } from '../../utils/format'
+import Icon from '../icons/Icon'
+import type { CouponState } from '../../types'
+import type { ApiCoupon } from '../../api/order'
+
+export interface PromoFieldsProps {
+  couponState: CouponState
+  couponError: string
+  appliedCode: string
+  appliedCoupon: ApiCoupon | null
+  coupon: string
+  loyaltyBalance: number
+  loyaltyPointValue: number
+  loyaltyPointsToUse: number
+  loyaltyDiscount: number
+  onLoyaltyPointsChange: (n: number) => void
+  onCouponChange: (e: ChangeEvent<HTMLInputElement>) => void
+  onApplyCoupon: () => void
+  onRemoveCoupon: () => void
+}
+
+const inputCls =
+  'flex-1 min-w-0 bg-bg border border-rule rounded-sm px-3.5 py-[11px] text-[14.5px] text-ink font-body outline-none placeholder:text-muted placeholder:font-light transition-all focus:border-ink focus:bg-surface focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-ink)_8%,transparent)]'
+
+/** Coupon code and loyalty points. Rendered in the summary on wide screens and inside the
+ *  payment step on phones, where the summary sits below the Pay button. */
+const PromoFields: FC<PromoFieldsProps> = ({
+  couponState,
+  couponError,
+  appliedCode,
+  appliedCoupon,
+  coupon,
+  loyaltyBalance,
+  loyaltyPointValue,
+  loyaltyPointsToUse,
+  loyaltyDiscount,
+  onLoyaltyPointsChange,
+  onCouponChange,
+  onApplyCoupon,
+  onRemoveCoupon,
+}) => (
+  <div className="flex flex-col gap-3.5">
+    {loyaltyBalance > 0 && loyaltyPointValue > 0 && (
+      <div className="px-3.5 py-3 bg-bg border border-rule rounded-sm">
+        <div className="flex items-center justify-between gap-2 mb-2.5">
+          <span className="font-heading text-[13px] font-semibold flex items-center gap-1.5">
+            <Icon name="star" size={13} strokeWidth={1.8} />
+            امتیازِ شما
+          </span>
+          <span className="font-mono text-[12px] text-copper bg-copper/10 px-2 py-[3px] rounded-full">
+            {toFa(loyaltyBalance)} امتیاز موجود
+          </span>
+        </div>
+        <div className="flex gap-2 items-center">
+          <input
+            className={`${inputCls} text-center`}
+            type="number"
+            min={0}
+            max={loyaltyBalance}
+            value={loyaltyPointsToUse || ''}
+            onChange={(e) => {
+              const v = Math.max(0, Math.min(loyaltyBalance, Number(e.target.value) || 0))
+              onLoyaltyPointsChange(v)
+            }}
+            placeholder="تعداد امتیاز"
+            aria-label="تعداد امتیاز برای استفاده"
+            dir="ltr"
+          />
+          <button
+            type="button"
+            className="shrink-0 px-3.5 py-[11px] bg-bg-2 text-ink-2 text-[13px] rounded-sm border border-rule cursor-pointer hover:bg-bg hover:text-ink transition-colors whitespace-nowrap"
+            onClick={() => onLoyaltyPointsChange(loyaltyBalance)}
+          >
+            همه
+          </button>
+        </div>
+        {loyaltyPointsToUse > 0 && (
+          <p className="text-[13px] text-ok mt-1.5 mb-0 font-body">
+            معادلِ {formatToman(loyaltyDiscount)} تخفیف
+          </p>
+        )}
+      </div>
+    )}
+
+    <div>
+      {couponState !== 'applied' ? (
+        <div className="flex gap-2">
+          <input
+            className={`${inputCls}${couponState === 'error' ? ' border-sale focus:border-sale' : ''}`}
+            value={coupon}
+            onChange={onCouponChange}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') onApplyCoupon()
+            }}
+            placeholder="کد تخفیف دارید؟"
+            aria-label="کد تخفیف"
+            aria-invalid={couponState === 'error'}
+            maxLength={20}
+            disabled={couponState === 'loading'}
+            dir="ltr"
+          />
+          <button
+            type="button"
+            className="px-5 py-[11px] bg-ink text-bg rounded-sm text-[13px] font-medium cursor-pointer hover:bg-plum transition-colors disabled:bg-bg-2 disabled:text-muted disabled:cursor-not-allowed"
+            onClick={onApplyCoupon}
+            disabled={couponState === 'loading' || !coupon.trim()}
+          >
+            {couponState === 'loading' ? '...' : 'اعمال'}
+          </button>
+        </div>
+      ) : (
+        <div className="px-3 py-[9px] bg-ok/10 border border-ok/25 rounded-sm flex items-center gap-2 text-[13px] text-ok">
+          <Icon name="check" size={14} strokeWidth={2} />
+          کدِ <span className="font-mono font-semibold">{appliedCode}</span> اعمال شد —{' '}
+          {appliedCoupon?.discount_type === 'percentage'
+            ? `${toFa(appliedCoupon.discount_value)}٪ تخفیف`
+            : `${formatToman(Number(appliedCoupon?.discount_value ?? 0))} تخفیف`}
+          <button
+            type="button"
+            className="mr-auto text-muted w-11 h-11 -my-2.5 -ml-2 rounded-full grid place-items-center cursor-pointer hover:bg-bg-2 hover:text-ink"
+            onClick={onRemoveCoupon}
+            aria-label="حذف کد"
+          >
+            <Icon name="x" size={12} strokeWidth={2} />
+          </button>
+        </div>
+      )}
+      {couponState === 'error' && (
+        <p className="text-[12px] text-sale mt-1 mb-0" role="alert">
+          {couponError || 'این کد معتبر نیست یا منقضی شده'}
+        </p>
+      )}
+    </div>
+  </div>
+)
+
+export default PromoFields

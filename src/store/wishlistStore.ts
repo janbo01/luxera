@@ -15,7 +15,7 @@ function isLoggedIn(): boolean {
   }
 }
 
-function batchItemToProduct(b: ApiBatchItem): Product {
+export function batchItemToProduct(b: ApiBatchItem): Product {
   return {
     id: b.id,
     slug: b.slug ?? undefined,

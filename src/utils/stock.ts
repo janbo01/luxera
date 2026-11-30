@@ -20,3 +20,7 @@ export function soldOutLast<T extends { stockCount?: number }>(list: T[]): T[] {
  */
 export const RAIL_FETCH = 30
 export const RAIL_SIZE = 10
+
+/** The home page's shared pool of newest in-stock pieces (carousels[POOL_KEY]). */
+export const POOL_KEY = 'pool'
+export const POOL_FETCH = 60

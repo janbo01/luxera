@@ -27,6 +27,7 @@ export interface ApiOrderItem {
   price_at_purchase: string
   quantity: number
   subtotal: string
+  variant_label?: string
 }
 
 export type ApiOrderStatus =
@@ -62,6 +63,9 @@ export interface ApiOrdersResponse {
 export interface ApiCheckoutItem {
   product_id: string
   quantity: number
+  variant_id?: string
+  /** How the choice reads («رنگ: یاسی · سایز: ۱۸»), stored on the order item for the warehouse. */
+  variant_label?: string
 }
 
 export interface ApiCheckoutInput {
@@ -180,6 +184,7 @@ export function adaptOrder(o: ApiOrder): Order {
       qty: it.quantity,
       price: parseFloat(it.price_at_purchase),
       illus: '',
+      variantLabel: it.variant_label || undefined,
     })),
     total: parseFloat(o.total_amount),
     address: o.shipping_address_id,

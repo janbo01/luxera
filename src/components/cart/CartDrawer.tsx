@@ -8,10 +8,13 @@ import { useBodyLock } from '../../hooks/useBodyLock'
 import { useCart } from '../../hooks/useCart'
 import QuantityStepper from '../shared/QuantityStepper'
 import CartUpsell from './CartUpsell'
+import CartGift from './CartGift'
 import { FREE_SHIPPING_THRESHOLD, MIN_SHIPPING_COST } from '../../data/shipping'
+import { GIFT_WRAP_PRICE } from '../../data/checkout'
 import { useCartStore } from '../../store/cartStore'
 import type { CartItem } from '../../types'
 import { imgUrl } from '../../utils/cdnImage'
+import { variantLabel } from '../../utils/variant'
 
 const CartDrawer: FC = () => {
   const { items, isOpen, subtotal, totalQty, increment, decrement, remove, closeCart } = useCart()
@@ -19,10 +22,11 @@ const CartDrawer: FC = () => {
   // The method (and so the price) is chosen at checkout; here only "free" is certain.
   const freeShipping = subtotal >= FREE_SHIPPING_THRESHOLD
   const restore = useCartStore((s) => s.restore)
+  const giftWrap = useCartStore((s) => s.gift.wrap)
   const [removed, setRemoved] = useState<{ item: CartItem; index: number } | null>(null)
   const removeLine = (item: CartItem) => {
-    setRemoved({ item, index: items.findIndex((x) => x.id === item.id) })
-    remove(item.id)
+    setRemoved({ item, index: items.findIndex((x) => x.key === item.key) })
+    remove(item.key)
   }
   const remainingForFree = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal)
   const freeShipPct = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100))
@@ -201,7 +205,7 @@ const CartDrawer: FC = () => {
           ) : (
             items.map((item) => (
               <div
-                key={item.id}
+                key={item.key}
                 className="grid grid-cols-[80px_1fr_auto] gap-4 py-5 border-b border-rule items-start"
               >
                 <div className="bg-plate aspect-square flex items-center justify-center text-ink rounded-[var(--radius)] overflow-hidden [&>svg]:w-[70%] [&>svg]:h-auto">
@@ -223,11 +227,15 @@ const CartDrawer: FC = () => {
                   <div className="text-[13.5px] font-medium text-ink mb-1 leading-[1.5]">
                     {item.fa}
                   </div>
-                  <div className="text-[13px] text-muted mt-1.5">{item.meta.join(' · ')}</div>
+                  {variantLabel(item.variant) && (
+                    <div className="text-[13px] text-muted mt-1.5">
+                      {variantLabel(item.variant)}
+                    </div>
+                  )}
                   <QuantityStepper
                     value={item.qty}
-                    onDecrement={() => decrement(item.id)}
-                    onIncrement={() => increment(item.id)}
+                    onDecrement={() => decrement(item.key)}
+                    onIncrement={() => increment(item.key)}
                     className="inline-flex items-center gap-1 mt-2.5 border border-rule rounded-full p-0.5 text-[14px] [font-feature-settings:'tnum'] [&>button]:w-10 [&>button]:h-10 [&>button]:rounded-full [&>button]:flex [&>button]:items-center [&>button]:justify-center [&>button]:text-muted hover:[&>button]:text-ink"
                   />
                 </div>
@@ -245,7 +253,7 @@ const CartDrawer: FC = () => {
               </div>
             ))
           )}
-          {removed && !items.some((x) => x.id === removed.item.id) && (
+          {removed && !items.some((x) => x.key === removed.item.key) && (
             <div
               className="flex items-center justify-between gap-3 py-3 border-b border-rule text-[13px] text-ink-2"
               role="status"
@@ -263,6 +271,7 @@ const CartDrawer: FC = () => {
               </button>
             </div>
           )}
+          {items.length > 0 && <CartGift />}
           {items.length > 0 && remainingForFree > 0 && (
             <CartUpsell
               remaining={remainingForFree}
@@ -290,9 +299,17 @@ const CartDrawer: FC = () => {
                   )}
                 </span>
               </div>
+              {giftWrap && (
+                <div className="flex justify-between text-muted">
+                  <span>بسته‌بندی هدیه</span>
+                  <span>{formatToman(GIFT_WRAP_PRICE)}</span>
+                </div>
+              )}
               <div className="flex justify-between text-ink pt-3 mt-1.5 border-t border-rule text-base font-medium [font-feature-settings:'tnum']">
-                <span>{freeShipping ? 'قابل پرداخت' : 'جمع کالاها'}</span>
-                <span>{formatToman(subtotal)}</span>
+                <span>
+                  {freeShipping ? 'قابل پرداخت' : giftWrap ? 'جمع، بدون ارسال' : 'جمع کالاها'}
+                </span>
+                <span>{formatToman(subtotal + (giftWrap ? GIFT_WRAP_PRICE : 0))}</span>
               </div>
             </div>
             <a

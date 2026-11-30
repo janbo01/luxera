@@ -1,27 +1,28 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import AboutPage from '../views/static/AboutPage'
+import { ABOUT_DESCRIPTION, SITE_DESCRIPTION } from '../data/claims'
 const BASE_TITLE = 'Luxera · لوکسرا'
 
 const aboutJsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'AboutPage',
   name: 'درباره لوکسرا',
-  description: 'داستان لوکسرا — فروشگاه تخصصی جواهرات فانتزی ایران با تمرکز بر کیفیت، طراحی اصیل و ارسال سریع. زیورآلات بدون نیکل با بازگشت رایگان تا ۴ روز.',
+  description: ABOUT_DESCRIPTION,
   url: 'https://luxera.ir/about',
   mainEntity: {
     '@type': 'Organization',
     name: 'لوکسرا',
     url: 'https://luxera.ir',
     logo: 'https://luxera.ir/icon-512.png',
-    description: 'فروشگاه اینترنتی جواهرات فانتزی دست‌ساز — گردنبند، انگشتر، دستبند و گوشواره با روکش ماندگار، بدون نیکل.',
+    description: SITE_DESCRIPTION,
   },
 })
 ---
 
 <BaseLayout
   title={`درباره لوکسرا؛ فروشگاه جواهرات فانتزی | ${BASE_TITLE}`}
-  description="داستان لوکسرا — فروشگاه تخصصی جواهرات فانتزی ایران با تمرکز بر کیفیت، طراحی اصیل و ارسال سریع. زیورآلات بدون نیکل با بازگشت رایگان تا ۴ روز."
+  description={ABOUT_DESCRIPTION}
   canonical="/about"
   jsonLd={aboutJsonLd}
 >

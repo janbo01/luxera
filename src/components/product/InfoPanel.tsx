@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FC } from 'react'
 import { DELIVERY_PROMISE } from '../../data/shipping'
+import { CLAIMS } from '../../data/claims'
 import Icon from '../icons/Icon'
 import QuantityStepper from '../shared/QuantityStepper'
 import Stars from './Stars'
@@ -9,7 +10,7 @@ import { useVariantSelector } from '../../hooks/useVariantSelector'
 import { hexToSwatch } from '../../utils/colorSwatch'
 import { StockNotifyForm } from './StockNotifyForm'
 import { ShareRow } from './ShareRow'
-import type { Product, ProductDetail } from '../../types'
+import type { CartVariant, Product, ProductDetail } from '../../types'
 import type { ApiProductColor, ApiProductSize, ApiProductVariant } from '../../api/product'
 
 interface InfoPanelProps {
@@ -17,22 +18,22 @@ interface InfoPanelProps {
   apiColors?: ApiProductColor[]
   apiSizes?: ApiProductSize[]
   apiVariants?: ApiProductVariant[]
-  onAdd: (product: Product) => void
+  onAdd: (product: Product, variant?: CartVariant) => void
   onSizeGuide: () => void
 }
 
 const PERKS = [
   {
     icon: 'shield',
-    heading: 'اصالت و کیفیت',
-    body: 'آلیاژ بدون نیکل با روکش ماندگار، ایمن برای پوست حساس',
+    heading: CLAIMS.testedShort,
+    body: `${CLAIMS.material}، ${CLAIMS.skin}`,
   },
   {
     icon: 'truck',
     heading: 'ارسال رایگان بالای ۲.۵ میلیون',
     body: DELIVERY_PROMISE.short,
   },
-  { icon: 'refresh', heading: 'بازگشتِ ۴ روزه', body: 'تا ۴ روز پس از دریافت، با بسته‌بندی اصلی' },
+  { icon: 'refresh', heading: CLAIMS.returns, body: 'تا ۴ روز پس از دریافت، با بسته‌بندی اصلی' },
 ]
 
 const SWATCH_BG: Record<string, string> = {
@@ -58,6 +59,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
     sizeOptions,
     selectedSize,
     effectiveSize,
+    selectedVariant,
     variantQuantity,
     outOfStock,
   } = useVariantSelector(apiColors, apiSizes, apiVariants)
@@ -88,7 +90,14 @@ const InfoPanel: FC<InfoPanelProps> = ({
 
   const handleAdd = () => {
     const safeQty = Math.min(qty, effectiveStock)
-    for (let i = 0; i < safeQty; i++) onAdd({ ...p, stockCount: effectiveStock })
+    const variant: CartVariant | undefined = selectedVariant
+      ? {
+          id: selectedVariant.id,
+          color: selectedVariant.color_id ? selectedColor?.fa : undefined,
+          size: selectedVariant.size_id && hasRealSizes ? selectedSize?.label : undefined,
+        }
+      : undefined
+    for (let i = 0; i < safeQty; i++) onAdd({ ...p, stockCount: effectiveStock }, variant)
   }
 
   return (
@@ -173,7 +182,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
           {outOfStock && (
             <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-bg-2 text-ink-2 text-[12.5px] font-medium leading-none">
               <span className="w-1.5 h-1.5 rounded-full bg-muted" aria-hidden="true" />
-              ناموجود
+              فروخته شد
             </span>
           )}
         </div>
@@ -262,15 +271,16 @@ const InfoPanel: FC<InfoPanelProps> = ({
         </div>
       )}
 
-      {/* Low stock indicator */}
-      {effectiveStock > 0 && effectiveStock <= 5 && !outOfStock && (
-        <p className="mt-3.5 text-[13px] text-sale flex items-center gap-2 m-0" role="status">
-          <span
-            className="w-[7px] h-[7px] rounded-full bg-sale flex-shrink-0 animate-[pdp-pulse_1.6s_infinite]"
-            aria-hidden="true"
-          />
-          تنها <b>{toFa(effectiveStock)} عدد</b> در انبار باقی مانده — احتمال اتمام به‌زودی
+      {/* Stock, stated calmly: most pieces exist once, so it's the story, not an alarm. */}
+      {!outOfStock && effectiveStock === 1 && (
+        <p className="mt-4 mb-0 self-start inline-flex items-center gap-2 rounded-full bg-gold/15 px-3.5 py-2 text-[13px] text-copper-dark">
+          <Icon name="spark" size={14} />
+          <b className="font-heading font-semibold">قطعه‌ی تک</b>
+          <span className="text-ink-2">فقط یکی موجود است</span>
         </p>
+      )}
+      {!outOfStock && effectiveStock > 1 && effectiveStock <= 5 && (
+        <p className="mt-3.5 mb-0 text-[13px] text-ink-2">{toFa(effectiveStock)} عدد موجود</p>
       )}
 
       {/* Cart / out-of-stock area */}
@@ -280,12 +290,14 @@ const InfoPanel: FC<InfoPanelProps> = ({
         </div>
       ) : (
         <div ref={ctaRef} className="flex gap-2.5 mt-[22px] items-stretch">
-          <QuantityStepper
-            value={qty}
-            onDecrement={() => setQty(Math.max(1, qty - 1))}
-            onIncrement={() => setQty(Math.max(1, Math.min(effectiveStock, qty + 1)))}
-            className="inline-flex items-center bg-surface border border-rule rounded-full p-1 [&>button]:w-[48px] [&>button]:h-[48px] [&>button]:rounded-full [&>button]:grid [&>button]:place-items-center [&>button]:text-ink [&>button]:transition-colors [&>button]:duration-200 hover:[&>button]:bg-bg-2 [&>span]:min-w-8 [&>span]:text-center [&>span]:font-body [&>span]:font-medium [&>span]:text-[14px]"
-          />
+          {effectiveStock > 1 && (
+            <QuantityStepper
+              value={qty}
+              onDecrement={() => setQty(Math.max(1, qty - 1))}
+              onIncrement={() => setQty(Math.max(1, Math.min(effectiveStock, qty + 1)))}
+              className="inline-flex items-center bg-surface border border-rule rounded-full p-1 [&>button]:w-[48px] [&>button]:h-[48px] [&>button]:rounded-full [&>button]:grid [&>button]:place-items-center [&>button]:text-ink [&>button]:transition-colors [&>button]:duration-200 hover:[&>button]:bg-bg-2 [&>span]:min-w-8 [&>span]:text-center [&>span]:font-body [&>span]:font-medium [&>span]:text-[14px]"
+            />
+          )}
           <button
             className="flex-1 min-w-0 bg-plum text-bg px-5 sm:px-[26px] flex items-center justify-center sm:justify-between gap-3 rounded-full transition-all duration-200 hover:bg-plum-2 active:scale-[0.99] min-h-[56px] shadow-[0_10px_24px_-12px_var(--color-plum)]"
             onClick={handleAdd}

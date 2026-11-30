@@ -22,6 +22,7 @@ import {
 import type { ServerInitialData } from '../context/initialData'
 import type { Product } from '../types'
 import Icon from '../components/icons/Icon'
+import SoldStrip from '../components/category/SoldStrip'
 import { LayoutGrid, Grid3x3, List, Columns4 } from 'lucide-react'
 
 declare global {
@@ -338,9 +339,12 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
   }, [sort, loading, nextCursor, fetchProducts, resolvedCatId, apiSort, colorKey])
 
   // `page` counts how many PER_PAGE batches are revealed, so "show more" never leaves the page.
-  const shown = Math.min(sorted.length, page * PER_PAGE)
-  const paginated = sorted.slice(0, shown)
-  const hasMoreLocal = shown < sorted.length
+  // Sold pieces leave the grid for the strip at the end; the grid pages through what's buyable.
+  const buyable = useMemo(() => sorted.filter((p) => !isSoldOut(p)), [sorted])
+  const soldList = useMemo(() => sorted.filter(isSoldOut), [sorted])
+  const shown = Math.min(buyable.length, page * PER_PAGE)
+  const paginated = buyable.slice(0, shown)
+  const hasMoreLocal = shown < buyable.length
 
   const toggleColor = useCallback(
     (id: string) =>
@@ -612,6 +616,11 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
                   <ProductCard key={p.id} product={p} onAdd={addItem} priority={i < 4} />
                 ))}
               </div>
+            ) : soldList.length > 0 ? (
+              <p className="mt-12 text-center text-ink-2 text-[14.5px]">
+                همه‌ی قطعه‌های این بخش فروخته شده‌اند. پایین‌تر می‌توانید برای هر کدام «خبرم کن» را
+                بزنید.
+              </p>
             ) : (
               <div className="mt-12 p-8 bg-surface rounded-[var(--radius)] grid grid-cols-[auto_1fr_auto] gap-6 items-center border border-rule max-sm:grid-cols-1 max-sm:text-center max-sm:p-6">
                 <span className="w-16 h-16 rounded-full bg-bg-2 grid place-items-center text-copper shrink-0 max-sm:mx-auto">
@@ -635,7 +644,7 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
             {!loading && (hasMoreLocal || nextCursor !== '') && (
               <div className="mt-12 pt-6 border-t border-rule flex flex-col items-center gap-3">
                 <span className="text-[13px] text-muted" aria-live="polite">
-                  {toFa(shown)} از {toFa(sorted.length)}
+                  {toFa(shown)} از {toFa(buyable.length)}
                   {nextCursor !== '' && !hasMoreLocal ? '+' : ''} محصول
                 </span>
                 <div
@@ -644,7 +653,7 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
                 >
                   <div
                     className="h-full bg-copper"
-                    style={{ width: `${Math.round((shown / Math.max(1, sorted.length)) * 100)}%` }}
+                    style={{ width: `${Math.round((shown / Math.max(1, buyable.length)) * 100)}%` }}
                   />
                 </div>
                 <button
@@ -664,6 +673,7 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
                 </button>
               </div>
             )}
+            {!loading && soldList.length > 0 && <SoldStrip products={soldList} />}
           </section>
         </div>
       </section>

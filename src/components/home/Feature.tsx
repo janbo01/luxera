@@ -3,10 +3,11 @@ import { memo, type FC } from 'react'
 import whyLuxera from '../../assets/images/why-luxera.webp'
 import { BTN_CLS } from '../ui/Button'
 import Icon from '../icons/Icon'
+import { CLAIMS } from '../../data/claims'
 
 const PILLARS = [
-  { icon: 'shield', title: 'گواهیِ اصالت', desc: 'برای هر قطعه‌ی جواهر فانتزی' },
-  { icon: 'bag', title: 'کیفیت تضمینی', desc: 'از برندهای معتبر' },
+  { icon: 'shield', title: 'بدون نیکل', desc: CLAIMS.skin },
+  { icon: 'bag', title: 'آزمایش‌شده', desc: 'با آب، عرق و عطر، پیش از فروش' },
 ]
 
 const Feature: FC = () => (

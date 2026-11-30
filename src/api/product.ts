@@ -215,6 +215,7 @@ export function adaptProduct(api: ApiProduct, categoryName?: string): Product {
     rating,
     reviewCount: api.review_count || undefined,
     colors: colors?.length ? colors : undefined,
+    createdAt: api.created_at || undefined,
   }
 }
 

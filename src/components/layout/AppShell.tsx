@@ -10,6 +10,7 @@ import SearchOverlay from '../search/SearchOverlay'
 import LoginModal from '../account/LoginModal'
 import BottomNav from './BottomNav'
 import { installProductMorph } from '../../utils/productMorph'
+import { reconcilePendingPayment } from '../../utils/pendingPayment'
 
 function applyBodyAttrs(palette: string, density: string, heroVariant: string) {
   const b = document.body
@@ -34,6 +35,11 @@ export default function AppShell() {
   useStoreTheme()
 
   useEffect(installProductMorph, [])
+
+  const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
+  useEffect(() => {
+    if (isLoggedIn) void reconcilePendingPayment()
+  }, [isLoggedIn])
 
   useEffect(() => {
     const { palette, density, heroVariant } = useUIStore.getState()

@@ -17,6 +17,15 @@ function formatPersianDate(isoDate: string): string {
   }).format(new Date(isoDate + 'T00:00:00'))
 }
 
+/** Earliest Tehran slot when Snapp Box applies, otherwise the countrywide window. */
+function deliveryHint(options: ShippingOption[], slots: ApiDeliverySlot[]): string {
+  const firstSlot = slots.find((d) => d.slots.length > 0)
+  if (options.some((o) => o.id === 'snapp_box') && firstSlot) {
+    return `زودترین تحویل در تهران: ${formatPersianDate(firstSlot.date)}`
+  }
+  return 'ارسال به سراسر کشور: ۲ تا ۵ روز کاری'
+}
+
 const LOGO_STYLE: Record<string, string> = {
   snap: 'bg-copper/15 text-copper',
   tipax: 'bg-[#E0E6FF] text-[#3656C9]',
@@ -70,28 +79,42 @@ const ShippingStep: FC<ShippingStepProps> = ({
         </span>
         روشِ ارسال
       </h2>
-      <span className="text-[13px] text-muted">تحویل تا ۱۸ اردیبهشت برای سفارشِ امروز</span>
+      <span className="text-[13px] text-muted">
+        {deliveryHint(availableShipping, deliveryOptions)}
+      </span>
     </div>
 
+    {!shipping && (
+      <p className="mt-0 mb-3 text-[13px] text-ink-2">
+        یک روش را انتخاب کنید؛ هزینه‌ی ارسال پس از انتخاب به جمع سفارش اضافه می‌شود.
+      </p>
+    )}
+
     {/* Shipping options */}
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3" role="radiogroup" aria-label="روش ارسال">
       {availableShipping.map((opt) => {
         const isOn = shipping === opt.id
         const logoKey = opt.id === 'snapp_box' ? 'snap' : opt.id
         return (
           <div
             key={opt.id}
-            className={`relative border rounded-[var(--radius)] bg-bg overflow-hidden transition-[border-color,box-shadow] hover:border-ink-2 ${
+            className={`relative border rounded-[var(--radius)] bg-bg overflow-hidden transition-[border-color,box-shadow] hover:border-ink-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink has-[:focus-visible]:ring-offset-1 ${
               isOn ? 'border-ink shadow-[0_0_0_1px_var(--ink)]' : 'border-rule'
             }`}
           >
             {/* Header row */}
-            <div
-              className="grid grid-cols-[auto_1fr_auto_auto] max-[1100px]:grid-cols-[auto_1fr_auto] gap-[18px] items-center px-[22px] py-5 cursor-pointer"
-              onClick={() => onSelectShipping(opt.id)}
-            >
+            <label className="grid grid-cols-[auto_1fr_auto_auto] max-[1100px]:grid-cols-[auto_1fr_auto] gap-[18px] items-center px-[22px] py-5 cursor-pointer">
+              <input
+                type="radio"
+                name="shipping-method"
+                value={opt.id}
+                checked={isOn}
+                onChange={() => onSelectShipping(opt.id)}
+                className="sr-only"
+              />
               {/* Radio */}
               <span
+                aria-hidden="true"
                 className={`w-[22px] h-[22px] rounded-full border-[1.5px] bg-white grid place-items-center shrink-0 transition-colors ${isOn ? 'border-ink' : 'border-rule'}`}
               >
                 <span
@@ -124,6 +147,7 @@ const ShippingStep: FC<ShippingStepProps> = ({
 
               {/* Logo (hidden on ≤1100px) */}
               <span
+                aria-hidden="true"
                 className={`w-[50px] h-[50px] rounded-sm grid place-items-center text-[20px] shrink-0 font-semibold max-[1100px]:hidden ${LOGO_STYLE[logoKey] ?? 'bg-bg-2 text-ink-2'}`}
               >
                 {opt.id === 'snapp_box' ? 'S' : opt.id === 'tipax' ? 'T' : 'P'}
@@ -147,7 +171,7 @@ const ShippingStep: FC<ShippingStepProps> = ({
                   </span>
                 )}
               </span>
-            </div>
+            </label>
 
             {/* Snapp scheduler — shown only when selected */}
             {opt.id === 'snapp_box' && isOn && (
@@ -163,6 +187,8 @@ const ShippingStep: FC<ShippingStepProps> = ({
                   <div className="flex gap-2 flex-wrap max-[640px]:flex-col">
                     {deliveryOptions.map((d, i) => (
                       <button
+                        type="button"
+                        aria-pressed={snappDayIdx === i}
                         key={d.date}
                         className={`flex-1 min-w-[120px] max-[640px]:min-w-0 px-3.5 py-3 border rounded-sm cursor-pointer transition-all flex flex-col gap-0.5 text-right ${
                           snappDayIdx === i
@@ -195,6 +221,8 @@ const ShippingStep: FC<ShippingStepProps> = ({
                   <div className="flex gap-2 flex-wrap max-[640px]:flex-col">
                     {(deliveryOptions[snappDayIdx]?.slots ?? []).map((t, i) => (
                       <button
+                        type="button"
+                        aria-pressed={snappTimeIdx === i}
                         key={t.label}
                         className={`px-3.5 py-2.5 border rounded-sm text-[13px] font-mono transition-all cursor-pointer ${
                           snappTimeIdx === i

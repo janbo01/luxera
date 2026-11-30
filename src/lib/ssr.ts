@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 import { deriveThemeCSS } from '../utils/themeTokens'
 import { CATEGORIES } from '../data/categories'
 import { imgSet, HERO_LCP } from '../utils/cdnImage'
-import { isApiSoldOut, RAIL_FETCH, RAIL_SIZE } from '../utils/stock'
+import { isApiSoldOut, POOL_FETCH, POOL_KEY, RAIL_FETCH, RAIL_SIZE } from '../utils/stock'
 import type { ApiBanner } from '../api/store'
 import type { HomeInitialData } from '../components/home/homeInitial'
 import type { CspHash } from 'astro'
@@ -348,7 +348,8 @@ export async function fetchHomeData(): Promise<HomeData> {
 // ── Homepage carousels + categories + blog (client-side previously, moved to SSR
 //    to remove them from the post-hydration critical request chain) ─────────────
 
-const HOME_CAROUSEL_SLUGS = ['new', 'necklaces', 'rings', 'earrings', 'bracelets']
+// The "new" rail (weekly drop) reads from the shared pool, fetched separately below.
+const HOME_CAROUSEL_SLUGS = ['necklaces', 'rings', 'earrings', 'bracelets']
 
 interface SlimProduct {
   id: string
@@ -366,6 +367,7 @@ interface SlimProduct {
   rating?: number
   review_count?: number
   colors?: { id: string; name: string; hex_code?: string }[]
+  created_at?: string
 }
 
 function slimProduct(p: Record<string, unknown>): SlimProduct {
@@ -387,6 +389,7 @@ function slimProduct(p: Record<string, unknown>): SlimProduct {
     rating: p.rating as number | undefined,
     review_count: p.review_count as number | undefined,
     colors: p.colors as SlimProduct['colors'],
+    created_at: p.created_at as string | undefined,
   }
 }
 
@@ -396,32 +399,46 @@ async function loadHomeLists(): Promise<HomeInitialData | null> {
   const cats = await fetchCategories()
   const slugToId = new Map<string, string>()
   for (const slug of HOME_CAROUSEL_SLUGS) {
-    if (slug === 'new') continue
     const local = CATEGORIES.find((c) => c.id === slug)
     const apiId = cats.find((c) => c.name === local?.fa)?.id
     if (apiId) slugToId.set(slug, apiId)
   }
 
   const carouselFetches = productApiBase
-    ? HOME_CAROUSEL_SLUGS.filter((slug) => slug === 'new' || slugToId.has(slug)).map(
-        async (slug) => {
-          // Over-fetch, then keep the first RAIL_SIZE in-stock items: a rail of sold-out
-          // products sells nothing (the API has no in-stock filter).
-          const qs = new URLSearchParams({ limit: String(RAIL_FETCH) })
-          if (slug !== 'new') qs.set('category_id', slugToId.get(slug)!)
-          const r = await fetch(`${productApiBase}/products?${qs}`, {
-            signal: AbortSignal.timeout(5000),
-          })
-          if (!r.ok) return [slug, [] as SlimProduct[]] as const
-          const data = unwrap(await r.json()) as { items?: Array<Record<string, unknown>> }
-          const items = (data.items ?? [])
-            .map(slimProduct)
-            .filter((p) => !isApiSoldOut(p))
-            .slice(0, RAIL_SIZE)
-          return [slug, items] as const
-        },
-      )
+    ? HOME_CAROUSEL_SLUGS.filter((slug) => slugToId.has(slug)).map(async (slug) => {
+        // Over-fetch, then keep the first RAIL_SIZE in-stock items: a rail of sold-out
+        // products sells nothing (the API has no in-stock filter).
+        const qs = new URLSearchParams({ limit: String(RAIL_FETCH) })
+        qs.set('category_id', slugToId.get(slug)!)
+        const r = await fetch(`${productApiBase}/products?${qs}`, {
+          signal: AbortSignal.timeout(5000),
+        })
+        if (!r.ok) return [slug, [] as SlimProduct[]] as const
+        const data = unwrap(await r.json()) as { items?: Array<Record<string, unknown>> }
+        const items = (data.items ?? [])
+          .map(slimProduct)
+          .filter((p) => !isApiSoldOut(p))
+          .slice(0, RAIL_SIZE)
+        return [slug, items] as const
+      })
     : []
+
+  // Newest in-stock pieces the derived rails (weekly drop, one-offs, seasonal edit) pick from.
+  if (productApiBase) {
+    carouselFetches.push(
+      (async () => {
+        const r = await fetch(`${productApiBase}/products?sort=newest&limit=${POOL_FETCH}`, {
+          signal: AbortSignal.timeout(5000),
+        })
+        if (!r.ok) return [POOL_KEY, [] as SlimProduct[]] as const
+        const data = unwrap(await r.json()) as { items?: Array<Record<string, unknown>> }
+        return [
+          POOL_KEY,
+          (data.items ?? []).map(slimProduct).filter((p) => !isApiSoldOut(p)),
+        ] as const
+      })(),
+    )
+  }
 
   const blogFetch = storeApiBase
     ? fetch(`${storeApiBase}/store/blog?page=1&page_size=8`, {

@@ -1,0 +1,30 @@
+/**
+ * What Luxera says about itself. Pages render these lines instead of writing their own, so a
+ * promise is added or withdrawn in one place. Not claimed, because nothing backs them:
+ * handmade, brand or stock counts, certificates of authenticity, insurance of our own
+ * (only the carriers insure parcels).
+ */
+export const CLAIMS = {
+  /** What the store sells, in a phrase. */
+  kind: 'جواهرات فانتزی منتخب',
+  material: 'آلیاژ بدون نیکل با روکش ماندگار',
+  skin: 'مناسب پوست حساس',
+  tested: 'نمونه‌ی هر طرح پیش از ورود به فروشگاه با آب، عرق و عطر آزمایش می‌شود',
+  testedShort: 'آزمایش‌شده با آب، عرق و عطر',
+  returns: '۴ روز بازگشت رایگان',
+  returnsDetail: 'تا ۴ روز پس از دریافت، بدون پرسش و بدون هزینه',
+  tracking: 'ارسال با کد رهگیری',
+  carrierInsurance: 'مرسوله‌های تیپاکس و پست با بیمه‌ی شرکتِ حمل ارسال می‌شوند',
+  securePay: 'پرداخت از درگاه امن بانکی',
+  /** The store curates; it doesn't make or design pieces. */
+  curator: 'خودمان نمی‌سازیم و طراحی نمی‌کنیم؛ انتخاب می‌کنیم و پیش از فروش آزمایش می‌کنیم.',
+} as const
+
+export const SITE_TITLE_TAG = `فروشگاه ${CLAIMS.kind}`
+
+export const SITE_DESCRIPTION = `لوکسرا — فروشگاه اینترنتی ${CLAIMS.kind}. گردنبند، انگشتر، دستبند و گوشواره از ${CLAIMS.material}، با ${CLAIMS.returns}.`
+
+/** «آیا محصولات لوکسرا اصل هستند؟» — on the FAQ page and in its structured data. */
+export const FAQ_AUTHENTIC_ANSWER = `لوکسرا جواهرات فانتزی می‌فروشد، نه طلا یا نقره‌ی عیاردار، و همین را صادقانه می‌گوییم. ${CLAIMS.curator} ${CLAIMS.tested}؛ طرحی که از این آزمون سربلند بیرون نیاید، به فروشگاه نمی‌آید.`
+
+export const ABOUT_DESCRIPTION = `داستان لوکسرا — فروشگاه ${CLAIMS.kind}. ${CLAIMS.curator} ${CLAIMS.material}، با ${CLAIMS.returns}.`

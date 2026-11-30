@@ -21,6 +21,9 @@ interface ProductCardProps {
 
 const IMG_SIZES = '(max-width: 720px) 50vw, (max-width: 1100px) 33vw, 370px'
 
+const QUICK_BAR_CLS =
+  'product-quick absolute z-[3] cursor-pointer inset-x-2.5 bottom-2.5 h-10 rounded-full inline-flex items-center justify-center gap-2 bg-ink text-bg text-[13.5px] font-medium shadow-[var(--shadow-soft)] transition-all duration-200 active:scale-[0.97] [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0 [@media(hover:none)]:hidden'
+
 const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false }) => {
   const cardRef = useRef<HTMLElement>(null)
   const { wishlisted, toggle } = useWishlist(product)
@@ -90,6 +93,9 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
   const moreColors = (product.colors?.length ?? 0) - swatches.length
 
   const href = `/product/${product.slug ?? product.id}`
+  // The card can't pick a colour, so a multi-colour piece is chosen on its page instead.
+  const needsChoice = (product.colors?.length ?? 0) > 1
+  const quickLabel = needsChoice ? `انتخاب رنگ ${product.fa}` : `افزودن ${product.fa} به سبد`
 
   // "Stretched link" card: the title's link covers the whole card via ::after, so the
   // wishlist / add-to-cart buttons can be real siblings instead of buttons nested inside
@@ -173,12 +179,14 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
         {/* Quick add (pointer devices): a full-width bar that slides up on hover/focus. Touch
             screens have no hover, so there it lives in the price row instead of covering
             the photo. */}
-        {!soldOut && (
-          <button
-            className="product-quick absolute z-[3] cursor-pointer inset-x-2.5 bottom-2.5 h-10 rounded-full inline-flex items-center justify-center gap-2 bg-ink text-bg text-[13.5px] font-medium shadow-[var(--shadow-soft)] transition-all duration-200 active:scale-[0.97] [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0 [@media(hover:none)]:hidden"
-            onClick={handleAdd}
-            aria-label={`افزودن ${product.fa} به سبد`}
-          >
+        {!soldOut && needsChoice && (
+          <a href={href} onClick={handleOpen} className={QUICK_BAR_CLS} aria-label={quickLabel}>
+            <Icon name="bag" size={16} strokeWidth={1.7} />
+            انتخاب رنگ
+          </a>
+        )}
+        {!soldOut && !needsChoice && (
+          <button className={QUICK_BAR_CLS} onClick={handleAdd} aria-label={quickLabel}>
             <Icon name="bag" size={16} strokeWidth={1.7} />
             افزودن
           </button>
@@ -261,11 +269,11 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
           </div>
           {/* Touch quick add: a round bag button beside the price, off the photo. The
               ::before widens the hit area to 48px without making the row taller. */}
-          {!soldOut && (
+          {!soldOut && !needsChoice && (
             <button
               className="product-quick hidden [@media(hover:none)]:grid relative z-[2] shrink-0 w-10 h-10 rounded-full place-items-center bg-ink text-bg cursor-pointer transition-transform duration-150 active:scale-[0.92] before:absolute before:-inset-1 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
               onClick={handleAdd}
-              aria-label={`افزودن ${product.fa} به سبد`}
+              aria-label={quickLabel}
             >
               <Icon name="bag" size={17} strokeWidth={1.7} />
             </button>

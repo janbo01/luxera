@@ -8,7 +8,7 @@ export interface Product {
   price: number
   oldPrice: number | null
   badge: string | null
-  badgeKind?: 'new' | 'sale'
+  badgeKind?: 'new' | 'sale' | 'limited'
   illus: string
   illusAlt: string
   meta: string[]
@@ -22,6 +22,8 @@ export interface Product {
   colors?: { id: string; name: string; hex?: string }[]
   /** Wishlist only: the price when the shopper saved it, used to flag price drops. */
   savedPrice?: number
+  /** ISO timestamp the piece was listed; groups the weekly drop. */
+  createdAt?: string
 }
 
 export interface ProductDetail extends Product {
@@ -43,8 +45,18 @@ export interface Category {
   bg: 'plum' | 'neutral' | 'light' | 'dark' | 'copper'
 }
 
+/** The colour/size a shopper picked on the product page; labels are kept for display and notes. */
+export interface CartVariant {
+  id: string
+  color?: string
+  size?: string
+}
+
 export interface CartItem extends Product {
+  /** Line identity: the product id, plus the variant id when one was chosen. */
+  key: string
   qty: number
+  variant?: CartVariant
 }
 
 export interface GalleryItem {
@@ -103,6 +115,7 @@ export interface OrderItem {
   qty: number
   price: number
   illus: string
+  variantLabel?: string
 }
 
 export type ShippingMethod = 'snapp_box' | 'tipax' | 'post'

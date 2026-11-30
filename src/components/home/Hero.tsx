@@ -5,6 +5,7 @@ import HeroSlider, { type SlideInfo, getFirstSlideInfo } from './HeroSlider'
 import Icon from '../icons/Icon'
 import { BTN_CLS } from '../ui/Button'
 import { formatNumber, jalaliSeason } from '../../utils/format'
+import { CLAIMS } from '../../data/claims'
 
 function fmtPrice(raw?: string): string {
   const n = Number(raw)
@@ -95,8 +96,7 @@ const Hero: FC<{ banners?: ApiBanner[] }> = ({ banners }) => {
           </h1>
 
           <p className="text-ink-2 text-[15px] md:text-[16px] leading-[1.9] max-w-[40ch] m-0 mb-7 md:mb-9 animate-rise [animation-delay:260ms] max-md:hidden">
-            جواهرات فانتزی و اکسسوری مد از بهترین برندها — گردنبند، دستبند، انگشتر و گوشواره برای هر
-            سبک و هر مناسبت. کیفیت خوب، بدون پرداخت هزینه‌ی گزاف.
+            {CLAIMS.kind} — گردنبند، دستبند، انگشتر و گوشواره از {CLAIMS.material}. {CLAIMS.tested}.
           </p>
 
           <div className="flex items-center gap-5 flex-wrap animate-rise [animation-delay:380ms]">

@@ -39,7 +39,7 @@ const WishlistPane: FC = () => {
             <button
               className={`${BTN_MUTE} ${BTN_SM}`}
               onClick={() => {
-                items.forEach(addToCart)
+                items.forEach((p) => addToCart(p))
                 openCart()
               }}
             >

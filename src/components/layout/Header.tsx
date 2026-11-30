@@ -16,12 +16,13 @@ import { useHydrated } from '../../hooks/useHydrated'
 import { usePathname } from '../../hooks/usePathname'
 import { HELP_LINKS, NAV_LINKS, isCategoryLink, type NavLink } from '../../data/navigation'
 import { CATEGORIES } from '../../data/categories'
+import { CLAIMS } from '../../data/claims'
 import { Illustration } from '../../illustrations'
 
 const ANNOUNCEMENTS = [
   'ارسال رایگان سفارش‌های بالای ۲.۵ میلیون تومان',
-  '۴ روز ضمانت بازگشت',
-  'گارانتی کیفیت محصول',
+  CLAIMS.returns,
+  CLAIMS.material,
 ]
 
 /** One quiet line on every screen size. It rotates the store promises (once each, here only);

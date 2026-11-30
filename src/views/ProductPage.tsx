@@ -259,6 +259,8 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
   }
 
   const catSlug = CATEGORIES.find((c) => c.fa === product.cat)?.id
+  // Same rule as the buy box: stock lives on variants, so none in stock means sold.
+  const soldOut = !apiDetail?.variants?.some((v) => v.quantity > 0)
 
   return (
     <>
@@ -285,6 +287,8 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
           />
         </div>
       </section>
+      {/* A sold piece keeps its page (and its search ranking); what's buyable comes first. */}
+      {soldOut && <Related categoryId={product.catId} excludeId={apiDetail?.id ?? id} soldOut />}
       <Tabs product={product} />
       <Reviews
         productId={apiDetail?.id ?? id!}
@@ -292,7 +296,7 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
         reviewCount={product.reviewCount}
       />
       <CompleteTheLook categoryId={product.catId} excludeId={apiDetail?.id ?? id} />
-      <Related categoryId={product.catId} excludeId={apiDetail?.id ?? id} />
+      {!soldOut && <Related categoryId={product.catId} excludeId={apiDetail?.id ?? id} />}
       <RecentlyViewed excludeId={apiDetail?.id ?? id} />
       <SizeGuideModal open={sizeGuideOpen} onClose={handleCloseSizeGuide} />
     </>

@@ -5,6 +5,7 @@ export const STORAGE_KEYS = {
   ui: 'luxera-ui',
   search: 'luxera-search',
   recent: 'luxera-recent',
+  pendingPayment: 'luxera-pending-payment',
 } as const
 
 export const UI_DEFAULTS = {

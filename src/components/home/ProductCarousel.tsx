@@ -9,15 +9,19 @@ import { useCarousel } from '../../hooks/useCarousel'
 import ViewAllLink from '../shared/ViewAllLink'
 import { CATEGORIES } from '../../data/categories'
 import { useHomeLists } from './homeInitial'
-import { isSoldOut, RAIL_FETCH, RAIL_SIZE } from '../../utils/stock'
+import { isSoldOut, POOL_FETCH, POOL_KEY, RAIL_FETCH, RAIL_SIZE } from '../../utils/stock'
 import type { Product } from '../../types'
 
 interface ProductCarouselProps {
-  kicker?: string
-  title: ReactNode
-  link: string
+  /** Text, or derived from the rail's products (e.g. the drop's date). */
+  kicker?: string | ((products: Product[]) => string)
+  title: ReactNode | ((products: Product[]) => ReactNode)
+  /** «مشاهده‌ی همه» target; omitted when no page lists exactly this rail. */
+  link?: string
   sectionId: string
   catSlug?: string
+  /** Derived rail: picks from the shared home pool instead of its own list. Hidden when empty. */
+  select?: (pool: Product[]) => Product[]
   /** Render on the tinted band background to break up consecutive carousels. */
   band?: boolean
   /** Rendered between the section header and the product row (e.g. category tabs). */
@@ -57,6 +61,7 @@ const ProductCarousel: FC<ProductCarouselProps> = ({
   link,
   sectionId,
   catSlug,
+  select,
   band = false,
   subHeader,
   headerSize = 'lg',
@@ -67,20 +72,17 @@ const ProductCarousel: FC<ProductCarouselProps> = ({
   const [fetching, setFetching] = useState(true)
 
   // Server-fetched products (props → context), so SSR already renders the real cards.
-  const injected = useHomeLists()?.carousels?.[sectionId]
+  const injected = useHomeLists()?.carousels?.[select ? POOL_KEY : sectionId]
   const hasInjected = !!injected?.length
 
   // Rails only merchandise what can be bought. The filter also covers a server payload
   // cached before it carried stock_count (those rows have no count and pass through).
   const products = useMemo<Product[]>(() => {
-    if (fetchedProducts) return fetchedProducts
-    if (injected?.length)
-      return injected
-        .map((p) => adaptProduct(p as ApiProduct))
-        .filter((p) => !isSoldOut(p))
-        .slice(0, RAIL_SIZE)
-    return []
-  }, [fetchedProducts, injected])
+    const base = fetchedProducts
+      ? fetchedProducts
+      : (injected ?? []).map((p) => adaptProduct(p as ApiProduct)).filter((p) => !isSoldOut(p))
+    return select ? select(base) : base.slice(0, RAIL_SIZE)
+  }, [fetchedProducts, injected, select])
 
   const loading = !hasInjected && fetching
 
@@ -92,14 +94,11 @@ const ProductCarousel: FC<ProductCarouselProps> = ({
     const load = async () => {
       try {
         const categoryId = catSlug ? await resolveCategoryId(catSlug) : undefined
-        const { items } = await listProducts({ categoryId, limit: RAIL_FETCH })
+        const { items } = await listProducts(
+          select ? { sort: 'newest', limit: POOL_FETCH } : { categoryId, limit: RAIL_FETCH },
+        )
         if (!cancelled)
-          setFetchedProducts(
-            items
-              .map((p) => adaptProduct(p))
-              .filter((p) => !isSoldOut(p))
-              .slice(0, RAIL_SIZE),
-          )
+          setFetchedProducts(items.map((p) => adaptProduct(p)).filter((p) => !isSoldOut(p)))
       } catch {
         if (!cancelled) setFetchedProducts([])
       } finally {
@@ -110,9 +109,14 @@ const ProductCarousel: FC<ProductCarouselProps> = ({
     return () => {
       cancelled = true
     }
+    // `select` only changes which products are picked, not what to fetch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sectionId, catSlug, hasInjected])
 
   const showEmpty = !loading && products.length === 0
+  if (select && showEmpty) return null
+  const kickerText = typeof kicker === 'function' ? kicker(products) : kicker
+  const titleNode = typeof title === 'function' ? title(products) : title
 
   return (
     <section
@@ -122,11 +126,11 @@ const ProductCarousel: FC<ProductCarouselProps> = ({
       <div className="page-section">
         <SectionHeader
           size={headerSize}
-          kicker={kicker}
-          title={title}
+          kicker={kickerText}
+          title={titleNode}
           aside={
             <>
-              <ViewAllLink href={link}>مشاهده‌ی همه</ViewAllLink>
+              {link && <ViewAllLink href={link}>مشاهده‌ی همه</ViewAllLink>}
               <CarouselArrows
                 canPrev={canPrev}
                 canNext={canNext}

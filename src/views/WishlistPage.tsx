@@ -9,9 +9,18 @@ import Icon from '../components/icons/Icon'
 import { BTN_CLS, BTN_GHOST_CLS } from '../components/ui/Button'
 import ProductCard from '../components/product/ProductCard'
 import PageHeader from '../components/shared/PageHeader'
+import SharedWishlist, {
+  readSharedIds,
+  sharedWishlistUrl,
+} from '../components/account/SharedWishlist'
 
 const WishlistPage: FC = () => {
-  usePageMeta({ title: 'علاقه‌مندی‌ها' })
+  const [sharedIds] = useState(readSharedIds)
+  usePageMeta({ title: sharedIds ? 'لیست هدیه' : 'علاقه‌مندی‌ها' })
+  return sharedIds ? <SharedWishlist ids={sharedIds} /> : <OwnWishlist />
+}
+
+const OwnWishlist: FC = () => {
   const { items, clear, refreshLive } = useWishlistStore()
   const addItem = useCartStore((s) => s.addItem)
 
@@ -36,6 +45,24 @@ const WishlistPage: FC = () => {
 
   const [confirmClear, setConfirmClear] = useState(false)
 
+  const [shared, setShared] = useState(false)
+  const shareList = async () => {
+    const url = sharedWishlistUrl(items.map((i) => i.id))
+    const text = 'چند قطعه از لوکسرا که دوستشان دارم'
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'لیست هدیه‌ی من', text, url })
+        return
+      }
+      await navigator.clipboard.writeText(url)
+      setShared(true)
+    } catch (e) {
+      // Closing the share sheet is not an error worth a fallback.
+      if (e instanceof DOMException && e.name === 'AbortError') return
+      window.prompt?.('لینک را کپی کنید', url)
+    }
+  }
+
   return (
     <div className="px-[clamp(20px,4vw,56px)] pb-[88px] max-w-[1480px] mx-auto">
       <div className="-mx-[clamp(20px,4vw,56px)] mb-8 border-b border-rule">
@@ -50,6 +77,18 @@ const WishlistPage: FC = () => {
           }
           meta={items.length > 0 ? <span>{toFa(items.length)} قطعه</span> : undefined}
         />
+        {items.length > 0 && (
+          <div className="px-[clamp(20px,4vw,56px)] pb-6 -mt-2 max-w-[1480px] mx-auto">
+            <button
+              type="button"
+              onClick={shareList}
+              className="inline-flex items-center gap-2 min-h-11 px-5 rounded-full bg-plum text-bg text-[14px] font-medium cursor-pointer transition-colors hover:bg-plum-2"
+            >
+              <Icon name={shared ? 'check' : 'gift'} size={15} />
+              {shared ? 'لینک کپی شد؛ برای عزیزانتان بفرستید' : 'ارسال لیست برای عزیزان'}
+            </button>
+          </div>
+        )}
       </div>
 
       {items.length === 0 ? (

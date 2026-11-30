@@ -3,12 +3,13 @@ import type { FC } from 'react'
 import { BTN_CLS, BTN_GHOST_CLS } from '../../components/ui/Button'
 import PageHeader from '../../components/shared/PageHeader'
 import Icon from '../../components/icons/Icon'
+import { ABOUT_DESCRIPTION, CLAIMS, SITE_DESCRIPTION } from '../../data/claims'
 
 const VALUES = [
   {
     num: '۰۱',
     title: 'انتخاب دقیق',
-    body: 'هر برند و هر قطعه‌ای که در لوکسرا می‌فروشیم از میان صدها گزینه انتخاب شده. کیفیت روکش، ایمنی پوست، و ماندگاری طرح — سه معیار اصلی ما برای انتخاب هستند.',
+    body: 'هر قطعه‌ای که در لوکسرا می‌فروشیم از میان صدها گزینه انتخاب شده. کیفیت روکش، ایمنی پوست، و ماندگاری طرح — سه معیار اصلی ما برای انتخاب هستند.',
   },
   {
     num: '۰۲',
@@ -23,8 +24,8 @@ const VALUES = [
 ]
 
 const STATS = [
-  { value: '+۲۰۰', label: 'برند منتخب' },
-  { value: '+۴,۰۰۰', label: 'قطعه‌ی موجود' },
+  { value: '۳ آزمون', label: 'آب، عرق و عطر، پیش از ورود هر طرح' },
+  { value: '۴ روز', label: 'بازگشت رایگان، بدون پرسش' },
   { value: '۹۸٪', label: 'رضایت مشتری' },
   { value: '+۱۲,۰۰۰', label: 'خرید موفق' },
 ]
@@ -34,8 +35,7 @@ const ABOUT_JSON_LD = {
   '@type': 'Organization',
   name: 'لوکسرا',
   url: 'https://luxera.ir',
-  description:
-    'فروشگاه تخصصی جواهرات فانتزی ایران — انتخاب دقیق برندهای معتبر، بدون نیکل، با بازگشت رایگان تا ۴ روز',
+  description: SITE_DESCRIPTION,
   contactPoint: {
     '@type': 'ContactPoint',
     telephone: '+989128494308',
@@ -47,7 +47,7 @@ const ABOUT_JSON_LD = {
 const AboutPage: FC = () => {
   usePageMeta({
     title: 'درباره لوکسرا؛ فروشگاه جواهرات فانتزی',
-    description: 'داستان لوکسرا — فروشگاه تخصصی جواهرات فانتزی ایران',
+    description: ABOUT_DESCRIPTION,
     jsonLd: ABOUT_JSON_LD,
   })
   return (
@@ -56,7 +56,7 @@ const AboutPage: FC = () => {
         <PageHeader
           crumbs={[{ label: 'درباره‌ی ما' }]}
           title="درباره‌ی لوکسرا"
-          description="لوکسرا یک فروشگاه تخصصی جواهرات فانتزی است — نه کارخانه، نه طراح، فقط یک منتخب دقیق از بهترین برندهای جواهرات فانتزی بازار."
+          description={`لوکسرا فروشگاه ${CLAIMS.kind} است. ${CLAIMS.curator}`}
         />
       </div>
 
@@ -71,7 +71,7 @@ const AboutPage: FC = () => {
             یا با تصویر و توضیحاتشان فرق دارند. لوکسرا با این مشکل شروع شد.
           </p>
           <p className="text-[15px] leading-[1.9] text-ink-2 m-0 mb-4">
-            هر برندی که در لوکسرا می‌فروشیم پیش از ورود به فهرست، آزمایش می‌شود. نمونه‌ها استفاده
+            هر طرحی که در لوکسرا می‌فروشیم پیش از ورود به فهرست، آزمایش می‌شود. نمونه‌ها استفاده
             می‌شوند، با آب و عرق و عطر تست می‌شوند، و اگر استاندارد ما را نداشتند، نمی‌آیند.
           </p>
           <p className="text-[15px] leading-[1.9] text-ink-2 m-0 mb-4">

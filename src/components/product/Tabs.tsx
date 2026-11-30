@@ -2,6 +2,7 @@ import { useState, Fragment, type FC } from 'react'
 import Icon from '../icons/Icon'
 import { SHIPPING } from '../../data/shipping'
 import { PRODUCT_DETAIL } from '../../data/productDetail'
+import { CLAIMS } from '../../data/claims'
 import type { ProductDetail } from '../../types'
 
 interface TabsProps {
@@ -124,13 +125,13 @@ const Tabs: FC<TabsProps> = ({ product }) => {
                 <span className="w-[22px] h-[22px] rounded-full bg-bg-2 grid place-items-center text-copper flex-shrink-0 mt-0.5">
                   <Icon name="check" size={11} strokeWidth={2.4} />
                 </span>
-                هر قطعه با کدِ یکتای اصالت همراه است
+                {CLAIMS.material}
               </li>
               <li className="flex items-start gap-3 px-4 py-3.5 bg-surface border border-rule rounded-sm text-[14px] leading-[1.55]">
                 <span className="w-[22px] h-[22px] rounded-full bg-bg-2 grid place-items-center text-copper flex-shrink-0 mt-0.5">
                   <Icon name="check" size={11} strokeWidth={2.4} />
                 </span>
-                کنترلِ کیفیتِ ۳ مرحله‌ای پیش از ارسال
+                {CLAIMS.tested}
               </li>
             </ul>
           </div>

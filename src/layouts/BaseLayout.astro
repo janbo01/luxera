@@ -5,6 +5,7 @@ import Header from '../components/layout/Header'
 import Footer from '../components/layout/Footer'
 import { fetchThemeStyleTag, fetchSocialSettings, fetchSettingsScript } from '../lib/ssr'
 import HydrateReader from '../components/shared/HydrateReader.astro'
+import { SITE_DESCRIPTION } from '../data/claims'
 import '../index.css'
 
 interface Props {
@@ -25,7 +26,7 @@ interface Props {
 
 const {
   title,
-  description = 'لوکسرا — فروشگاه اینترنتی جواهرات فانتزی دست‌ساز. گردنبند، انگشتر، دستبند و گوشواره با روکش ماندگار، بدون نیکل، با ارسال یک‌روزه در تهران.',
+  description = SITE_DESCRIPTION,
   canonical,
   ogImage = 'https://luxera.ir/og-image.webp',
   ogType = 'website',

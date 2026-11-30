@@ -4,6 +4,7 @@ import HomePage from '../views/HomePage'
 import Feature from '../components/home/Feature'
 import BlogCarousel from '../components/home/BlogCarousel'
 import { fetchHomeData, fetchHomeListsData, fetchFooterData, buildFooterScript } from '../lib/ssr'
+import { SITE_DESCRIPTION, SITE_TITLE_TAG } from '../data/claims'
 
 const [{ lcpPreload, initialScript, banners }, homeLists, footerData] = await Promise.all([
   fetchHomeData(),
@@ -33,7 +34,7 @@ const homeJsonLd = JSON.stringify([
     name: 'لوکسرا',
     url: 'https://luxera.ir',
     logo: 'https://luxera.ir/icon-512.png',
-    description: 'فروشگاه اینترنتی جواهرات فانتزی دست‌ساز — گردنبند، انگشتر، دستبند و گوشواره با روکش ماندگار، بدون نیکل.',
+    description: SITE_DESCRIPTION,
     contactPoint: {
       '@type': 'ContactPoint',
       telephone: '+989128494308',
@@ -46,8 +47,8 @@ const homeJsonLd = JSON.stringify([
 ---
 
 <BaseLayout
-  title={`فروشگاه جواهرات فانتزی دست‌ساز | ${BASE_TITLE}`}
-  description="لوکسرا — فروشگاه اینترنتی جواهرات فانتزی دست‌ساز. گردنبند، انگشتر، دستبند و گوشواره با روکش ماندگار، بدون نیکل، با ارسال یک‌روزه در تهران."
+  title={`${SITE_TITLE_TAG} | ${BASE_TITLE}`}
+  description={SITE_DESCRIPTION}
   canonical="/"
   lcpPreload={lcpPreload}
   jsonLd={homeJsonLd}

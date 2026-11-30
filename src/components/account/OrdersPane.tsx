@@ -242,7 +242,7 @@ const OrdersPane: FC = () => {
                                 {item.name}
                               </span>
                               <span className="text-[12px] text-muted font-mono">
-                                قطعه‌ی جواهری
+                                {item.variantLabel || 'قطعه‌ی جواهری'}
                               </span>
                             </div>
                             <span className="font-heading text-[13px] font-semibold whitespace-nowrap">

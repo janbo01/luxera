@@ -6,7 +6,9 @@ import { useAuthStore } from '../store/authStore'
 import { useUIStore } from '../store/uiStore'
 import { HttpError } from '../api/client'
 import { formatToman, toFa, toLatinDigits } from '../utils/format'
-import { SHIPPING, shippingPrice, type ShippingId } from '../data/shipping'
+import { variantLabel } from '../utils/variant'
+import { reconcilePendingPayment, rememberPendingPayment } from '../utils/pendingPayment'
+import { FREE_SHIPPING_THRESHOLD, SHIPPING, shippingPrice, type ShippingId } from '../data/shipping'
 import {
   STEP_LABELS,
   DEFAULT_ADDRESS_FORM,
@@ -30,13 +32,13 @@ import OrderSummary from '../components/checkout/OrderSummary'
 import AddressStep from '../components/checkout/AddressStep'
 import ShippingStep from '../components/checkout/ShippingStep'
 import PaymentStep from '../components/checkout/PaymentStep'
+import PromoFields from '../components/checkout/PromoFields'
 
 const DAY_LABELS = ['امروز', 'فردا', 'پس‌فردا']
 
 const CheckoutPage: FC = () => {
   usePageMeta({ title: 'پرداخت و تکمیل سفارش' })
   const items = useCartStore((s) => s.items)
-  const clearCart = useCartStore((s) => s.clearCart)
   const addresses = useAuthStore((s) => s.addresses)
   const fetchAddresses = useAuthStore((s) => s.fetchAddresses)
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
@@ -71,6 +73,15 @@ const CheckoutPage: FC = () => {
   useEffect(() => {
     if (isLoggedIn) fetchAddresses().catch(() => {})
   }, [isLoggedIn, fetchAddresses])
+
+  // Back from the bank without paying: say so, since the cart looks exactly as it did.
+  const [unpaidReturn, setUnpaidReturn] = useState(false)
+  useEffect(() => {
+    if (!isLoggedIn) return
+    reconcilePendingPayment()
+      .then((outcome) => setUnpaidReturn(outcome === 'unpaid'))
+      .catch(() => {})
+  }, [isLoggedIn])
 
   useEffect(() => {
     if (!isLoggedIn) return
@@ -109,7 +120,8 @@ const CheckoutPage: FC = () => {
     }))
   }, [profile, addresses.length])
 
-  const [shipping, setShipping] = useState<ShippingId | null>('snapp_box')
+  // Nothing is pre-selected: the price of a method only counts once the shopper sees it.
+  const [shipping, setShipping] = useState<ShippingId | null>(null)
   const [snappDayIdx, setSnappDayIdx] = useState(0)
   const [snappTimeIdx, setSnappTimeIdx] = useState(0)
 
@@ -121,27 +133,33 @@ const CheckoutPage: FC = () => {
   const [couponDiscount, setCouponDiscount] = useState(0)
   const [appliedCode, setAppliedCode] = useState('')
   const [appliedCoupon, setAppliedCoupon] = useState<ApiCoupon | null>(null)
-  const [giftWrap, setGiftWrap] = useState(false)
-  const [giftMessage, setGiftMessage] = useState('')
+  const giftWrap = useCartStore((s) => s.gift.wrap)
+  const giftMessage = useCartStore((s) => s.gift.message)
+  const setGift = useCartStore((s) => s.setGift)
 
   const isTehran = addr.city.trim() === 'تهران' || addr.province === 'تهران'
   const availableShipping = SHIPPING.filter((o) => !o.teheranOnly || isTehran)
-  const selectedShipping = SHIPPING.find((o) => o.id === shipping)
+  // Derived, so a method the current address can't use (Snapp Box outside Tehran) drops out
+  // however the address changed: typed, picked, or filled from the default.
+  const shippingId = availableShipping.some((o) => o.id === shipping) ? shipping : null
+  const selectedShipping = SHIPPING.find((o) => o.id === shippingId)
 
   const subtotal = items.reduce((s, it) => s + it.price * it.qty, 0)
-  const shippingCost = shippingPrice(shipping, subtotal)
+  const shippingCost = shippingPrice(shippingId, subtotal)
   const loyaltyDiscount = loyaltyPointsToUse * loyaltyPointValue
   const total =
     subtotal + shippingCost + (giftWrap ? GIFT_WRAP_PRICE : 0) - couponDiscount - loyaltyDiscount
 
-  const addrValid =
-    addr.name.trim() !== '' &&
-    addr.phone.trim() !== '' &&
-    addr.province !== '' &&
-    addr.city.trim() !== '' &&
-    addr.street.trim() !== '' &&
-    /^\d{10}$/.test(toLatinDigits(addr.postal))
-  const shippingValid = shipping !== null
+  const addrMissing = [
+    !addr.name.trim() && 'نام و نام خانوادگی',
+    !addr.phone.trim() && 'شماره‌ی موبایل',
+    !addr.province && 'استان',
+    !addr.city.trim() && 'شهر',
+    !addr.street.trim() && 'آدرسِ دقیق',
+    !/^\d{10}$/.test(toLatinDigits(addr.postal)) && 'کد پستیِ ۱۰ رقمی',
+  ].filter((x): x is string => Boolean(x))
+  const addrValid = addrMissing.length === 0
+  const shippingValid = shippingId !== null
 
   const snappDate = DAY_LABELS[snappDayIdx] ?? ''
   const snappTime = deliveryOptions[snappDayIdx]?.slots[snappTimeIdx]?.label ?? ''
@@ -162,10 +180,6 @@ const CheckoutPage: FC = () => {
       street: adr.street,
       postal: adr.postalCode,
     })
-    if (shipping === 'snapp_box') {
-      const nowTehran = adr.city === 'تهران' || adr.province === 'تهران'
-      if (!nowTehran) setShipping(null)
-    }
   }
 
   const handleAddrChange = (
@@ -180,10 +194,6 @@ const CheckoutPage: FC = () => {
     setAddr((prev) => {
       const next = { ...prev, [name]: value }
       if (name === 'province') next.city = ''
-      if ((name === 'city' || name === 'province') && shipping === 'snapp_box') {
-        const nowTehran = next.city.trim() === 'تهران' || next.province === 'تهران'
-        if (!nowTehran) setShipping(null)
-      }
       return next
     })
   }
@@ -230,7 +240,7 @@ const CheckoutPage: FC = () => {
   }
 
   const handlePay = async () => {
-    if (!shipping) return
+    if (!shippingId) return
     setPaying(true)
     setPayError('')
     try {
@@ -253,21 +263,29 @@ const CheckoutPage: FC = () => {
 
       const order = await checkout({
         shipping_address_id: addressId,
-        shipping_method: shipping,
-        ...(shipping === 'snapp_box' && {
+        shipping_method: shippingId,
+        ...(shippingId === 'snapp_box' && {
           delivery_date: deliveryOptions[snappDayIdx]?.date ?? '',
           delivery_slot: deliveryOptions[snappDayIdx]?.slots[snappTimeIdx]?.label ?? '',
         }),
         coupon_code: appliedCode || undefined,
-        notes: orderNotes || undefined,
+        notes: orderNotes.trim() || undefined,
         gift_wrap: giftWrap || undefined,
         gift_message: giftWrap && giftMessage.trim() ? giftMessage.trim() : undefined,
-        items: items.map((item) => ({ product_id: item.id, quantity: item.qty })),
+        items: items.map((item) => ({
+          product_id: item.id,
+          quantity: item.qty,
+          variant_id: item.variant?.id,
+          variant_label: variantLabel(item.variant) || undefined,
+        })),
         loyalty_points_to_use: loyaltyPointsToUse > 0 ? loyaltyPointsToUse : undefined,
       })
 
       const payment = await initiatePayment({ order_id: order.id, provider: gateway })
-      clearCart()
+      rememberPendingPayment(
+        order.id,
+        items.map((it) => it.key),
+      )
       window.location.href = payment.redirect_url
     } catch (err) {
       if (err instanceof HttpError && err.status === 401) {
@@ -281,6 +299,24 @@ const CheckoutPage: FC = () => {
       setPaying(false)
     }
   }
+
+  const promoFields = (
+    <PromoFields
+      couponState={couponState}
+      couponError={couponError}
+      appliedCode={appliedCode}
+      appliedCoupon={appliedCoupon}
+      coupon={coupon}
+      loyaltyBalance={loyaltyBalance}
+      loyaltyPointValue={loyaltyPointValue}
+      loyaltyPointsToUse={loyaltyPointsToUse}
+      loyaltyDiscount={loyaltyDiscount}
+      onLoyaltyPointsChange={setLoyaltyPointsToUse}
+      onCouponChange={handleCouponChange}
+      onApplyCoupon={handleApplyCoupon}
+      onRemoveCoupon={handleRemoveCoupon}
+    />
+  )
 
   if (items.length === 0) {
     return (
@@ -324,11 +360,16 @@ const CheckoutPage: FC = () => {
           <ul className="m-0 p-0 list-none border-t border-rule">
             {items.map((it) => (
               <li
-                key={it.id}
+                key={it.key}
                 className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13.5px]"
               >
                 <span className="text-ink min-w-0 truncate">
                   {it.fa} <span className="text-muted">× {toFa(it.qty)}</span>
+                  {variantLabel(it.variant) && (
+                    <span className="block text-[12px] text-muted truncate">
+                      {variantLabel(it.variant)}
+                    </span>
+                  )}
                 </span>
                 <span className="text-ink-2 shrink-0 [font-variant-numeric:tabular-nums]">
                   {formatToman(it.price * it.qty)}
@@ -337,6 +378,16 @@ const CheckoutPage: FC = () => {
             ))}
           </ul>
         </details>
+
+        {unpaidReturn && (
+          <p
+            className="mt-4 mb-0 flex items-start gap-2.5 rounded-[var(--radius)] border border-copper/30 bg-copper/[.06] px-4 py-3 text-[14px] leading-[1.8] text-ink-2"
+            role="status"
+          >
+            <Icon name="refresh" size={16} className="text-copper-dark shrink-0 mt-1" />
+            پرداختِ قبلیِ شما تأیید نشد. سبد خرید دست‌نخورده است و می‌توانید دوباره پرداخت کنید.
+          </p>
+        )}
 
         <div className="my-7">
           <div className="grid grid-cols-3 bg-surface rounded-[var(--radius)] border border-rule p-2 max-[640px]:p-1 max-[640px]:gap-1">
@@ -419,7 +470,7 @@ const CheckoutPage: FC = () => {
                 savedAddresses={addresses}
                 selectedAdr={selectedAdr}
                 orderNotes={orderNotes}
-                addrValid={addrValid}
+                addrMissing={addrMissing}
                 onSelectSaved={selectSavedAddr}
                 onAddNew={() => {
                   setSelectedAdr(null)
@@ -433,7 +484,7 @@ const CheckoutPage: FC = () => {
             {step === 1 && (
               <ShippingStep
                 availableShipping={availableShipping}
-                shipping={shipping}
+                shipping={shippingId}
                 snappDayIdx={snappDayIdx}
                 snappTimeIdx={snappTimeIdx}
                 giftWrap={giftWrap}
@@ -443,8 +494,8 @@ const CheckoutPage: FC = () => {
                 onSelectShipping={setShipping}
                 onSnappDayChange={setSnappDayIdx}
                 onSnappTimeChange={setSnappTimeIdx}
-                onGiftWrapToggle={() => setGiftWrap((v) => !v)}
-                onGiftMessageChange={setGiftMessage}
+                onGiftWrapToggle={() => setGift({ wrap: !giftWrap })}
+                onGiftMessageChange={(message) => setGift({ message })}
                 shippingValid={shippingValid}
                 onBack={() => goStep(0)}
                 onNext={() => shippingValid && goStep(2)}
@@ -457,6 +508,7 @@ const CheckoutPage: FC = () => {
                 total={total}
                 paying={paying}
                 payError={payError}
+                promo={promoFields}
                 onSelectGateway={setGateway}
                 onBack={() => goStep(1)}
                 onPay={handlePay}
@@ -470,28 +522,18 @@ const CheckoutPage: FC = () => {
             subtotal={subtotal}
             selectedShipping={selectedShipping}
             shippingCost={shippingCost}
+            freeShipping={subtotal >= FREE_SHIPPING_THRESHOLD}
             snappDate={snappDate}
             snappTime={snappTime}
             giftWrap={giftWrap}
-            couponState={couponState}
-            couponError={couponError}
-            appliedCode={appliedCode}
-            appliedCoupon={appliedCoupon}
             couponDiscount={couponDiscount}
-            coupon={coupon}
+            loyaltyDiscount={loyaltyDiscount}
             total={total}
             addrName={addr.name}
             addrCity={addr.city}
             addrProvince={addr.province}
             addrStreet={addr.street}
-            loyaltyBalance={loyaltyBalance}
-            loyaltyPointValue={loyaltyPointValue}
-            loyaltyPointsToUse={loyaltyPointsToUse}
-            loyaltyDiscount={loyaltyDiscount}
-            onLoyaltyPointsChange={setLoyaltyPointsToUse}
-            onCouponChange={handleCouponChange}
-            onApplyCoupon={handleApplyCoupon}
-            onRemoveCoupon={handleRemoveCoupon}
+            promo={promoFields}
             onGoStep={goStep}
           />
         </div>

@@ -5,23 +5,26 @@ import ViewAllLink from '../shared/ViewAllLink'
 import { useCartStore } from '../../store/cartStore'
 import { listProducts, adaptProduct } from '../../api/product'
 import ProductCard from './ProductCard'
+import { isApiSoldOut } from '../../utils/stock'
 import type { Product } from '../../types'
 
 interface RelatedProps {
   categoryId?: string
   excludeId?: string
+  /** The current piece is sold: lead with that, and offer what can still be bought. */
+  soldOut?: boolean
 }
 
-const Related: FC<RelatedProps> = ({ categoryId, excludeId }) => {
+const Related: FC<RelatedProps> = ({ categoryId, excludeId, soldOut = false }) => {
   const addItem = useCartStore((s) => s.addItem)
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    listProducts({ categoryId, limit: 5 })
+    listProducts({ categoryId, limit: 16 })
       .then(({ items }) => {
-        const filtered = excludeId ? items.filter((p) => p.id !== excludeId) : items
-        setProducts(filtered.slice(0, 4).map((p) => adaptProduct(p)))
+        const buyable = items.filter((p) => p.id !== excludeId && !isApiSoldOut(p))
+        setProducts(buyable.slice(0, 4).map((p) => adaptProduct(p)))
       })
       .catch(() => {
         setProducts([])
@@ -34,13 +37,19 @@ const Related: FC<RelatedProps> = ({ categoryId, excludeId }) => {
   if (loading || products.length === 0) return null
 
   return (
-    <section className="page-section">
+    <section className="page-section" aria-label={soldOut ? 'مشابه‌های این قطعه' : undefined}>
       <SectionHeader
         size="sm"
         title={
-          <>
-            محصولات <em>مشابه</em>
-          </>
+          soldOut ? (
+            <>
+              این قطعه فروخته شد؛ <em>مشابه‌هایش</em>
+            </>
+          ) : (
+            <>
+              محصولات <em>مشابه</em>
+            </>
+          )
         }
         aside={<ViewAllLink href="/category/new">همه‌ی محصولات</ViewAllLink>}
       />

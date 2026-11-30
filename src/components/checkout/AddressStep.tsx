@@ -9,7 +9,8 @@ interface AddressStepProps {
   savedAddresses: Address[]
   selectedAdr: string | null
   orderNotes: string
-  addrValid: boolean
+  /** Labels of required fields still empty or invalid; the CTA stays disabled until none. */
+  addrMissing: string[]
   onSelectSaved: (adr: Address) => void
   onAddNew: () => void
   onAddrChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
@@ -34,7 +35,7 @@ const AddressStep: FC<AddressStepProps> = ({
   savedAddresses,
   selectedAdr,
   orderNotes,
-  addrValid,
+  addrMissing,
   onSelectSaved,
   onAddNew,
   onAddrChange,
@@ -337,13 +338,23 @@ const AddressStep: FC<AddressStepProps> = ({
         </label>
         <button
           className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full font-medium text-sm tracking-[0.01em] bg-ink text-bg border-none cursor-pointer transition-[transform,background,color,border-color,opacity] duration-200 hover:enabled:-translate-y-px hover:enabled:bg-plum disabled:opacity-50 disabled:cursor-not-allowed max-[640px]:justify-center"
-          disabled={!addrValid}
+          disabled={addrMissing.length > 0}
+          aria-describedby={addrMissing.length > 0 ? 'addr-missing' : undefined}
           onClick={onNext}
         >
           ادامه — روش ارسال
           <Icon name="arrow-left" size={16} strokeWidth={1.8} />
         </button>
       </div>
+      {addrMissing.length > 0 && (
+        <p
+          id="addr-missing"
+          className="mt-3 mb-0 text-[13px] text-muted text-left max-[640px]:text-center"
+          aria-live="polite"
+        >
+          برای ادامه، این موارد را کامل کنید: {addrMissing.join('، ')}
+        </p>
+      )}
     </section>
   )
 }

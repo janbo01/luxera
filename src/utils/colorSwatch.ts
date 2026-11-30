@@ -27,8 +27,25 @@ export function colorFamily(name: string, hex: string | undefined | null): Color
   const stops = (hex ?? '').split(',').filter((s) => s.trim())
   if (stops.length > 1) return 'multi'
   if (/طلا|نقره|برنز|مسی/.test(name)) return 'metal'
-  const m = /^#?([0-9a-f]{6})$/i.exec(stops[0]?.trim() ?? '')
-  if (!m) return 'colour'
+  const hsl = hexToHsl(stops[0])
+  if (!hsl) return 'colour'
+  const { h, s, l } = hsl
+  const brown = h >= 15 && h <= 45 && l < 0.4
+  if (s < 0.15 || l < 0.1 || l > 0.93 || brown) return 'neutral'
+  return 'colour'
+}
+
+/** Reds, garnets and burgundies — Yalda's colours — by name or by hue. */
+export function isRedTone(name: string, hex: string | undefined | null): boolean {
+  if (/قرمز|سرخ|انار|یاقوت|زرشکی|عنابی|گارنت|شرابی|آلبالویی/.test(name)) return true
+  const hsl = hexToHsl((hex ?? '').split(',')[0])
+  if (!hsl) return false
+  return (hsl.h <= 12 || hsl.h >= 340) && hsl.s >= 0.35 && hsl.l >= 0.18 && hsl.l <= 0.6
+}
+
+function hexToHsl(hex: string | undefined): { h: number; s: number; l: number } | null {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex?.trim() ?? '')
+  if (!m) return null
   const n = parseInt(m[1], 16)
   const r = ((n >> 16) & 255) / 255
   const g = ((n >> 8) & 255) / 255
@@ -44,7 +61,5 @@ export function colorFamily(name: string, hex: string | undefined | null): Color
     else h = 60 * ((r - g) / (max - min) + 4)
   }
   if (h < 0) h += 360
-  const brown = h >= 15 && h <= 45 && l < 0.4
-  if (s < 0.15 || l < 0.1 || l > 0.93 || brown) return 'neutral'
-  return 'colour'
+  return { h, s, l }
 }

@@ -6,7 +6,10 @@ import Icon from '../components/icons/Icon'
 import { useCartStore } from '../store/cartStore'
 import { CATEGORIES } from '../data/categories'
 import { listCategories, listProducts, adaptProduct } from '../api/product'
-import { formatNumber, toFa } from '../utils/format'
+import { formatNumber, formatToman, toFa } from '../utils/format'
+import { isRedTone } from '../utils/colorSwatch'
+import { GIFT_WRAP_PRICE } from '../data/checkout'
+import { deadlineLine, occasionDeadline, type OccasionId } from '../data/occasions'
 import type { Product } from '../types'
 
 interface Option {
@@ -14,20 +17,28 @@ interface Option {
   label: string
 }
 
-const RECIPIENTS: (Option & { cats: string[] })[] = [
+/** `only`: show nothing outside these categories (men's pieces aren't padded with women's). */
+const RECIPIENTS: (Option & { cats: string[]; only?: boolean })[] = [
   { id: 'self', label: 'خودم', cats: [] },
   { id: 'mother', label: 'مادر', cats: ['necklaces', 'bracelets', 'sets'] },
   { id: 'partner', label: 'همسر یا پارتنر', cats: ['necklaces', 'earrings', 'sets'] },
   { id: 'friend', label: 'دوست یا خواهر', cats: ['bracelets', 'rings', 'earrings'] },
   { id: 'bride', label: 'عروس', cats: ['bridal', 'sets'] },
+  { id: 'him', label: 'برای آقایان', cats: ['mens'], only: true },
 ]
 
-const OCCASIONS: Option[] = [
-  { id: 'birthday', label: 'تولد' },
-  { id: 'anniversary', label: 'سالگرد' },
-  { id: 'yalda', label: 'یلدا' },
-  { id: 'nowruz', label: 'نوروز' },
-  { id: 'mothers-day', label: 'روز مادر' },
+/** `cats` and `red` lift matching pieces to the top; `greeting` seeds the gift card. */
+const OCCASIONS: (Option & {
+  cats?: string[]
+  red?: boolean
+  greeting?: string
+  deadline?: OccasionId
+})[] = [
+  { id: 'birthday', label: 'تولد', greeting: 'تولدت مبارک' },
+  { id: 'anniversary', label: 'سالگرد', cats: ['sets'], greeting: 'سالگردمان مبارک' },
+  { id: 'yalda', label: 'یلدا', red: true, greeting: 'یلدات مبارک', deadline: 'yalda' },
+  { id: 'nowruz', label: 'نوروز', greeting: 'نوروزت پیروز', deadline: 'nowruz' },
+  { id: 'mothers-day', label: 'روز مادر', cats: ['necklaces', 'sets'], greeting: 'روزت مبارک' },
   { id: 'none', label: 'بدون مناسبت' },
 ]
 
@@ -100,7 +111,7 @@ const GiftFinderPage: FC = () => {
 
   useEffect(() => {
     let cancelled = false
-    void Promise.all([listProducts({ limit: 60 }), listCategories()])
+    void Promise.all([listProducts({ limit: 120 }), listCategories()])
       .then(([{ items }, cats]) => {
         if (cancelled) return
         setPool(items.filter((p) => p.stock_count !== 0).map((p) => adaptProduct(p)))
@@ -136,13 +147,47 @@ const GiftFinderPage: FC = () => {
   const results = useMemo(() => {
     const budget = BUDGETS.find((b) => b.id === answers.budget)
     const recipient = RECIPIENTS.find((r) => r.id === answers.for)
-    const preferred = new Set((recipient?.cats ?? []).map((s) => catIdBySlug[s]).filter(Boolean))
-    const inBudget = pool.filter((p) => !budget || (p.price >= budget.min && p.price < budget.max))
-    if (preferred.size === 0) return inBudget.slice(0, 12)
-    const first = inBudget.filter((p) => preferred.has(p.catId))
-    const rest = inBudget.filter((p) => !preferred.has(p.catId))
-    return (first.length >= 4 ? first : [...first, ...rest]).slice(0, 12)
-  }, [pool, answers.budget, answers.for, catIdBySlug])
+    const occasion = OCCASIONS.find((o) => o.id === answers.occasion)
+    const ids = (slugs?: string[]) =>
+      new Set((slugs ?? []).map((s) => catIdBySlug[s]).filter(Boolean))
+    const preferred = ids(recipient?.cats)
+    const occasionCats = ids(occasion?.cats)
+    const mens = ids(['mens'])
+
+    let list = pool.filter((p) => !budget || (p.price >= budget.min && p.price < budget.max))
+    if (recipient?.only) list = list.filter((p) => preferred.has(p.catId))
+    else if (recipient && recipient.id !== 'self') list = list.filter((p) => !mens.has(p.catId))
+
+    // Stable ranking: recipient's categories, then the occasion's colour or categories.
+    const score = (p: Product) =>
+      (preferred.has(p.catId) ? 2 : 0) +
+      (occasionCats.has(p.catId) ? 1 : 0) +
+      (occasion?.red && p.colors?.some((c) => isRedTone(c.name, c.hex)) ? 1.5 : 0)
+    return list
+      .map((p, i) => ({ p, i, s: score(p) }))
+      .sort((a, b) => b.s - a.s || a.i - b.i)
+      .slice(0, 12)
+      .map((x) => x.p)
+  }, [pool, answers.budget, answers.for, answers.occasion, catIdBySlug])
+
+  const occasion = OCCASIONS.find((o) => o.id === answers.occasion)
+  const deadline = useMemo(() => {
+    const d = occasion?.deadline ? occasionDeadline(occasion.deadline) : null
+    return d ? deadlineLine(d) : null
+  }, [occasion])
+
+  // Bought here for someone else: the order arrives gift-wrapped, with the occasion's greeting
+  // as a starting card. Both stay editable in the cart and at checkout.
+  const giftReady = answers.for !== '' && answers.for !== 'self'
+  const handleAdd = useCallback(
+    (p: Product) => {
+      addItem(p)
+      if (!giftReady) return
+      const { gift, setGift } = useCartStore.getState()
+      setGift({ wrap: true, message: gift.message || occasion?.greeting || '' })
+    },
+    [addItem, giftReady, occasion],
+  )
 
   const headline = useMemo(() => {
     const r = RECIPIENTS.find((x) => x.id === answers.for)
@@ -218,6 +263,18 @@ const GiftFinderPage: FC = () => {
                 {touched ? 'پیشنهادهای ما' : 'پیشنهادهای محبوب'}
               </h2>
               {headline && <p className="m-0 mt-1.5 text-muted text-[14px]">{headline}</p>}
+              {deadline && (
+                <p className="m-0 mt-2 text-[13.5px] text-copper-dark flex items-center gap-1.5">
+                  <Icon name="truck" size={14} />
+                  {deadline}
+                </p>
+              )}
+              {giftReady && (
+                <p className="m-0 mt-2 text-[13.5px] text-ink-2 flex items-center gap-1.5">
+                  <Icon name="gift" size={14} className="text-copper-dark" />
+                  {`قطعه‌هایی که از اینجا به سبد اضافه کنید، با بسته‌بندی هدیه (${formatToman(GIFT_WRAP_PRICE)}) آماده می‌شوند؛ در سبد قابل تغییر است.`}
+                </p>
+              )}
             </div>
             {touched && (
               <button
@@ -243,24 +300,27 @@ const GiftFinderPage: FC = () => {
           ) : results.length > 0 ? (
             <div className="products-grid">
               {results.map((p, i) => (
-                <ProductCard key={p.id} product={p} onAdd={addItem} priority={i < 4} />
+                <ProductCard key={p.id} product={p} onAdd={handleAdd} priority={i < 4} />
               ))}
             </div>
           ) : (
             <div className="p-8 bg-surface rounded-[var(--radius)] border border-rule text-center">
               <p className="m-0 mb-4 text-ink-2">
-                در بودجه‌ی انتخابی قطعه‌ای پیدا نشد
+                {answers.for === 'him' && !answers.budget
+                  ? 'فعلاً قطعه‌ی مردانه‌ی موجودی نداریم.'
+                  : 'در بودجه‌ی انتخابی قطعه‌ای پیدا نشد'}
                 {answers.budget &&
-                  ` (${formatNumber(BUDGETS.find((b) => b.id === answers.budget)!.min)} تومان به بالا را امتحان کنید)`}
-                .
+                  ` (${formatNumber(BUDGETS.find((b) => b.id === answers.budget)!.min)} تومان به بالا را امتحان کنید).`}
               </p>
-              <button
-                type="button"
-                className="min-h-11 px-5 rounded-full border border-ink text-ink cursor-pointer"
-                onClick={() => set('budget', '')}
-              >
-                حذف محدودیت بودجه
-              </button>
+              {answers.budget && (
+                <button
+                  type="button"
+                  className="min-h-11 px-5 rounded-full border border-ink text-ink cursor-pointer"
+                  onClick={() => set('budget', '')}
+                >
+                  حذف محدودیت بودجه
+                </button>
+              )}
             </div>
           )}
         </section>

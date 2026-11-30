@@ -3,6 +3,7 @@ import { useEffect, useState, memo, type FC } from 'react'
 import { BTN_CLS } from '../../components/ui/Button'
 import PageHeader from '../../components/shared/PageHeader'
 import Icon from '../../components/icons/Icon'
+import { FAQ_AUTHENTIC_ANSWER } from '../../data/claims'
 
 interface FaqItem {
   q: string
@@ -22,7 +23,7 @@ const SECTIONS: FaqSection[] = [
     items: [
       {
         q: 'آیا محصولات لوکسرا اصل هستند؟',
-        a: 'بله. تمام محصولات از برندهای اصلی تأمین می‌شوند. لوکسرا یک فروشگاه معتبر است که مستقیماً با تأمین‌کنندگان برندهای معتبر جواهرات فانتزی کار می‌کند.',
+        a: FAQ_AUTHENTIC_ANSWER,
       },
       {
         q: 'جنس محصولات از چیست؟',

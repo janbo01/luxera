@@ -1,17 +1,30 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { STORAGE_KEYS } from '../utils/constants'
-import type { CartItem, Product } from '../types'
+import type { CartItem, CartVariant, Product } from '../types'
+
+export const cartLineKey = (productId: string, variant?: CartVariant): string =>
+  variant ? `${productId}:${variant.id}` : productId
+
+export interface CartGift {
+  wrap: boolean
+  message: string
+}
 
 interface CartState {
   items: CartItem[]
   isOpen: boolean
+  /** Gift wrap and card text: set in the drawer or by the gift finder, read by checkout. */
+  gift: CartGift
+  setGift: (gift: Partial<CartGift>) => void
   /** Most recent successful add — drives the confirmation toast. Not persisted. */
   lastAdded: { name: string; at: number } | null
-  addItem: (product: Product) => void
-  increment: (id: string) => void
-  decrement: (id: string) => void
-  remove: (id: string) => void
+  addItem: (product: Product, variant?: CartVariant) => void
+  increment: (key: string) => void
+  decrement: (key: string) => void
+  remove: (key: string) => void
+  /** Drops several lines at once (e.g. the ones a paid order covered). */
+  removeLines: (keys: string[]) => void
   /** Puts a removed line back where it was (undo). */
   restore: (item: CartItem, index: number) => void
   clearCart: () => void
@@ -25,10 +38,14 @@ export const useCartStore = create<CartState>()(
       items: [],
       isOpen: false,
       lastAdded: null,
+      gift: { wrap: false, message: '' },
 
-      addItem: (product) =>
+      setGift: (gift) => set((state) => ({ gift: { ...state.gift, ...gift } })),
+
+      addItem: (product, variant) =>
         set((state) => {
-          const existing = state.items.find((x) => x.id === product.id)
+          const key = cartLineKey(product.id, variant)
+          const existing = state.items.find((x) => x.key === key)
           if (typeof navigator !== 'undefined' && navigator.vibrate) {
             navigator.vibrate(existing ? [8] : [15])
           }
@@ -37,46 +54,67 @@ export const useCartStore = create<CartState>()(
             const maxQty = existing.stockCount ?? Infinity
             if (existing.qty >= maxQty) return state
             return {
-              items: state.items.map((x) => (x.id === product.id ? { ...x, qty: x.qty + 1 } : x)),
+              items: state.items.map((x) => (x.key === key ? { ...x, qty: x.qty + 1 } : x)),
               lastAdded,
             }
           }
           if ((product.stockCount ?? 1) < 1) return state
-          return { items: [...state.items, { ...product, qty: 1 }], lastAdded }
+          return { items: [...state.items, { ...product, key, variant, qty: 1 }], lastAdded }
         }),
 
-      increment: (id) =>
+      increment: (key) =>
         set((state) => ({
           items: state.items.map((x) => {
-            if (x.id !== id) return x
+            if (x.key !== key) return x
             const maxQty = x.stockCount ?? Infinity
             if (x.qty >= maxQty) return x
             return { ...x, qty: x.qty + 1 }
           }),
         })),
 
-      decrement: (id) =>
+      decrement: (key) =>
         set((state) => ({
-          items: state.items.map((x) => (x.id === id ? { ...x, qty: Math.max(1, x.qty - 1) } : x)),
+          items: state.items.map((x) =>
+            x.key === key ? { ...x, qty: Math.max(1, x.qty - 1) } : x,
+          ),
         })),
 
-      remove: (id) => set((state) => ({ items: state.items.filter((x) => x.id !== id) })),
+      remove: (key) => set((state) => ({ items: state.items.filter((x) => x.key !== key) })),
+
+      removeLines: (keys) =>
+        set((state) => {
+          const items = state.items.filter((x) => !keys.includes(x.key))
+          return items.length ? { items } : { items, gift: { wrap: false, message: '' } }
+        }),
 
       restore: (item, index) =>
         set((state) => {
-          if (state.items.some((x) => x.id === item.id)) return state
+          if (state.items.some((x) => x.key === item.key)) return state
           const items = [...state.items]
           items.splice(Math.min(index, items.length), 0, item)
           return { items }
         }),
 
-      clearCart: () => set({ items: [] }),
+      clearCart: () => set({ items: [], gift: { wrap: false, message: '' } }),
       openCart: () => set({ isOpen: true }),
       closeCart: () => set({ isOpen: false }),
     }),
     {
       name: STORAGE_KEYS.cart,
-      partialize: (state) => ({ items: state.items }),
+      version: 1,
+      partialize: (state) => ({ items: state.items, gift: state.gift }),
+      // v0 lines were keyed by product id alone.
+      migrate: (persisted) => {
+        const state = persisted as { items?: Array<Omit<CartItem, 'key'> & { key?: string }> }
+        return {
+          items: (state.items ?? []).map((it) => ({ ...it, key: it.key ?? it.id })),
+        } as Pick<CartState, 'items'>
+      },
+      // Older stored carts have no gift field.
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<Pick<CartState, 'items' | 'gift'>>
+        return { ...current, ...p, gift: { ...current.gift, ...p.gift } }
+      },
     },
   ),
 )

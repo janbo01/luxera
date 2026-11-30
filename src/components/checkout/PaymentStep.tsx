@@ -1,7 +1,8 @@
-import { type FC } from 'react'
+import { type FC, type ReactNode } from 'react'
 import Icon from '../icons/Icon'
 import { CircleCheck } from 'lucide-react'
 import { formatToman } from '../../utils/format'
+import { CLAIMS } from '../../data/claims'
 import type { PaymentOption } from '../../data/checkout'
 import type { PaymentGateway } from '../../types'
 
@@ -19,6 +20,8 @@ interface PaymentStepProps {
   total: number
   paying?: boolean
   payError?: string
+  /** Coupon and points fields, shown here only on phones. */
+  promo?: ReactNode
   onSelectGateway: (id: PaymentGateway) => void
   onBack: () => void
   onPay: () => void
@@ -30,6 +33,7 @@ const PaymentStep: FC<PaymentStepProps> = ({
   total,
   paying = false,
   payError,
+  promo,
   onSelectGateway,
   onBack,
   onPay,
@@ -50,19 +54,31 @@ const PaymentStep: FC<PaymentStepProps> = ({
     </div>
 
     {/* Payment options */}
-    <div className="grid grid-cols-2 gap-3 max-[1100px]:grid-cols-1">
+    <div
+      className="grid grid-cols-2 gap-3 max-[1100px]:grid-cols-1"
+      role="radiogroup"
+      aria-label="درگاه پرداخت"
+    >
       {availableOptions.map((p) => {
         const isOn = gateway === p.id
         return (
-          <div
+          <label
             key={p.id}
-            className={`relative px-5 py-[18px] border rounded-[var(--radius)] cursor-pointer transition-all flex items-center gap-3.5 hover:border-ink-2 ${
+            className={`relative px-5 py-[18px] border rounded-[var(--radius)] cursor-pointer transition-all flex items-center gap-3.5 hover:border-ink-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink has-[:focus-visible]:ring-offset-1 ${
               isOn ? 'border-ink shadow-[0_0_0_1px_var(--ink)] bg-surface-2' : 'bg-bg border-rule'
             }`}
-            onClick={() => onSelectGateway(p.id)}
           >
+            <input
+              type="radio"
+              name="payment-gateway"
+              value={p.id}
+              checked={isOn}
+              onChange={() => onSelectGateway(p.id)}
+              className="sr-only"
+            />
             {/* Radio */}
             <span
+              aria-hidden="true"
               className={`w-[20px] h-[20px] rounded-full border-[1.5px] bg-white grid place-items-center shrink-0 transition-colors ${isOn ? 'border-ink' : 'border-rule'}`}
             >
               <span
@@ -71,6 +87,7 @@ const PaymentStep: FC<PaymentStepProps> = ({
             </span>
             {/* Logo */}
             <span
+              aria-hidden="true"
               className={`w-[42px] h-[42px] rounded-sm grid place-items-center text-[18px] font-semibold shrink-0 ${PAY_LOGO_STYLE[p.logoClass] ?? 'bg-bg-2 text-ink-2'}`}
             >
               {p.logoChar}
@@ -82,10 +99,13 @@ const PaymentStep: FC<PaymentStepProps> = ({
               </span>
               <span className="text-[13px] text-muted">{p.sub}</span>
             </span>
-          </div>
+          </label>
         )
       })}
     </div>
+
+    {/* Phones: the summary (and its coupon field) sits below this step. */}
+    {promo && <div className="mt-[22px] min-[1100px]:hidden">{promo}</div>}
 
     {/* Trust badges */}
     <div className="grid grid-cols-4 gap-3 mt-[22px] pt-[22px] border-t border-rule max-[1100px]:grid-cols-2">
@@ -93,21 +113,21 @@ const PaymentStep: FC<PaymentStepProps> = ({
         {
           icon: <Icon name="shield" size={18} strokeWidth={1.8} />,
           title: 'پرداختِ امن',
-          sub: 'رمزنگاری ۲۵۶ بیتی SSL',
+          sub: CLAIMS.securePay,
         },
         {
           icon: <Icon name="truck" size={18} strokeWidth={1.8} />,
-          title: 'ارسالِ تضمینی',
-          sub: 'بیمه‌ی کاملِ مرسوله',
+          title: CLAIMS.tracking,
+          sub: CLAIMS.carrierInsurance,
         },
         {
           icon: <CircleCheck size={18} strokeWidth={1.7} />,
-          title: 'اصالتِ کالا',
-          sub: 'گارانتی کیفیت همراهِ سفارش',
+          title: 'بدونِ نیکل',
+          sub: CLAIMS.testedShort,
         },
         {
           icon: <Icon name="refresh" size={18} strokeWidth={1.8} />,
-          title: '۴ روز بازگشت',
+          title: CLAIMS.returns,
           sub: 'بدونِ پرسش، بدونِ هزینه',
         },
       ].map(({ icon, title, sub }) => (
@@ -125,7 +145,11 @@ const PaymentStep: FC<PaymentStepProps> = ({
       ))}
     </div>
 
-    {payError && <p className="mt-4 text-[13px] text-sale font-mono">{payError}</p>}
+    {payError && (
+      <p className="mt-4 text-[13px] text-sale" role="alert">
+        {payError}
+      </p>
+    )}
 
     {/* Actions */}
     <div className="flex justify-between items-center gap-3.5 mt-7 pt-6 border-t border-rule max-[640px]:flex-col-reverse max-[640px]:items-stretch">
