@@ -11,6 +11,8 @@ export interface ShippingOption {
   nameEn: string
   price: number
   etaLabel: string
+  /** etaLabel in days, for structured data. */
+  transitDays: { min: number; max: number }
   teheranOnly: boolean
   desc: string
 }
@@ -22,6 +24,7 @@ export const SHIPPING: ShippingOption[] = [
     nameEn: 'Snapp Box',
     price: 280_000,
     etaLabel: 'زمان دلخواه شما',
+    transitDays: { min: 0, max: 1 },
     teheranOnly: true,
     desc: 'تحویل درب منزل در بازه زمانی دلخواه — فقط تهران',
   },
@@ -31,6 +34,7 @@ export const SHIPPING: ShippingOption[] = [
     nameEn: 'Tipax',
     price: 180_000,
     etaLabel: '۲ تا ۳ روز کاری',
+    transitDays: { min: 2, max: 3 },
     teheranOnly: false,
     desc: 'ارسال به سراسر کشور — ۲ تا ۳ روز کاری',
   },
@@ -40,6 +44,7 @@ export const SHIPPING: ShippingOption[] = [
     nameEn: 'Express Post',
     price: 120_000,
     etaLabel: '۳ تا ۵ روز کاری',
+    transitDays: { min: 3, max: 5 },
     teheranOnly: false,
     desc: 'ارسال به سراسر کشور — ۳ تا ۵ روز کاری',
   },

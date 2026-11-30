@@ -120,13 +120,13 @@ const CATEGORY_SEO_TITLES: Record<string, string> = {
 
 const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   necklaces:
-    'گردنبندهای فانتزی لوکسرا — گردنبندهای ظریف و شیک با روکش ماندگار، بدون نیکل، مناسب برای هر مناسبت. ارسال یک‌روزه در تهران.',
+    'گردنبندهای فانتزی لوکسرا — گردنبندهای ظریف و شیک با روکش ماندگار، بدون نیکل، مناسب برای هر مناسبت. ارسال همان روز یا روز بعد در تهران.',
   bracelets:
     'دستبندهای فانتزی لوکسرا — دستبندهای زیبا با روکش طلا و نقره، سایزبندی دقیق، بدون نیکل. ارسال سراسر ایران.',
   rings:
-    'انگشترهای فانتزی لوکسرا — انگشترهای شیک با طرح‌های متنوع، آلیاژ بدون نیکل، مناسب برای پوست حساس. ارسال یک‌روزه در تهران.',
+    'انگشترهای فانتزی لوکسرا — انگشترهای شیک با طرح‌های متنوع، آلیاژ بدون نیکل، مناسب برای پوست حساس. ارسال همان روز یا روز بعد در تهران.',
   earrings:
-    'گوشواره‌های فانتزی لوکسرا — گوشواره‌های ظریف تا جسور با روکش ماندگار، بدون نیکل. ارسال یک‌روزه در تهران.',
+    'گوشواره‌های فانتزی لوکسرا — گوشواره‌های ظریف تا جسور با روکش ماندگار، بدون نیکل. ارسال همان روز یا روز بعد در تهران.',
   sets: 'ست‌های جواهرات لوکسرا — ست‌های هماهنگ گردنبند، دستبند و گوشواره با روکش ماندگار. ارسال سراسر ایران.',
   new: 'جدیدترین جواهرات فانتزی لوکسرا — آخرین طرح‌های گردنبند، انگشتر، دستبند و گوشواره. بروزرسانی روزانه.',
   bridal: 'جواهرات عروس لوکسرا — ست‌های جواهرات عروسی و نامزدی با طراحی خاص و روکش ماندگار.',
@@ -142,28 +142,10 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
   const addItem = useCartStore((s) => s.addItem)
   const category = CATEGORIES.find((c) => c.id === id)
 
-  const categoryJsonLd = useMemo(() => {
-    if (!category || !id) return undefined
-    return {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'خانه', item: 'https://luxera.ir' },
-        {
-          '@type': 'ListItem',
-          position: 2,
-          name: category.fa,
-          item: `https://luxera.ir/category/${id}`,
-        },
-      ],
-    }
-  }, [category, id])
-
   usePageMeta({
     title: (id && CATEGORY_SEO_TITLES[id]) || category?.fa || 'دسته‌بندی',
     description: id ? CATEGORY_DESCRIPTIONS[id] : undefined,
     canonical: id ? `/category/${id}` : undefined,
-    jsonLd: categoryJsonLd,
   })
 
   const { categoryProducts: serverCatProducts, categoryResolvedId: serverResolvedId } =

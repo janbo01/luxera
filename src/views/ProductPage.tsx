@@ -1,5 +1,5 @@
 import { usePageMeta } from '../hooks/usePageMeta'
-import { useState, useEffect, useCallback, useMemo, useRef, type FC } from 'react'
+import { useState, useEffect, useCallback, useRef, type FC } from 'react'
 import Breadcrumb from '../components/shared/Breadcrumb'
 import { CATEGORIES } from '../data/categories'
 import Gallery from '../components/product/Gallery'
@@ -13,7 +13,7 @@ import SizeGuideModal from '../components/product/SizeGuideModal'
 import { useCartStore } from '../store/cartStore'
 import { useRecentStore } from '../store/recentStore'
 import { getProduct, adaptProduct, type ApiProductDetail } from '../api/product'
-import { productSeoTitle, productSeoDescription, tomanToRial } from '../lib/productSeo'
+import { productSeoTitle, productSeoDescription } from '../lib/productSeo'
 import type { ServerInitialData } from '../context/initialData'
 import type { ProductDetail } from '../types'
 
@@ -78,7 +78,7 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
   const handleSizeGuide = useCallback(() => setSizeGuideOpen(true), [])
   const handleCloseSizeGuide = useCallback(() => setSizeGuideOpen(false), [])
 
-  const { product: serverProduct, productComments: serverComments } = initialData ?? {}
+  const { product: serverProduct, productCategorySlug } = initialData ?? {}
   const initialApiDetail = getInitialApiDetail(id, serverProduct)
 
   // Initialise from server-provided data so SSR and first client render match
@@ -94,116 +94,6 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
     initialApiDetail ? (initialApiDetail.slug ?? initialApiDetail.id) : null,
   )
 
-  const productJsonLd = useMemo(() => {
-    if (!product || !apiDetail || !id) return undefined
-    type InitialComment = {
-      id: string
-      user_id: string
-      content: string
-      rating?: number
-      created_at: string
-    }
-    const initialComments = (serverComments as InitialComment[] | undefined) ?? []
-    const urlSlug = apiDetail.slug ?? id
-    const productUrl = `https://luxera.ir/product/${urlSlug}`
-
-    const merchantReturnPolicy = {
-      '@type': 'MerchantReturnPolicy',
-      applicableCountry: 'IR',
-      returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-      merchantReturnDays: 4,
-      returnMethod: 'https://schema.org/ReturnByMail',
-      returnFees: 'https://schema.org/FreeReturn',
-      returnPolicyLink: 'https://luxera.ir/shipping',
-    }
-
-    const shippingDetails = {
-      '@type': 'OfferShippingDetails',
-      shippingRate: { '@type': 'MonetaryAmount', value: tomanToRial(180000), currency: 'IRR' },
-      shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IR' },
-      deliveryTime: {
-        '@type': 'ShippingDeliveryTime',
-        handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' },
-        transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 5, unitCode: 'DAY' },
-      },
-    }
-
-    const productNode: Record<string, unknown> = {
-      '@type': 'Product',
-      name: product.fa,
-      description: product.description || undefined,
-      image: apiDetail.images?.map((img) => img.url) ?? [],
-      url: productUrl,
-      sku: apiDetail.slug ?? id,
-      brand: { '@type': 'Brand', name: 'لوکسرا' },
-      offers: {
-        '@type': 'Offer',
-        priceCurrency: 'IRR',
-        price: tomanToRial(product.price),
-        availability: apiDetail.variants?.some((v) => v.quantity > 0)
-          ? 'https://schema.org/InStock'
-          : 'https://schema.org/OutOfStock',
-        url: productUrl,
-        hasMerchantReturnPolicy: merchantReturnPolicy,
-        shippingDetails,
-      },
-    }
-
-    if (product.reviewCount > 0) {
-      productNode.aggregateRating = {
-        '@type': 'AggregateRating',
-        ratingValue: String(Math.max(product.rating, 1)),
-        reviewCount: String(product.reviewCount),
-        bestRating: '5',
-        worstRating: '1',
-      }
-    }
-
-    if (initialComments.length > 0) {
-      productNode.review = initialComments.map((c, i) => ({
-        '@type': 'Review',
-        author: { '@type': 'Person', name: `کاربر ${c.user_id?.slice(0, 4) || String(i + 1)}` },
-        datePublished: c.created_at?.slice(0, 10),
-        reviewBody: c.content,
-        reviewRating: {
-          '@type': 'Rating',
-          ratingValue: String(c.rating || 5),
-          bestRating: '5',
-          worstRating: '1',
-        },
-      }))
-    }
-
-    return {
-      '@context': 'https://schema.org',
-      '@graph': [
-        productNode,
-        {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'خانه', item: 'https://luxera.ir' },
-            ...(product.cat && CATEGORIES.some((c) => c.fa === product.cat)
-              ? [
-                  {
-                    '@type': 'ListItem',
-                    position: 2,
-                    name: product.cat,
-                    item: `https://luxera.ir/category/${CATEGORIES.find((c) => c.fa === product.cat)!.id}`,
-                  },
-                ]
-              : []),
-            {
-              '@type': 'ListItem',
-              position: product.catId ? 3 : 2,
-              name: product.fa,
-              item: productUrl,
-            },
-          ],
-        },
-      ],
-    }
-  }, [product, apiDetail, id, serverComments])
-
   usePageMeta({
     title: apiDetail ? productSeoTitle(apiDetail) : product?.fa || 'محصول',
     description:
@@ -212,7 +102,6 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
     canonical: id ? `/product/${apiDetail?.slug ?? id}` : undefined,
     ogImage: apiDetail?.images?.[0]?.url,
     ogType: 'product',
-    jsonLd: productJsonLd,
   })
 
   // Remember this product for the "recently viewed" strip.
@@ -260,7 +149,7 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
     )
   }
 
-  const catSlug = CATEGORIES.find((c) => c.fa === product.cat)?.id
+  const category = CATEGORIES.find((c) => c.id === productCategorySlug)
   // Same rule as the buy box: stock lives on variants, so none in stock means sold.
   const soldOut = !apiDetail?.variants?.some((v) => v.quantity > 0)
 
@@ -269,9 +158,8 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
       <Breadcrumb
         items={[
           { label: 'خانه', to: '/' },
-          // Category routes use local slugs (/category/rings), not API ids.
-          catSlug
-            ? { label: product.cat, to: `/category/${catSlug}` }
+          category
+            ? { label: category.fa, to: `/category/${category.id}` }
             : { label: 'تازه‌ترین‌ها', to: '/category/new' },
           { label: product.fa },
         ]}

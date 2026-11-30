@@ -25,22 +25,14 @@ function getInitialPost(
   return null
 }
 
-function buildJsonLd(post: ApiBlogPost): Record<string, unknown> {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    headline: post.seo_title || post.title,
-    description: post.seo_description || post.excerpt,
-    image: post.featured_image_url ?? undefined,
-    datePublished: post.published_at ?? post.created_at,
-    dateModified: post.updated_at,
-    author: { '@type': 'Person', name: 'تیم لوکسرا', url: 'https://luxera.ir/about' },
-    publisher: { '@type': 'Organization', name: 'لوکسرا', url: 'https://luxera.ir' },
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': `https://luxera.ir/blog/${post.slug}`,
-    },
-  }
+// Server (UTC) and browser must print the same day, or hydration mismatches.
+function formatFaDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('fa-IR', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'Asia/Tehran',
+  })
 }
 
 interface BlogDetailPageProps {
@@ -56,7 +48,6 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
   const [isPending, startTransition] = useTransition()
   const progressBarRef = useRef<HTMLDivElement>(null)
 
-  const jsonLd = useMemo(() => (post ? buildJsonLd(post) : undefined), [post])
   // ~200 Persian words per minute; strip tags so markup doesn't count.
   const readMinutes = useMemo(() => {
     if (!post?.body) return 0
@@ -82,17 +73,13 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
     }
   }, [post?.slug])
 
-  const date = useMemo(
-    () =>
-      post?.published_at
-        ? new Date(post.published_at).toLocaleDateString('fa-IR', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-          })
-        : null,
-    [post],
-  )
+  const date = useMemo(() => (post?.published_at ? formatFaDate(post.published_at) : null), [post])
+  // Shown only when the post was revised on a later day than it was published.
+  const updatedDate = useMemo(() => {
+    if (!post?.published_at || !post.updated_at) return null
+    const updated = formatFaDate(post.updated_at)
+    return updated !== date ? updated : null
+  }, [post, date])
 
   usePageMeta({
     title: post ? post.seo_title || post.title : 'در حال بارگذاری...',
@@ -101,7 +88,6 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
     canonical: slug ? `/blog/${slug}` : undefined,
     ogImage: post?.featured_image_url ?? undefined,
     ogType: 'article',
-    jsonLd,
   })
 
   useEffect(() => {
@@ -229,7 +215,21 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
         <header className="mb-10 pb-10 border-b border-rule">
           <div className="flex items-center flex-wrap gap-x-3 gap-y-2 mb-6 text-[12.5px] text-muted">
             <span className="kicker">مجله‌ی لوکسرا</span>
-            {date !== null && <time className="text-ink-2">{date}</time>}
+            {date !== null && (
+              <time dateTime={post.published_at ?? undefined} className="text-ink-2">
+                {date}
+              </time>
+            )}
+            {updatedDate !== null && (
+              <>
+                <span aria-hidden="true" className="opacity-40">
+                  ·
+                </span>
+                <span>
+                  به‌روزرسانی <time dateTime={post.updated_at}>{updatedDate}</time>
+                </span>
+              </>
+            )}
             {readMinutes > 0 && (
               <>
                 <span aria-hidden="true" className="opacity-40">
@@ -239,9 +239,9 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
               </>
             )}
           </div>
-          <h2 className="font-heading font-bold text-[clamp(28px,4.5vw,52px)] leading-[1.18] text-ink mb-5">
+          <h1 className="font-heading font-bold text-[clamp(28px,4.5vw,52px)] leading-[1.18] text-ink mb-5">
             {post.title}
-          </h2>
+          </h1>
           {post.excerpt && (
             <p className="text-[17px] leading-[1.95] text-ink-2 max-w-[58ch]">{post.excerpt}</p>
           )}
@@ -274,7 +274,7 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
               استایل این مقاله را از لوکسرا بخرید
             </p>
             <p className="text-[13.5px] text-ink-2 m-0 mt-1.5">
-              جدیدترین جواهرات فانتزی با ارسال یک‌روزه در تهران.
+              جدیدترین جواهرات فانتزی با ارسال همان روز یا روز بعد در تهران.
             </p>
           </div>
           <a href="/category/new" className={`${BTN_CLS} shrink-0 justify-center`}>

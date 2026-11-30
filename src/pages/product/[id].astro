@@ -4,6 +4,8 @@ import ProductPage from '../../views/ProductPage'
 import { fetchProductData, fetchFooterData, buildFooterScript, safeJson } from '../../lib/ssr'
 import { legacyProductSlug } from '../../lib/legacyRedirects'
 import { productSeoTitle, productSeoDescription, tomanToRial } from '../../lib/productSeo'
+import { CATEGORIES } from '../../data/categories'
+import { SHIPPING, shippingPrice } from '../../data/shipping'
 
 const { id } = Astro.params
 
@@ -57,6 +59,34 @@ const productComments = ((initialData as { productComments?: Array<Record<string
   .productComments ?? [])
 const reviewCount = typeof product?.review_count === 'number' ? (product.review_count as number) : 0
 const ratingValue = typeof product?.rating === 'number' ? (product.rating as number) : 0
+const category = CATEGORIES.find(
+  (c) => c.id === (initialData as { productCategorySlug?: string | null }).productCategorySlug,
+)
+
+// One entry per nationwide method checkout sells (Snapp Box is Tehran-only and would need
+// a region code). Priced as a single-item order, so free once the item alone reaches the
+// free-shipping threshold.
+const itemPrice = Number(product?.price) || 0
+const shippingDetails = SHIPPING.filter((o) => !o.teheranOnly).map((o) => ({
+  '@type': 'OfferShippingDetails',
+  shippingLabel: o.nameEn,
+  shippingRate: {
+    '@type': 'MonetaryAmount',
+    value: tomanToRial(shippingPrice(o.id, itemPrice)),
+    currency: 'IRR',
+  },
+  shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IR' },
+  deliveryTime: {
+    '@type': 'ShippingDeliveryTime',
+    handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' },
+    transitTime: {
+      '@type': 'QuantitativeValue',
+      minValue: o.transitDays.min,
+      maxValue: o.transitDays.max,
+      unitCode: 'DAY',
+    },
+  },
+}))
 
 const productNode: Record<string, unknown> = {
   '@type': 'Product',
@@ -81,16 +111,7 @@ const productNode: Record<string, unknown> = {
       returnFees: 'https://schema.org/FreeReturn',
       returnPolicyLink: 'https://luxera.ir/shipping',
     },
-    shippingDetails: {
-      '@type': 'OfferShippingDetails',
-      shippingRate: { '@type': 'MonetaryAmount', value: tomanToRial(180000), currency: 'IRR' },
-      shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IR' },
-      deliveryTime: {
-        '@type': 'ShippingDeliveryTime',
-        handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' },
-        transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 5, unitCode: 'DAY' },
-      },
-    },
+    shippingDetails,
   },
 }
 
@@ -122,8 +143,30 @@ if (productComments.length > 0) {
   }))
 }
 
+// Mirrors the visible breadcrumb in ProductPage.
+const breadcrumbs = [
+  { name: 'خانه', item: 'https://luxera.ir' },
+  category
+    ? { name: category.fa, item: `https://luxera.ir/category/${category.id}` }
+    : { name: 'تازه‌ترین‌ها', item: 'https://luxera.ir/category/new' },
+  { name: h1Title, item: productUrl },
+]
+
 const productJsonLd = product
-  ? safeJson({ '@context': 'https://schema.org', ...productNode })
+  ? safeJson({
+      '@context': 'https://schema.org',
+      '@graph': [
+        productNode,
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: breadcrumbs.map((b, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            ...b,
+          })),
+        },
+      ],
+    })
   : undefined
 ---
 
@@ -139,7 +182,7 @@ const productJsonLd = product
   {productBodyText && <p class="sr-only">{productBodyText}</p>}
   <p class="sr-only">
     خرید آنلاین از لوکسرا — فروشگاه تخصصی جواهرات فانتزی با آلیاژ بدون نیکل و روکش ماندگار.
-    بسته‌بندی هدیه‌ای استاندارد، ارسال یک‌روزه در تهران و ۲ تا ۴ روز در سراسر ایران.
+    بسته‌بندی هدیه‌ای استاندارد، ارسال در تهران همان روز یا روز بعد و در سایر شهرها ۲ تا ۵ روز کاری.
     بازگشت رایگان تا ۴ روز پس از دریافت.
   </p>
   <Fragment set:html={initialScript + footerScript} />

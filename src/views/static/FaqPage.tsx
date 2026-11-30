@@ -142,7 +142,8 @@ const AccordionItem = memo<{ q: string; a: string; id?: string }>(({ q, a, id })
   )
 })
 
-const FAQ_JSON_LD = {
+/** Published server-side by pages/faq.astro, from the same questions the page shows. */
+export const FAQ_JSON_LD = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
   mainEntity: SECTIONS.flatMap((s) => s.items).map((item) => ({
@@ -157,7 +158,6 @@ const FaqPage: FC = () => {
     title: 'پرسش‌های متداول',
     description:
       'پاسخ سوالات رایج درباره خرید، ارسال، کیفیت محصولات و شرایط بازگشت در فروشگاه لوکسرا.',
-    jsonLd: FAQ_JSON_LD,
   })
   return (
     <div className="max-w-[1480px] mx-auto px-[clamp(20px,4vw,56px)] pb-[100px]">
@@ -191,7 +191,7 @@ const FaqPage: FC = () => {
           جواب سوالتان را پیدا نکردید؟
         </p>
         <p className="text-ink-2 text-[15px] m-0 mb-7">
-          تیم پشتیبانی ما در واتس‌اپ و تلگرام پاسخگوست.
+          تیم پشتیبانی ما در واتس‌اپ و تلفن پاسخگوست.
         </p>
         <a href="/contact" className={BTN_CLS}>
           تماس با ما{' '}

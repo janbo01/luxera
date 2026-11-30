@@ -42,7 +42,7 @@ const blogJsonLd = post ? safeJson({
   image: post.featured_image_url ?? undefined,
   datePublished: post.published_at ?? post.created_at,
   dateModified: post.updated_at,
-  author: { '@type': 'Person', name: 'تیم لوکسرا', url: 'https://luxera.ir/about' },
+  author: { '@type': 'Organization', name: 'لوکسرا', url: 'https://luxera.ir/about' },
   publisher: { '@type': 'Organization', name: 'لوکسرا', url: 'https://luxera.ir' },
   mainEntityOfPage: {
     '@type': 'WebPage',
@@ -59,7 +59,6 @@ const blogJsonLd = post ? safeJson({
   lcpPreload={lcpPreload}
   jsonLd={blogJsonLd}
 >
-  <h1 class="sr-only">{h1Title}</h1>
   <Fragment set:html={initialScript + footerScript} />
-  <BlogDetailPage client:only="react" slug={slug!} initialData={initialData as ServerInitialData} />
+  <BlogDetailPage client:load slug={slug!} initialData={initialData as ServerInitialData} />
 </BaseLayout>

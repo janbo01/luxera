@@ -1,33 +1,32 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import ContactPage from '../views/static/ContactPage'
-import { fetchSocialSettings } from '../lib/ssr'
+import { fetchSocialSettings, safeJson } from '../lib/ssr'
+import { organizationNode } from '../lib/organization'
 const BASE_TITLE = 'Luxera · لوکسرا'
 const socialSettings = await fetchSocialSettings()
 
-const contactJsonLd = JSON.stringify({
+const CONTACT_DESCRIPTION =
+  'با تیم پشتیبانی لوکسرا از طریق واتس‌اپ، تماس تلفنی یا فرم تماس در ارتباط باشید. پاسخگویی روزانه از ساعت ۱۰ تا ۲۲ برای تمام سوالات خرید و ارسال.'
+
+const contactJsonLd = safeJson({
   '@context': 'https://schema.org',
   '@type': 'ContactPage',
   name: 'تماس با لوکسرا',
-  description: 'با تیم پشتیبانی لوکسرا از طریق واتس‌اپ، تلگرام یا فرم تماس در ارتباط باشید. پاسخگویی سریع در روزهای کاری برای تمام سوالات خرید و ارسال.',
+  description: CONTACT_DESCRIPTION,
   url: 'https://luxera.ir/contact',
-  mainEntity: {
-    '@type': 'Organization',
-    name: 'لوکسرا',
-    url: 'https://luxera.ir',
-    contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', availableLanguage: 'Persian' },
-  },
+  mainEntity: organizationNode(socialSettings),
 })
 ---
 
 <BaseLayout
   title={`تماس با لوکسرا و پشتیبانی فروشگاه | ${BASE_TITLE}`}
-  description="با تیم پشتیبانی لوکسرا از طریق واتس‌اپ، تلگرام یا فرم تماس در ارتباط باشید. پاسخگویی سریع در روزهای کاری برای تمام سوالات خرید و ارسال."
+  description={CONTACT_DESCRIPTION}
   canonical="/contact"
   jsonLd={contactJsonLd}
 >
   <p class="sr-only">
-    برای تماس با تیم پشتیبانی لوکسرا می‌توانید از فرم زیر، واتس‌اپ، تلگرام یا ایمیل استفاده کنید.
+    برای تماس با تیم پشتیبانی لوکسرا می‌توانید از فرم زیر، واتس‌اپ یا تماس تلفنی استفاده کنید.
     تیم پشتیبانی لوکسرا روزانه از ساعت ۱۰ صبح تا ۱۰ شب پاسخگوی سوالات شما درباره محصولات، سفارش‌ها،
     ارسال، بازگشت کالا، و همکاری با ما است. برای پیگیری سفارش کد رهگیری خود را از طریق واتس‌اپ ارسال
     کنید. درخواست‌های بازگشت و تعویض در کمتر از ۲۴ ساعت بررسی می‌شوند. سوالات درباره سایز، جنس و

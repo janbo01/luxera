@@ -3,7 +3,7 @@ import type { FC } from 'react'
 import { BTN_CLS, BTN_GHOST_CLS } from '../../components/ui/Button'
 import PageHeader from '../../components/shared/PageHeader'
 import Icon from '../../components/icons/Icon'
-import { ABOUT_DESCRIPTION, CLAIMS, SITE_DESCRIPTION } from '../../data/claims'
+import { ABOUT_DESCRIPTION, CLAIMS } from '../../data/claims'
 
 const VALUES = [
   {
@@ -30,25 +30,10 @@ const STATS = [
   { value: '+۱۲,۰۰۰', label: 'خرید موفق' },
 ]
 
-const ABOUT_JSON_LD = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'لوکسرا',
-  url: 'https://luxera.ir',
-  description: SITE_DESCRIPTION,
-  contactPoint: {
-    '@type': 'ContactPoint',
-    telephone: '+989128494308',
-    contactType: 'customer service',
-    availableLanguage: 'Persian',
-  },
-}
-
 const AboutPage: FC = () => {
   usePageMeta({
     title: 'درباره لوکسرا؛ فروشگاه جواهرات فانتزی',
     description: ABOUT_DESCRIPTION,
-    jsonLd: ABOUT_JSON_LD,
   })
   return (
     <div className="max-w-[1480px] mx-auto px-[clamp(20px,4vw,56px)] pb-[100px]">
@@ -145,7 +130,8 @@ const AboutPage: FC = () => {
           سوال دارید؟
         </p>
         <p className="text-ink-2 text-[15px] m-0 mb-7">
-          تیم پشتیبانی لوکسرا روزانه از ساعت ۱۰ تا ۲۲ پاسخگوی شماست.
+          لوکسرا از تهران به سراسر ایران ارسال می‌کند و تیم پشتیبانی روزانه از ساعت ۱۰ تا ۲۲ پاسخگوی
+          شماست.
         </p>
         <div className="flex gap-3 justify-center flex-wrap">
           <a href="/contact" className={BTN_CLS}>

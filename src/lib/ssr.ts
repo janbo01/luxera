@@ -594,12 +594,20 @@ export async function fetchProductData(idOrSlug: string) {
         // Comments are non-critical for the page; ignore fetch failures.
       }
     }
+    // Category routes use local slugs (/category/rings); the API only gives a UUID, which
+    // maps to a local slug by name — same rule as fetchCategoryData.
+    const categoryId = product?.category_id as string | undefined
+    const apiCategory = categoryId
+      ? (await fetchCategories()).find((c) => c.id === categoryId)
+      : undefined
+    const productCategorySlug =
+      (apiCategory && CATEGORIES.find((c) => c.fa === apiCategory.name)?.id) ?? null
     const imgs = product?.images as Array<{ url: string }> | undefined
     // The gallery renders images[0] as the main image (loading=eager, fetchpriority=high),
     // so that's the LCP element — preload exactly that URL, not images[1].
     const lcpUrl = imgs?.[0]?.url
     return {
-      initialData: { product, productComments },
+      initialData: { product, productComments, productCategorySlug },
       initialScript: jsonIsland('__PRODUCT_INITIAL__', product),
       lcpPreload: lcpUrl
         ? `<link rel="preload" as="image" href="${lcpUrl}" fetchpriority="high">`

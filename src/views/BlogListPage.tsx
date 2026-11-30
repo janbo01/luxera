@@ -20,14 +20,6 @@ function getInitialList(serverList: ApiBlogPostList | undefined): ApiBlogPostLis
   return null
 }
 
-const PAGE_JSON_LD = {
-  '@context': 'https://schema.org',
-  '@type': 'Blog',
-  name: 'بلاگ لوکسرا',
-  url: 'https://luxera.ir/blog',
-  description: 'مقالات و راهنماهای لوکسرا درباره جواهرات فانتزی، مراقبت از زیورآلات و ترندهای مد',
-}
-
 /* ─── Featured hero card (first post on each page) ─────────── */
 const FeaturedPostCard = memo(function FeaturedPostCard({ post }: { post: ApiBlogPost }) {
   const date = post.published_at
@@ -171,7 +163,6 @@ const BlogListPage: FC<BlogListPageProps> = ({ initialData }) => {
     title: 'بلاگ جواهرات فانتزی و راهنمای مد',
     description: 'مقالات و راهنماهای لوکسرا درباره جواهرات فانتزی، مراقبت از زیورآلات و ترندهای مد',
     canonical: '/blog',
-    jsonLd: PAGE_JSON_LD,
   })
 
   useEffect(() => {

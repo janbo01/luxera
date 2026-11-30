@@ -26,22 +26,6 @@ const LABEL = 'text-[14px] font-medium text-ink'
 const INPUT =
   'font-body text-[15px] text-ink bg-surface border border-rule px-3.5 py-[11px] outline-none transition-[border-color] focus:border-ink resize-y appearance-none'
 
-const CONTACT_JSON_LD = {
-  '@context': 'https://schema.org',
-  '@type': 'LocalBusiness',
-  name: 'لوکسرا',
-  url: 'https://luxera.ir',
-  description: 'فروشگاه تخصصی جواهرات فانتزی ایران',
-  telephone: '+989128494308',
-  contactPoint: {
-    '@type': 'ContactPoint',
-    telephone: '+989128494308',
-    contactType: 'customer service',
-    availableLanguage: 'Persian',
-    hoursAvailable: 'Mo-Su 10:00-22:00',
-  },
-}
-
 interface ContactPageProps {
   /** Store settings from SSR. The settings store only fills on the client, so without
    *  these the social links and phone appeared after hydration and pushed the page. */
@@ -51,8 +35,7 @@ interface ContactPageProps {
 const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
   usePageMeta({
     title: 'تماس با لوکسرا و پشتیبانی فروشگاه',
-    description: 'با تیم پشتیبانی لوکسرا از طریق واتس‌اپ، تلگرام یا فرم تماس در ارتباط باشید.',
-    jsonLd: CONTACT_JSON_LD,
+    description: 'با تیم پشتیبانی لوکسرا از طریق واتس‌اپ، تماس تلفنی یا فرم تماس در ارتباط باشید.',
   })
 
   const instagramUrl = useSettingsStore((s) => s.instagram_url) || initialSettings?.instagram_url

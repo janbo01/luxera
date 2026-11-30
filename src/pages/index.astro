@@ -3,20 +3,30 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import HomePage from '../views/HomePage'
 import Feature from '../components/home/Feature'
 import BlogCarousel from '../components/home/BlogCarousel'
-import { fetchHomeData, fetchHomeListsData, fetchFooterData, buildFooterScript } from '../lib/ssr'
+import {
+  fetchHomeData,
+  fetchHomeListsData,
+  fetchFooterData,
+  fetchSocialSettings,
+  buildFooterScript,
+  safeJson,
+} from '../lib/ssr'
+import { organizationNode } from '../lib/organization'
 import { SITE_DESCRIPTION, SITE_TITLE_TAG } from '../data/claims'
 
-const [{ lcpPreload, initialScript, banners }, homeLists, footerData] = await Promise.all([
-  fetchHomeData(),
-  fetchHomeListsData(),
-  fetchFooterData(),
-])
+const [{ lcpPreload, initialScript, banners }, homeLists, footerData, socialSettings] =
+  await Promise.all([
+    fetchHomeData(),
+    fetchHomeListsData(),
+    fetchFooterData(),
+    fetchSocialSettings(),
+  ])
 
 const footerScript = buildFooterScript(footerData)
 
 const BASE_TITLE = 'Luxera · لوکسرا'
 
-const homeJsonLd = JSON.stringify([
+const homeJsonLd = safeJson([
   {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
@@ -28,21 +38,7 @@ const homeJsonLd = JSON.stringify([
       'query-input': 'required name=search_term_string',
     },
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: 'لوکسرا',
-    url: 'https://luxera.ir',
-    logo: 'https://luxera.ir/icon-512.png',
-    description: SITE_DESCRIPTION,
-    contactPoint: {
-      '@type': 'ContactPoint',
-      telephone: '+989128494308',
-      contactType: 'customer service',
-      availableLanguage: 'Persian',
-    },
-    sameAs: ['https://instagram.com/luxera.ir'],
-  },
+  { '@context': 'https://schema.org', ...organizationNode(socialSettings) },
 ])
 ---
 

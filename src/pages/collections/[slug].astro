@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import CollectionDetailPage from '../../views/CollectionDetailPage'
 import { fetchCollectionData, fetchFooterData, buildFooterScript, safeJson } from '../../lib/ssr'
+import { CLAIMS } from '../../data/claims'
 
 const { slug } = Astro.params
 const BASE_TITLE = 'Luxera · لوکسرا'
@@ -20,7 +21,12 @@ const colName = (col?.name_fa ?? 'مجموعه') as string
 const title = col
   ? `${colName} | ${BASE_TITLE}`
   : `مجموعه | ${BASE_TITLE}`
-const description = (col?.description ?? '') as string
+// Without its own description a collection would fall back to the home page's.
+const description =
+  (col?.description as string | undefined) ||
+  (col
+    ? `مجموعه‌ی «${colName}» در لوکسرا — ${CLAIMS.kind} از ${CLAIMS.material}، ${CLAIMS.skin}، با ${CLAIMS.returns}.`
+    : '')
 
 const collectionJsonLd = col ? safeJson({
   '@context': 'https://schema.org',
@@ -61,7 +67,7 @@ const collectionJsonLd = col ? safeJson({
     نامزدی، سالگرد و مناسبت‌های خاص است و قطعات آن در جعبه‌ی هدیه‌ی اختصاصی همراه با کیف پارچه‌ای
     آماده می‌شوند. خرید مجموعه‌ی آماده در زمان شما صرفه‌جویی می‌کند و خیال‌تان را از بابت هماهنگی
     قطعات راحت می‌گذارد. تمام محصولات لوکسرا از آلیاژ بدون نیکل با روکش مقاوم در برابر تعریق و عطر
-    ساخته می‌شوند. ارسال یک‌روزه در تهران و ۲ تا ۴ روز کاری در سراسر ایران انجام می‌شود و
+    ساخته می‌شوند. ارسال در تهران همان روز یا روز بعد و در سایر شهرها ۲ تا ۵ روز کاری انجام می‌شود و
     بازگشت کالا تا ۴ روز پس از دریافت امکان‌پذیر است. برای مشاوره‌ی انتخاب مجموعه یا راهنمایی درباره‌ی
     سایز و نگهداری، پشتیبانی لوکسرا روزانه از ساعت ۱۰ تا ۲۲ از طریق واتس‌اپ و فرم تماس پاسخگوست.
   </p>
