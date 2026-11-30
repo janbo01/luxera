@@ -14,7 +14,7 @@ const CollectionSpotlight: FC = () => {
   const [fetched, setFetched] = useState<ApiCollection | null>(null)
 
   useEffect(() => {
-    if (initial) return
+    if (initial !== undefined) return
     let cancelled = false
     listCollections()
       .then((items) => {

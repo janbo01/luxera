@@ -12,6 +12,8 @@ export default function EnamadLogo() {
         alt="نماد اعتماد الکترونیکی"
         width={55}
         height={55}
+        loading="lazy"
+        decoding="async"
         style={{ cursor: 'pointer' }}
         {...{ code: 'ADDWPWeARqyb7WSJLDPnHwbjvP6Ioisl' }}
       />

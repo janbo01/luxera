@@ -472,10 +472,10 @@ async function loadHomeLists(): Promise<HomeInitialData | null> {
     : Promise.resolve(null)
 
   // The collection the home spotlight features: the first with a cover and products.
-  const spotlightFetch: Promise<HomeInitialData['spotlight'] | null> = productApiBase
+  const spotlightFetch: Promise<HomeInitialData['spotlight']> = productApiBase
     ? fetch(`${productApiBase}/collections`, { signal: AbortSignal.timeout(5000) })
         .then(async (r) => {
-          if (!r.ok) return null
+          if (!r.ok) return undefined
           const raw = unwrap(await r.json()) as { items?: Array<Record<string, unknown>> }
           const c = (raw?.items ?? []).find((c) => c.cover_image_url && Number(c.product_count) > 0)
           if (!c) return null
@@ -488,8 +488,8 @@ async function loadHomeLists(): Promise<HomeInitialData | null> {
             product_count: Number(c.product_count),
           }
         })
-        .catch(() => null)
-    : Promise.resolve(null)
+        .catch(() => undefined)
+    : Promise.resolve(undefined)
 
   const [carouselResults, blog, spotlight] = await Promise.all([
     Promise.allSettled(carouselFetches),
@@ -516,7 +516,7 @@ async function loadHomeLists(): Promise<HomeInitialData | null> {
     categories,
     carousels: Object.keys(carousels).length ? carousels : undefined,
     blog: (blog ?? undefined) as HomeInitialData['blog'],
-    spotlight: spotlight ?? undefined,
+    spotlight,
   }
 }
 

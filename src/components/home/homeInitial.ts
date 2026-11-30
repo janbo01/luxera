@@ -7,11 +7,12 @@ export interface HomeInitialData {
   categories?: Pick<ApiCategory, 'id' | 'name' | 'image_url'>[]
   carousels?: Record<string, Partial<ApiProduct>[]>
   blog?: { posts: Partial<ApiBlogPost>[]; total: number; page: number; page_size: number }
-  /** The collection the home spotlight features. */
+  /** The collection the home spotlight features. null: the server looked and no collection
+   *  qualifies; undefined: it couldn't look, so the island fetches for itself. */
   spotlight?: Pick<
     ApiCollection,
     'id' | 'slug' | 'name_fa' | 'description' | 'cover_image_url' | 'product_count'
-  >
+  > | null
 }
 
 /**
