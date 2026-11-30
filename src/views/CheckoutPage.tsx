@@ -55,6 +55,7 @@ const CheckoutPage: FC = () => {
 
   const [deliveryOptions, setDeliveryOptions] = useState<ApiDeliverySlot[]>([])
   const [paymentOptions, setPaymentOptions] = useState<PaymentOption[]>([])
+  const [gateway, setGateway] = useState<PaymentGateway>('mock')
 
   const [loyaltyBalance, setLoyaltyBalance] = useState(0)
   const [loyaltyPointValue, setLoyaltyPointValue] = useState(0)
@@ -65,7 +66,10 @@ const CheckoutPage: FC = () => {
       .then(([slots, providers]) => {
         setDeliveryOptions(slots)
         const ids = new Set(providers.map((p) => p.id))
-        setPaymentOptions(ALL_PAYMENT_OPTS.filter((o) => ids.has(o.id)))
+        const opts = ALL_PAYMENT_OPTS.filter((o) => ids.has(o.id))
+        setPaymentOptions(opts)
+        const preferred = opts.find((o) => o.id !== 'mock') ?? opts[0]
+        if (preferred) setGateway(preferred.id)
       })
       .catch(() => {})
   }, [])
@@ -124,8 +128,6 @@ const CheckoutPage: FC = () => {
   const [shipping, setShipping] = useState<ShippingId | null>(null)
   const [snappDayIdx, setSnappDayIdx] = useState(0)
   const [snappTimeIdx, setSnappTimeIdx] = useState(0)
-
-  const [gateway, setGateway] = useState<PaymentGateway>('mock')
 
   const [coupon, setCoupon] = useState('')
   const [couponState, setCouponState] = useState<CouponState>('idle')
