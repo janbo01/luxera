@@ -13,6 +13,7 @@ import SizeGuideModal from '../components/product/SizeGuideModal'
 import { useCartStore } from '../store/cartStore'
 import { useRecentStore } from '../store/recentStore'
 import { getProduct, adaptProduct, type ApiProductDetail } from '../api/product'
+import { productSeoTitle, productSeoDescription, tomanToRial } from '../lib/productSeo'
 import type { ServerInitialData } from '../context/initialData'
 import type { ProductDetail } from '../types'
 
@@ -118,7 +119,7 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
 
     const shippingDetails = {
       '@type': 'OfferShippingDetails',
-      shippingRate: { '@type': 'MonetaryAmount', value: '180000', currency: 'IRR' },
+      shippingRate: { '@type': 'MonetaryAmount', value: tomanToRial(180000), currency: 'IRR' },
       shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IR' },
       deliveryTime: {
         '@type': 'ShippingDeliveryTime',
@@ -138,7 +139,7 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
       offers: {
         '@type': 'Offer',
         priceCurrency: 'IRR',
-        price: String(product.price),
+        price: tomanToRial(product.price),
         availability: apiDetail.variants?.some((v) => v.quantity > 0)
           ? 'https://schema.org/InStock'
           : 'https://schema.org/OutOfStock',
@@ -204,8 +205,9 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
   }, [product, apiDetail, id, serverComments])
 
   usePageMeta({
-    title: apiDetail?.seo_title || product?.fa || 'محصول',
-    description: apiDetail?.seo_description || product?.description || undefined,
+    title: apiDetail ? productSeoTitle(apiDetail) : product?.fa || 'محصول',
+    description:
+      (apiDetail && productSeoDescription(apiDetail)) || product?.description || undefined,
     keywords: apiDetail?.seo_keywords || undefined,
     canonical: id ? `/product/${apiDetail?.slug ?? id}` : undefined,
     ogImage: apiDetail?.images?.[0]?.url,

@@ -6,10 +6,12 @@ import { fetchCollectionData, fetchFooterData, buildFooterScript, safeJson } fro
 const { slug } = Astro.params
 const BASE_TITLE = 'Luxera · لوکسرا'
 
-const [{ initialData, lcpPreload, initialScript }, footerData] = await Promise.all([
+const [{ initialData, lcpPreload, initialScript, notFound }, footerData] = await Promise.all([
   fetchCollectionData(slug!),
   fetchFooterData(),
 ])
+
+if (notFound) return Astro.rewrite('/404')
 
 const footerScript = buildFooterScript(footerData)
 

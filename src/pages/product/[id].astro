@@ -2,26 +2,41 @@
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import ProductPage from '../../views/ProductPage'
 import { fetchProductData, fetchFooterData, buildFooterScript, safeJson } from '../../lib/ssr'
+import { legacyProductSlug } from '../../lib/legacyRedirects'
+import { productSeoTitle, productSeoDescription, tomanToRial } from '../../lib/productSeo'
 
 const { id } = Astro.params
 
-const [{ initialData, lcpPreload, initialScript }, footerData] = await Promise.all([
+const [{ initialData, lcpPreload, initialScript, notFound }, footerData] = await Promise.all([
   fetchProductData(id!),
   fetchFooterData(),
 ])
 
-const footerScript = buildFooterScript(footerData)
+if (notFound) {
+  const replacement = legacyProductSlug(id!)
+  if (replacement) return Astro.redirect(`/product/${replacement}`, 301)
+  return Astro.rewrite('/404')
+}
 
 const product = (initialData as { product?: Record<string, unknown> }).product
+
+// The API also resolves products by UUID; send those URLs to the one canonical slug URL.
+if (typeof product?.slug === 'string' && product.slug && product.slug !== id) {
+  return Astro.redirect(`/product/${product.slug}`, 301)
+}
+
+const footerScript = buildFooterScript(footerData)
+
 const BASE_TITLE = 'Luxera · لوکسرا'
-const h1Title = (product?.seo_title ?? product?.title_fa ?? product?.title ?? 'محصول') as string
+const h1Title = (product?.title_fa ?? product?.title ?? 'محصول') as string
 const title = product
-  ? `${h1Title} | ${BASE_TITLE}`
+  ? `${productSeoTitle(product)} | ${BASE_TITLE}`
   : `محصول | ${BASE_TITLE}`
-const description = product
-  ? ((product.seo_description ?? product.short_description ?? '') as string)
-  : undefined
+const description = product ? productSeoDescription(product) : undefined
 const ogImage = (product?.images as Array<{ url: string }> | undefined)?.[0]?.url
+const inStock = (product?.variants as Array<{ quantity: number }> | undefined)?.some(
+  (v) => v.quantity > 0,
+)
 
 const productSlug = (product?.slug ?? id) as string
 const productBodyText = product
@@ -54,8 +69,8 @@ const productNode: Record<string, unknown> = {
   offers: {
     '@type': 'Offer',
     priceCurrency: 'IRR',
-    price: String(product?.price ?? ''),
-    availability: 'https://schema.org/InStock',
+    price: tomanToRial(product?.price as string | number | undefined),
+    availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
     url: productUrl,
     hasMerchantReturnPolicy: {
       '@type': 'MerchantReturnPolicy',
@@ -68,7 +83,7 @@ const productNode: Record<string, unknown> = {
     },
     shippingDetails: {
       '@type': 'OfferShippingDetails',
-      shippingRate: { '@type': 'MonetaryAmount', value: '180000', currency: 'IRR' },
+      shippingRate: { '@type': 'MonetaryAmount', value: tomanToRial(180000), currency: 'IRR' },
       shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IR' },
       deliveryTime: {
         '@type': 'ShippingDeliveryTime',
@@ -115,7 +130,7 @@ const productJsonLd = product
 <BaseLayout
   title={title}
   description={description}
-  canonical={`/product/${id}`}
+  canonical={`/product/${productSlug}`}
   ogType="product"
   ogImage={ogImage}
   lcpPreload={lcpPreload}

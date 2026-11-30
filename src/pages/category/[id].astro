@@ -1,7 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import CategoryPage from '../../views/CategoryPage'
-import { fetchCategoryData, fetchFooterData, buildFooterScript, safeJson } from '../../lib/ssr'
+import {
+  fetchCategoryData,
+  fetchCategories,
+  fetchFooterData,
+  buildFooterScript,
+  safeJson,
+} from '../../lib/ssr'
 import { CATEGORIES } from '../../data/categories'
 
 const { id } = Astro.params
@@ -48,6 +54,13 @@ const CATEGORY_BODY_TEXT: Record<string, string> = {
 }
 
 const cat = CATEGORIES.find((c) => c.id === id)
+if (!cat) {
+  // Old links used the API category UUID; those map to a local slug by name.
+  const apiCat = (await fetchCategories()).find((c) => c.id === id)
+  const local = apiCat && CATEGORIES.find((c) => c.fa === apiCat.name)
+  if (local) return Astro.redirect(`/category/${local.id}`, 301)
+  return Astro.rewrite('/404')
+}
 const seoTitle = (id && CATEGORY_SEO_TITLES[id]) || cat?.fa || 'دسته‌بندی'
 const BASE_TITLE = 'Luxera · لوکسرا'
 

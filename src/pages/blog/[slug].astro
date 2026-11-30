@@ -3,14 +3,26 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
 import BlogDetailPage from '../../views/BlogDetailPage'
 import { fetchBlogPostData, fetchFooterData, buildFooterScript, safeJson } from '../../lib/ssr'
 import type { ServerInitialData } from '../../context/initialData'
+import { legacyBlogSlug } from '../../lib/legacyRedirects'
 
 const { slug } = Astro.params
 const BASE_TITLE = 'Luxera · لوکسرا'
 
-const [{ initialData, lcpPreload, initialScript }, footerData] = await Promise.all([
+const [{ initialData, lcpPreload, initialScript, notFound }, footerData] = await Promise.all([
   fetchBlogPostData(slug!),
   fetchFooterData(),
 ])
+
+if (notFound) {
+  let replacement = legacyBlogSlug(slug!)
+  // Duplicate posts were published as "<slug>-2", "<slug>-3", … — fall back to the original.
+  const base = slug!.replace(/-\d+$/, '')
+  if (!replacement && base !== slug && 'blogPost' in (await fetchBlogPostData(base)).initialData) {
+    replacement = base
+  }
+  if (replacement) return Astro.redirect(`/blog/${replacement}`, 301)
+  return Astro.rewrite('/404')
+}
 
 const footerScript = buildFooterScript(footerData)
 

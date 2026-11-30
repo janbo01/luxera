@@ -1,0 +1,45 @@
+// Deleted or renamed content that Google still has indexed. Each URL is 301'd to the
+// page that replaced it so its ranking carries over; anything unmatched returns a real
+// 404 instead of an empty 200 page (which Search Console reports as a soft 404).
+
+const BLOG_RULES: Array<[RegExp, string]> = [
+  [/^best-tarnish-resistant-/, 'best-tarnish-resistant-jewelry-material'],
+  [/^necklace-selection-face-shape-neck-length/, 'necklace-selection-face-shape-neck-length'],
+  [
+    /^(gold-rose-?gold-silver-plating-difference|differences-in-gold-rose-gold-silver-coating)/,
+    'differences-in-gold-rose-gold-silver-coating',
+  ],
+  [/^(how-to-)?style-fancy-jewelry-with-cloth/, 'how-to-style-fancy-jewelry-with-clothes'],
+  [
+    /^(why-gold-plating-fades|why-do-gold-coatings|why-do-gold-plated|gold-coating-fantasy-jewelry)/,
+    'why-do-gold-plated-fancy-jewelry-tarnish',
+  ],
+  [
+    /^(online-fancy-jewelry-buying|buying-fancy-jewelry-online)/,
+    'buying-fancy-jewelry-online-guide',
+  ],
+  [
+    /^(best-jewelry-gifts|best-fancy-jewelry-gifts|jewelry-gift-selection|jewelry-gift-guide)/,
+    'jewelry-gift-guide-occasion-recipient',
+  ],
+  [
+    /^(\d{4}-fancy-jewelry-trends|fancy-jewelry-trends|jewelry-trends|this-season-fancy-jewelry-trends)/,
+    'jewelry-trends-fall-2023',
+  ],
+]
+
+const PRODUCT_REDIRECTS: Record<string, string> = {
+  'marina-starfish-necklaces': 'marina-starfish-necklace',
+  'scarlet-horn-drop-earrings': 'long-red-pepper-drop-earrings',
+}
+
+/** Replacement slug for a blog post that no longer exists, or null. */
+export function legacyBlogSlug(slug: string): string | null {
+  const rule = BLOG_RULES.find(([pattern]) => pattern.test(slug))
+  return rule && rule[1] !== slug ? rule[1] : null
+}
+
+/** Replacement slug for a product that no longer exists, or null. */
+export function legacyProductSlug(slug: string): string | null {
+  return PRODUCT_REDIRECTS[slug] ?? null
+}

@@ -250,9 +250,10 @@ export interface FooterData {
 
 export async function fetchFooterData(): Promise<FooterData> {
   const [rawCats, collections] = await Promise.all([fetchCategories(), fetchFooterCollections()])
-  const categories = rawCats.map((c) => {
+  // API categories without a local slug have no category page, so they get no footer link.
+  const categories = rawCats.flatMap((c) => {
     const local = CATEGORIES.find((cat) => cat.fa === c.name)
-    return { id: local?.id ?? c.id, name: c.name }
+    return local ? [{ id: local.id, name: c.name }] : []
   })
   return { categories, collections }
 }
@@ -567,9 +568,14 @@ export async function fetchHomeListsData(): Promise<{ data: HomeInitialData | nu
 export async function fetchProductData(idOrSlug: string) {
   if (!productApiBase) return { initialData: {}, lcpPreload: '', initialScript: '' }
   try {
-    const productRes = await fetch(`${productApiBase}/products/${idOrSlug}`)
+    const productRes = await fetch(`${productApiBase}/products/${encodeURIComponent(idOrSlug)}`)
     if (!productRes.ok) {
-      return { initialData: {}, lcpPreload: '', initialScript: '' }
+      return {
+        initialData: {},
+        lcpPreload: '',
+        initialScript: '',
+        notFound: productRes.status === 404,
+      }
     }
     const product = unwrap(await productRes.json()) as Record<string, unknown>
     // The comments endpoint only accepts the product UUID (a slug returns 400), so it must
@@ -607,8 +613,10 @@ export async function fetchProductData(idOrSlug: string) {
 export async function fetchCollectionData(slug: string) {
   if (!productApiBase) return { initialData: {}, lcpPreload: '', initialScript: '' }
   try {
-    const r = await fetch(`${productApiBase}/collections/${slug}`)
-    if (!r.ok) return { initialData: {}, lcpPreload: '', initialScript: '' }
+    const r = await fetch(`${productApiBase}/collections/${encodeURIComponent(slug)}`)
+    if (!r.ok) {
+      return { initialData: {}, lcpPreload: '', initialScript: '', notFound: r.status === 404 }
+    }
     const data = unwrap(await r.json())
     const cover = (data as { cover_image_url?: string })?.cover_image_url
     return {
@@ -643,7 +651,9 @@ export async function fetchBlogPostData(slug: string) {
   if (!storeApiBase) return { initialData: {}, lcpPreload: '', initialScript: '' }
   try {
     const r = await fetch(`${storeApiBase}/store/blog/${encodeURIComponent(slug)}`)
-    if (!r.ok) return { initialData: {}, lcpPreload: '', initialScript: '' }
+    if (!r.ok) {
+      return { initialData: {}, lcpPreload: '', initialScript: '', notFound: r.status === 404 }
+    }
     const data = unwrap(await r.json())
     const img = (data as { featured_image_url?: string })?.featured_image_url
     return {
