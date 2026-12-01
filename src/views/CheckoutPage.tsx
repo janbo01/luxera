@@ -20,6 +20,7 @@ import {
   getDeliverySlots,
   getCoupon,
   checkout,
+  checkoutErrorMessage,
   type ApiDeliverySlot,
   type ApiCoupon,
 } from '../api/order'
@@ -395,8 +396,7 @@ const CheckoutPage: FC = () => {
       orderId = await placeOrder(shippingId)
     } catch (err) {
       if (err instanceof HttpError && err.status === 401) handleSessionEnded()
-      else
-        setPayError(err instanceof Error ? err.message : 'ثبت سفارش انجام نشد. دوباره تلاش کنید.')
+      else setPayError(checkoutErrorMessage(err))
       setPaying(false)
       return
     }

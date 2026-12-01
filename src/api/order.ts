@@ -1,4 +1,4 @@
-import { apiFetch } from './client'
+import { apiFetch, HttpError } from './client'
 import type { Order, OrderStatus } from '../types'
 
 const BASE = import.meta.env.PUBLIC_ORDER_API as string
@@ -134,6 +134,28 @@ export async function listOrders(): Promise<ApiOrdersResponse> {
 
 export async function getOrder(id: string): Promise<ApiOrder> {
   return apiFetch<ApiOrder>(`${BASE}/orders/${id}`)
+}
+
+/** Checkout errors arrive as English server messages; this is what the shopper reads. */
+const CHECKOUT_ERRORS_FA: [RegExp, string][] = [
+  [/cart is empty/, 'سبد خرید خالی است.'],
+  [/insufficient stock/, 'موجودی یکی از قطعه‌ها کافی نیست. سبد را بررسی کنید.'],
+  [/unavailable/, 'یکی از قطعه‌ها دیگر فروشی نیست. آن را از سبد حذف کنید.'],
+  [/shipping address/, 'آدرس ارسال پیدا نشد. آدرس را دوباره وارد کنید.'],
+  [/shipping method/, 'روش ارسال معتبر نیست. روش دیگری انتخاب کنید.'],
+  [/delivery date or slot/, 'این زمان تحویل دیگر در دسترس نیست. زمان دیگری انتخاب کنید.'],
+  [/coupon not found/, 'کد تخفیف معتبر نیست.'],
+  [/coupon is inactive|coupon has expired/, 'کد تخفیف منقضی شده است.'],
+  [/coupon usage limit/, 'ظرفیت استفاده از این کد تخفیف تمام شده است.'],
+  [/below coupon minimum/, 'مبلغ سفارش به حداقلِ لازم برای این کد تخفیف نمی‌رسد.'],
+  [/loyalty points/, 'امتیاز باشگاه شما برای این مقدار کافی نیست.'],
+]
+
+export function checkoutErrorMessage(err: unknown): string {
+  if (!(err instanceof HttpError))
+    return 'اتصال برقرار نشد. اینترنت خود را بررسی و دوباره تلاش کنید.'
+  const hit = CHECKOUT_ERRORS_FA.find(([re]) => re.test(err.message))
+  return hit ? hit[1] : 'ثبت سفارش انجام نشد. دوباره تلاش کنید.'
 }
 
 export async function checkout(data: ApiCheckoutInput): Promise<ApiOrder> {
