@@ -17,6 +17,8 @@ const PAY_LOGO_STYLE: Record<string, string> = {
 interface PaymentStepProps {
   gateway: PaymentGateway
   availableOptions: PaymentOption[]
+  /** No gateway could be loaded: paying is impossible right now. */
+  gatewaysUnavailable?: boolean
   total: number
   paying?: boolean
   payError?: string
@@ -30,6 +32,7 @@ interface PaymentStepProps {
 const PaymentStep: FC<PaymentStepProps> = ({
   gateway,
   availableOptions,
+  gatewaysUnavailable = false,
   total,
   paying = false,
   payError,
@@ -52,6 +55,17 @@ const PaymentStep: FC<PaymentStepProps> = ({
         تمامِ تراکنش‌ها از طریقِ درگاهِ امن انجام می‌شود
       </span>
     </div>
+
+    {gatewaysUnavailable && (
+      <p
+        className="m-0 mb-4 flex items-start gap-2.5 rounded-[var(--radius)] border border-sale/30 bg-sale/[.06] px-4 py-3 text-[14px] leading-[1.8] text-ink-2"
+        role="alert"
+      >
+        <Icon name="info" size={16} className="text-sale shrink-0 mt-1" />
+        درگاه پرداخت در این لحظه در دسترس نیست. صفحه را چند دقیقه‌ی دیگر دوباره باز کنید؛ سبد خرید
+        شما حفظ می‌شود.
+      </p>
+    )}
 
     {/* Payment options */}
     <div
@@ -164,9 +178,10 @@ const PaymentStep: FC<PaymentStepProps> = ({
       <button
         className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full font-medium text-sm tracking-[0.01em] bg-plum text-bg border-none cursor-pointer transition-[transform,background,opacity] duration-200 hover:enabled:-translate-y-px hover:enabled:bg-plum-2 disabled:opacity-60 disabled:cursor-not-allowed max-[640px]:justify-center"
         onClick={onPay}
-        disabled={paying}
+        disabled={paying || gatewaysUnavailable}
+        aria-busy={paying || undefined}
       >
-        {paying ? 'در حال پردازش…' : `پرداخت — ${formatToman(total)}`}
+        {paying ? 'در حال انتقال به درگاه…' : `پرداخت — ${formatToman(total)}`}
         {!paying && <Icon name="arrow-left" size={16} strokeWidth={1.8} />}
       </button>
     </div>

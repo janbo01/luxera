@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import PaymentResultPage from '../../views/PaymentResultPage'
+const BASE_TITLE = 'Luxera · لوکسرا'
+---
+
+<BaseLayout title={`نتیجه‌ی پرداخت | ${BASE_TITLE}`} canonical="/payment/result" noIndex>
+  <PaymentResultPage client:only="react" />
+</BaseLayout>

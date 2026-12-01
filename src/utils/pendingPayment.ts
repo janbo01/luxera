@@ -54,8 +54,10 @@ export function forgetPendingPayment(): void {
 
 let inflight: Promise<PendingOutcome> | null = null
 
-/** Checks the remembered order once per page load; callers share the same answer. */
-export function reconcilePendingPayment(): Promise<PendingOutcome> {
+/** Checks the remembered order once per page load; callers share the same answer.
+ *  `fresh` re-checks, e.g. after the payment result page sees the payment settle. */
+export function reconcilePendingPayment({ fresh = false } = {}): Promise<PendingOutcome> {
+  if (fresh) inflight = null
   if (inflight) return inflight
   const pending = read()
   if (!pending) return Promise.resolve('none')

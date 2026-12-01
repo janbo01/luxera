@@ -1,5 +1,5 @@
 import { usePageMeta } from '../hooks/usePageMeta'
-import { useState, useEffect, type FC, type ChangeEvent } from 'react'
+import { useState, useEffect, useRef, type FC, type ChangeEvent } from 'react'
 import { BTN_CLS } from '../components/ui/Button'
 import { useCartStore } from '../store/cartStore'
 import { useAuthStore } from '../store/authStore'
@@ -23,7 +23,7 @@ import {
   type ApiDeliverySlot,
   type ApiCoupon,
 } from '../api/order'
-import { initiatePayment, getPaymentProviders } from '../api/payment'
+import { initiatePayment, getPaymentProviders, paymentErrorMessage } from '../api/payment'
 import { createAddress, getLoyaltyBalance } from '../api/user'
 import { getStoreSettings } from '../api/store'
 import type { Address, CheckoutStep, CouponState, PaymentGateway, AddressForm } from '../types'
@@ -55,23 +55,29 @@ const CheckoutPage: FC = () => {
 
   const [deliveryOptions, setDeliveryOptions] = useState<ApiDeliverySlot[]>([])
   const [paymentOptions, setPaymentOptions] = useState<PaymentOption[]>([])
-  const [gateway, setGateway] = useState<PaymentGateway>('mock')
+  const [gatewaysUnavailable, setGatewaysUnavailable] = useState(false)
+  const [gateway, setGateway] = useState<PaymentGateway>('zarinpal')
+  // The order created by the last Pay click, reused if only the gateway step failed.
+  const placedOrder = useRef<{ id: string; key: string } | null>(null)
 
   const [loyaltyBalance, setLoyaltyBalance] = useState(0)
   const [loyaltyPointValue, setLoyaltyPointValue] = useState(0)
   const [loyaltyPointsToUse, setLoyaltyPointsToUse] = useState(0)
 
   useEffect(() => {
-    Promise.all([getDeliverySlots(), getPaymentProviders()])
-      .then(([slots, providers]) => {
-        setDeliveryOptions(slots)
+    getDeliverySlots()
+      .then(setDeliveryOptions)
+      .catch(() => {})
+    getPaymentProviders()
+      .then((providers) => {
         const ids = new Set(providers.map((p) => p.id))
         const opts = ALL_PAYMENT_OPTS.filter((o) => ids.has(o.id))
         setPaymentOptions(opts)
+        setGatewaysUnavailable(opts.length === 0)
         const preferred = opts.find((o) => o.id !== 'mock') ?? opts[0]
         if (preferred) setGateway(preferred.id)
       })
-      .catch(() => {})
+      .catch(() => setGatewaysUnavailable(true))
   }, [])
 
   useEffect(() => {
@@ -241,63 +247,106 @@ const CheckoutPage: FC = () => {
     if (couponState === 'error') setCouponState('idle')
   }
 
+  // Back from the gateway via the browser's back button restores this page from the
+  // back/forward cache with the Pay button still busy.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setPaying(false)
+    }
+    window.addEventListener('pageshow', onShow)
+    return () => window.removeEventListener('pageshow', onShow)
+  }, [])
+
+  const placeOrder = async (shippingMethod: ShippingId): Promise<string> => {
+    const key = JSON.stringify([
+      items.map((it) => [it.key, it.qty]),
+      shippingMethod,
+      snappDayIdx,
+      snappTimeIdx,
+      appliedCode,
+      orderNotes,
+      giftWrap,
+      giftMessage,
+      loyaltyPointsToUse,
+      selectedAdr,
+      addr,
+    ])
+    if (placedOrder.current?.key === key) return placedOrder.current.id
+
+    let addressId: string
+    if (selectedAdr && addresses.some((a) => a.id === selectedAdr)) {
+      addressId = selectedAdr
+    } else {
+      const savedAddr = await createAddress({
+        title: addr.label || 'آدرس سفارش',
+        full_address: addr.street,
+        city: addr.city,
+        province: addr.province,
+        postal_code: addr.postal,
+        is_default: false,
+        recipient_name: addr.name,
+        recipient_phone: addr.phone,
+      })
+      addressId = savedAddr.id
+    }
+
+    const order = await checkout({
+      shipping_address_id: addressId,
+      shipping_method: shippingMethod,
+      ...(shippingMethod === 'snapp_box' && {
+        delivery_date: deliveryOptions[snappDayIdx]?.date ?? '',
+        delivery_slot: deliveryOptions[snappDayIdx]?.slots[snappTimeIdx]?.label ?? '',
+      }),
+      coupon_code: appliedCode || undefined,
+      notes: orderNotes.trim() || undefined,
+      gift_wrap: giftWrap || undefined,
+      gift_message: giftWrap && giftMessage.trim() ? giftMessage.trim() : undefined,
+      items: items.map((item) => ({
+        product_id: item.id,
+        quantity: item.qty,
+        variant_id: item.variant?.id,
+        variant_label: variantLabel(item.variant) || undefined,
+      })),
+      loyalty_points_to_use: loyaltyPointsToUse > 0 ? loyaltyPointsToUse : undefined,
+    })
+    placedOrder.current = { id: order.id, key }
+    return order.id
+  }
+
+  const handleSessionEnded = () => {
+    // The session ended while paying: sign in again; the form keeps its values.
+    openLogin('برای ثبت سفارش دوباره وارد شوید.')
+    setPayError('نشست شما به پایان رسید. پس از ورود، دوباره «پرداخت» را بزنید.')
+  }
+
   const handlePay = async () => {
-    if (!shippingId) return
+    if (!shippingId || gatewaysUnavailable) return
     setPaying(true)
     setPayError('')
+
+    let orderId: string
     try {
-      let addressId: string
-      if (selectedAdr && addresses.some((a) => a.id === selectedAdr)) {
-        addressId = selectedAdr
-      } else {
-        const savedAddr = await createAddress({
-          title: addr.label || 'آدرس سفارش',
-          full_address: addr.street,
-          city: addr.city,
-          province: addr.province,
-          postal_code: addr.postal,
-          is_default: false,
-          recipient_name: addr.name,
-          recipient_phone: addr.phone,
-        })
-        addressId = savedAddr.id
-      }
+      orderId = await placeOrder(shippingId)
+    } catch (err) {
+      if (err instanceof HttpError && err.status === 401) handleSessionEnded()
+      else
+        setPayError(err instanceof Error ? err.message : 'ثبت سفارش انجام نشد. دوباره تلاش کنید.')
+      setPaying(false)
+      return
+    }
 
-      const order = await checkout({
-        shipping_address_id: addressId,
-        shipping_method: shippingId,
-        ...(shippingId === 'snapp_box' && {
-          delivery_date: deliveryOptions[snappDayIdx]?.date ?? '',
-          delivery_slot: deliveryOptions[snappDayIdx]?.slots[snappTimeIdx]?.label ?? '',
-        }),
-        coupon_code: appliedCode || undefined,
-        notes: orderNotes.trim() || undefined,
-        gift_wrap: giftWrap || undefined,
-        gift_message: giftWrap && giftMessage.trim() ? giftMessage.trim() : undefined,
-        items: items.map((item) => ({
-          product_id: item.id,
-          quantity: item.qty,
-          variant_id: item.variant?.id,
-          variant_label: variantLabel(item.variant) || undefined,
-        })),
-        loyalty_points_to_use: loyaltyPointsToUse > 0 ? loyaltyPointsToUse : undefined,
-      })
-
-      const payment = await initiatePayment({ order_id: order.id, provider: gateway })
+    try {
+      const payment = await initiatePayment({ order_id: orderId, provider: gateway })
       rememberPendingPayment(
-        order.id,
+        orderId,
         items.map((it) => it.key),
       )
+      // Stays busy while the browser leaves for the gateway.
       window.location.href = payment.redirect_url
     } catch (err) {
-      if (err instanceof HttpError && err.status === 401) {
-        // The session ended while paying: sign in again; the form keeps its values.
-        openLogin('برای ثبت سفارش دوباره وارد شوید.')
-        setPayError('نشست شما به پایان رسید. پس از ورود، دوباره «پرداخت» را بزنید.')
-        return
-      }
-      setPayError(err instanceof Error ? err.message : 'خطا در پردازش پرداخت')
-    } finally {
+      if (err instanceof HttpError && err.status === 401) handleSessionEnded()
+      else setPayError(paymentErrorMessage(err))
+      if (err instanceof HttpError && err.status === 409) placedOrder.current = null
       setPaying(false)
     }
   }
@@ -507,6 +556,7 @@ const CheckoutPage: FC = () => {
               <PaymentStep
                 gateway={gateway}
                 availableOptions={paymentOptions}
+                gatewaysUnavailable={gatewaysUnavailable}
                 total={total}
                 paying={paying}
                 payError={payError}
