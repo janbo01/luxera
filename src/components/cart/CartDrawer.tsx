@@ -134,6 +134,7 @@ const CartDrawer: FC = () => {
         role="dialog"
         aria-modal="true"
         aria-label="سبد خرید"
+        aria-hidden={!isOpen || undefined}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
@@ -187,6 +188,24 @@ const CartDrawer: FC = () => {
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto px-7 py-2">
+          {removed && !items.some((x) => x.key === removed.item.key) && (
+            <div
+              className="flex items-center justify-between gap-3 py-3 border-b border-rule text-[13px] text-ink-2"
+              role="status"
+            >
+              <span className="min-w-0 truncate">«{removed.item.fa}» از سبد حذف شد.</span>
+              <button
+                type="button"
+                className="shrink-0 min-h-11 px-3 rounded-full font-medium text-ink hover:bg-bg-2"
+                onClick={() => {
+                  restore(removed.item, removed.index)
+                  setRemoved(null)
+                }}
+              >
+                بازگرداندن
+              </button>
+            </div>
+          )}
           {items.length === 0 ? (
             <div className="flex flex-col items-center text-center py-20 px-5 text-muted">
               <span className="w-[72px] h-[72px] rounded-full bg-copper/10 text-copper-dark grid place-items-center">
@@ -234,6 +253,7 @@ const CartDrawer: FC = () => {
                   )}
                   <QuantityStepper
                     value={item.qty}
+                    max={item.stockCount}
                     onDecrement={() => decrement(item.key)}
                     onIncrement={() => increment(item.key)}
                     className="inline-flex items-center gap-1 mt-2.5 border border-rule rounded-full p-0.5 text-[14px] [font-feature-settings:'tnum'] [&>button]:w-10 [&>button]:h-10 [&>button]:rounded-full [&>button]:flex [&>button]:items-center [&>button]:justify-center [&>button]:text-muted hover:[&>button]:text-ink"
@@ -253,24 +273,6 @@ const CartDrawer: FC = () => {
               </div>
             ))
           )}
-          {removed && !items.some((x) => x.key === removed.item.key) && (
-            <div
-              className="flex items-center justify-between gap-3 py-3 border-b border-rule text-[13px] text-ink-2"
-              role="status"
-            >
-              <span className="min-w-0 truncate">«{removed.item.fa}» از سبد حذف شد.</span>
-              <button
-                type="button"
-                className="shrink-0 min-h-11 px-3 rounded-full font-medium text-ink hover:bg-bg-2"
-                onClick={() => {
-                  restore(removed.item, removed.index)
-                  setRemoved(null)
-                }}
-              >
-                بازگرداندن
-              </button>
-            </div>
-          )}
           {items.length > 0 && <CartGift />}
           {items.length > 0 && remainingForFree > 0 && (
             <CartUpsell
@@ -285,10 +287,12 @@ const CartDrawer: FC = () => {
         {items.length > 0 && (
           <div className="border-t border-rule px-7 pt-6 pb-7 bg-surface">
             <div className="flex flex-col gap-2 mb-[18px] text-[13px]">
-              <div className="flex justify-between text-muted">
-                <span>جمع جزء</span>
-                <span>{formatToman(subtotal)}</span>
-              </div>
+              {giftWrap && (
+                <div className="flex justify-between text-muted">
+                  <span>جمع کالاها</span>
+                  <span>{formatToman(subtotal)}</span>
+                </div>
+              )}
               <div className="flex justify-between text-muted">
                 <span>ارسال</span>
                 <span>

@@ -60,6 +60,24 @@ function jalaliParts(date: Date): { year: number; month: number } {
   return { year: num('year'), month: num('month') }
 }
 
+const RELATIVE_DAYS = ['امروز', 'فردا', 'پس‌فردا']
+
+/** «امروز» / «فردا» / «پس‌فردا» for a YYYY-MM-DD day counted in Tehran time, else the weekday. */
+export function relativeDayLabel(isoDate: string, now: Date = new Date()): string {
+  if (!isoDate) return ''
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(now)
+  const diff = Math.round((Date.parse(isoDate) - Date.parse(today)) / 86_400_000)
+  return (
+    RELATIVE_DAYS[diff] ??
+    new Intl.DateTimeFormat('fa-IR', { weekday: 'long', timeZone: 'UTC' }).format(
+      new Date(isoDate + 'T00:00:00Z'),
+    )
+  )
+}
+
+/** A delivery window as the API spells it ("09:00-12:00") → «۰۹:۰۰ تا ۱۲:۰۰». */
+export const formatSlot = (label: string): string => toFa(label.replace('-', ' تا '))
+
 const JALALI_SEASONS = ['بهار', 'تابستان', 'پاییز', 'زمستان']
 
 /** Current Jalali year in Farsi digits, e.g. "۱۴۰۵". */

@@ -3,7 +3,7 @@ import Icon from '../icons/Icon'
 
 const ITEMS = [
   { icon: 'truck', title: 'ارسال رایگان', desc: 'بالای ۲.۵ میلیون تومان' },
-  { icon: 'refresh', title: '۴ روز بازگشت', desc: 'بدون پرسش و بدون هزینه' },
+  { icon: 'refresh', title: '۴ روز بازگشت', desc: 'بدون هزینه، در بسته‌بندی اصلی' },
   { icon: 'shield', title: 'روکش ماندگار', desc: 'بدون نیکل، مناسب پوست حساس' },
   { icon: 'gift', title: 'مناسب هدیه', desc: 'بسته‌بندی شیک برای هر مناسبت' },
 ]

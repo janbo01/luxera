@@ -4,7 +4,7 @@ import { useNavigate } from '../../hooks/useNavigate'
 import Icon from '../icons/Icon'
 import Wordmark from '../shared/Wordmark'
 import LogoMark from '../shared/LogoMark'
-import { toFa } from '../../utils/format'
+import { toFa, toLatinDigits } from '../../utils/format'
 import { useCartStore, selectTotalQty } from '../../store/cartStore'
 import { useWishlistStore, selectWishlistCount } from '../../store/wishlistStore'
 import { useAuthStore } from '../../store/authStore'
@@ -44,7 +44,7 @@ function AnnouncementBar() {
       <div className="relative flex items-center justify-center h-8 md:h-9 px-4 max-w-[1480px] mx-auto md:px-[var(--pad)]">
         {supportPhone ? (
           <span className="absolute start-4 md:start-[var(--pad)] max-md:hidden">
-            تماس: {supportPhone}
+            تماس: <span dir="ltr">{toFa(supportPhone)}</span>
           </span>
         ) : null}
         <span key={i} className="animate-overlay-in">
@@ -345,7 +345,7 @@ const Header: FC = () => {
           <div className="flex items-center gap-1 shrink-0">
             {/* Checkout only: reassurance instead of navigation. */}
             <span
-              className="focus-only items-center gap-2 h-11 px-3 text-[13px] text-ink-2"
+              className="focus-only items-center gap-2 h-11 px-3 max-sm:px-1.5 text-[13px] text-ink-2"
               dir="rtl"
             >
               <Icon name="lock" size={15} />
@@ -353,10 +353,10 @@ const Header: FC = () => {
             </span>
             <a
               href="/"
-              className="focus-only items-center gap-1.5 h-11 px-3 rounded-full text-[13px] text-ink-2 hover:bg-bg-2"
+              className="focus-only items-center gap-1.5 h-11 px-3 max-sm:px-2 rounded-full text-[13px] text-ink-2 hover:bg-bg-2 whitespace-nowrap"
               dir="rtl"
             >
-              بازگشت به فروشگاه
+              <span className="max-sm:hidden">بازگشت به</span> فروشگاه
             </a>
             <div className="focus-hide contents">
               {/* Search bar — desktop */}
@@ -511,13 +511,13 @@ const Header: FC = () => {
 
         {supportPhone ? (
           <a
-            href={`tel:${supportPhone.replace(/[^\d+]/g, '')}`}
+            href={`tel:${toLatinDigits(supportPhone).replace(/[^\d+]/g, '')}`}
             className="flex items-center gap-2 px-6 py-3 pb-[calc(12px+env(safe-area-inset-bottom))] min-h-12 border-t border-rule text-[13px] text-ink-2 hover:text-plum"
             onClick={closeMenu}
           >
             <Icon name="phone" size={15} />
             <span>پشتیبانی: </span>
-            <span dir="ltr">{supportPhone}</span>
+            <span dir="ltr">{toFa(supportPhone)}</span>
           </a>
         ) : null}
       </div>

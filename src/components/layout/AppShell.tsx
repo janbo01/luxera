@@ -26,10 +26,17 @@ function applyBodyAttrs(palette: string, density: string, heroVariant: string) {
 function LoginModalContainer() {
   const isLoginOpen = useUIStore((s) => s.isLoginOpen)
   const loginMessage = useUIStore((s) => s.loginMessage)
+  const loginPhone = useUIStore((s) => s.loginPhone)
   const closeLogin = useUIStore((s) => s.closeLogin)
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
   if (!isLoginOpen || isLoggedIn) return null
-  return <LoginModal onClose={closeLogin} message={loginMessage ?? undefined} />
+  return (
+    <LoginModal
+      onClose={closeLogin}
+      message={loginMessage ?? undefined}
+      initialPhone={loginPhone ?? undefined}
+    />
+  )
 }
 
 export default function AppShell() {

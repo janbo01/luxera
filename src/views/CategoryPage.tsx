@@ -406,6 +406,21 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
     handleInStock,
   ])
 
+  // Colour counts come from the unfiltered listing; while a colour filter narrows the list,
+  // the last unfiltered counts stand, so the other colours stay pickable.
+  const unfilteredColorCounts = useMemo(() => {
+    if (colorKey) return null
+    const counts = new Map<string, number>()
+    for (const p of allProducts) {
+      for (const c of p.colors ?? []) counts.set(c.id, (counts.get(c.id) ?? 0) + 1)
+    }
+    return counts
+  }, [allProducts, colorKey])
+  const [colorCounts, setColorCounts] = useState<Map<string, number> | undefined>(undefined)
+  if (unfilteredColorCounts && unfilteredColorCounts !== colorCounts) {
+    setColorCounts(unfilteredColorCounts)
+  }
+
   const activeColors = selectedColorIds.length ? selectedColorIds : undefined
   const handleRefresh = useCallback(async () => {
     if (id === 'new') {
@@ -580,6 +595,7 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
             availableMaterials={EMPTY_MATERIALS}
             materialCounts={EMPTY_MATERIAL_COUNTS}
             availableColors={availableColors}
+            colorCounts={colorCounts}
             onPriceMinChange={handlePriceMin}
             onPriceMaxChange={handlePriceMax}
             onToggleMaterial={() => {}}

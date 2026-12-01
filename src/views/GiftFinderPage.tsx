@@ -6,7 +6,7 @@ import Icon from '../components/icons/Icon'
 import { useCartStore } from '../store/cartStore'
 import { CATEGORIES } from '../data/categories'
 import { listCategories, listProducts, adaptProduct } from '../api/product'
-import { formatNumber, formatToman, toFa } from '../utils/format'
+import { formatToman, toFa } from '../utils/format'
 import { isRedTone } from '../utils/colorSwatch'
 import { GIFT_WRAP_PRICE } from '../data/checkout'
 import { deadlineLine, occasionDeadline, type OccasionId } from '../data/occasions'
@@ -24,7 +24,6 @@ const RECIPIENTS: (Option & { cats: string[]; only?: boolean })[] = [
   { id: 'partner', label: 'همسر یا پارتنر', cats: ['necklaces', 'earrings', 'sets'] },
   { id: 'friend', label: 'دوست یا خواهر', cats: ['bracelets', 'rings', 'earrings'] },
   { id: 'bride', label: 'عروس', cats: ['bridal', 'sets'] },
-  { id: 'him', label: 'برای آقایان', cats: ['mens'], only: true },
 ]
 
 /** `cats` and `red` lift matching pieces to the top; `greeting` seeds the gift card. */
@@ -219,7 +218,8 @@ const GiftFinderPage: FC = () => {
         description="هر سه پرسش اختیاری است. هر چه بیشتر پاسخ بدهید، پیشنهادها دقیق‌تر می‌شود."
       />
       <div className="max-w-[var(--maxw)] mx-auto px-[var(--pad)] pb-[clamp(56px,7vw,96px)]">
-        <div className="grid gap-8 pb-10 border-b border-rule">
+        {/* Phones: the extra bottom room lets the last chips scroll clear of the floating pill. */}
+        <div className="grid gap-8 pb-10 max-md:pb-32 border-b border-rule">
           <Group
             step={1}
             title="هدیه برای چه کسی است؟"
@@ -306,11 +306,9 @@ const GiftFinderPage: FC = () => {
           ) : (
             <div className="p-8 bg-surface rounded-[var(--radius)] border border-rule text-center">
               <p className="m-0 mb-4 text-ink-2">
-                {answers.for === 'him' && !answers.budget
-                  ? 'فعلاً قطعه‌ی مردانه‌ی موجودی نداریم.'
-                  : 'در بودجه‌ی انتخابی قطعه‌ای پیدا نشد'}
-                {answers.budget &&
-                  ` (${formatNumber(BUDGETS.find((b) => b.id === answers.budget)!.min)} تومان به بالا را امتحان کنید).`}
+                {answers.budget
+                  ? 'در این بودجه قطعه‌ای پیدا نشد. بودجه‌ی دیگری را انتخاب کنید یا محدودیت را بردارید.'
+                  : 'با این انتخاب‌ها قطعه‌ای پیدا نشد. یکی از پاسخ‌ها را تغییر دهید.'}
               </p>
               {answers.budget && (
                 <button

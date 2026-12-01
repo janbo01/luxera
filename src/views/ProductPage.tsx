@@ -168,7 +168,7 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
         <div className="grid grid-cols-1 lg:grid-cols-[52%_1fr] gap-8 lg:gap-12 items-start">
           <Gallery images={apiDetail?.images} productName={product.fa} />
           <InfoPanel
-            product={product}
+            product={product.cat || !category ? product : { ...product, cat: category.fa }}
             apiColors={apiDetail?.colors}
             apiSizes={apiDetail?.sizes}
             apiVariants={apiDetail?.variants}

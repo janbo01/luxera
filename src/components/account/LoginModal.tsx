@@ -5,20 +5,34 @@ import { useAuthStore } from '../../store/authStore'
 import { useWishlistStore } from '../../store/wishlistStore'
 import { useCartStore } from '../../store/cartStore'
 import { setCartItem } from '../../api/order'
-import { toFa, normalizePhoneInput } from '../../utils/format'
+import { HttpError } from '../../api/client'
+import { toFa, normalizePhoneInput, toLatinDigits } from '../../utils/format'
 
 interface Props {
   onClose: () => void
   message?: string
+  initialPhone?: string
 }
 
 type Step = 'phone' | 'otp'
 
 const OTP_LENGTH = 4
 
-const LoginModal: FC<Props> = ({ onClose, message }) => {
+/** The user service answers in English; shoppers read Persian. */
+function authErrorMessage(err: unknown, step: Step): string {
+  const status = err instanceof HttpError ? err.status : 0
+  if (status === 429) return 'درخواست‌ها زیاد بود. یک دقیقه‌ی دیگر دوباره تلاش کنید.'
+  if (status === 400 && step === 'phone') return 'شماره موبایل معتبر وارد کنید'
+  if (status === 400 || status === 401) return 'کد اشتباه است یا منقضی شده. دوباره وارد کنید.'
+  if (status === 0) return 'اتصال برقرار نشد. اینترنت را بررسی کنید و دوباره تلاش کنید.'
+  return step === 'phone'
+    ? 'ارسال کد انجام نشد. چند لحظه‌ی دیگر دوباره تلاش کنید.'
+    : 'تأیید کد انجام نشد. چند لحظه‌ی دیگر دوباره تلاش کنید.'
+}
+
+const LoginModal: FC<Props> = ({ onClose, message, initialPhone }) => {
   const [step, setStep] = useState<Step>('phone')
-  const [phone, setPhone] = useState('')
+  const [phone, setPhone] = useState(() => normalizePhoneInput(initialPhone ?? ''))
   const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(''))
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -31,6 +45,14 @@ const LoginModal: FC<Props> = ({ onClose, message }) => {
   useEffect(() => {
     if (step === 'otp') otpRefs.current[0]?.focus()
   }, [step])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
 
   const handlePhoneChange = (e: ChangeEvent<HTMLInputElement>) => {
     setPhone(normalizePhoneInput(e.target.value))
@@ -48,20 +70,33 @@ const LoginModal: FC<Props> = ({ onClose, message }) => {
       await requestOTP(phone)
       setStep('otp')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'خطا در ارسال کد')
+      setError(authErrorMessage(e, 'phone'))
     } finally {
       setLoading(false)
     }
   }
 
+  // Accepts Persian digits, and a whole code at once (SMS autofill or paste lands in one box).
   const handleOtpChange = async (index: number, value: string) => {
-    if (!/^[0-9]?$/.test(value)) return
-    const next = [...otp]
-    next[index] = value
-    setOtp(next)
-    if (value && index < OTP_LENGTH - 1) {
-      otpRefs.current[index + 1]?.focus()
+    let digits = toLatinDigits(value).replace(/\D/g, '')
+    if (value && !digits) return
+    // Typing into a filled box: keep only the new keystroke.
+    if (otp[index] && digits.length === 2) {
+      digits = digits.startsWith(otp[index]) ? digits.slice(1) : digits.slice(0, 1)
     }
+    const next = [...otp]
+    if (digits.length <= 1) {
+      next[index] = digits
+    } else {
+      const start = digits.length >= OTP_LENGTH ? 0 : index
+      digits
+        .slice(0, OTP_LENGTH - start)
+        .split('')
+        .forEach((d, i) => (next[start + i] = d))
+    }
+    setOtp(next)
+    const firstEmpty = next.findIndex((d) => d === '')
+    if (digits && firstEmpty !== -1) otpRefs.current[firstEmpty]?.focus()
     if (next.every((d) => d !== '')) {
       setLoading(true)
       setError('')
@@ -77,7 +112,7 @@ const LoginModal: FC<Props> = ({ onClose, message }) => {
         syncWishlist().catch(() => {})
         onClose()
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'کد اشتباه است')
+        setError(authErrorMessage(e, 'otp'))
         setOtp(Array(OTP_LENGTH).fill(''))
         otpRefs.current[0]?.focus()
       } finally {
@@ -120,7 +155,7 @@ const LoginModal: FC<Props> = ({ onClose, message }) => {
         <div className="w-8 h-px bg-dust-rose mx-auto mb-6" />
 
         {message && (
-          <p className="text-[13px] text-sale bg-sale/[.08] border border-sale/25 rounded-lg px-3 py-2 -mt-2 mb-4 text-center leading-[1.7]">
+          <p className="text-[13px] text-ink-2 bg-bg-2 border border-rule rounded-sm px-3 py-2 -mt-2 mb-4 text-center leading-[1.7]">
             {message}
           </p>
         )}
@@ -138,7 +173,7 @@ const LoginModal: FC<Props> = ({ onClose, message }) => {
           <div className="flex flex-col gap-3.5">
             <div className="flex flex-col gap-1.5 text-right">
               <div
-                className={`flex items-stretch [direction:ltr] border rounded-sm overflow-hidden bg-bg transition-[border-color] duration-150 focus-within:border-ink ${error ? 'border-sale' : 'border-rule'}`}
+                className={`flex items-stretch [direction:ltr] border rounded-sm overflow-hidden bg-bg transition-[border-color] duration-150 focus-within:border-ink ${error ? 'border-sale' : 'border-field'}`}
               >
                 <span className="flex items-center px-[11px] text-[13px] font-mono text-muted bg-surface border-r border-rule whitespace-nowrap select-none shrink-0">
                   +98
@@ -149,7 +184,7 @@ const LoginModal: FC<Props> = ({ onClose, message }) => {
                   autoComplete="tel-national"
                   aria-label="شماره موبایل"
                   aria-invalid={!!error}
-                  placeholder="912 345 6789"
+                  placeholder="۹۱۲ ۳۴۵ ۶۷۸۹"
                   value={phone}
                   onChange={handlePhoneChange}
                   onKeyDown={(e) => e.key === 'Enter' && handlePhoneSubmit()}
@@ -189,11 +224,10 @@ const LoginModal: FC<Props> = ({ onClose, message }) => {
                   inputMode="numeric"
                   autoComplete={i === 0 ? 'one-time-code' : 'off'}
                   aria-label={`رقم ${toFa(i + 1)} از ${toFa(OTP_LENGTH)}`}
-                  maxLength={1}
                   value={digit}
                   onChange={(e) => handleOtpChange(i, e.target.value)}
                   onKeyDown={(e) => handleOtpKeyDown(i, e)}
-                  className="w-16 h-[68px] text-center text-[26px] font-mono border-[1.5px] border-rule rounded-[var(--radius)] bg-bg text-plum outline-none transition-[border-color,box-shadow] font-semibold disabled:opacity-40 focus:border-plum focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-plum)_14%,transparent)] max-[640px]:w-14 max-[640px]:h-[60px] max-[640px]:text-[22px]"
+                  className="w-16 h-[68px] text-center text-[26px] font-mono border-[1.5px] border-field rounded-[var(--radius)] bg-bg text-plum outline-none transition-[border-color,box-shadow] font-semibold disabled:opacity-40 focus:border-plum focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-plum)_14%,transparent)] max-[640px]:w-14 max-[640px]:h-[60px] max-[640px]:text-[22px]"
                   disabled={loading}
                   dir="ltr"
                 />

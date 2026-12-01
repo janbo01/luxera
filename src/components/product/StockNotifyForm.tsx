@@ -71,7 +71,7 @@ export function StockNotifyForm({ productId }: StockNotifyFormProps) {
     >
       <p className="text-[13px] text-muted m-0">شماره موبایل را وارد کنید تا اطلاع دهیم</p>
       <div className="flex gap-2 items-stretch">
-        <div className="flex-1 flex items-center border border-rule rounded-sm bg-surface overflow-hidden focus-within:border-ink transition-colors duration-200">
+        <div className="flex-1 flex items-center border border-field rounded-sm bg-surface overflow-hidden focus-within:border-ink transition-colors duration-200">
           <span className="px-3 text-[13px] font-mono text-muted border-e border-rule self-stretch flex items-center">
             +98
           </span>
@@ -79,7 +79,7 @@ export function StockNotifyForm({ productId }: StockNotifyFormProps) {
             ref={phoneRef}
             type="tel"
             inputMode="numeric"
-            placeholder="912 345 6789"
+            placeholder="۹۱۲ ۳۴۵ ۶۷۸۹"
             value={phone}
             onChange={(e) => setPhone(normalizePhoneInput(e.target.value))}
             className="flex-1 px-3 py-2.5 font-body text-[14px] text-ink bg-transparent outline-none placeholder:text-muted"

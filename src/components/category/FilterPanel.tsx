@@ -18,6 +18,8 @@ interface FilterPanelProps {
   availableMaterials: string[]
   materialCounts: Record<string, number>
   availableColors: ApiColor[]
+  /** Products per colour in this listing. When known, colours with none are left out. */
+  colorCounts?: Map<string, number>
   onPriceMinChange: (v: number) => void
   onPriceMaxChange: (v: number) => void
   onToggleMaterial: (m: string) => void
@@ -84,7 +86,8 @@ const FilterPanel: FC<FilterPanelProps> = ({
   inStockOnly,
   availableMaterials,
   materialCounts,
-  availableColors,
+  availableColors: allAvailableColors,
+  colorCounts,
   onPriceMinChange,
   onPriceMaxChange,
   onToggleMaterial,
@@ -99,6 +102,12 @@ const FilterPanel: FC<FilterPanelProps> = ({
 
   // Colours: grouped into named families, the first COLOR_PREVIEW shown until expanded.
   const [allColors, setAllColors] = useState(false)
+  const availableColors =
+    colorCounts && colorCounts.size > 0
+      ? allAvailableColors.filter(
+          (c) => (colorCounts.get(c.id) ?? 0) > 0 || selectedColorIds.includes(c.id),
+        )
+      : allAvailableColors
   const familyOf = new Map(availableColors.map((c) => [c.id, colorFamily(c.name, c.hex_code)]))
   const orderedColors = COLOR_FAMILIES.flatMap((f) =>
     availableColors.filter((c) => familyOf.get(c.id) === f.id),
@@ -318,6 +327,11 @@ const FilterPanel: FC<FilterPanelProps> = ({
                               aria-hidden="true"
                             />
                             {name}
+                            {colorCounts?.get(id) ? (
+                              <span className={active ? 'text-bg/70' : 'text-muted'}>
+                                {toFa(colorCounts.get(id)!)}
+                              </span>
+                            ) : null}
                           </button>
                         )
                       })}

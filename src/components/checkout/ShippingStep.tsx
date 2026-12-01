@@ -1,12 +1,10 @@
 import { type FC } from 'react'
 import Icon from '../icons/Icon'
 import { Calendar } from 'lucide-react'
-import { formatToman, toFa } from '../../utils/format'
+import { formatSlot, formatToman, relativeDayLabel, toFa } from '../../utils/format'
 import { GIFT_MESSAGE_MAX, GIFT_WRAP_PRICE } from '../../data/checkout'
 import { shippingPrice, type ShippingId, type ShippingOption } from '../../data/shipping'
 import type { ApiDeliverySlot } from '../../api/order'
-
-const DAY_LABELS = ['امروز', 'فردا', 'پس‌فردا']
 
 function formatPersianDate(isoDate: string): string {
   if (!isoDate) return ''
@@ -198,7 +196,7 @@ const ShippingStep: FC<ShippingStepProps> = ({
                         onClick={() => onSnappDayChange(i)}
                       >
                         <span className="font-heading text-[14px] font-semibold">
-                          {DAY_LABELS[i]}
+                          {relativeDayLabel(d.date)}
                         </span>
                         <span
                           className={`font-mono text-[12px] ${snappDayIdx === i ? 'text-bg/70' : 'text-muted'}`}
@@ -231,7 +229,7 @@ const ShippingStep: FC<ShippingStepProps> = ({
                         }`}
                         onClick={() => onSnappTimeChange(i)}
                       >
-                        {t.label}
+                        {formatSlot(t.label)}
                       </button>
                     ))}
                   </div>

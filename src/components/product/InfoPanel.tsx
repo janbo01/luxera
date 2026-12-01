@@ -10,6 +10,8 @@ import { useVariantSelector } from '../../hooks/useVariantSelector'
 import { hexToSwatch } from '../../utils/colorSwatch'
 import { StockNotifyForm } from './StockNotifyForm'
 import { ShareRow } from './ShareRow'
+import { cartLineKey, useCartStore } from '../../store/cartStore'
+import { useHydrated } from '../../hooks/useHydrated'
 import type { CartVariant, Product, ProductDetail } from '../../types'
 import type { ApiProductColor, ApiProductSize, ApiProductVariant } from '../../api/product'
 
@@ -65,18 +67,25 @@ const InfoPanel: FC<InfoPanelProps> = ({
   } = useVariantSelector(apiColors, apiSizes, apiVariants)
 
   const effectiveStock = variantQuantity ?? p.stockCount
+  const lineKey = cartLineKey(p.id, selectedVariant ? { id: selectedVariant.id } : undefined)
+  const inCartQty = useCartStore((s) => s.items.find((x) => x.key === lineKey)?.qty ?? 0)
+  // Most pieces exist once: when the cart already holds them all, the next step is paying.
+  const hydrated = useHydrated()
+  const allInCart = hydrated && inCartQty > 0 && inCartQty >= effectiveStock
   const [rawQty, setQty] = useState(1)
   // Clamp to the selected variant's stock (it changes with colour/size), never below 1.
   const qty = Math.max(1, Math.min(rawQty, effectiveStock))
-  // Sticky mobile buy bar: shown once the main add-to-cart row leaves the viewport.
+  // Sticky mobile buy bar: shown whenever the main add-to-cart row is out of view — below the
+  // gallery on arrival as well as scrolled past. The bottom margin is the bar's own height, so
+  // the bar leaves only once the row has cleared it.
   const ctaRef = useRef<HTMLDivElement>(null)
   const [ctaOffscreen, setCtaOffscreen] = useState(false)
   useEffect(() => {
     const el = ctaRef.current
     if (!el || typeof IntersectionObserver === 'undefined') return
-    const io = new IntersectionObserver(([entry]) =>
-      setCtaOffscreen(!entry.isIntersecting && entry.boundingClientRect.top < 0),
-    )
+    const io = new IntersectionObserver(([entry]) => setCtaOffscreen(!entry.isIntersecting), {
+      rootMargin: '0px 0px -72px 0px',
+    })
     io.observe(el)
     return () => io.disconnect()
   }, [])
@@ -290,26 +299,45 @@ const InfoPanel: FC<InfoPanelProps> = ({
         </div>
       ) : (
         <div ref={ctaRef} className="flex gap-2.5 mt-[22px] items-stretch">
-          {effectiveStock > 1 && (
-            <QuantityStepper
-              value={qty}
-              onDecrement={() => setQty(Math.max(1, qty - 1))}
-              onIncrement={() => setQty(Math.max(1, Math.min(effectiveStock, qty + 1)))}
-              className="inline-flex items-center bg-surface border border-rule rounded-full p-1 [&>button]:w-[48px] [&>button]:h-[48px] [&>button]:rounded-full [&>button]:grid [&>button]:place-items-center [&>button]:text-ink [&>button]:transition-colors [&>button]:duration-200 hover:[&>button]:bg-bg-2 [&>span]:min-w-8 [&>span]:text-center [&>span]:font-body [&>span]:font-medium [&>span]:text-[14px]"
-            />
+          {allInCart ? (
+            <a
+              href="/checkout"
+              className="flex-1 min-w-0 bg-ink text-bg px-5 sm:px-[26px] flex items-center justify-center sm:justify-between gap-3 rounded-full transition-colors duration-200 hover:bg-plum min-h-[56px]"
+            >
+              <span className="font-medium text-[14.5px] inline-flex items-center gap-2.5 whitespace-nowrap">
+                <Icon name="check" size={16} strokeWidth={2.2} />
+                در سبد شماست
+              </span>
+              <span className="text-[13.5px] inline-flex items-center gap-1.5 whitespace-nowrap max-sm:hidden">
+                تکمیلِ خرید
+                <Icon name="arrow-left" size={15} />
+              </span>
+            </a>
+          ) : (
+            <>
+              {effectiveStock > 1 && (
+                <QuantityStepper
+                  value={qty}
+                  max={effectiveStock - (hydrated ? inCartQty : 0)}
+                  onDecrement={() => setQty(Math.max(1, qty - 1))}
+                  onIncrement={() => setQty(Math.max(1, Math.min(effectiveStock, qty + 1)))}
+                  className="inline-flex items-center bg-surface border border-rule rounded-full p-1 [&>button]:w-[48px] [&>button]:h-[48px] [&>button]:rounded-full [&>button]:grid [&>button]:place-items-center [&>button]:text-ink [&>button]:transition-colors [&>button]:duration-200 hover:[&>button]:bg-bg-2 [&>span]:min-w-8 [&>span]:text-center [&>span]:font-body [&>span]:font-medium [&>span]:text-[14px]"
+                />
+              )}
+              <button
+                className="flex-1 min-w-0 bg-plum text-bg px-5 sm:px-[26px] flex items-center justify-center sm:justify-between gap-3 rounded-full transition-all duration-200 hover:bg-plum-2 active:scale-[0.99] min-h-[56px] shadow-[0_10px_24px_-12px_var(--color-plum)]"
+                onClick={handleAdd}
+              >
+                <span className="font-medium text-[14.5px] inline-flex items-center gap-2.5 whitespace-nowrap">
+                  <Icon name="bag" size={16} />
+                  افزودن به سبد
+                </span>
+                <span className="font-body text-[13px] opacity-90 whitespace-nowrap max-sm:hidden">
+                  {formatNumber(p.price * qty)} تومان
+                </span>
+              </button>
+            </>
           )}
-          <button
-            className="flex-1 min-w-0 bg-plum text-bg px-5 sm:px-[26px] flex items-center justify-center sm:justify-between gap-3 rounded-full transition-all duration-200 hover:bg-plum-2 active:scale-[0.99] min-h-[56px] shadow-[0_10px_24px_-12px_var(--color-plum)]"
-            onClick={handleAdd}
-          >
-            <span className="font-medium text-[14.5px] inline-flex items-center gap-2.5 whitespace-nowrap">
-              <Icon name="bag" size={16} />
-              افزودن به سبد
-            </span>
-            <span className="font-body text-[13px] opacity-90 whitespace-nowrap max-sm:hidden">
-              {formatNumber(p.price * qty)} تومان
-            </span>
-          </button>
         </div>
       )}
 
@@ -359,14 +387,25 @@ const InfoPanel: FC<InfoPanelProps> = ({
               <small className="font-body font-normal text-[13px] text-muted ms-1">تومان</small>
             </div>
           </div>
-          <button
-            className="shrink-0 bg-plum text-bg px-5 min-h-[48px] rounded-full inline-flex items-center gap-2 font-medium text-[14px] whitespace-nowrap transition-colors hover:bg-plum-2 active:scale-[0.98]"
-            onClick={handleAdd}
-            tabIndex={ctaOffscreen ? 0 : -1}
-          >
-            <Icon name="bag" size={16} />
-            افزودن به سبد
-          </button>
+          {allInCart ? (
+            <a
+              href="/checkout"
+              className="shrink-0 bg-ink text-bg px-5 min-h-[48px] rounded-full inline-flex items-center gap-2 font-medium text-[14px] whitespace-nowrap transition-colors hover:bg-plum"
+              tabIndex={ctaOffscreen ? 0 : -1}
+            >
+              تکمیلِ خرید
+              <Icon name="arrow-left" size={16} />
+            </a>
+          ) : (
+            <button
+              className="shrink-0 bg-plum text-bg px-5 min-h-[48px] rounded-full inline-flex items-center gap-2 font-medium text-[14px] whitespace-nowrap transition-colors hover:bg-plum-2 active:scale-[0.98]"
+              onClick={handleAdd}
+              tabIndex={ctaOffscreen ? 0 : -1}
+            >
+              <Icon name="bag" size={16} />
+              افزودن به سبد
+            </button>
+          )}
         </div>
       )}
     </aside>

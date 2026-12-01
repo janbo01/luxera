@@ -17,8 +17,9 @@ interface CartState {
   /** Gift wrap and card text: set in the drawer or by the gift finder, read by checkout. */
   gift: CartGift
   setGift: (gift: Partial<CartGift>) => void
-  /** Most recent successful add — drives the confirmation toast. Not persisted. */
-  lastAdded: { name: string; at: number } | null
+  /** Most recent add attempt — drives the confirmation toast. `full`: nothing was added
+   *  because the cart already holds all the stock. Not persisted. */
+  lastAdded: { name: string; at: number; full?: boolean } | null
   addItem: (product: Product, variant?: CartVariant) => void
   increment: (key: string) => void
   decrement: (key: string) => void
@@ -52,7 +53,7 @@ export const useCartStore = create<CartState>()(
           const lastAdded = { name: product.fa, at: Date.now() }
           if (existing) {
             const maxQty = existing.stockCount ?? Infinity
-            if (existing.qty >= maxQty) return state
+            if (existing.qty >= maxQty) return { lastAdded: { ...lastAdded, full: true } }
             return {
               items: state.items.map((x) => (x.key === key ? { ...x, qty: x.qty + 1 } : x)),
               lastAdded,

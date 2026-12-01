@@ -60,6 +60,9 @@
   --color-ink-2: var(--lx-ink-2);
   --color-muted: var(--lx-muted);
   --color-rule: var(--lx-rule);
+  /* Form-control outline: --lx-rule is a hairline for dividers (~1.2:1); a field's edge
+     must reach 3:1 against its surface, in every theme. */
+  --color-field: color-mix(in srgb, var(--lx-ink) 50%, var(--lx-surface));
   --color-plum: var(--lx-plum);
   --color-plum-2: var(--lx-plum-2);
   --color-plum-dark: var(--lx-plum-dark);

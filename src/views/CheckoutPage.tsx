@@ -5,7 +5,7 @@ import { useCartStore } from '../store/cartStore'
 import { useAuthStore } from '../store/authStore'
 import { useUIStore } from '../store/uiStore'
 import { HttpError } from '../api/client'
-import { formatToman, toFa, toLatinDigits } from '../utils/format'
+import { formatSlot, formatToman, relativeDayLabel, toFa, toLatinDigits } from '../utils/format'
 import { variantLabel } from '../utils/variant'
 import { reconcilePendingPayment, rememberPendingPayment } from '../utils/pendingPayment'
 import { FREE_SHIPPING_THRESHOLD, SHIPPING, shippingPrice, type ShippingId } from '../data/shipping'
@@ -34,8 +34,6 @@ import ShippingStep from '../components/checkout/ShippingStep'
 import PaymentStep from '../components/checkout/PaymentStep'
 import PromoFields from '../components/checkout/PromoFields'
 
-const DAY_LABELS = ['امروز', 'فردا', 'پس‌فردا']
-
 const formFromAddress = (adr: Address): AddressForm => ({
   label: adr.label,
   name: adr.fullName,
@@ -58,6 +56,10 @@ const CheckoutPage: FC = () => {
   const [step, setStep] = useState<CheckoutStep>(0)
   const [paying, setPaying] = useState(false)
   const [payError, setPayError] = useState('')
+  // Guests fill in everything first and confirm their number only at Pay; once the code is
+  // accepted the payment carries on by itself. Closing the modal instead cancels that.
+  const [payAfterLogin, setPayAfterLogin] = useState(false)
+  const isLoginOpen = useUIStore((s) => s.isLoginOpen)
 
   const [selectedAdr, setSelectedAdr] = useState<string | null>(null)
   const [addr, setAddr] = useState<AddressForm>(DEFAULT_ADDRESS_FORM)
@@ -162,7 +164,10 @@ const CheckoutPage: FC = () => {
   const setGift = useCartStore((s) => s.setGift)
 
   const isTehran = addr.city.trim() === 'تهران' || addr.province === 'تهران'
-  const availableShipping = SHIPPING.filter((o) => !o.teheranOnly || isTehran)
+  // Snapp Box can't be booked without a delivery slot to send with the order.
+  const availableShipping = SHIPPING.filter(
+    (o) => (!o.teheranOnly || isTehran) && (o.id !== 'snapp_box' || deliveryOptions.length > 0),
+  )
   // Derived, so a method the current address can't use (Snapp Box outside Tehran) drops out
   // however the address changed: typed, picked, or filled from the default.
   const shippingId = availableShipping.some((o) => o.id === shipping) ? shipping : null
@@ -185,8 +190,8 @@ const CheckoutPage: FC = () => {
   const addrValid = addrMissing.length === 0
   const shippingValid = shippingId !== null
 
-  const snappDate = DAY_LABELS[snappDayIdx] ?? ''
-  const snappTime = deliveryOptions[snappDayIdx]?.slots[snappTimeIdx]?.label ?? ''
+  const snappDate = relativeDayLabel(deliveryOptions[snappDayIdx]?.date ?? '')
+  const snappTime = formatSlot(deliveryOptions[snappDayIdx]?.slots[snappTimeIdx]?.label ?? '')
 
   const goStep = (n: CheckoutStep) => {
     setStep(n)
@@ -368,12 +373,20 @@ const CheckoutPage: FC = () => {
 
   const handleSessionEnded = () => {
     // The session ended while paying: sign in again; the form keeps its values.
-    openLogin('برای ثبت سفارش دوباره وارد شوید.')
-    setPayError('نشست شما به پایان رسید. پس از ورود، دوباره «پرداخت» را بزنید.')
+    setPayAfterLogin(true)
+    openLogin('برای ثبت سفارش دوباره وارد شوید.', addr.phone)
+    setPayError('نشست شما به پایان رسید. پس از ورود، پرداخت خودکار ادامه پیدا می‌کند.')
   }
 
   const handlePay = async () => {
     if (!shippingId || gatewaysUnavailable) return
+    if (!isLoggedIn) {
+      // The address typed here is the one to use, not the account's default.
+      autoPicked.current = true
+      setPayAfterLogin(true)
+      openLogin('برای ثبت سفارش، شماره‌ی موبایل خود را با کد پیامکی تأیید کنید.', addr.phone)
+      return
+    }
     setPaying(true)
     setPayError('')
 
@@ -403,6 +416,18 @@ const CheckoutPage: FC = () => {
       setPaying(false)
     }
   }
+
+  useEffect(() => {
+    if (!payAfterLogin) return
+    if (isLoggedIn) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPayAfterLogin(false)
+      void handlePay()
+    } else if (!isLoginOpen) {
+      setPayAfterLogin(false)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [payAfterLogin, isLoggedIn, isLoginOpen])
 
   const promoFields = (
     <PromoFields
@@ -504,7 +529,7 @@ const CheckoutPage: FC = () => {
                   aria-current={isActive ? 'step' : undefined}
                   aria-disabled={!isActive && !isDone ? true : undefined}
                   className={`flex items-center gap-3.5 px-[18px] py-3.5 rounded-sm transition-colors relative max-[640px]:flex-col max-[640px]:gap-1.5 max-[640px]:px-1 max-[640px]:py-2.5 max-[640px]:text-center ${
-                    isActive ? 'bg-ink text-bg' : isDone ? 'hover:bg-bg-2' : 'hover:bg-bg-2'
+                    isActive ? 'bg-ink text-bg' : isDone ? 'hover:bg-bg-2' : 'opacity-60'
                   }`}
                   onClick={() => {
                     if (isDone) goStep(i as CheckoutStep)
@@ -531,11 +556,6 @@ const CheckoutPage: FC = () => {
                       {name}
                     </span>
                   </span>
-                  {isDone && (
-                    <span className="mr-auto text-ok opacity-0 group-[.done]:opacity-100 transition-opacity">
-                      <Icon name="check" size={14} strokeWidth={2} />
-                    </span>
-                  )}
                   {isActive && (
                     <span className="mr-auto text-bg opacity-60 transition-opacity max-[640px]:hidden">
                       <Icon name="arrow-left" size={14} strokeWidth={1.8} />
@@ -550,23 +570,20 @@ const CheckoutPage: FC = () => {
         <div className="grid grid-cols-[1fr_380px] max-[1100px]:grid-cols-1 gap-6 items-start">
           <div className="min-w-0">
             {step === 0 && !isLoggedIn && (
-              <section className="bg-surface border border-rule rounded-[var(--radius)] p-6 flex flex-col gap-4 items-start">
-                <span className="w-11 h-11 rounded-full bg-bg-2 grid place-items-center text-copper-dark">
-                  <Icon name="user" size={20} />
+              <p className="m-0 mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[var(--radius)] border border-rule bg-bg-2/60 px-4 py-3 text-[13.5px] leading-[1.8] text-ink-2">
+                <span className="inline-flex items-center gap-2">
+                  <Icon name="user" size={16} className="text-copper-dark shrink-0" />
+                  بدون ثبت‌نام ادامه دهید؛ شماره‌ی موبایل را در مرحله‌ی پرداخت با یک کد پیامکی تأیید
+                  می‌کنید.
                 </span>
-                <h2 className="font-heading text-[20px] font-bold m-0">ورود با شماره‌ی موبایل</h2>
-                <p className="m-0 text-[14.5px] text-ink-2 leading-[1.9] max-w-[52ch]">
-                  برای ثبت سفارش و پیگیری آن، با شماره‌ی موبایل وارد شوید. یک کد تأیید پیامک می‌شود
-                  و سبد خرید شما همین‌جا می‌ماند.
-                </p>
                 <button
                   type="button"
-                  className={`${BTN_CLS} max-sm:w-full max-sm:justify-center`}
-                  onClick={() => openLogin('برای ادامه‌ی خرید وارد شوید.')}
+                  className="min-h-11 text-copper-dark underline underline-offset-4 hover:text-plum"
+                  onClick={() => openLogin('با ورود، آدرس‌های ذخیره‌شده‌ی شما نمایش داده می‌شود.')}
                 >
-                  دریافت کد تأیید
+                  قبلاً خرید کرده‌اید؟ وارد شوید
                 </button>
-              </section>
+              </p>
             )}
             {step === 0 && isLoggedIn && !addressesLoaded && (
               <section
@@ -580,7 +597,7 @@ const CheckoutPage: FC = () => {
                 </div>
               </section>
             )}
-            {step === 0 && isLoggedIn && addressesLoaded && (
+            {step === 0 && (!isLoggedIn || addressesLoaded) && (
               <AddressStep
                 mode={addrMode}
                 addr={addr}
@@ -627,6 +644,7 @@ const CheckoutPage: FC = () => {
                 gateway={gateway}
                 availableOptions={paymentOptions}
                 gatewaysUnavailable={gatewaysUnavailable}
+                needsLogin={!isLoggedIn}
                 total={total}
                 paying={paying}
                 payError={payError}

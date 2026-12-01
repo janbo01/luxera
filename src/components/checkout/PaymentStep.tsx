@@ -19,6 +19,8 @@ interface PaymentStepProps {
   availableOptions: PaymentOption[]
   /** No gateway could be loaded: paying is impossible right now. */
   gatewaysUnavailable?: boolean
+  /** Guest: Pay first confirms the phone number by SMS code, then goes to the gateway. */
+  needsLogin?: boolean
   total: number
   paying?: boolean
   payError?: string
@@ -33,6 +35,7 @@ const PaymentStep: FC<PaymentStepProps> = ({
   gateway,
   availableOptions,
   gatewaysUnavailable = false,
+  needsLogin = false,
   total,
   paying = false,
   payError,
@@ -142,7 +145,7 @@ const PaymentStep: FC<PaymentStepProps> = ({
         {
           icon: <Icon name="refresh" size={18} strokeWidth={1.8} />,
           title: CLAIMS.returns,
-          sub: 'بدونِ پرسش، بدونِ هزینه',
+          sub: 'بدونِ هزینه، در بسته‌بندیِ اصلی',
         },
       ].map(({ icon, title, sub }) => (
         <div key={title} className="flex items-start gap-2.5 text-[13px] text-ink-2 leading-[1.5]">
@@ -162,6 +165,14 @@ const PaymentStep: FC<PaymentStepProps> = ({
     {payError && (
       <p className="mt-4 text-[13px] text-sale" role="alert">
         {payError}
+      </p>
+    )}
+
+    {needsLogin && !payError && (
+      <p className="mt-5 mb-0 flex items-start gap-2 text-[13px] leading-[1.8] text-ink-2">
+        <Icon name="phone" size={15} className="text-copper-dark shrink-0 mt-1" />
+        با زدنِ «پرداخت»، یک کد ۴ رقمی به شماره‌ی شما پیامک می‌شود. پس از تأیید، به درگاه منتقل
+        می‌شوید و سفارش در حساب شما ثبت می‌شود.
       </p>
     )}
 

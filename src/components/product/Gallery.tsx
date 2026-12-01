@@ -28,13 +28,17 @@ const Gallery: FC<GalleryProps> = ({ images, productName = 'محصول' }) => {
   const { activeIdx, selectThumb } = useGallery({ count })
 
   const hasApiImages = galleryImages && galleryImages.length > 0
+  // A single photo has nothing to page through: no counter, arrows or thumbnail strip.
+  const multiple = count > 1
   const [lightbox, setLightbox] = useState(false)
 
   return (
-    <div className="lg:sticky lg:top-[96px] rounded-[var(--radius)] overflow-hidden bg-surface ring-1 ring-inset ring-rule text-ink isolate grid [grid-template-columns:100px_1fr] max-lg:relative max-lg:flex max-lg:flex-col">
+    <div
+      className={`lg:sticky lg:top-[96px] rounded-[var(--radius)] overflow-hidden bg-surface ring-1 ring-inset ring-rule text-ink isolate grid max-lg:relative max-lg:flex max-lg:flex-col ${multiple ? '[grid-template-columns:100px_1fr]' : 'grid-cols-1'}`}
+    >
       {/* Main image — 1:1 square */}
       <div
-        className="relative z-[1] aspect-square max-sm:aspect-[4/3] lg:col-start-2 lg:row-start-1"
+        className={`relative z-[1] aspect-square max-sm:aspect-[4/3] lg:row-start-1 ${multiple ? 'lg:col-start-2' : ''}`}
         data-vt-hero
         style={{ viewTransitionName: HERO_NAME }}
       >
@@ -79,39 +83,45 @@ const Gallery: FC<GalleryProps> = ({ images, productName = 'محصول' }) => {
         )}
 
         {/* Bottom caption + nav */}
-        <div
-          data-vt-chrome
-          className="absolute bottom-0 inset-x-0 z-[2] flex items-center justify-between p-3 sm:p-4 pointer-events-none"
-        >
-          <span
-            className="font-mono text-[12px] text-ink bg-surface/85 backdrop-blur-[8px] rounded-full px-3 py-1.5 shadow-[var(--shadow-soft)]"
-            aria-label={`تصویر ${activeIdx + 1} از ${count} — ${productName}`}
+        {multiple && (
+          <div
+            data-vt-chrome
+            className="absolute bottom-0 inset-x-0 z-[2] flex items-center justify-between p-3 sm:p-4 pointer-events-none"
           >
-            {formatPaddedIndex(activeIdx + 1)} / {formatPaddedIndex(count)}
-          </span>
-          <div className="flex items-center gap-1.5 pointer-events-auto">
-            <button
-              onClick={() => selectThumb(Math.max(0, activeIdx - 1))}
-              aria-label="تصویر قبلی"
-              className="w-11 h-11 rounded-full bg-surface/90 backdrop-blur-[8px] shadow-[var(--shadow-soft)] grid place-items-center text-ink transition-colors hover:bg-ink hover:text-bg disabled:opacity-40"
+            <span
+              className="font-mono text-[12px] text-ink bg-surface/85 backdrop-blur-[8px] rounded-full px-3 py-1.5 shadow-[var(--shadow-soft)]"
+              aria-label={`تصویر ${activeIdx + 1} از ${count} — ${productName}`}
             >
-              <Icon name="arrow-right" size={13} />
-            </button>
-            <button
-              onClick={() => selectThumb(Math.min(count - 1, activeIdx + 1))}
-              aria-label="تصویر بعدی"
-              className="w-11 h-11 rounded-full bg-surface/90 backdrop-blur-[8px] shadow-[var(--shadow-soft)] grid place-items-center text-ink transition-colors hover:bg-ink hover:text-bg disabled:opacity-40 rotate-180"
-            >
-              <Icon name="arrow-right" size={13} />
-            </button>
+              {formatPaddedIndex(activeIdx + 1)} / {formatPaddedIndex(count)}
+            </span>
+            <div className="flex items-center gap-1.5 pointer-events-auto">
+              <button
+                onClick={() => selectThumb(Math.max(0, activeIdx - 1))}
+                disabled={activeIdx === 0}
+                aria-label="تصویر قبلی"
+                className="w-11 h-11 rounded-full bg-surface/90 backdrop-blur-[8px] shadow-[var(--shadow-soft)] grid place-items-center text-ink transition-colors hover:bg-ink hover:text-bg disabled:opacity-40"
+              >
+                <Icon name="arrow-right" size={13} />
+              </button>
+              <button
+                onClick={() => selectThumb(Math.min(count - 1, activeIdx + 1))}
+                disabled={activeIdx === count - 1}
+                aria-label="تصویر بعدی"
+                className="w-11 h-11 rounded-full bg-surface/90 backdrop-blur-[8px] shadow-[var(--shadow-soft)] grid place-items-center text-ink transition-colors hover:bg-ink hover:text-bg disabled:opacity-40 rotate-180"
+              >
+                <Icon name="arrow-right" size={13} />
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
       {/* Thumbs come after the photo in the DOM, as they do on screen on phones: first in
           the DOM (and moved down with order-last), a slow connection painted them on top
           until the photo's markup arrived and pushed them 260px down. On desktop they're
           placed in column 1 (the right, in RTL) explicitly. */}
-      <div className="lg:col-start-1 lg:row-start-1 flex flex-col gap-1.5 overflow-y-auto p-2 scrollbar-none max-lg:flex-row max-lg:overflow-x-auto max-lg:overflow-y-hidden max-lg:py-2 max-lg:px-3 max-lg:border-t max-lg:border-rule">
+      <div
+        className={`lg:col-start-1 lg:row-start-1 flex flex-col gap-1.5 overflow-y-auto p-2 scrollbar-none max-lg:flex-row max-lg:overflow-x-auto max-lg:overflow-y-hidden max-lg:py-2 max-lg:px-3 max-lg:border-t max-lg:border-rule ${multiple ? '' : 'hidden'}`}
+      >
         {hasApiImages
           ? galleryImages.map((img, i) => (
               <button

@@ -6,7 +6,7 @@ import type { SocialSettings } from '../../lib/ssr'
 import { sendContactMessage } from '../../api/store'
 import { HttpError } from '../../api/client'
 import PageHeader from '../../components/shared/PageHeader'
-import { toLatinDigits } from '../../utils/format'
+import { toFa, toLatinDigits } from '../../utils/format'
 import Icon from '../../components/icons/Icon'
 
 /** Used when the admin has not set a support number in store settings. */
@@ -24,7 +24,7 @@ const SUBJECTS = [
 const FIELD = 'flex flex-col gap-[7px]'
 const LABEL = 'text-[14px] font-medium text-ink'
 const INPUT =
-  'font-body text-[15px] text-ink bg-surface border border-rule px-3.5 py-[11px] outline-none transition-[border-color] focus:border-ink resize-y appearance-none'
+  'font-body text-[15px] text-ink bg-surface border border-field rounded-sm px-3.5 py-[11px] outline-none transition-[border-color] focus:border-ink resize-y appearance-none'
 
 interface ContactPageProps {
   /** Store settings from SSR. The settings store only fills on the client, so without
@@ -49,9 +49,9 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
   const whatsappUrl = whatsappRaw ? `https://wa.me/${whatsappRaw.replace(/\D/g, '')}` : ''
 
   const socialLinks = [
-    { label: 'Instagram', href: instagramUrl },
-    { label: 'WhatsApp', href: whatsappUrl },
-    { label: 'Bale', href: baleLink },
+    { label: 'اینستاگرام', href: instagramUrl },
+    { label: 'واتس‌اپ', href: whatsappUrl },
+    { label: 'بله', href: baleLink },
   ].filter((s) => s.href)
 
   const [form, setForm] = useState({ name: '', phone: '', subject: SUBJECTS[0], message: '' })
@@ -135,7 +135,7 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
               dir="ltr"
               className="inline-flex items-center min-h-11 text-[16px] font-medium text-ink transition-colors hover:text-plum [font-variant-numeric:tabular-nums]"
             >
-              {supportPhone}
+              {toFa(supportPhone)}
             </a>
             <p className="text-[15px] leading-[1.85] text-ink-2 m-0 mt-1">
               پشتیبانی واتس‌اپ: ۱۰ تا ۲۲ روزانه
@@ -212,6 +212,7 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
                   <input
                     id="cf-phone"
                     type="text"
+                    dir="auto"
                     value={form.phone}
                     onChange={set('phone')}
                     placeholder="برای پاسخ‌دادن به شما"

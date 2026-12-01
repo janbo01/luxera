@@ -81,7 +81,7 @@ export const AVA_LG =
   'w-[72px] h-[72px] rounded-full bg-gradient-to-br from-plum to-copper grid place-items-center text-white font-body font-bold text-[28px] shrink-0'
 
 export const INPUT_CLS =
-  'bg-bg border border-rule rounded-sm px-4 py-3 text-[15px] text-ink outline-none w-full transition-[border-color] focus:border-ink placeholder:text-muted placeholder:font-light disabled:opacity-50 disabled:cursor-not-allowed'
+  'bg-bg border border-field rounded-sm px-4 py-3 text-[15px] text-ink outline-none w-full transition-[border-color] focus:border-ink placeholder:text-muted placeholder:font-light disabled:opacity-50 disabled:cursor-not-allowed'
 export const SELECT_BG = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237A6555' stroke-width='1.8' stroke-linecap='round'><path d='m6 9 6 6 6-6'/></svg>")`
 export const SELECT_CLS = `${INPUT_CLS} appearance-none cursor-pointer bg-no-repeat bg-[position:left_14px_center] bg-[length:14px] pl-[38px]`
 

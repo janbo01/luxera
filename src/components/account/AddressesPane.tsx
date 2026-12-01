@@ -1,6 +1,7 @@
 import { type FC, useState } from 'react'
 import { useAuthStore } from '../../store/authStore'
-import { toFa } from '../../utils/format'
+import { toFa, toLatinDigits } from '../../utils/format'
+import Icon from '../icons/Icon'
 import type { Address } from '../../types'
 import { Modal } from '../ui/Modal'
 import { PROVINCES, CITIES_BY_PROVINCE } from '../../data/locations'
@@ -69,8 +70,9 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
       setError('آدرس الزامی است')
       return
     }
-    if (!form.postalCode.trim()) {
-      setError('کد پستی الزامی است')
+    // Checkout rejects anything else, so an address saved here must already pass.
+    if (!/^\d{10}$/.test(form.postalCode)) {
+      setError('کد پستی باید ۱۰ رقم باشد')
       return
     }
     setLoading(true)
@@ -100,24 +102,25 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
             </h2>
           </div>
           <button
-            className="w-[30px] h-[30px] rounded-lg bg-transparent cursor-pointer text-muted text-[13px] grid place-items-center transition-[background,color] hover:bg-bg-2 hover:text-ink"
+            className="w-11 h-11 -me-2 rounded-full bg-transparent cursor-pointer text-muted grid place-items-center transition-[background,color] hover:bg-bg-2 hover:text-ink"
             onClick={onClose}
             aria-label="بستن"
           >
-            ✕
+            <Icon name="close" size={16} />
           </button>
         </div>
 
         {/* Body */}
         <div className="px-6 py-5 overflow-y-auto max-h-[calc(90vh-148px)] flex flex-col gap-[22px]">
           <div className={F_FIELD}>
-            <label className={F_LABEL}>
+            <label htmlFor="am-label" className={F_LABEL}>
               برچسب{' '}
               <span className="mr-auto font-mono text-[12px] text-muted font-normal">
                 (اختیاری)
               </span>
             </label>
             <input
+              id="am-label"
               className={INPUT_CLS}
               value={form.label}
               placeholder="مثلاً: خانه، محل کار، انبار…"
@@ -127,12 +130,14 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
 
           <div className="flex flex-col gap-2.5">
             <p className="m-0 text-[13px] text-muted font-medium">اطلاعاتِ گیرنده</p>
-            <div className="grid grid-cols-2 gap-[18px]">
+            <div className="grid grid-cols-2 max-sm:grid-cols-1 gap-[18px]">
               <div className={F_FIELD}>
-                <label className={F_LABEL}>
+                <label htmlFor="am-name" className={F_LABEL}>
                   نام گیرنده <span className="text-sale">*</span>
                 </label>
                 <input
+                  id="am-name"
+                  autoComplete="name"
                   className={INPUT_CLS}
                   value={form.fullName}
                   placeholder="مثال: زهرا رضایی"
@@ -140,15 +145,21 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
                 />
               </div>
               <div className={F_FIELD}>
-                <label className={F_LABEL}>
+                <label htmlFor="am-phone" className={F_LABEL}>
                   شماره تماس <span className="text-sale">*</span>
                 </label>
                 <input
+                  id="am-phone"
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel"
                   className={INPUT_CLS}
                   dir="ltr"
                   value={form.phone}
-                  placeholder="09123456789"
-                  onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+                  placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, phone: toLatinDigits(e.target.value).slice(0, 13) }))
+                  }
                 />
               </div>
             </div>
@@ -156,12 +167,14 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
 
           <div className="flex flex-col gap-2.5">
             <p className="m-0 text-[13px] text-muted font-medium">آدرس</p>
-            <div className="grid grid-cols-2 gap-[18px]">
+            <div className="grid grid-cols-2 max-sm:grid-cols-1 gap-[18px]">
               <div className={F_FIELD}>
-                <label className={F_LABEL}>
+                <label htmlFor="am-province" className={F_LABEL}>
                   استان <span className="text-sale">*</span>
                 </label>
                 <select
+                  id="am-province"
+                  autoComplete="address-level1"
                   className={SELECT_CLS}
                   style={{ backgroundImage: SELECT_BG }}
                   value={form.province}
@@ -176,10 +189,12 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
                 </select>
               </div>
               <div className={F_FIELD}>
-                <label className={F_LABEL}>
+                <label htmlFor="am-city" className={F_LABEL}>
                   شهر <span className="text-sale">*</span>
                 </label>
                 <select
+                  id="am-city"
+                  autoComplete="address-level2"
                   className={SELECT_CLS}
                   style={{ backgroundImage: SELECT_BG }}
                   value={form.city}
@@ -196,11 +211,13 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
                   ))}
                 </select>
               </div>
-              <div className={`${F_FIELD} col-span-2`}>
-                <label className={F_LABEL}>
+              <div className={`${F_FIELD} col-span-full`}>
+                <label htmlFor="am-street" className={F_LABEL}>
                   آدرس کامل <span className="text-sale">*</span>
                 </label>
                 <input
+                  id="am-street"
+                  autoComplete="street-address"
                   className={INPUT_CLS}
                   value={form.street}
                   placeholder="خیابان، کوچه، پلاک، واحد"
@@ -208,16 +225,23 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
                 />
               </div>
               <div className={F_FIELD}>
-                <label className={F_LABEL}>
+                <label htmlFor="am-postal" className={F_LABEL}>
                   کد پستی <span className="text-sale">*</span>
                 </label>
                 <input
+                  id="am-postal"
+                  inputMode="numeric"
+                  autoComplete="postal-code"
                   className={INPUT_CLS}
                   dir="ltr"
                   value={form.postalCode}
-                  placeholder="1234567890"
-                  maxLength={10}
-                  onChange={(e) => setForm((f) => ({ ...f, postalCode: e.target.value }))}
+                  placeholder="۱۰ رقم، بدون خط تیره"
+                  onChange={(e) =>
+                    setForm((f) => ({
+                      ...f,
+                      postalCode: toLatinDigits(e.target.value).replace(/\D/g, '').slice(0, 10),
+                    }))
+                  }
                 />
               </div>
             </div>
