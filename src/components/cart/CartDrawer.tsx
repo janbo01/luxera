@@ -183,6 +183,13 @@ const CartDrawer: FC = () => {
                 style={{ width: `${freeShipPct}%` }}
               />
             </div>
+            {remainingForFree > 0 && (
+              <CartUpsell
+                remaining={remainingForFree}
+                inCartIds={items.map((i) => i.id)}
+                active={isOpen}
+              />
+            )}
           </div>
         )}
 
@@ -274,13 +281,6 @@ const CartDrawer: FC = () => {
             ))
           )}
           {items.length > 0 && <CartGift />}
-          {items.length > 0 && remainingForFree > 0 && (
-            <CartUpsell
-              remaining={remainingForFree}
-              inCartIds={items.map((i) => i.id)}
-              active={isOpen}
-            />
-          )}
         </div>
 
         {/* Footer */}

@@ -468,7 +468,7 @@ const CheckoutPage: FC = () => {
             تکمیلِ سفارش
           </h1>
           <div className="flex items-center gap-3 text-[13px] text-muted max-[1100px]:hidden [font-variant-numeric:tabular-nums]">
-            <span>{toFa(items.reduce((n, it) => n + it.qty, 0))} کالا</span>
+            <span>{toFa(items.reduce((n, it) => n + it.qty, 0))} قطعه</span>
             <span className="w-[5px] h-[5px] rounded-full bg-copper inline-block" />
             <span>{formatToman(total)}</span>
           </div>
@@ -479,7 +479,7 @@ const CheckoutPage: FC = () => {
           <summary className="flex items-center justify-between gap-3 min-h-12 px-4 cursor-pointer list-none text-[14px]">
             <span className="flex items-center gap-2 text-ink">
               <Icon name="bag" size={16} />
-              {toFa(items.reduce((n, it) => n + it.qty, 0))} کالا
+              {toFa(items.reduce((n, it) => n + it.qty, 0))} قطعه
             </span>
             <span className="flex items-center gap-2 font-medium text-ink [font-variant-numeric:tabular-nums]">
               {formatToman(total)}

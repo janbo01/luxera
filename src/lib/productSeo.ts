@@ -7,6 +7,8 @@ interface ProductSeoSource {
   title?: string | null
   short_description?: string | null
   price?: number | string | null
+  stock_count?: number
+  variants?: { quantity: number }[] | null
 }
 
 // Admin-generated SEO titles end in a brand suffix; the page appends the brand itself.
@@ -17,9 +19,16 @@ function priceOf(p: ProductSeoSource): number {
   return Number.isFinite(n) && n > 0 ? n : 0
 }
 
+/** Same rule as adaptProduct + isSoldOut: list rows carry stock_count, detail rows variants. */
+function isSoldOutSource(p: ProductSeoSource): boolean {
+  const stock = p.stock_count ?? p.variants?.reduce((n, v) => n + v.quantity, 0)
+  return stock === 0
+}
+
 /** Title without the site suffix (the layout / usePageMeta append "| Luxera · لوکسرا"). */
 export function productSeoTitle(p: ProductSeoSource): string {
   const name = (p.seo_title || p.title_fa || p.title || 'محصول').replace(BRAND_SUFFIX, '').trim()
+  if (isSoldOutSource(p)) return `${name.replace(/^خرید\s+/, '')} | ناموجود`
   const withVerb = name.startsWith('خرید') ? name : `خرید ${name}`
   const price = priceOf(p)
   return price ? `${withVerb} | قیمت ${formatToman(price)}` : withVerb
@@ -28,6 +37,7 @@ export function productSeoTitle(p: ProductSeoSource): string {
 export function productSeoDescription(p: ProductSeoSource): string | undefined {
   const base = (p.seo_description || p.short_description || '').trim()
   if (!base) return undefined
+  if (isSoldOutSource(p)) return `فعلاً ناموجود؛ مشابه‌هایش را در لوکسرا ببینید. ${base}`
   const price = priceOf(p)
   // Lead with price: Google cuts snippets at ~155 characters.
   return price && !base.includes('قیمت')

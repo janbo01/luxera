@@ -9,5 +9,5 @@ const BASE_TITLE = 'Luxera · لوکسرا'
   title={`جستجو | ${BASE_TITLE}`}
   canonical="/search"
 >
-  <SearchResultsPage client:only="react" q={q} />
+  <SearchResultsPage client:load q={q} />
 </BaseLayout>

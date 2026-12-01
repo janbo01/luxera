@@ -133,11 +133,7 @@ const categoryJsonLd = safeJson({
       {productItems.map(p => <a href={`/product/${p.slug ?? p.id}`}>{p.title_fa ?? p.title}</a>)}
     </nav>
   )}
-  <!-- The grid renders only in the browser; holding a screen of height keeps the questions
-       below the fold until it does, so their push-down doesn't count toward CLS. -->
-  <div class="min-h-screen">
-    <CategoryPage client:only="react" id={id!} initialData={initialData} />
-  </div>
+  <CategoryPage client:load id={id!} initialData={initialData} />
   {faqs.length > 0 && (
     <section
       aria-labelledby="category-faq"

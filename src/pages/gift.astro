@@ -10,5 +10,5 @@ const BASE_TITLE = 'Luxera · لوکسرا'
   canonical="/gift"
 >
   <h1 class="sr-only">راهنمای انتخاب هدیه</h1>
-  <GiftFinderPage client:only="react" />
+  <GiftFinderPage client:load search={Astro.url.search} />
 </BaseLayout>

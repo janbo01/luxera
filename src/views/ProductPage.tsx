@@ -164,7 +164,10 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
           { label: product.fa },
         ]}
       />
-      <section className="px-[var(--pad)] max-w-[var(--maxw)] mx-auto pt-2 pb-20">
+      {/* Sold out: the "similar pieces" row follows directly, and brings its own top padding. */}
+      <section
+        className={`px-[var(--pad)] max-w-[var(--maxw)] mx-auto pt-2 ${soldOut ? 'pb-0' : 'pb-20'}`}
+      >
         <div className="grid grid-cols-1 lg:grid-cols-[52%_1fr] gap-8 lg:gap-12 items-start">
           <Gallery images={apiDetail?.images} productName={product.fa} />
           <InfoPanel

@@ -44,6 +44,8 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
   const baleLink = useSettingsStore((s) => s.bale_link) || initialSettings?.bale_link
   const supportPhone =
     useSettingsStore((s) => s.support_phone) || initialSettings?.support_phone || FALLBACK_PHONE
+  const supportEmail =
+    useSettingsStore((s) => s.support_email) || initialSettings?.support_email || ''
   const telHref = `tel:${toLatinDigits(supportPhone).replace(/[^\d+]/g, '')}`
 
   const whatsappUrl = whatsappRaw ? `https://wa.me/${whatsappRaw.replace(/\D/g, '')}` : ''
@@ -141,6 +143,18 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
               پشتیبانی واتس‌اپ: ۱۰ تا ۲۲ روزانه
             </p>
           </div>
+          {supportEmail && (
+            <div className="py-6 border-b border-rule">
+              <p className="text-[13px] text-muted m-0 mb-2.5">ایمیل</p>
+              <a
+                href={`mailto:${supportEmail}`}
+                dir="ltr"
+                className="inline-flex items-center min-h-11 text-[16px] font-medium text-ink transition-colors hover:text-plum"
+              >
+                {supportEmail}
+              </a>
+            </div>
+          )}
           {socialLinks.length > 0 && (
             <div className="py-6 border-b border-rule">
               <p className="text-[13px] text-muted m-0 mb-2.5">شبکه‌های اجتماعی</p>

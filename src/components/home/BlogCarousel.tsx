@@ -17,6 +17,7 @@ const BlogCard = memo(function BlogCard({ post }: { post: ApiBlogPost }) {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
+        timeZone: 'Asia/Tehran',
       })
     : null
 

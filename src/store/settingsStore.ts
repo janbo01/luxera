@@ -7,6 +7,7 @@ interface SettingsState {
   ita_link: string
   support_phone: string
   support_landline: string
+  support_email: string
   store_name: string
   tagline: string
   setSettings: (s: Partial<Omit<SettingsState, 'setSettings'>>) => void
@@ -19,6 +20,7 @@ export const useSettingsStore = create<SettingsState>()((set) => ({
   ita_link: '',
   support_phone: '',
   support_landline: '',
+  support_email: '',
   store_name: '',
   tagline: '',
   setSettings: (s) => set(s),

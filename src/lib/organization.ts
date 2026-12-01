@@ -39,6 +39,7 @@ export function organizationNode(settings: SocialSettings): Record<string, unkno
       '@type': 'ContactPoint',
       contactType: 'customer service',
       telephone: mobile || undefined,
+      email: settings.support_email || undefined,
       availableLanguage: 'Persian',
       areaServed: 'IR',
       hoursAvailable: {

@@ -11,6 +11,7 @@ import {
 import type { Product, Category } from '../types'
 import { listProducts, adaptProduct } from '../api/product'
 import { normalizeQuery } from '../utils/format'
+import { soldOutLast } from '../utils/stock'
 
 export interface SearchResult {
   products: Product[]
@@ -21,6 +22,8 @@ interface SearchState {
   isOpen: boolean
   query: string
   results: SearchResult
+  /** A product lookup for the current query is still in flight. */
+  searching: boolean
   recentSearches: string[]
 
   open: () => void
@@ -39,16 +42,26 @@ export const useSearchStore = create<SearchState>()(
         isOpen: false,
         query: '',
         results: { products: [], categories: [] },
+        searching: false,
         recentSearches: [],
 
         open: () => set({ isOpen: true }),
-        close: () => set({ isOpen: false, query: '', results: { products: [], categories: [] } }),
+        close: () => {
+          if (searchTimer) clearTimeout(searchTimer)
+          set({
+            isOpen: false,
+            query: '',
+            searching: false,
+            results: { products: [], categories: [] },
+          })
+        },
 
         setQuery: (q) => {
           set({ query: q })
           const trimmed = q.trim()
           if (trimmed.length < SEARCH_MIN_QUERY_LENGTH) {
-            set({ results: { products: [], categories: [] } })
+            if (searchTimer) clearTimeout(searchTimer)
+            set({ searching: false, results: { products: [], categories: [] } })
             return
           }
 
@@ -59,23 +72,32 @@ export const useSearchStore = create<SearchState>()(
                 c.en.toLowerCase().includes(trimmed.toLowerCase())),
           ).slice(0, SEARCH_MAX_CATEGORIES)
 
-          set({ results: { products: get().results.products, categories } })
+          set({ searching: true, results: { products: get().results.products, categories } })
 
           if (searchTimer) clearTimeout(searchTimer)
           searchTimer = setTimeout(async () => {
+            // A slower earlier request must not overwrite results for what's typed now.
+            const isCurrent = () => get().isOpen && get().query.trim() === trimmed
             try {
+              // Over-fetch so sold-out pieces can drop below in-stock ones before trimming.
               const { items } = await listProducts({
                 q: normalizeQuery(trimmed),
-                limit: SEARCH_MAX_PRODUCTS,
+                limit: SEARCH_MAX_PRODUCTS * 3,
               })
+              if (!isCurrent()) return
               set((state) => ({
+                searching: false,
                 results: {
                   ...state.results,
-                  products: items.slice(0, SEARCH_MAX_PRODUCTS).map((p) => adaptProduct(p)),
+                  products: soldOutLast(items.map((p) => adaptProduct(p))).slice(
+                    0,
+                    SEARCH_MAX_PRODUCTS,
+                  ),
                 },
               }))
             } catch {
               // keep current results on error
+              if (isCurrent()) set({ searching: false })
             }
           }, 300)
         },

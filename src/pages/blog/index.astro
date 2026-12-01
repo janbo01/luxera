@@ -54,5 +54,5 @@ const blogJsonLd = JSON.stringify({
       {blogPosts.map(post => <a href={`/blog/${post.slug}`}>{post.title}</a>)}
     </nav>
   )}
-  <BlogListPage client:only="react" initialData={initialData as ServerInitialData} />
+  <BlogListPage client:load initialData={initialData as ServerInitialData} />
 </BaseLayout>

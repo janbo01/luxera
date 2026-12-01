@@ -1,6 +1,6 @@
 import { memo, type FC, type CSSProperties } from 'react'
 import { Star } from 'lucide-react'
-import { toFa } from '../../utils/format'
+import { formatDecimal } from '../../utils/format'
 
 const WRAP_STYLE: CSSProperties = { display: 'inline-flex', gap: 1 }
 
@@ -17,7 +17,7 @@ const Stars: FC<StarsProps> = ({ value = 5, size = 14 }) => {
     <span
       className="stars"
       role="img"
-      aria-label={`${toFa(Number(value.toFixed(1)))} از ۵`}
+      aria-label={`${formatDecimal(value)} از ۵`}
       style={WRAP_STYLE}
     >
       {Array.from({ length: 5 }).map((_, i) => {

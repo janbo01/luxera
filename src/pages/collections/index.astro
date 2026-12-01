@@ -58,5 +58,5 @@ const collectionsJsonLd = JSON.stringify({
       {collectionItems.map(col => <a href={`/collections/${col.slug}`}>{col.name_fa}</a>)}
     </nav>
   )}
-  <CollectionsPage client:only="react" initialData={initialData} />
+  <CollectionsPage client:load initialData={initialData} />
 </BaseLayout>

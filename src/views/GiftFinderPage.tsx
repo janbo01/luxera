@@ -52,10 +52,8 @@ const KEYS = ['for', 'occasion', 'budget'] as const
 type Key = (typeof KEYS)[number]
 type Answers = Record<Key, string>
 
-function readAnswers(): Answers {
-  const empty: Answers = { for: '', occasion: '', budget: '' }
-  if (typeof window === 'undefined') return empty
-  const q = new URLSearchParams(window.location.search)
+function readAnswers(search: string): Answers {
+  const q = new URLSearchParams(search)
   return {
     for: RECIPIENTS.some((o) => o.id === q.get('for')) ? q.get('for')! : '',
     occasion: OCCASIONS.some((o) => o.id === q.get('occasion')) ? q.get('occasion')! : '',
@@ -94,15 +92,19 @@ const Group: FC<{
   </fieldset>
 )
 
-const GiftFinderPage: FC = () => {
+interface GiftFinderPageProps {
+  /** The request's query string from SSR, so a shared link renders its answers on the server. */
+  search?: string
+}
+
+const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
   usePageMeta({
     title: 'راهنمای انتخاب هدیه',
     description: 'هدیه‌ی مناسب جواهر فانتزی را بر اساس گیرنده، مناسبت و بودجه پیدا کنید.',
     canonical: '/gift',
   })
   const addItem = useCartStore((s) => s.addItem)
-  // This page only renders in the browser (client:only), so the shared link can be read up front.
-  const [answers, setAnswers] = useState<Answers>(readAnswers)
+  const [answers, setAnswers] = useState<Answers>(() => readAnswers(search))
   const [pool, setPool] = useState<Product[]>([])
   const [catIdBySlug, setCatIdBySlug] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(true)

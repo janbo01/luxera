@@ -21,7 +21,7 @@ const Breadcrumb: FC<BreadcrumbProps> = ({ items }) => (
         {item.to ? (
           <a
             href={item.to}
-            className="inline-flex items-center min-h-[40px] shrink-0 hover:text-plum transition-colors"
+            className="inline-flex items-center min-h-[40px] px-1.5 -mx-1.5 shrink-0 hover:text-plum transition-colors"
           >
             {item.label}
           </a>

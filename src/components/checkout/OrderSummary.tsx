@@ -69,7 +69,7 @@ const OrderSummary: FC<OrderSummaryProps> = ({
             <h3 className="font-heading text-[16px] font-semibold m-0 flex items-center gap-2.5">
               خلاصه‌ی سفارش
               <span className="font-body text-[12.5px] font-normal bg-bg-2 text-ink px-[9px] py-1 rounded-full">
-                {toFa(items.length)} قلم
+                {toFa(items.reduce((n, it) => n + it.qty, 0))} قطعه
               </span>
             </h3>
             <button

@@ -4,7 +4,7 @@ import { CLAIMS } from '../../data/claims'
 import Icon from '../icons/Icon'
 import QuantityStepper from '../shared/QuantityStepper'
 import Stars from './Stars'
-import { formatToman, formatNumber, toFa } from '../../utils/format'
+import { formatDecimal, formatToman, formatNumber, toFa } from '../../utils/format'
 import { useWishlist } from '../../hooks/useWishlist'
 import { useVariantSelector } from '../../hooks/useVariantSelector'
 import { hexToSwatch } from '../../utils/colorSwatch'
@@ -32,7 +32,7 @@ const PERKS = [
   },
   {
     icon: 'truck',
-    heading: 'ارسال رایگان بالای ۲.۵ میلیون',
+    heading: 'ارسال رایگان بالای ۲٫۵ میلیون',
     body: DELIVERY_PROMISE.short,
   },
   { icon: 'refresh', heading: CLAIMS.returns, body: 'تا ۴ روز پس از دریافت، با بسته‌بندی اصلی' },
@@ -145,7 +145,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
           <>
             <Stars value={p.rating} size={14} />
             <span className="text-[13px] text-ink font-medium [font-feature-settings:'tnum']">
-              {toFa(p.rating.toFixed(1))}
+              {formatDecimal(p.rating)}
             </span>
             <span className="w-[3px] h-[3px] rounded-full bg-muted/50 flex-shrink-0" />
             <a

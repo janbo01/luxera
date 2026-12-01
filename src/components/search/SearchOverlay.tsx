@@ -7,6 +7,7 @@ import { useBodyLock } from '../../hooks/useBodyLock'
 import { formatToman } from '../../utils/format'
 import { imgUrl } from '../../utils/cdnImage'
 import { NAV_LINKS } from '../../data/navigation'
+import { isSoldOut } from '../../utils/stock'
 
 // Shown when there's nothing typed and no history yet, so the panel is never a dead end.
 const SHORTCUTS = [
@@ -23,6 +24,7 @@ const SearchOverlay: FC = () => {
     isOpen,
     query,
     results,
+    searching,
     recentSearches,
     close,
     setQuery,
@@ -208,6 +210,29 @@ const SearchOverlay: FC = () => {
             </>
           ) : hasResults ? (
             <>
+              {results.categories.length > 0 && (
+                <>
+                  <div className="px-6 pt-4 pb-2 label-fa font-medium">دسته‌بندی‌ها</div>
+                  {results.categories.map((c) => (
+                    <button
+                      key={c.id}
+                      className={`flex items-center gap-3 w-full px-6 h-[48px] text-start text-[15px] text-ink-2 border-b border-rule transition-colors duration-150 ${rowHover} hover:text-ink last:border-b-0`}
+                      role="option"
+                      aria-selected="false"
+                      onClick={() => {
+                        commit(query)
+                        close()
+                        navigate(`/category/${c.id}`)
+                      }}
+                    >
+                      <Icon name="folder" size={16} className="text-muted flex-shrink-0" />
+                      <span className="flex-1">{highlight(c.fa)}</span>
+                      <Icon name="chevron-left" size={12} className="text-muted flex-shrink-0" />
+                    </button>
+                  ))}
+                </>
+              )}
+
               {results.products.length > 0 && (
                 <>
                   <div className="px-6 pt-4 pb-2 label-fa font-medium">محصولات</div>
@@ -241,32 +266,15 @@ const SearchOverlay: FC = () => {
                       <span className="flex-1 text-[15px] text-ink overflow-hidden text-ellipsis whitespace-nowrap text-start">
                         {highlight(p.fa)}
                       </span>
-                      <span className="text-[13.5px] text-ink-2 whitespace-nowrap flex-shrink-0 [font-feature-settings:'tnum']">
-                        {formatToman(p.price)}
-                      </span>
-                    </button>
-                  ))}
-                </>
-              )}
-
-              {results.categories.length > 0 && (
-                <>
-                  <div className="px-6 pt-4 pb-2 label-fa font-medium">دسته‌بندی‌ها</div>
-                  {results.categories.map((c) => (
-                    <button
-                      key={c.id}
-                      className={`flex items-center gap-3 w-full px-6 h-[48px] text-start text-[15px] text-ink-2 border-b border-rule transition-colors duration-150 ${rowHover} hover:text-ink last:border-b-0`}
-                      role="option"
-                      aria-selected="false"
-                      onClick={() => {
-                        commit(query)
-                        close()
-                        navigate(`/category/${c.id}`)
-                      }}
-                    >
-                      <Icon name="folder" size={16} className="text-muted flex-shrink-0" />
-                      <span className="flex-1">{highlight(c.fa)}</span>
-                      <Icon name="chevron-left" size={12} className="text-muted flex-shrink-0" />
+                      {isSoldOut(p) ? (
+                        <span className="text-[13px] text-muted whitespace-nowrap flex-shrink-0">
+                          ناموجود
+                        </span>
+                      ) : (
+                        <span className="text-[13.5px] text-ink-2 whitespace-nowrap flex-shrink-0 [font-feature-settings:'tnum']">
+                          {formatToman(p.price)}
+                        </span>
+                      )}
                     </button>
                   ))}
                 </>
@@ -280,6 +288,10 @@ const SearchOverlay: FC = () => {
                 <Icon name="arrow-left" size={14} />
               </button>
             </>
+          ) : searching ? (
+            <p className="py-12 px-6 text-center text-[15px] text-muted m-0" role="status">
+              در حال جستجو…
+            </p>
           ) : (
             <div className="py-12 px-6 text-center flex flex-col items-center gap-3">
               <div className="w-[100px] h-[100px] text-muted opacity-50 [&>svg]:w-full [&>svg]:h-auto">

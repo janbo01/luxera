@@ -12,6 +12,7 @@ import { Illustration } from '../illustrations'
 import { normalizeQuery, toFa } from '../utils/format'
 import { SEARCH_MIN_QUERY_LENGTH } from '../utils/constants'
 import { listProducts, adaptProduct } from '../api/product'
+import { soldOutLast } from '../utils/stock'
 import type { Product } from '../types'
 
 interface SearchResultsPageProps {
@@ -71,9 +72,9 @@ const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp }) => {
   }, [q, commit, load])
 
   const sorted = useMemo(() => {
-    if (sort === 'relevance') return products
+    if (sort === 'relevance') return soldOutLast(products)
     const dir = sort === 'price-asc' ? 1 : -1
-    return [...products].sort((a, b) => (a.price - b.price) * dir)
+    return soldOutLast([...products].sort((a, b) => (a.price - b.price) * dir))
   }, [products, sort])
 
   const handleRefresh = useCallback(() => load(q), [load, q])

@@ -4,6 +4,7 @@ import { batchProducts } from '../api/product'
 import { StockNotifyForm } from '../components/product/StockNotifyForm'
 import { useWishlistStore } from '../store/wishlistStore'
 import { useCartStore } from '../store/cartStore'
+import { useHydrated } from '../hooks/useHydrated'
 import { toFa } from '../utils/format'
 import Icon from '../components/icons/Icon'
 import { BTN_CLS, BTN_GHOST_CLS } from '../components/ui/Button'
@@ -17,8 +18,32 @@ import SharedWishlist, {
 const WishlistPage: FC = () => {
   const [sharedIds] = useState(readSharedIds)
   usePageMeta({ title: sharedIds ? 'لیست هدیه' : 'علاقه‌مندی‌ها' })
+  // The list lives in this browser (and a shared link's ids in its URL), so the server
+  // renders a placeholder and the real list appears once the page is interactive.
+  const hydrated = useHydrated()
+  if (!hydrated) return <WishlistPlaceholder />
   return sharedIds ? <SharedWishlist ids={sharedIds} /> : <OwnWishlist />
 }
+
+const WishlistPlaceholder: FC = () => (
+  <div className="px-[clamp(20px,4vw,56px)] pb-[88px] max-w-[1480px] mx-auto">
+    <div className="-mx-[clamp(20px,4vw,56px)] mb-8 border-b border-rule">
+      <PageHeader as="h2" crumbs={[{ label: 'علاقه‌مندی‌ها' }]} title="علاقه‌مندی‌های شما" />
+    </div>
+    <div
+      className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-[clamp(12px,1.5vw,22px)] gap-y-[clamp(28px,3vw,44px)]"
+      aria-hidden="true"
+    >
+      {Array.from({ length: 4 }, (_, i) => (
+        <div key={i} className="animate-pulse">
+          <div className="aspect-square bg-plate rounded-[var(--radius)]" />
+          <div className="h-4 bg-plate rounded w-4/5 mt-3.5" />
+          <div className="h-5 bg-plate rounded w-2/5 mt-3" />
+        </div>
+      ))}
+    </div>
+  </div>
+)
 
 const OwnWishlist: FC = () => {
   const { items, clear, refreshLive } = useWishlistStore()

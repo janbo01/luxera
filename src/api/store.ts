@@ -13,6 +13,7 @@ export interface ApiStoreSettings {
   ita_link: string
   support_phone: string
   support_landline: string
+  support_email?: string
   theme_bg: string
   theme_brand: string
   theme_accent: string

@@ -27,6 +27,7 @@ const FeaturedPostCard = memo(function FeaturedPostCard({ post }: { post: ApiBlo
         year: 'numeric',
         month: 'long',
         day: 'numeric',
+        timeZone: 'Asia/Tehran',
       })
     : null
 
@@ -94,6 +95,7 @@ const PostCard = memo(function PostCard({ post, index }: { post: ApiBlogPost; in
         year: 'numeric',
         month: 'long',
         day: 'numeric',
+        timeZone: 'Asia/Tehran',
       })
     : null
 

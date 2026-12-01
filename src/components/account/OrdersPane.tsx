@@ -189,7 +189,7 @@ const OrdersPane: FC = () => {
                     سفارش {orderLabel(order)}
                   </span>
                   <span className="text-[12px] text-muted font-mono">
-                    {order.date} · {toFa(order.items.length)} قلم
+                    {order.date} · {toFa(order.items.reduce((n, it) => n + it.qty, 0))} قطعه
                   </span>
                 </div>
                 <span className={`${PILL_BASE} ${PILL_COLORS[STATUS_PILL[order.status]]}`}>

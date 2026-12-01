@@ -337,8 +337,11 @@
     color: var(--color-bg);
   }
 
+  /* scrollbar-gutter: the scroll lock (useBodyLock) hides html's scrollbar; with classic
+     scrollbars (Windows) the page then widened and slid sideways behind every drawer. */
   html {
     overflow-x: clip;
+    scrollbar-gutter: stable;
   }
 
   /* clip, not hidden: overflow-x: hidden turns <body> into a scroll container (html's own

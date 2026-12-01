@@ -143,7 +143,7 @@ const canonicalUrl = rawCanonical.replace(/\/+$/, '') || SITE_URL
     <Header client:load transition:persist="header" />
     <div id="lx-header-end" hidden></div>
 
-    <!-- Reserve a viewport of height so client:only views (e.g. ProductPage) don't
+    <!-- Reserve a viewport of height so client:only views (checkout, account) don't
          leave <main> empty at first paint — which would place the footer right under
          the header and then shove it down a full page when React renders, causing a
          large layout shift. With this reserve the footer stays below the fold until

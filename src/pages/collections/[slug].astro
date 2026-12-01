@@ -72,5 +72,5 @@ const collectionJsonLd = col ? safeJson({
     سایز و نگهداری، پشتیبانی لوکسرا روزانه از ساعت ۱۰ تا ۲۲ از طریق واتس‌اپ و فرم تماس پاسخگوست.
   </p>
   <Fragment set:html={initialScript + footerScript} />
-  <CollectionDetailPage client:only="react" slug={slug!} initialData={initialData} />
+  <CollectionDetailPage client:load slug={slug!} initialData={initialData} />
 </BaseLayout>

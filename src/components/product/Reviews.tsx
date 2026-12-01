@@ -3,7 +3,7 @@ import Stars from './Stars'
 import { Star } from 'lucide-react'
 import ReviewForm from './ReviewForm'
 import Icon from '../icons/Icon'
-import { toFa } from '../../utils/format'
+import { formatDecimal, toFa } from '../../utils/format'
 import { useAuthStore } from '../../store/authStore'
 import { useUIStore } from '../../store/uiStore'
 import { listComments, type ApiCommentResponse } from '../../api/product'
@@ -249,7 +249,7 @@ const Reviews: FC<ReviewsProps> = ({ productId, rating, reviewCount }) => {
             >
               <div className="flex items-center gap-4">
                 <span className="font-heading text-[44px] font-bold text-ink leading-none [font-variant-numeric:tabular-nums]">
-                  {toFa(average.toFixed(1))}
+                  {formatDecimal(average)}
                 </span>
                 <div className="flex flex-col gap-1">
                   <span className="text-copper inline-flex">

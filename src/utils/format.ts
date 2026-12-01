@@ -39,6 +39,9 @@ export function toLocalPhone(phone: string): string {
 export const toFa = (n: string | number): string =>
   String(n).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)] ?? d)
 
+/** One-decimal figure (ratings) with Farsi digits and the Persian decimal sign: «۴٫۵». */
+export const formatDecimal = (n: number): string => toFa(n.toFixed(1)).replace('.', '٫')
+
 /** Number with Farsi digits and thousands separators, no currency suffix. */
 export const formatNumber = (n: number): string =>
   Number.isFinite(n) ? toFa(n.toLocaleString('en-US')) : '—'

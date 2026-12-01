@@ -20,7 +20,7 @@ import { CLAIMS } from '../../data/claims'
 import { Illustration } from '../../illustrations'
 
 const ANNOUNCEMENTS = [
-  'ارسال رایگان سفارش‌های بالای ۲.۵ میلیون تومان',
+  'ارسال رایگان سفارش‌های بالای ۲٫۵ میلیون تومان',
   CLAIMS.returns,
   CLAIMS.material,
 ]

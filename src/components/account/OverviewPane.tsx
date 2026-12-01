@@ -199,7 +199,7 @@ const OverviewPane: FC<PaneProps> = ({ setTab }) => {
                       {order.items.length > 1 && (
                         <span className="font-body font-normal text-[13px] text-muted">
                           {' '}
-                          و {toFa(order.items.length - 1)} کالای دیگر
+                          و {toFa(order.items.length - 1)} قطعه‌ی دیگر
                         </span>
                       )}
                     </span>

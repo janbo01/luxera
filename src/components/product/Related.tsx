@@ -34,6 +34,23 @@ const Related: FC<RelatedProps> = ({ categoryId, excludeId, soldOut = false }) =
       })
   }, [categoryId, excludeId])
 
+  // On a sold-out page this row sits right under the buy box, so it holds its place while
+  // loading instead of landing later and pushing the tabs below it down.
+  if (loading && soldOut) {
+    return (
+      <section className="page-section" aria-hidden="true">
+        <div className="h-9 w-64 max-w-full mb-6 rounded-full bg-surface opacity-60" />
+        <div className="products-grid cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div
+              key={i}
+              className="min-h-[280px] rounded-[var(--radius-sm)] bg-surface opacity-60"
+            />
+          ))}
+        </div>
+      </section>
+    )
+  }
   if (loading || products.length === 0) return null
 
   return (

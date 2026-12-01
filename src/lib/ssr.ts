@@ -70,6 +70,7 @@ export interface SocialSettings {
   ita_link: string
   support_phone: string
   support_landline: string
+  support_email: string
 }
 
 interface RawSettings {
@@ -84,6 +85,7 @@ interface RawSettings {
   ita_link?: string
   support_phone?: string
   support_landline?: string
+  support_email?: string
   [key: string]: string | undefined
 }
 
@@ -157,6 +159,7 @@ export async function fetchSocialSettings(): Promise<SocialSettings> {
     ita_link: raw.ita_link || '',
     support_phone: raw.support_phone || '',
     support_landline: raw.support_landline || '',
+    support_email: raw.support_email || '',
   }
 }
 
@@ -170,6 +173,7 @@ const SETTINGS_INJECT_KEYS = [
   'ita_link',
   'support_phone',
   'support_landline',
+  'support_email',
   'theme_bg',
   'theme_brand',
   'theme_accent',
