@@ -10,6 +10,7 @@ import SearchOverlay from '../search/SearchOverlay'
 import LoginModal from '../account/LoginModal'
 import BottomNav from './BottomNav'
 import { installProductMorph } from '../../utils/productMorph'
+import { installProxyFallback } from '../../utils/cdnImage'
 import { reconcilePendingPayment } from '../../utils/pendingPayment'
 
 function applyBodyAttrs(palette: string, density: string, heroVariant: string) {
@@ -35,6 +36,7 @@ export default function AppShell() {
   useStoreTheme()
 
   useEffect(installProductMorph, [])
+  useEffect(installProxyFallback, [])
 
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
   useEffect(() => {

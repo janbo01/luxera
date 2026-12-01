@@ -52,6 +52,49 @@ export function imgUrl(url: string, w: number, h = 0): string {
   return `${PROXY_BASE}/insecure/rs:fill:${clampDimension(w)}:${clampDimension(h)}/${base64Url(url)}.webp`
 }
 
+/** The source URL a proxy URL was built from, or null for any other URL. */
+function originalFromProxy(url: string): string | null {
+  if (!PROXY_BASE || !url.startsWith(`${PROXY_BASE}/`)) return null
+  const encoded = url
+    .split('/')
+    .pop()
+    ?.replace(/\.webp$/, '')
+  if (!encoded) return null
+  try {
+    const original = atob(encoded.replace(/-/g, '+').replace(/_/g, '/'))
+    return RESIZABLE_HOSTS.has(new URL(original).hostname) ? original : null
+  } catch {
+    return null
+  }
+}
+
+function fallBackToOriginal(img: HTMLImageElement): void {
+  if (img.dataset.proxyFallback) return
+  const original = originalFromProxy(img.currentSrc || img.src)
+  if (!original) return
+  img.dataset.proxyFallback = '1'
+  img.removeAttribute('srcset')
+  img.removeAttribute('sizes')
+  img.src = original
+}
+
+/**
+ * When imgproxy fails (a cold resize can time out at the CDN), show the original image
+ * instead of a broken one. Covers every proxied <img> on the page; returns a cleanup.
+ */
+export function installProxyFallback(): () => void {
+  if (!PROXY_BASE) return () => {}
+  const onError = (e: Event) => {
+    if (e.target instanceof HTMLImageElement) fallBackToOriginal(e.target)
+  }
+  document.addEventListener('error', onError, true)
+  // Images that already failed before this ran (server-rendered ones).
+  document.querySelectorAll('img').forEach((img) => {
+    if (img.complete && img.naturalWidth === 0 && img.src) fallBackToOriginal(img)
+  })
+  return () => document.removeEventListener('error', onError, true)
+}
+
 // Hero LCP image config, shared between HeroSlider (the <img>) and the SSR
 // preload hint (src/lib/ssr.ts) so the preload scanner selects the exact same
 // resized candidate the <img> will request. Keep the two in sync.

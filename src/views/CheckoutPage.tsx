@@ -29,12 +29,22 @@ import { getStoreSettings } from '../api/store'
 import type { Address, CheckoutStep, CouponState, PaymentGateway, AddressForm } from '../types'
 import Icon from '../components/icons/Icon'
 import OrderSummary from '../components/checkout/OrderSummary'
-import AddressStep from '../components/checkout/AddressStep'
+import AddressStep, { type AddressMode } from '../components/checkout/AddressStep'
 import ShippingStep from '../components/checkout/ShippingStep'
 import PaymentStep from '../components/checkout/PaymentStep'
 import PromoFields from '../components/checkout/PromoFields'
 
 const DAY_LABELS = ['امروز', 'فردا', 'پس‌فردا']
+
+const formFromAddress = (adr: Address): AddressForm => ({
+  label: adr.label,
+  name: adr.fullName,
+  phone: adr.phone,
+  province: adr.province,
+  city: adr.city,
+  street: adr.street,
+  postal: adr.postalCode,
+})
 
 const CheckoutPage: FC = () => {
   usePageMeta({ title: 'پرداخت و تکمیل سفارش' })
@@ -51,6 +61,13 @@ const CheckoutPage: FC = () => {
 
   const [selectedAdr, setSelectedAdr] = useState<string | null>(null)
   const [addr, setAddr] = useState<AddressForm>(DEFAULT_ADDRESS_FORM)
+  const [addrMode, setAddrMode] = useState<AddressMode>('new')
+  const [saveDefault, setSaveDefault] = useState(false)
+  const [savingEdit, setSavingEdit] = useState(false)
+  const [editError, setEditError] = useState('')
+  const updateAddress = useAuthStore((s) => s.updateAddress)
+  // The default address is picked once; afterwards the shopper's choice stands.
+  const autoPicked = useRef(false)
   const [orderNotes, setOrderNotes] = useState('')
 
   const [deliveryOptions, setDeliveryOptions] = useState<ApiDeliverySlot[]>([])
@@ -80,8 +97,14 @@ const CheckoutPage: FC = () => {
       .catch(() => setGatewaysUnavailable(true))
   }, [])
 
+  // Until the address book arrives, the step can't tell "pick a saved address" from
+  // "type a new one"; a placeholder avoids flashing the empty form first.
+  const [addressesLoaded, setAddressesLoaded] = useState(false)
   useEffect(() => {
-    if (isLoggedIn) fetchAddresses().catch(() => {})
+    if (!isLoggedIn) return
+    fetchAddresses()
+      .catch(() => {})
+      .finally(() => setAddressesLoaded(true))
   }, [isLoggedIn, fetchAddresses])
 
   // Back from the bank without paying: say so, since the cart looks exactly as it did.
@@ -104,20 +127,13 @@ const CheckoutPage: FC = () => {
   }, [isLoggedIn])
 
   useEffect(() => {
-    if (addresses.length === 0 || selectedAdr !== null) return
+    if (addresses.length === 0 || autoPicked.current) return
+    autoPicked.current = true
     const def = addresses.find((a) => a.isDefault) ?? addresses[0]
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelectedAdr(def.id)
-    setAddr({
-      label: def.label,
-      name: def.fullName,
-      phone: def.phone,
-      province: def.province,
-      city: def.city,
-      street: def.street,
-      postal: def.postalCode,
-    })
-  }, [addresses, selectedAdr])
+    setAddr(formFromAddress(def))
+    setAddrMode('saved')
+  }, [addresses])
 
   // A new customer has no saved address: start the form from the sign-in profile.
   useEffect(() => {
@@ -179,15 +195,53 @@ const CheckoutPage: FC = () => {
 
   const selectSavedAddr = (adr: Address) => {
     setSelectedAdr(adr.id)
-    setAddr({
-      label: adr.label,
-      name: adr.fullName,
-      phone: adr.phone,
-      province: adr.province,
-      city: adr.city,
-      street: adr.street,
-      postal: adr.postalCode,
-    })
+    setAddr(formFromAddress(adr))
+    setAddrMode('saved')
+    setEditError('')
+  }
+
+  const editSavedAddr = (adr: Address) => {
+    selectSavedAddr(adr)
+    setAddrMode('edit')
+  }
+
+  const addNewAddr = () => {
+    setSelectedAdr(null)
+    setAddr({ ...DEFAULT_ADDRESS_FORM, name: profile?.name ?? '', phone: profile?.phone ?? '' })
+    setAddrMode('new')
+    setEditError('')
+  }
+
+  // Back to the address book: the last picked address, else the default.
+  const cancelAddrForm = () => {
+    const back =
+      addresses.find((a) => a.id === selectedAdr) ??
+      addresses.find((a) => a.isDefault) ??
+      addresses[0]
+    if (back) selectSavedAddr(back)
+  }
+
+  const saveEditedAddr = async () => {
+    if (!selectedAdr || !addrValid) return
+    setSavingEdit(true)
+    setEditError('')
+    try {
+      await updateAddress(selectedAdr, {
+        label: addr.label,
+        fullName: addr.name,
+        phone: addr.phone,
+        province: addr.province,
+        city: addr.city,
+        street: addr.street,
+        postalCode: addr.postal,
+      })
+      setAddrMode('saved')
+      goStep(1)
+    } catch {
+      setEditError('ذخیره‌ی آدرس انجام نشد. دوباره تلاش کنید.')
+    } finally {
+      setSavingEdit(false)
+    }
   }
 
   const handleAddrChange = (
@@ -198,7 +252,6 @@ const CheckoutPage: FC = () => {
       name === 'postal'
         ? toLatinDigits(e.target.value).replace(/\D/g, '').slice(0, 10)
         : e.target.value
-    setSelectedAdr(null)
     setAddr((prev) => {
       const next = { ...prev, [name]: value }
       if (name === 'province') next.city = ''
@@ -283,7 +336,7 @@ const CheckoutPage: FC = () => {
         city: addr.city,
         province: addr.province,
         postal_code: addr.postal,
-        is_default: false,
+        is_default: saveDefault || addresses.length === 0,
         recipient_name: addr.name,
         recipient_phone: addr.phone,
       })
@@ -515,20 +568,37 @@ const CheckoutPage: FC = () => {
                 </button>
               </section>
             )}
-            {step === 0 && isLoggedIn && (
+            {step === 0 && isLoggedIn && !addressesLoaded && (
+              <section
+                className="bg-surface rounded-[var(--radius)] border border-rule px-9 pt-9 pb-8 max-[640px]:px-5 max-[640px]:py-6 animate-pulse"
+                aria-label="در حال بارگذاری آدرس‌ها"
+              >
+                <div className="h-7 w-40 rounded-xs bg-plate mb-7" />
+                <div className="grid grid-cols-2 gap-2.5 max-[640px]:grid-cols-1">
+                  <div className="h-28 rounded-sm bg-plate" />
+                  <div className="h-28 rounded-sm bg-plate" />
+                </div>
+              </section>
+            )}
+            {step === 0 && isLoggedIn && addressesLoaded && (
               <AddressStep
+                mode={addrMode}
                 addr={addr}
                 savedAddresses={addresses}
                 selectedAdr={selectedAdr}
                 orderNotes={orderNotes}
                 addrMissing={addrMissing}
+                saveDefault={saveDefault}
+                savingEdit={savingEdit}
+                editError={editError}
                 onSelectSaved={selectSavedAddr}
-                onAddNew={() => {
-                  setSelectedAdr(null)
-                  setAddr(DEFAULT_ADDRESS_FORM)
-                }}
+                onEditSaved={editSavedAddr}
+                onAddNew={addNewAddr}
+                onCancelForm={cancelAddrForm}
                 onAddrChange={handleAddrChange}
+                onSaveDefaultChange={setSaveDefault}
                 onNotesChange={setOrderNotes}
+                onSaveEdit={saveEditedAddr}
                 onNext={() => addrValid && goStep(1)}
               />
             )}

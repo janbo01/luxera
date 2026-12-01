@@ -65,7 +65,7 @@ const PromoFields: FC<PromoFieldsProps> = ({
             }}
             placeholder="تعداد امتیاز"
             aria-label="تعداد امتیاز برای استفاده"
-            dir="ltr"
+            dir={loyaltyPointsToUse ? 'ltr' : 'rtl'}
           />
           <button
             type="button"
@@ -98,7 +98,8 @@ const PromoFields: FC<PromoFieldsProps> = ({
             aria-invalid={couponState === 'error'}
             maxLength={20}
             disabled={couponState === 'loading'}
-            dir="ltr"
+            // Codes are Latin; the placeholder is Persian and reads right-to-left while empty.
+            dir={coupon ? 'ltr' : 'rtl'}
           />
           <button
             type="button"
