@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useId, useState, useRef } from 'react'
 import { subscribeStockNotification } from '../../api/product'
 import { toE164 } from '../../api/user'
 import { useAuthStore } from '../../store/authStore'
@@ -41,6 +41,10 @@ export function StockNotifyForm({ productId }: StockNotifyFormProps) {
   const [submitting, setSubmitting] = useState(false)
   const [doneFor, setDoneFor] = useState<string | null>(null)
   const phoneRef = useRef<HTMLInputElement>(null)
+  // The form can appear several times on a page (a wishlist of sold pieces).
+  const uid = useId()
+  const phoneId = `${uid}-phone`
+  const errorId = `${uid}-error`
 
   const subscribe = async (local: string) => {
     setError('')
@@ -73,9 +77,15 @@ export function StockNotifyForm({ productId }: StockNotifyFormProps) {
         role="status"
       >
         <Icon name="check" size={16} />
-        {doneFor
-          ? `موجود شد، به ${toFa(doneFor.startsWith('0') ? doneFor : `0${doneFor}`)} پیامک می‌دهیم.`
-          : 'موجود شد، با پیامک خبرتان می‌کنیم.'}
+        {doneFor ? (
+          <>
+            ثبت شد؛ وقتی موجود شد به{' '}
+            <bdi dir="ltr">{toFa(doneFor.startsWith('0') ? doneFor : `0${doneFor}`)}</bdi> پیامک
+            می‌دهیم.
+          </>
+        ) : (
+          'ثبت شد؛ وقتی موجود شد پیامک می‌دهیم.'
+        )}
       </p>
     )
   }
@@ -99,7 +109,11 @@ export function StockNotifyForm({ productId }: StockNotifyFormProps) {
           <Icon name="bell" size={16} />
           {submitting ? 'در حال ثبت…' : 'موجود شد خبرم کن'}
         </button>
-        {error && <p className="mt-2 text-center text-[13px] text-sale m-0">{error}</p>}
+        {error && (
+          <p className="mt-2 text-center text-[13px] text-sale m-0" role="alert">
+            {error}
+          </p>
+        )}
       </>
     )
   }
@@ -107,11 +121,10 @@ export function StockNotifyForm({ productId }: StockNotifyFormProps) {
   return (
     <form
       className="p-4 bg-surface border border-rule rounded-[var(--radius)] flex flex-col gap-2.5"
-      id="notify-form"
       onSubmit={handleSubmit}
       noValidate
     >
-      <label htmlFor="notify-phone" className="text-[13.5px] text-ink-2">
+      <label htmlFor={phoneId} className="text-[13.5px] text-ink-2">
         وقتی موجود شد، با پیامک خبرتان می‌کنیم.
       </label>
       <div className="flex gap-2 items-stretch">
@@ -121,19 +134,20 @@ export function StockNotifyForm({ productId }: StockNotifyFormProps) {
           className="flex-1 min-w-0 min-h-12 flex items-center border border-field rounded-full bg-surface overflow-hidden focus-within:border-ink transition-colors duration-[var(--dur-fast)]"
         >
           <span className="ps-4 pe-2 text-[14px] text-muted [font-feature-settings:'tnum']">
-            +98
+            +۹۸
           </span>
           <input
             ref={phoneRef}
-            id="notify-phone"
+            id={phoneId}
             type="tel"
             inputMode="numeric"
             autoComplete="tel-national"
-            placeholder="912 345 6789"
-            value={phone}
+            placeholder="۹۱۲ ۳۴۵ ۶۷۸۹"
+            value={toFa(phone)}
             onChange={(e) => setPhone(normalizePhoneInput(e.target.value))}
             className="flex-1 min-w-0 h-full pe-4 font-body text-[15px] text-ink bg-transparent outline-none placeholder:text-muted [font-feature-settings:'tnum']"
             aria-invalid={!!error}
+            aria-describedby={error ? errorId : undefined}
           />
         </div>
         <button
@@ -144,7 +158,11 @@ export function StockNotifyForm({ productId }: StockNotifyFormProps) {
           {submitting ? '…' : 'ثبت'}
         </button>
       </div>
-      {error && <p className="text-[13px] text-sale m-0">{error}</p>}
+      {error && (
+        <p id={errorId} className="text-[13px] text-sale m-0" role="alert">
+          {error}
+        </p>
+      )}
     </form>
   )
 }

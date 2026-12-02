@@ -1,6 +1,7 @@
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useState, useEffect, useCallback, useRef, type FC } from 'react'
 import Breadcrumb from '../components/shared/Breadcrumb'
+import { BTN_CLS, BTN_GHOST_CLS } from '../components/ui/Button'
 import { CATEGORIES } from '../data/categories'
 import { SIZE_GUIDES } from '../data/sizeGuides'
 import Gallery from '../components/product/Gallery'
@@ -126,7 +127,7 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
         setApiDetail(detail)
         setProduct(adaptDetail(detail))
       } catch (e) {
-        setError((e as { message?: string })?.message ?? 'خطا در بارگذاری محصول')
+        setError((e as { message?: string })?.message || 'load failed')
       } finally {
         setLoading(false)
       }
@@ -135,18 +136,48 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
 
   if (loading) {
     return (
-      <div className="page-center">
-        <span className="spinner" />
-      </div>
+      <section
+        className="px-[var(--pad)] max-w-[var(--maxw)] mx-auto pt-12 pb-20"
+        aria-busy="true"
+        aria-label="در حال بارگذاری محصول"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-[52%_1fr] gap-8 lg:gap-12 items-start animate-pulse">
+          <div className="aspect-square max-sm:aspect-[4/3] rounded-[var(--radius)] bg-plate" />
+          <div className="flex flex-col gap-4 pt-2">
+            <div className="h-4 w-24 rounded-xs bg-plate" />
+            <div className="h-9 w-4/5 rounded-xs bg-plate" />
+            <div className="h-4 w-3/5 rounded-xs bg-plate" />
+            <div className="h-10 w-40 rounded-xs bg-plate mt-4" />
+            <div className="h-14 w-full rounded-full bg-plate mt-6" />
+            <div className="h-36 w-full rounded-[var(--radius)] bg-plate mt-2" />
+          </div>
+        </div>
+      </section>
     )
   }
 
   if (error || !product) {
     return (
-      <div className="page-center">
-        <p>{error || 'محصول یافت نشد'}</p>
-        <a href="/">بازگشت به خانه</a>
-      </div>
+      <section className="px-[var(--pad)] max-w-[560px] mx-auto py-20 text-center flex flex-col items-center gap-4">
+        <h1 className="font-heading font-bold text-[22px] text-ink m-0">
+          {error ? 'محصول بارگذاری نشد' : 'محصول یافت نشد'}
+        </h1>
+        <p className="m-0 text-[14.5px] leading-[1.9] text-ink-2">
+          {error
+            ? 'اتصال را بررسی کنید و صفحه را دوباره باز کنید.'
+            : 'این محصول دیگر در فروشگاه نیست.'}
+        </p>
+        <div className="flex flex-wrap gap-3 justify-center">
+          {error && (
+            <button type="button" className={BTN_CLS} onClick={() => window.location.reload()}>
+              تلاش دوباره
+            </button>
+          )}
+          <a href="/category/new" className={error ? BTN_GHOST_CLS : BTN_CLS}>
+            تازه‌ترین‌ها
+          </a>
+        </div>
+      </section>
     )
   }
 
@@ -181,11 +212,20 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
             apiVariants={apiDetail?.variants}
             onAdd={addItem}
             onSizeGuide={sizeGuide ? handleSizeGuide : undefined}
+            categoryHref={category ? `/category/${category.id}` : undefined}
           />
         </div>
       </section>
       {/* A sold piece keeps its page (and its search ranking); what's buyable comes first. */}
-      {soldOut && <Related categoryId={product.catId} excludeId={apiDetail?.id ?? id} soldOut />}
+      {soldOut && (
+        <Related
+          categoryId={product.catId}
+          categorySlug={category?.id}
+          categoryName={category?.fa}
+          excludeId={apiDetail?.id ?? id}
+          soldOut
+        />
+      )}
       <Tabs product={product} />
       <Reviews
         productId={apiDetail?.id ?? id!}
@@ -193,7 +233,14 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
         reviewCount={product.reviewCount}
       />
       <CompleteTheLook categoryId={product.catId} excludeId={apiDetail?.id ?? id} />
-      {!soldOut && <Related categoryId={product.catId} excludeId={apiDetail?.id ?? id} />}
+      {!soldOut && (
+        <Related
+          categoryId={product.catId}
+          categorySlug={category?.id}
+          categoryName={category?.fa}
+          excludeId={apiDetail?.id ?? id}
+        />
+      )}
       <RecentlyViewed excludeId={apiDetail?.id ?? id} />
       <SizeGuideModal
         open={sizeGuideOpen}

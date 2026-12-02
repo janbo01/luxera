@@ -25,22 +25,30 @@ const Gallery: FC<GalleryProps> = ({ images, productName = 'محصول' }) => {
   const count =
     galleryImages && galleryImages.length > 0 ? galleryImages.length : PRODUCT_GALLERY.length
 
-  const { activeIdx, selectThumb } = useGallery({ count })
-
   const hasApiImages = galleryImages && galleryImages.length > 0
+  const [lightbox, setLightbox] = useState(false)
+  const { activeIdx, selectThumb, swipeHandlers } = useGallery({
+    count,
+    onTap: hasApiImages ? () => setLightbox(true) : undefined,
+  })
   // A single photo has nothing to page through: no counter, arrows or thumbnail strip.
   const multiple = count > 1
-  const [lightbox, setLightbox] = useState(false)
 
   return (
     <div
       className={`lg:sticky lg:top-[96px] rounded-[var(--radius)] overflow-hidden bg-surface ring-1 ring-inset ring-rule text-ink isolate grid max-lg:relative max-lg:flex max-lg:flex-col ${multiple ? '[grid-template-columns:100px_1fr]' : 'grid-cols-1'}`}
     >
       {/* Main image — 1:1 square */}
+      {/* Swipe to page through, tap (or click) to open the zoom; the buttons below do the
+          same for keyboard users. */}
       <div
-        className={`relative z-[1] aspect-square max-sm:aspect-[4/3] lg:row-start-1 ${multiple ? 'lg:col-start-2' : ''}`}
+        className={`relative z-[1] aspect-square max-sm:aspect-[4/3] lg:row-start-1 touch-pan-y ${multiple ? 'lg:col-start-2' : ''} ${hasApiImages ? 'cursor-zoom-in' : ''}`}
         data-vt-hero
         style={{ viewTransitionName: HERO_NAME }}
+        {...swipeHandlers}
+        onClick={(e) => {
+          if (hasApiImages && !(e.target as Element).closest('button')) setLightbox(true)
+        }}
       >
         {hasApiImages
           ? galleryImages.map((img, i) => (

@@ -1,4 +1,4 @@
-import { useState, Fragment, type FC } from 'react'
+import { useRef, useState, Fragment, type FC, type KeyboardEvent } from 'react'
 import Icon from '../icons/Icon'
 import { DELIVERY_PROMISE, SHIPPING, SHIPPING_LABEL, SHIPPING_NOTE } from '../../data/shipping'
 import { PRODUCT_DETAIL } from '../../data/productDetail'
@@ -20,7 +20,35 @@ const TAB_LABELS: { id: TabId; label: string }[] = [
 
 const Tabs: FC<TabsProps> = ({ product }) => {
   const [activeTab, setActiveTab] = useState<TabId>('desc')
+  const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({})
   const p = product ?? PRODUCT_DETAIL
+
+  // RTL: the left arrow goes to the next tab.
+  const onTabKey = (e: KeyboardEvent) => {
+    const i = TAB_LABELS.findIndex((t) => t.id === activeTab)
+    const n = TAB_LABELS.length
+    const to =
+      e.key === 'ArrowLeft'
+        ? (i + 1) % n
+        : e.key === 'ArrowRight'
+          ? (i - 1 + n) % n
+          : e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? n - 1
+              : -1
+    if (to < 0) return
+    e.preventDefault()
+    const id = TAB_LABELS[to].id
+    setActiveTab(id)
+    tabRefs.current[id]?.focus()
+  }
+  const panelProps = (id: TabId) => ({
+    role: 'tabpanel' as const,
+    id: `tab-panel-${id}`,
+    'aria-labelledby': `tab-${id}`,
+    tabIndex: 0,
+  })
   // Reference data moved here from the top of the info panel.
   const specs: string[][] = [
     ...p.specs,
@@ -31,22 +59,37 @@ const Tabs: FC<TabsProps> = ({ product }) => {
   return (
     <section id="details" className="pt-8 md:pt-[72px] px-[var(--pad)] mb-0 scroll-mt-24">
       {/* Four short tabs share the width on phones, so none is cut off. */}
-      <nav className="grid grid-cols-4 md:flex md:items-center border-b border-rule">
+      <div
+        role="tablist"
+        aria-label="جزئیات محصول"
+        className="grid grid-cols-4 md:flex md:items-center border-b border-rule"
+        onKeyDown={onTabKey}
+      >
         {TAB_LABELS.map(({ id, label }) => (
           <button
             key={id}
-            className={`px-1 md:px-[22px] py-4 md:py-[18px] font-body text-[13.5px] md:text-[14px] font-medium border-b-2 -mb-px transition-colors duration-[var(--dur-fast)] relative whitespace-nowrap text-center ${activeTab === id ? 'border-b-ink text-ink' : 'border-b-transparent text-muted hover:text-ink-2'}`}
+            ref={(el) => {
+              tabRefs.current[id] = el
+            }}
+            type="button"
+            role="tab"
+            id={`tab-${id}`}
+            aria-selected={activeTab === id}
+            aria-controls={`tab-panel-${id}`}
+            tabIndex={activeTab === id ? 0 : -1}
+            className={`px-1 md:px-[22px] py-4 md:py-[18px] font-body text-[13.5px] md:text-[14px] border-b-2 -mb-px transition-colors duration-[var(--dur-fast)] relative whitespace-nowrap text-center ${activeTab === id ? 'border-b-ink text-ink font-semibold' : 'border-b-transparent text-muted font-medium hover:text-ink-2'}`}
             onClick={() => setActiveTab(id)}
           >
             {label}
           </button>
         ))}
-      </nav>
+      </div>
 
       <div className="py-10">
         {/* Description */}
         <div
           className={`${p.highlights.length > 0 ? 'grid-cols-2' : 'grid-cols-1'} gap-12 items-start max-md:grid-cols-1 max-md:gap-8 ${activeTab === 'desc' ? 'grid' : 'hidden'}`}
+          {...panelProps('desc')}
         >
           <div>
             <h2 className="font-heading text-[24px] font-bold m-0 mb-4 leading-[1.2] flex items-center gap-2.5">
@@ -86,6 +129,7 @@ const Tabs: FC<TabsProps> = ({ product }) => {
         {/* Specs */}
         <div
           className={`grid-cols-2 gap-12 items-start max-md:grid-cols-1 max-md:gap-8 ${activeTab === 'specs' ? 'grid' : 'hidden'}`}
+          {...panelProps('specs')}
         >
           <div>
             <h2 className="font-heading text-[24px] font-bold m-0 mb-4 leading-[1.2] flex items-center gap-2.5">
@@ -97,11 +141,9 @@ const Tabs: FC<TabsProps> = ({ product }) => {
                   <span className="py-3.5 border-b border-rule text-muted font-body text-[13px] pe-6">
                     {k}
                   </span>
-                  <span
-                    className="py-3.5 border-b border-rule text-ink-2"
-                    dir={/[\d۰-۹]/.test(v) ? 'ltr' : undefined}
-                  >
-                    {v}
+                  {/* Only Latin codes are isolated; «۴۵ سانت» keeps its Persian order. */}
+                  <span className="py-3.5 border-b border-rule text-ink-2">
+                    {/[A-Za-z]/.test(v) ? <bdi>{v}</bdi> : v}
                   </span>
                 </Fragment>
               ))}
@@ -140,6 +182,7 @@ const Tabs: FC<TabsProps> = ({ product }) => {
         {/* Care */}
         <div
           className={`grid-cols-2 gap-12 items-start max-md:grid-cols-1 max-md:gap-8 ${activeTab === 'care' ? 'grid' : 'hidden'}`}
+          {...panelProps('care')}
         >
           <div>
             <h2 className="font-heading text-[24px] font-bold m-0 mb-4 leading-[1.2] flex items-center gap-2.5">
@@ -184,6 +227,7 @@ const Tabs: FC<TabsProps> = ({ product }) => {
         {/* Shipping */}
         <div
           className={`grid-cols-2 gap-12 items-start max-md:grid-cols-1 max-md:gap-8 ${activeTab === 'shipping' ? 'grid' : 'hidden'}`}
+          {...panelProps('shipping')}
         >
           <div>
             <h2 className="font-heading text-[24px] font-bold m-0 mb-4 leading-[1.2] flex items-center gap-2.5">

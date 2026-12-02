@@ -202,7 +202,7 @@ const LoginModal: FC<Props> = ({ onClose, message, initialPhone }) => {
               className={`flex items-stretch [direction:ltr] border rounded-sm overflow-hidden bg-bg transition-[border-color] duration-[var(--dur-fast)] focus-within:border-ink ${error ? 'border-sale' : 'border-field'}`}
             >
               <span className="flex items-center px-[11px] text-[13px] text-muted bg-surface border-e border-rule whitespace-nowrap select-none shrink-0">
-                ۹۸+
+                +۹۸
               </span>
               <input
                 ref={phoneRef}

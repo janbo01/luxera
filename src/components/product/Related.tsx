@@ -10,12 +10,21 @@ import type { Product } from '../../types'
 
 interface RelatedProps {
   categoryId?: string
+  /** Local slug of that category, for «همه‌ی …»; the newest list when unknown. */
+  categorySlug?: string
+  categoryName?: string
   excludeId?: string
   /** The current piece is sold: lead with that, and offer what can still be bought. */
   soldOut?: boolean
 }
 
-const Related: FC<RelatedProps> = ({ categoryId, excludeId, soldOut = false }) => {
+const Related: FC<RelatedProps> = ({
+  categoryId,
+  categorySlug,
+  categoryName,
+  excludeId,
+  soldOut = false,
+}) => {
   const addItem = useCartStore((s) => s.addItem)
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
@@ -67,7 +76,11 @@ const Related: FC<RelatedProps> = ({ categoryId, excludeId, soldOut = false }) =
             </>
           )
         }
-        aside={<ViewAllLink href="/category/new">همه‌ی محصولات</ViewAllLink>}
+        aside={
+          <ViewAllLink href={`/category/${categorySlug ?? 'new'}`}>
+            {categorySlug && categoryName ? `همه‌ی ${categoryName}‌ها` : 'همه‌ی محصولات'}
+          </ViewAllLink>
+        }
       />
       <div className="products-grid cols-4">
         {products.map((product) => (

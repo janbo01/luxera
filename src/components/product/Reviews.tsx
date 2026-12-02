@@ -206,8 +206,21 @@ const Reviews: FC<ReviewsProps> = ({ productId, rating, reviewCount }) => {
         )}
 
         {status === 'loading' && (
-          <div className="py-12 grid place-items-center" aria-label="در حال بارگذاری نظرها">
-            <span className="inline-block w-5 h-5 rounded-full border-2 border-rule border-t-ink animate-[spin_0.7s_linear_infinite]" />
+          <div
+            className="flex flex-col gap-3 animate-pulse"
+            aria-busy="true"
+            aria-label="در حال بارگذاری نظرها"
+          >
+            {[0, 1, 2].map((i) => (
+              <div
+                key={i}
+                className="h-[104px] rounded-[var(--radius)] bg-bg border border-rule p-5"
+              >
+                <div className="h-3.5 w-28 rounded-xs bg-plate" />
+                <div className="h-3 w-4/5 rounded-xs bg-plate mt-4" />
+                <div className="h-3 w-3/5 rounded-xs bg-plate mt-2.5" />
+              </div>
+            ))}
           </div>
         )}
 

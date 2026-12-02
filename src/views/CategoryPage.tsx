@@ -23,6 +23,7 @@ import type { Product } from '../types'
 import Icon from '../components/icons/Icon'
 import SoldStrip from '../components/category/SoldStrip'
 import LoadError from '../components/shared/LoadError'
+import { Modal } from '../components/ui/Modal'
 import { LayoutGrid, Grid3x3, List, Columns4 } from 'lucide-react'
 
 declare global {
@@ -78,15 +79,11 @@ const SORT_OPTIONS: { key: SortKey; label: string }[] = [
   { key: 'price-desc', label: 'گران‌ترین' },
 ]
 
-const MAIN_CATS = CATEGORIES.filter((c) => !['new', 'bridal', 'mens'].includes(c.id))
-
 const PER_PAGE = 12
 
 // Stable references — avoids creating new array/object literals on every render
 const EMPTY_MATERIALS: string[] = []
 const EMPTY_MATERIAL_COUNTS: Record<string, number> = {}
-// All counts start at 0 (populated by API in a future pass); hoisted so it's stable
-const CAT_PRODUCT_COUNTS = Object.fromEntries(MAIN_CATS.map((c) => [c.id, 0]))
 
 const VIEW_MODES = [
   { mode: 'cols-2', title: '۲ ستون', Icon: LayoutGrid },
@@ -95,17 +92,22 @@ const VIEW_MODES = [
   { mode: 'list', title: 'لیست', Icon: List },
 ] as const
 
+const skeletonCards = (n: number) =>
+  Array.from({ length: n }, (_, i) => (
+    <div key={`sk-${i}`} className="animate-pulse" aria-hidden="true">
+      <div className="aspect-square bg-plate rounded-[var(--radius)]" />
+      <div className="h-4 bg-plate rounded-xs w-4/5 mt-3.5" />
+      <div className="h-4 bg-plate rounded-xs w-2/5 mt-2.5" />
+    </div>
+  ))
+
 const PRODUCT_SKELETON = (
   <div className="products-grid" aria-busy="true" aria-label="در حال بارگذاری محصولات">
-    {Array.from({ length: 6 }, (_, i) => (
-      <div key={i} className="animate-pulse">
-        <div className="aspect-square bg-plate rounded-[var(--radius)]" />
-        <div className="h-4 bg-plate rounded w-4/5 mt-3.5" />
-        <div className="h-4 bg-plate rounded w-2/5 mt-2.5" />
-      </div>
-    ))}
+    {skeletonCards(6)}
   </div>
 )
+// One more row while «نمایش بیشتر» fetches the next server page.
+const PRODUCT_SKELETON_CARDS = skeletonCards(4)
 
 const CATEGORY_SEO_TITLES: Record<string, string> = {
   necklaces: 'خرید گردنبند فانتزی زنانه',
@@ -156,6 +158,8 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
   const [loading, setLoading] = useState(!initial)
   // A failed first page reads as an error with a retry, never as "no products".
   const [loadFailed, setLoadFailed] = useState(false)
+  // A further server page is on its way: «نمایش بیشتر» waits instead of asking twice.
+  const [loadingMore, setLoadingMore] = useState(false)
   const [nextCursor, setNextCursor] = useState(() => initial?.nextCursor ?? '')
 
   const [sort, setSort] = useState<SortKey>('newest')
@@ -174,7 +178,6 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
       ApiColor[] | undefined
     return Array.isArray(fromServer) ? fromServer : []
   })
-  const [inStockOnly, setInStockOnly] = useState(false)
 
   // null = not yet resolved; undefined = no category filter (show all / "new")
   const [resolvedCatId, setResolvedCatId] = useState<string | null | undefined>(
@@ -184,16 +187,6 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
   // Skip the initial resolve + fetch when the server already seeded data for this slug.
   const skipResolveRef = useRef(!!initial)
   const skipFetchRef = useRef(!!initial)
-
-  // Escape closes the sort menu; the filter sheet handles its own (useDialog).
-  useEffect(() => {
-    if (!sortOpen) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSortOpen(false)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [sortOpen])
 
   // "discount" has no server sort: it re-orders the loaded products on the client.
   const apiSort =
@@ -214,6 +207,7 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
     ) => {
       // Appending a page keeps the grid on screen so the scroll position doesn't jump.
       if (!afterId) setLoading(true)
+      else setLoadingMore(true)
       setLoadFailed(false)
       try {
         const { items, nextCursor: nc } = await listProducts({
@@ -234,6 +228,7 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
         setLoadFailed(true)
       } finally {
         setLoading(false)
+        setLoadingMore(false)
       }
     },
     [],
@@ -293,14 +288,8 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
   const deferredPriceMax = useDeferredValue(priceMax)
 
   const filtered = useMemo(
-    () =>
-      allProducts.filter(
-        (p) =>
-          p.price >= deferredPriceMin &&
-          p.price <= deferredPriceMax &&
-          !(inStockOnly && isSoldOut(p)),
-      ),
-    [allProducts, deferredPriceMin, deferredPriceMax, inStockOnly],
+    () => allProducts.filter((p) => p.price >= deferredPriceMin && p.price <= deferredPriceMax),
+    [allProducts, deferredPriceMin, deferredPriceMax],
   )
 
   // Whatever the sort, sold-out products go to the end of the loaded list.
@@ -313,12 +302,12 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
   // "Most discount" is sorted on the client, so it needs every product, not just the
   // first server page: keep pulling pages while that sort is on (the catalogue is small).
   useEffect(() => {
-    if (sort !== 'discount' || loading || nextCursor === '') return
+    if (sort !== 'discount' || loading || loadingMore || nextCursor === '') return
     const colors = colorKey ? colorKey.split(',') : undefined
     // fetchProducts sets state after its request resolves, not synchronously.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchProducts(resolvedCatId ?? undefined, apiSort, colors, nextCursor)
-  }, [sort, loading, nextCursor, fetchProducts, resolvedCatId, apiSort, colorKey])
+  }, [sort, loading, loadingMore, nextCursor, fetchProducts, resolvedCatId, apiSort, colorKey])
 
   // `page` counts how many PER_PAGE batches are revealed, so "show more" never leaves the page.
   // Sold pieces leave the grid for the strip at the end; the grid pages through what's buyable.
@@ -339,7 +328,6 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
     setPriceMin(0)
     setPriceMax(MAX_PRICE)
     setSelectedColorIds([])
-    setInStockOnly(false)
     setPage(1)
   }, [])
 
@@ -358,10 +346,6 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
     },
     [toggleColor],
   )
-  const handleInStock = useCallback((v: boolean) => {
-    setInStockOnly(v)
-    setPage(1)
-  }, [])
   const handleSort = useCallback((key: SortKey) => {
     setSort(key)
     setSortOpen(false)
@@ -392,18 +376,15 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
             },
           ]
         : []),
-      ...(inStockOnly ? [{ label: 'فقط موجود', remove: () => handleInStock(false) }] : []),
     ]
   }, [
     selectedColorIds,
     availableColors,
     priceMin,
     priceMax,
-    inStockOnly,
     handleToggleColor,
     handlePriceMin,
     handlePriceMax,
-    handleInStock,
   ])
 
   // Colour counts come from the unfiltered listing; while a colour filter narrows the list,
@@ -488,12 +469,15 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
       </div>
     )
   }
+  // «بیشترین تخفیف» only when something loaded is actually discounted.
+  const hasDiscounts = allProducts.some((p) => p.oldPrice != null && p.oldPrice > p.price)
+  const sortOptions = SORT_OPTIONS.filter((o) => o.key !== 'discount' || hasDiscounts)
   const currentSortLabel = SORT_OPTIONS.find((o) => o.key === sort)?.label ?? ''
 
   return (
     <PullToRefresh onRefresh={handleRefresh}>
       <div className="max-w-[1480px] mx-auto px-[clamp(20px,4vw,56px)]">
-        <CategoryHero category={category} catId={id!} catProductCounts={CAT_PRODUCT_COUNTS} />
+        <CategoryHero category={category} catId={id!} />
       </div>
 
       <section className="max-w-[1480px] mx-auto px-[clamp(20px,4vw,56px)]">
@@ -506,9 +490,9 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
               ) : (
                 <>
                   <span className="font-heading font-bold text-[17px] text-ink">
-                    {toFa(sorted.length)}
+                    {toFa(buyable.length)}
                   </span>{' '}
-                  محصول در {category.fa}
+                  محصول موجود
                 </>
               )}
             </h2>
@@ -522,7 +506,7 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
               className="flex items-center gap-1 max-[1100px]:hidden"
             >
               <span className="text-[12.5px] text-muted me-1">مرتب‌سازی:</span>
-              {SORT_OPTIONS.map((opt) => (
+              {sortOptions.map((opt) => (
                 <button
                   key={opt.key}
                   role="radio"
@@ -591,7 +575,6 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
             priceMax={priceMax}
             materials={EMPTY_MATERIALS}
             selectedColorIds={selectedColorIds}
-            inStockOnly={inStockOnly}
             availableMaterials={EMPTY_MATERIALS}
             materialCounts={EMPTY_MATERIAL_COUNTS}
             availableColors={availableColors}
@@ -600,9 +583,8 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
             onPriceMaxChange={handlePriceMax}
             onToggleMaterial={() => {}}
             onToggleColor={handleToggleColor}
-            onInStockChange={handleInStock}
             onReset={resetFilters}
-            resultCount={sorted.length}
+            resultCount={buyable.length}
           />
 
           <section>
@@ -615,6 +597,7 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
                 {paginated.map((p, i) => (
                   <ProductCard key={p.id} product={p} onAdd={addItem} priority={i < 4} />
                 ))}
+                {loadingMore && PRODUCT_SKELETON_CARDS}
               </div>
             ) : soldList.length > 0 ? (
               <p className="mt-12 text-center text-ink-2 text-[14.5px]">
@@ -645,7 +628,7 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
               <div className="mt-12 pt-6 border-t border-rule flex flex-col items-center gap-3">
                 <span className="text-[13px] text-muted" aria-live="polite">
                   {toFa(shown)} از {toFa(buyable.length)}
-                  {nextCursor !== '' && !hasMoreLocal ? '+' : ''} محصول
+                  {nextCursor !== '' && !hasMoreLocal ? '+' : ''} محصول موجود
                 </span>
                 <div
                   className="w-[200px] h-1 rounded-full bg-plate overflow-hidden"
@@ -658,9 +641,11 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
                 </div>
                 <button
                   className={BTN_GHOST_CLS}
+                  disabled={loadingMore}
+                  aria-busy={loadingMore || undefined}
                   onClick={() => {
                     if (hasMoreLocal) setPage((p) => p + 1)
-                    else
+                    else if (!loadingMore)
                       void fetchProducts(
                         resolvedCatId ?? undefined,
                         apiSort,
@@ -669,8 +654,13 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
                       ).then(() => setPage((p) => p + 1))
                   }}
                 >
-                  نمایش بیشتر
+                  {loadingMore ? 'در حال بارگذاری…' : 'نمایش بیشتر'}
                 </button>
+                {loadFailed && !loadingMore && allProducts.length > 0 && (
+                  <p className="m-0 text-[13px] text-sale" role="alert">
+                    بارگذاری نشد. دوباره «نمایش بیشتر» را بزنید.
+                  </p>
+                )}
               </div>
             )}
             {!loading && soldList.length > 0 && <SoldStrip products={soldList} />}
@@ -696,36 +686,53 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
           )}
         </button>
 
-        {/* Sort button + dropdown */}
-        <div className="flex-1 relative">
+        {/* Sort: a small bottom sheet with one radio group */}
+        <div className="flex-1">
           <button
-            onClick={() => setSortOpen((o) => !o)}
+            onClick={() => setSortOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={sortOpen}
             className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] bg-surface border border-rule rounded-full text-[13.5px] font-body cursor-pointer transition-[border-color] duration-[var(--dur-fast)] hover:border-ink active:border-ink"
           >
-            <span className="text-muted text-[13px]">ترتیب:</span>
+            <span className="text-muted text-[13px]">مرتب‌سازی:</span>
             <span>{currentSortLabel}</span>
-            <Icon
-              name="chevron-down"
-              size={12}
-              className={`transition-transform duration-[var(--dur-fast)] ${sortOpen ? 'rotate-180' : ''}`}
-            />
+            <Icon name="chevron-down" size={12} />
           </button>
-          {sortOpen && (
-            <div className="absolute bottom-[calc(100%+6px)] inset-x-0 bg-surface border border-rule rounded-[var(--radius)] overflow-hidden shadow-[var(--shadow-lift)] z-20">
-              {SORT_OPTIONS.map((opt) => (
-                <button
-                  key={opt.key}
-                  className={`flex items-center w-full px-4 py-3.5 text-[13px] text-start transition-colors duration-[var(--dur-fast)] hover:bg-plate ${sort === opt.key ? 'text-plum font-medium' : 'text-ink-2'}`}
-                  onClick={() => handleSort(opt.key)}
-                >
-                  {opt.label}
-                  {sort === opt.key && <Icon name="check" size={14} className="me-auto" />}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
       </div>
+      {sortOpen && (
+        <Modal
+          onClose={() => setSortOpen(false)}
+          ariaLabelledBy="sort-sheet-title"
+          size="sm"
+          sheetOnPhone
+          className="p-5 pb-[calc(20px+env(safe-area-inset-bottom))]"
+        >
+          <h2 id="sort-sheet-title" className="font-heading text-[16px] font-bold m-0 mb-3">
+            مرتب‌سازی
+          </h2>
+          <div role="radiogroup" aria-labelledby="sort-sheet-title" className="flex flex-col">
+            {sortOptions.map((opt) => (
+              <label
+                key={opt.key}
+                className="flex items-center justify-between gap-3 min-h-12 px-1 border-b border-rule last:border-b-0 text-[14px] cursor-pointer"
+              >
+                <span className={sort === opt.key ? 'text-plum font-medium' : 'text-ink-2'}>
+                  {opt.label}
+                </span>
+                <input
+                  type="radio"
+                  name="category-sort"
+                  value={opt.key}
+                  checked={sort === opt.key}
+                  onChange={() => handleSort(opt.key)}
+                  className="w-[18px] h-[18px] accent-[var(--color-plum)] cursor-pointer"
+                />
+              </label>
+            ))}
+          </div>
+        </Modal>
+      )}
     </PullToRefresh>
   )
 }

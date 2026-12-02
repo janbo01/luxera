@@ -27,7 +27,7 @@ const CartGift: FC = () => {
         gift.wrap ? 'border-copper/40 bg-copper/[.05]' : 'border-dashed border-rule'
       }`}
     >
-      <label className="flex items-center gap-3.5 px-4 py-3.5 cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink rounded-[var(--radius)]">
+      <label className="flex items-center gap-3.5 px-4 py-3.5 cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-plum rounded-[var(--radius)]">
         <input
           type="checkbox"
           className="sr-only"
@@ -46,7 +46,7 @@ const CartGift: FC = () => {
           className={`w-[22px] h-[22px] rounded-xs border-[1.5px] grid place-items-center shrink-0 transition-colors ${
             gift.wrap
               ? 'bg-copper border-copper text-bg'
-              : 'bg-surface border-rule text-transparent'
+              : 'bg-surface border-field text-transparent'
           }`}
         >
           <Icon name="check" size={12} strokeWidth={2.5} />
@@ -64,7 +64,7 @@ const CartGift: FC = () => {
             value={gift.message}
             onChange={(e) => setGift({ message: e.target.value })}
             placeholder="متن کارت، مثلاً: یلدات مبارک، با عشق"
-            className="w-full resize-none rounded-sm border border-copper/25 bg-surface px-3.5 py-3 text-[14px] leading-[1.9] text-ink outline-none shadow-[var(--shadow-soft)] placeholder:text-muted focus:border-copper"
+            className="w-full resize-none rounded-sm border border-field bg-surface px-3.5 py-3 text-[14px] leading-[1.9] text-ink shadow-[var(--shadow-soft)] placeholder:text-muted focus:border-copper"
           />
           <span className="block text-end text-[12px] text-muted [font-variant-numeric:tabular-nums]">
             {toFa(gift.message.length)} / {toFa(GIFT_MESSAGE_MAX)}

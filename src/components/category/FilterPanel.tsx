@@ -18,7 +18,6 @@ interface FilterPanelProps {
   priceMax: number
   materials: string[]
   selectedColorIds: string[]
-  inStockOnly: boolean
   availableMaterials: string[]
   materialCounts: Record<string, number>
   availableColors: ApiColor[]
@@ -28,7 +27,6 @@ interface FilterPanelProps {
   onPriceMaxChange: (v: number) => void
   onToggleMaterial: (m: string) => void
   onToggleColor: (id: string) => void
-  onInStockChange: (v: boolean) => void
   onReset: () => void
   /** Products matching the current filters — shown on the mobile apply button. */
   resultCount?: number
@@ -87,7 +85,6 @@ const FilterPanel: FC<FilterPanelProps> = ({
   priceMax,
   materials,
   selectedColorIds,
-  inStockOnly,
   availableMaterials,
   materialCounts,
   availableColors: allAvailableColors,
@@ -96,7 +93,6 @@ const FilterPanel: FC<FilterPanelProps> = ({
   onPriceMaxChange,
   onToggleMaterial,
   onToggleColor,
-  onInStockChange,
   onReset,
   resultCount,
 }) => {
@@ -119,9 +115,7 @@ const FilterPanel: FC<FilterPanelProps> = ({
   }, [isSheet, isOpen])
   useDialog(asideRef, isSheet && isOpen, onClose, { keep: [backdropRef] })
 
-  const [openSections, setOpenSections] = useState(
-    () => new Set(['price', 'material', 'color', 'stock']),
-  )
+  const [openSections, setOpenSections] = useState(() => new Set(['price', 'material', 'color']))
 
   // Colours: grouped into named families, the first COLOR_PREVIEW shown until expanded.
   const [allColors, setAllColors] = useState(false)
@@ -154,8 +148,8 @@ const FilterPanel: FC<FilterPanelProps> = ({
 
   const activePreset = PRICE_PRESETS.find((p) => p.min === priceMin && p.max === priceMax)
   const priceChanged = priceMin > 0 || priceMax < MAX_PRICE
-  const activeCount =
-    selectedColorIds.length + materials.length + (priceChanged ? 1 : 0) + (inStockOnly ? 1 : 0)
+  // No in-stock switch: sold pieces already leave the grid for the strip below it.
+  const activeCount = selectedColorIds.length + materials.length + (priceChanged ? 1 : 0)
 
   return (
     <>
@@ -376,31 +370,6 @@ const FilterPanel: FC<FilterPanelProps> = ({
             </div>
           </Section>
         )}
-
-        {/* In-stock toggle */}
-        <section className="py-4">
-          <label className="flex items-center justify-between cursor-pointer min-h-11 gap-4">
-            <span className="font-heading text-[14px] font-semibold text-ink">
-              فقط کالاهای موجود
-            </span>
-            <span className="relative flex-shrink-0">
-              <input
-                type="checkbox"
-                role="switch"
-                checked={inStockOnly}
-                onChange={(e) => onInStockChange(e.target.checked)}
-                className="sr-only peer"
-              />
-              <span
-                className={`block w-11 h-6 rounded-full transition-colors duration-[var(--dur-fast)] relative peer-focus-visible:outline-2 peer-focus-visible:outline-plum peer-focus-visible:[outline-style:solid] peer-focus-visible:outline-offset-2 ${inStockOnly ? 'bg-plum' : 'bg-plate'}`}
-              >
-                <span
-                  className={`absolute top-[3px] w-[18px] h-[18px] rounded-full bg-surface shadow-[var(--shadow-soft)] transition-all duration-[var(--dur-fast)] ${inStockOnly ? 'start-[3px]' : 'start-[calc(100%-21px)]'}`}
-                />
-              </span>
-            </span>
-          </label>
-        </section>
 
         {/* Mobile apply bar — filters already apply live; this just closes the sheet */}
         <div className="hidden max-[1100px]:flex sticky bottom-0 -mx-5 px-5 pt-3 [padding-bottom:calc(12px+env(safe-area-inset-bottom,0px))] bg-surface border-t border-rule gap-2">

@@ -13,6 +13,7 @@ import { StockNotifyForm } from './StockNotifyForm'
 import { ShareRow } from './ShareRow'
 import { cartLineKey, useCartStore } from '../../store/cartStore'
 import { useHydrated } from '../../hooks/useHydrated'
+import { useUIStore } from '../../store/uiStore'
 import type { CartVariant, Product, ProductDetail } from '../../types'
 import type { ApiProductColor, ApiProductSize, ApiProductVariant } from '../../api/product'
 
@@ -24,6 +25,8 @@ interface InfoPanelProps {
   onAdd: (product: Product, variant?: CartVariant) => void
   /** Absent when the category has no size table. */
   onSizeGuide?: () => void
+  /** The product's category page, for the label above the title. */
+  categoryHref?: string
 }
 
 const PERKS = [
@@ -53,6 +56,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
   apiVariants,
   onAdd,
   onSizeGuide,
+  categoryHref,
 }) => {
   const {
     color,
@@ -94,13 +98,18 @@ const InfoPanel: FC<InfoPanelProps> = ({
     io.observe(el)
     return () => io.disconnect()
   }, [])
+  const setBuyBarActive = useUIStore((s) => s.setBuyBarActive)
+  useEffect(() => {
+    setBuyBarActive(!outOfStock)
+    return () => setBuyBarActive(false)
+  }, [outOfStock, setBuyBarActive])
   const { wishlisted, toggle } = useWishlist(p)
   // One-size products are stored with a placeholder size ("-"); a picker showing a
   // lone dash is noise, so only render it when a size has a real label.
   const hasRealSizes = sizeOptions.some((s) => /[\p{L}\p{N}]/u.test(s.label))
 
-  const discountPct =
-    p.oldPrice && Number.isFinite(p.price) ? Math.round((1 - p.price / p.oldPrice) * 100) : 0
+  const hasDiscount = p.oldPrice != null && Number.isFinite(p.price) && p.oldPrice > p.price
+  const discountPct = hasDiscount ? Math.round((1 - p.price / p.oldPrice!) * 100) : 0
 
   const handleAdd = () => {
     const safeQty = Math.min(qty, effectiveStock)
@@ -118,9 +127,18 @@ const InfoPanel: FC<InfoPanelProps> = ({
     <aside className="flex flex-col px-1.5 pt-2">
       {/* Category. The SKU and Latin name live in the specs tab: nothing to decide here. */}
       <div className="flex items-center gap-3.5 mb-[18px]">
-        <span className="text-[13px] text-copper-dark inline-flex items-center gap-2 before:block before:w-[18px] before:h-px before:bg-current before:opacity-60">
-          {p.cat || 'جواهرات'}
-        </span>
+        {categoryHref ? (
+          <a
+            href={categoryHref}
+            className="text-[13px] text-copper-dark inline-flex items-center gap-2 min-h-11 -my-3 before:block before:w-[18px] before:h-px before:bg-current before:opacity-60 hover:text-plum transition-colors duration-[var(--dur-fast)]"
+          >
+            {p.cat || 'جواهرات'}
+          </a>
+        ) : (
+          <span className="text-[13px] text-copper-dark inline-flex items-center gap-2 before:block before:w-[18px] before:h-px before:bg-current before:opacity-60">
+            {p.cat || 'جواهرات'}
+          </span>
+        )}
       </div>
 
       {/* Product name */}
@@ -174,10 +192,10 @@ const InfoPanel: FC<InfoPanelProps> = ({
 
       {/* Price block */}
       <div className="mt-[22px] flex flex-col gap-1">
-        {p.oldPrice && (
+        {hasDiscount && (
           <div className="inline-flex items-center gap-2.5">
             <span className="text-[16px] line-through text-muted [font-feature-settings:'tnum']">
-              {formatToman(p.oldPrice)}
+              {formatToman(p.oldPrice!)}
             </span>
             {discountPct > 0 && (
               <span className="px-2.5 py-1 bg-sale text-bg rounded-full text-[12.5px] font-medium leading-none">
@@ -202,9 +220,9 @@ const InfoPanel: FC<InfoPanelProps> = ({
             </span>
           )}
         </div>
-        {p.oldPrice && Number.isFinite(p.price) && (
+        {hasDiscount && (
           <span className="text-[12.5px] text-ok mt-1">
-            شما {formatToman(p.oldPrice - p.price)} صرفه‌جویی می‌کنید
+            شما {formatToman(p.oldPrice! - p.price)} صرفه‌جویی می‌کنید
           </span>
         )}
       </div>

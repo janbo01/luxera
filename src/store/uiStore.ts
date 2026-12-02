@@ -11,6 +11,10 @@ interface UIState {
   loginMessage: string | null
   /** Pre-fills the phone field, e.g. with the number typed into the checkout address form. */
   loginPhone: string | null
+  /** The product page's sticky buy bar owns the bottom of a phone screen; when it isn't
+   *  there (sold-out piece) the bottom nav shows instead. */
+  buyBarActive: boolean
+  setBuyBarActive: (v: boolean) => void
   setPalette: (palette: Palette) => void
   setDensity: (density: Density) => void
   setHeroVariant: (heroVariant: HeroVariant) => void
@@ -27,6 +31,8 @@ export const useUIStore = create<UIState>()(
       isLoginOpen: false,
       loginMessage: null,
       loginPhone: null,
+      buyBarActive: false,
+      setBuyBarActive: (buyBarActive) => set({ buyBarActive }),
       setPalette: (palette) => set({ palette }),
       setDensity: (density) => set({ density }),
       setHeroVariant: (heroVariant) => set({ heroVariant }),

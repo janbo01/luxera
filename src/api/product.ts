@@ -178,13 +178,12 @@ export interface ListProductsParams {
 
 export function adaptProduct(api: ApiProduct, categoryName?: string): Product {
   const price = parseFloat(api.price)
-  const oldPrice = api.old_price ? parseFloat(api.old_price) : null
-  const badge = api.is_new ? 'تازه' : api.is_sale ? 'تخفیف' : null
-  const badgeKind: 'new' | 'sale' | undefined = api.is_new
-    ? 'new'
-    : api.is_sale
-      ? 'sale'
-      : undefined
+  // An old price at or below the price is bad data, not a discount: drop it everywhere.
+  const rawOld = api.old_price ? parseFloat(api.old_price) : NaN
+  const oldPrice = Number.isFinite(rawOld) && rawOld > price ? rawOld : null
+  // Sale pieces show their percentage (ProductCard), never the bare word «تخفیف».
+  const badge = api.is_new ? 'تازه' : null
+  const badgeKind: 'new' | 'sale' | undefined = api.is_new ? 'new' : undefined
 
   const detail = api as ApiProductDetail
   const imageUrl = detail.images?.[0]?.url ?? api.image_url

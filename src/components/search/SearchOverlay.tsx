@@ -111,8 +111,6 @@ const SearchOverlay: FC = () => {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSubmit(query)}
             aria-label="جستجو در محصولات"
-            aria-autocomplete="list"
-            aria-controls="search-listbox"
           />
           {/* Text label, so it can't be mistaken for the close button beside it */}
           {query && (
@@ -136,17 +134,15 @@ const SearchOverlay: FC = () => {
         </div>
 
         {/* Results */}
-        <div
-          className="overflow-y-auto overscroll-contain max-h-[72vh] pb-2"
-          id="search-listbox"
-          role="listbox"
-        >
+        <div className="overflow-y-auto overscroll-contain max-h-[72vh] pb-2">
           {showRecents ? (
             <>
               {recentSearches.length > 0 ? (
                 <>
                   <div className="flex items-center justify-between px-6 py-3.5 pt-[14px] label-fa">
-                    <span>جستجوهای اخیر</span>
+                    <h2 id="search-recent" className="m-0 text-[inherit] font-[inherit]">
+                      جستجوهای اخیر
+                    </h2>
                     <button
                       className="inline-flex items-center min-h-11 px-1 -me-1 font-body text-[13px] text-muted transition-colors duration-[var(--dur-fast)] hover:text-plum"
                       onClick={clearRecent}
@@ -154,36 +150,36 @@ const SearchOverlay: FC = () => {
                       پاک کردن همه
                     </button>
                   </div>
-                  {recentSearches.map((r) => (
-                    <div
-                      key={r}
-                      className={`flex items-center gap-2 ps-6 pe-4 border-b border-rule h-[52px] transition-colors duration-[var(--dur-fast)] ${rowHover} last:border-b-0`}
-                      role="option"
-                      aria-selected="false"
-                    >
-                      <button
-                        className="flex-1 self-stretch flex items-center gap-2.5 text-[15px] text-ink-2 text-start"
-                        onClick={() => {
-                          setQuery(r)
-                          handleSubmit(r)
-                        }}
+                  <ul aria-labelledby="search-recent" className="m-0 p-0 list-none">
+                    {recentSearches.map((r) => (
+                      <li
+                        key={r}
+                        className={`flex items-center gap-2 ps-6 pe-4 border-b border-rule h-[52px] transition-colors duration-[var(--dur-fast)] ${rowHover} last:border-b-0`}
                       >
-                        <Icon
-                          name="clock"
-                          size={14}
-                          className="text-muted opacity-70 flex-shrink-0"
-                        />
-                        <span>{r}</span>
-                      </button>
-                      <button
-                        className="w-11 h-11 rounded-full flex items-center justify-center text-muted hover:text-ink hover:bg-plate transition-colors duration-[var(--dur-fast)] flex-shrink-0"
-                        onClick={() => removeRecent(r)}
-                        aria-label="حذف از جستجوهای اخیر"
-                      >
-                        <Icon name="close" size={14} />
-                      </button>
-                    </div>
-                  ))}
+                        <button
+                          className="flex-1 self-stretch flex items-center gap-2.5 text-[15px] text-ink-2 text-start"
+                          onClick={() => {
+                            setQuery(r)
+                            handleSubmit(r)
+                          }}
+                        >
+                          <Icon
+                            name="clock"
+                            size={14}
+                            className="text-muted opacity-70 flex-shrink-0"
+                          />
+                          <span>{r}</span>
+                        </button>
+                        <button
+                          className="w-11 h-11 rounded-full flex items-center justify-center text-muted hover:text-ink hover:bg-plate transition-colors duration-[var(--dur-fast)] flex-shrink-0"
+                          onClick={() => removeRecent(r)}
+                          aria-label={`حذف «${r}» از جستجوهای اخیر`}
+                        >
+                          <Icon name="close" size={14} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 </>
               ) : null}
               <div className="px-6 py-5">
@@ -209,71 +205,83 @@ const SearchOverlay: FC = () => {
             <>
               {results.categories.length > 0 && (
                 <>
-                  <div className="px-6 pt-4 pb-2 label-fa font-medium">دسته‌بندی‌ها</div>
-                  {results.categories.map((c) => (
-                    <button
-                      key={c.id}
-                      className={`flex items-center gap-3 w-full px-6 h-[48px] text-start text-[15px] text-ink-2 border-b border-rule transition-colors duration-[var(--dur-fast)] ${rowHover} hover:text-ink last:border-b-0`}
-                      role="option"
-                      aria-selected="false"
-                      onClick={() => {
-                        commit(query)
-                        close()
-                        navigate(`/category/${c.id}`)
-                      }}
-                    >
-                      <Icon name="folder" size={16} className="text-muted flex-shrink-0" />
-                      <span className="flex-1">{highlight(c.fa)}</span>
-                      <Icon name="chevron-left" size={12} className="text-muted flex-shrink-0" />
-                    </button>
-                  ))}
+                  <h2 id="search-cats" className="m-0 px-6 pt-4 pb-2 label-fa font-medium">
+                    دسته‌بندی‌ها
+                  </h2>
+                  <ul aria-labelledby="search-cats" className="m-0 p-0 list-none">
+                    {results.categories.map((c) => (
+                      <li key={c.id} className="border-b border-rule last:border-b-0">
+                        <a
+                          href={`/category/${c.id}`}
+                          className={`flex items-center gap-3 w-full px-6 min-h-12 text-start text-[15px] text-ink-2 transition-colors duration-[var(--dur-fast)] ${rowHover} hover:text-ink`}
+                          onClick={() => {
+                            commit(query)
+                            close()
+                          }}
+                        >
+                          <Icon name="folder" size={16} className="text-muted flex-shrink-0" />
+                          <span className="flex-1">{highlight(c.fa)}</span>
+                          <Icon
+                            name="chevron-left"
+                            size={12}
+                            className="text-muted flex-shrink-0"
+                          />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
                 </>
               )}
 
               {results.products.length > 0 && (
                 <>
-                  <div className="px-6 pt-4 pb-2 label-fa font-medium">محصولات</div>
-                  {results.products.map((p) => (
-                    <button
-                      key={p.id}
-                      className={`flex items-center gap-3.5 w-full px-6 py-2 h-[58px] text-end border-b border-rule transition-colors duration-[var(--dur-fast)] ${rowHover} last:border-b-0`}
-                      role="option"
-                      aria-selected="false"
-                      onClick={() => {
-                        commit(query)
-                        close()
-                        navigate(`/product/${p.slug ?? p.id}`)
-                      }}
-                    >
-                      <div className="w-11 h-11 bg-bg-2 rounded-[var(--radius-sm)] flex items-center justify-center flex-shrink-0 overflow-hidden text-ink [&>svg]:w-[80%] [&>svg]:h-auto">
-                        {p.imageUrl ? (
-                          <img
-                            src={imgUrl(p.imageUrl, 88, 88)}
-                            alt=""
-                            width={44}
-                            height={44}
-                            loading="lazy"
-                            decoding="async"
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <Illustration name={p.illus} />
-                        )}
-                      </div>
-                      <span className="flex-1 text-[15px] text-ink overflow-hidden text-ellipsis whitespace-nowrap text-start">
-                        {highlight(p.fa)}
-                      </span>
-                      {isSoldOut(p) ? (
-                        <span className="text-[13px] text-muted whitespace-nowrap flex-shrink-0">
-                          ناموجود
-                        </span>
-                      ) : (
-                        <span className="text-[13.5px] text-ink-2 whitespace-nowrap flex-shrink-0 [font-feature-settings:'tnum']">
-                          {formatToman(p.price)}
-                        </span>
-                      )}
-                    </button>
-                  ))}
+                  <h2 id="search-products" className="m-0 px-6 pt-4 pb-2 label-fa font-medium">
+                    محصولات
+                  </h2>
+                  <ul aria-labelledby="search-products" className="m-0 p-0 list-none">
+                    {results.products.map((p) => (
+                      <li key={p.id} className="border-b border-rule last:border-b-0">
+                        <a
+                          href={`/product/${p.slug ?? p.id}`}
+                          className={`flex items-center gap-3.5 w-full px-6 py-2.5 min-h-[64px] text-start transition-colors duration-[var(--dur-fast)] ${rowHover}`}
+                          onClick={() => {
+                            commit(query)
+                            close()
+                          }}
+                        >
+                          <div className="w-11 h-11 bg-bg-2 rounded-[var(--radius-sm)] flex items-center justify-center flex-shrink-0 overflow-hidden text-ink [&>svg]:w-[80%] [&>svg]:h-auto">
+                            {p.imageUrl ? (
+                              <img
+                                src={imgUrl(p.imageUrl, 88, 88)}
+                                alt=""
+                                width={44}
+                                height={44}
+                                loading="lazy"
+                                decoding="async"
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <Illustration name={p.illus} />
+                            )}
+                          </div>
+                          {/* Names describe the piece, so they wrap to two lines; the price sits
+                          under the name, as on cards. */}
+                          <span className="flex-1 min-w-0 flex flex-col gap-0.5">
+                            <span className="text-[15px] text-ink leading-[1.55] line-clamp-2">
+                              {highlight(p.fa)}
+                            </span>
+                            {isSoldOut(p) ? (
+                              <span className="text-[13px] text-muted">ناموجود</span>
+                            ) : (
+                              <span className="font-heading text-[13.5px] text-ink-2 [font-feature-settings:'tnum']">
+                                {formatToman(p.price)}
+                              </span>
+                            )}
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
                 </>
               )}
 

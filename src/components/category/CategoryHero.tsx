@@ -2,7 +2,6 @@ import { useState, type FC } from 'react'
 
 import { CATEGORIES } from '../../data/categories'
 import { CATEGORY_HEADINGS } from '../../data/storeCopy'
-import { toFa } from '../../utils/format'
 import type { Category } from '../../types'
 import Icon from '../icons/Icon'
 
@@ -23,7 +22,6 @@ const MAIN_CATS = CATEGORIES.filter((c) => !['new', 'bridal', 'mens'].includes(c
 interface CategoryHeroProps {
   category: Category
   catId: string
-  catProductCounts: Record<string, number>
 }
 
 /**
@@ -31,7 +29,7 @@ interface CategoryHeroProps {
  * product count sits in the toolbar below), so the first products sit high on a phone. Trust points are left to the
  * site-wide band, and product thumbnails are gone (they repeated the grid right below).
  */
-const CategoryHero: FC<CategoryHeroProps> = ({ category, catId, catProductCounts }) => {
+const CategoryHero: FC<CategoryHeroProps> = ({ category, catId }) => {
   const [expanded, setExpanded] = useState(false)
   const description = CAT_DESC[catId] ?? ''
 
@@ -83,7 +81,6 @@ const CategoryHero: FC<CategoryHeroProps> = ({ category, catId, catProductCounts
       >
         {MAIN_CATS.map((cat) => {
           const active = cat.id === catId
-          const count = catProductCounts[cat.id] ?? 0
           return (
             <a
               key={cat.id}
@@ -92,7 +89,6 @@ const CategoryHero: FC<CategoryHeroProps> = ({ category, catId, catProductCounts
               className={`inline-flex items-center gap-2 min-h-11 px-4 rounded-full text-[13px] border transition-all duration-[var(--dur-fast)] shrink-0 ${active ? 'bg-ink text-bg border-ink' : 'border-rule bg-surface hover:border-ink'}`}
             >
               {cat.fa}
-              {count > 0 && <span className="font-mono text-[12px] opacity-60">{toFa(count)}</span>}
             </a>
           )
         })}

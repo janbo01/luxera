@@ -99,7 +99,7 @@ const GalleryLightbox: FC<GalleryLightboxProps> = ({
         {images.length > 1 && (
           <>
             <button
-              className={`${nav} end-3`}
+              className={`${nav} start-3`}
               onClick={() => go(Math.max(0, index - 1))}
               disabled={index === 0}
               aria-label="تصویر قبلی"
@@ -107,7 +107,7 @@ const GalleryLightbox: FC<GalleryLightboxProps> = ({
               <Icon name="arrow-right" size={16} />
             </button>
             <button
-              className={`${nav} start-3`}
+              className={`${nav} end-3`}
               onClick={() => go(Math.min(images.length - 1, index + 1))}
               disabled={index === images.length - 1}
               aria-label="تصویر بعدی"

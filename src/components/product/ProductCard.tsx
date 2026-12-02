@@ -114,10 +114,8 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
         {/* Badges */}
         {(badgeLabel || hasDiscount) && (
           <div className="product-badge absolute top-2.5 end-2.5 flex flex-col gap-1.5 items-end z-[3] pointer-events-none">
+            {hasDiscount && <Badge label={`−${formatNumber(discountPct)}٪`} kind="sale" />}
             {badgeLabel && <Badge label={badgeLabel} kind={badgeKind} />}
-            {hasDiscount && !badgeLabel && (
-              <Badge label={`${formatNumber(discountPct)}٪`} kind="sale" />
-            )}
           </div>
         )}
 
@@ -213,43 +211,38 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
           </a>
         </h3>
 
-        {(product.rating != null || swatches.length > 0) && (
-          <div className="flex items-center justify-between gap-2 min-h-5">
-            {product.rating != null ? (
-              <span className="inline-flex items-center gap-1.5 text-[13px] text-muted">
-                <span className="text-copper">
-                  <Stars value={product.rating} size={12} />
-                </span>
-                <span className="[font-feature-settings:'tnum']">
-                  ({formatNumber(product.reviewCount ?? 0)})
-                </span>
+        {/* Always present (empty when there's nothing to show), so prices line up across a row. */}
+        <div className="flex items-center justify-between gap-2 min-h-5">
+          {product.rating != null ? (
+            <span className="inline-flex items-center gap-1.5 text-[13px] text-muted">
+              <span className="text-copper">
+                <Stars value={product.rating} size={12} />
               </span>
-            ) : (
-              <span />
-            )}
-            {swatches.length > 0 && (
-              <span
-                className="inline-flex items-center gap-1"
-                role="list"
-                aria-label="رنگ‌های موجود"
-              >
-                {swatches.map((c) => (
-                  <span
-                    key={c.id}
-                    role="listitem"
-                    title={c.name}
-                    aria-label={c.name}
-                    className="w-3.5 h-3.5 rounded-full ring-1 ring-inset ring-ink/20"
-                    style={{ background: hexToSwatch(c.hex) }}
-                  />
-                ))}
-                {moreColors > 0 && (
-                  <span className="text-[12px] text-muted ms-0.5">+{formatNumber(moreColors)}</span>
-                )}
+              <span className="[font-feature-settings:'tnum']">
+                ({formatNumber(product.reviewCount ?? 0)})
               </span>
-            )}
-          </div>
-        )}
+            </span>
+          ) : (
+            <span />
+          )}
+          {swatches.length > 0 && (
+            <span className="inline-flex items-center gap-1" role="list" aria-label="رنگ‌های موجود">
+              {swatches.map((c) => (
+                <span
+                  key={c.id}
+                  role="listitem"
+                  title={c.name}
+                  aria-label={c.name}
+                  className="w-3.5 h-3.5 rounded-full ring-1 ring-inset ring-ink/20"
+                  style={{ background: hexToSwatch(c.hex) }}
+                />
+              ))}
+              {moreColors > 0 && (
+                <span className="text-[12px] text-muted ms-0.5">+{formatNumber(moreColors)}</span>
+              )}
+            </span>
+          )}
+        </div>
 
         <div className="flex items-end justify-between gap-2 mt-auto">
           <div className="min-w-0 flex items-baseline gap-x-2 gap-y-1 flex-wrap [font-feature-settings:'tnum']">
