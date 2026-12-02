@@ -1,112 +1,151 @@
 import { useState, useRef } from 'react'
 import { subscribeStockNotification } from '../../api/product'
 import { toE164 } from '../../api/user'
-import { normalizePhoneInput } from '../../utils/format'
+import { useAuthStore } from '../../store/authStore'
+import { useHydrated } from '../../hooks/useHydrated'
+import { normalizePhoneInput, toFa } from '../../utils/format'
 import Icon from '../icons/Icon'
+
+const STORAGE_KEY = 'luxera-stock-alerts'
+
+/** Products this browser already asked about, so a return visit shows the confirmation. */
+function readSubscribed(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
+    return Array.isArray(v) ? v : []
+  } catch {
+    return []
+  }
+}
+
+function rememberSubscribed(productId: string) {
+  const ids = readSubscribed()
+  if (!ids.includes(productId))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...ids, productId].slice(-50)))
+}
+
+const PRIMARY_BTN =
+  'inline-flex items-center justify-center gap-2.5 bg-ink text-bg border border-ink rounded-full font-medium cursor-pointer transition-colors duration-200 hover:bg-plum hover:border-plum disabled:opacity-60'
 
 interface StockNotifyFormProps {
   productId: string
 }
 
 export function StockNotifyForm({ productId }: StockNotifyFormProps) {
+  const hydrated = useHydrated()
+  // Signed-in shoppers are notified on their account number, without typing it.
+  const accountPhone = useAuthStore((s) => (s.isLoggedIn ? s.profile?.phone : undefined))
   const [isOpen, setIsOpen] = useState(false)
   const [phone, setPhone] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [done, setDone] = useState(false)
+  const [doneFor, setDoneFor] = useState<string | null>(null)
   const phoneRef = useRef<HTMLInputElement>(null)
 
-  const open = () => {
-    setIsOpen(true)
-    setTimeout(() => phoneRef.current?.focus(), 50)
-  }
-
-  const handleSubmit = async (e: React.SyntheticEvent) => {
-    e.preventDefault()
-    if (!/^9\d{9}$/.test(phone)) {
-      setError('شماره موبایل معتبر نیست')
-      return
-    }
+  const subscribe = async (local: string) => {
     setError('')
     setSubmitting(true)
     try {
-      await subscribeStockNotification(productId, toE164(phone))
-      setDone(true)
+      await subscribeStockNotification(productId, toE164(local))
+      rememberSubscribed(productId)
+      setDoneFor(local)
     } catch {
-      setError('خطا در ثبت درخواست')
+      setError('ثبت نشد. دوباره تلاش کنید.')
     } finally {
       setSubmitting(false)
     }
   }
 
-  if (done) {
+  const handleSubmit = (e: React.SyntheticEvent) => {
+    e.preventDefault()
+    if (!/^9\d{9}$/.test(phone)) {
+      setError('شماره‌ی موبایل را کامل وارد کنید، مثلاً ۹۱۲۳۴۵۶۷۸۹')
+      return
+    }
+    void subscribe(phone)
+  }
+
+  const alreadySubscribed = hydrated && readSubscribed().includes(productId)
+  if (doneFor !== null || alreadySubscribed) {
     return (
       <p
-        className="text-center text-[14px] text-plum font-medium p-3.5 border border-rule rounded-full animate-[luxera-rise_300ms_cubic-bezier(.2,.7,.2,1)_both] m-0"
+        className="flex items-center justify-center gap-2 text-center text-[14px] text-plum font-medium min-h-[56px] px-4 border border-rule rounded-full animate-[luxera-rise_300ms_cubic-bezier(.2,.7,.2,1)_both] m-0"
         role="status"
       >
-        ✓ اطلاع خواهیم داد!
+        <Icon name="check" size={16} />
+        {doneFor
+          ? `موجود شد، به ${toFa(doneFor.startsWith('0') ? doneFor : `0${doneFor}`)} پیامک می‌دهیم.`
+          : 'موجود شد، با پیامک خبرتان می‌کنیم.'}
       </p>
     )
   }
 
   if (!isOpen) {
     return (
-      <button
-        className="w-full min-h-[56px] flex items-center justify-center gap-2.5 bg-ink text-bg border border-ink rounded-full px-5 text-[14.5px] font-medium cursor-pointer transition-colors duration-200 hover:bg-plum hover:border-plum"
-        onClick={open}
-      >
-        <Icon name="bell" size={16} />
-        موجود شد خبرم کن
-      </button>
+      <>
+        <button
+          type="button"
+          className={`${PRIMARY_BTN} w-full min-h-[56px] px-5 text-[14.5px]`}
+          disabled={submitting}
+          onClick={() => {
+            if (hydrated && accountPhone) {
+              void subscribe(accountPhone)
+              return
+            }
+            setIsOpen(true)
+            setTimeout(() => phoneRef.current?.focus(), 50)
+          }}
+        >
+          <Icon name="bell" size={16} />
+          {submitting ? 'در حال ثبت…' : 'موجود شد خبرم کن'}
+        </button>
+        {error && <p className="mt-2 text-center text-[13px] text-sale m-0">{error}</p>}
+      </>
     )
   }
 
   return (
     <form
-      className="p-4 bg-surface border border-rule rounded-sm flex flex-col gap-2.5"
+      className="p-4 bg-surface border border-rule rounded-[var(--radius)] flex flex-col gap-2.5"
       id="notify-form"
       onSubmit={handleSubmit}
       noValidate
     >
-      <p className="text-[13px] text-muted m-0">شماره موبایل را وارد کنید تا اطلاع دهیم</p>
+      <label htmlFor="notify-phone" className="text-[13.5px] text-ink-2">
+        وقتی موجود شد، با پیامک خبرتان می‌کنیم.
+      </label>
       <div className="flex gap-2 items-stretch">
-        <div className="flex-1 flex items-center border border-field rounded-sm bg-surface overflow-hidden focus-within:border-ink transition-colors duration-200">
-          <span className="px-3 text-[13px] font-mono text-muted border-e border-rule self-stretch flex items-center">
+        {/* Phone numbers read left to right, so the +98 prefix sits on the left. */}
+        <div
+          dir="ltr"
+          className="flex-1 min-w-0 min-h-12 flex items-center border border-field rounded-full bg-surface overflow-hidden focus-within:border-ink transition-colors duration-200"
+        >
+          <span className="ps-4 pe-2 text-[14px] text-muted [font-feature-settings:'tnum']">
             +98
           </span>
           <input
             ref={phoneRef}
+            id="notify-phone"
             type="tel"
             inputMode="numeric"
-            placeholder="۹۱۲ ۳۴۵ ۶۷۸۹"
+            autoComplete="tel-national"
+            placeholder="912 345 6789"
             value={phone}
             onChange={(e) => setPhone(normalizePhoneInput(e.target.value))}
-            className="flex-1 px-3 py-2.5 font-body text-[14px] text-ink bg-transparent outline-none placeholder:text-muted"
-            aria-label="شماره موبایل"
+            className="flex-1 min-w-0 h-full pe-4 font-body text-[15px] text-ink bg-transparent outline-none placeholder:text-muted [font-feature-settings:'tnum']"
             aria-invalid={!!error}
             maxLength={10}
           />
         </div>
         <button
           type="submit"
-          className="inline-flex items-center gap-2 px-[18px] py-2.5 text-xs font-medium tracking-[0.01em] border border-ink bg-ink text-bg rounded-full transition-all duration-200 hover:bg-plum hover:border-plum"
+          className={`${PRIMARY_BTN} min-h-12 px-6 text-[14px]`}
           disabled={submitting}
         >
-          {submitting ? '...' : 'ثبت'}
+          {submitting ? '…' : 'ثبت'}
         </button>
       </div>
       {error && <p className="text-[13px] text-sale m-0">{error}</p>}
-      <button
-        type="button"
-        className="text-[13px] text-muted self-start hover:text-ink transition-colors duration-200"
-        onClick={() => {
-          setIsOpen(false)
-          setError('')
-        }}
-      >
-        × انصراف
-      </button>
     </form>
   )
 }
