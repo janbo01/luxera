@@ -1,6 +1,5 @@
 import { CLAIMS } from './claims'
-import { DELIVERY_PROMISE, FREE_SHIPPING_THRESHOLD } from './shipping'
-import { formatToman } from '../utils/format'
+import { DELIVERY_PROMISE } from './shipping'
 
 export interface CategoryFaqItem {
   q: string
@@ -78,7 +77,7 @@ export function categoryFaq(id: string): { heading: string; items: CategoryFaqIt
     },
     {
       q: 'سفارش کی می‌رسد و اگر نپسندیدم چه کنم؟',
-      a: `${DELIVERY_PROMISE.tehran}. ${DELIVERY_PROMISE.iran}. ارسال برای سفارش‌های بالای ${formatToman(FREE_SHIPPING_THRESHOLD)} رایگان است و ${CLAIMS.returnsDetail} می‌توانید قطعه را برگردانید.`,
+      a: `${DELIVERY_PROMISE.tehran}. ${DELIVERY_PROMISE.iran}. ارسال پس‌کرایه است (هزینه‌ی ارسال را هنگام تحویل به مأمور می‌پردازید) و ${CLAIMS.returnsDetail} می‌توانید قطعه را برگردانید.`,
       link: { href: '/shipping', label: 'شرایط ارسال و بازگشت' },
     },
   ]

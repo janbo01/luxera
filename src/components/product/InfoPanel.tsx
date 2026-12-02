@@ -32,7 +32,7 @@ const PERKS = [
   },
   {
     icon: 'truck',
-    heading: 'ارسال رایگان بالای ۲٫۵ میلیون',
+    heading: 'ارسال پس‌کرایه به سراسر ایران',
     body: DELIVERY_PROMISE.short,
   },
   { icon: 'refresh', heading: CLAIMS.returns, body: 'تا ۴ روز پس از دریافت، با بسته‌بندی اصلی' },

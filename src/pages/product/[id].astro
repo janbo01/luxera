@@ -5,7 +5,6 @@ import { fetchProductData, fetchFooterData, buildFooterScript, safeJson } from '
 import { legacyProductSlug } from '../../lib/legacyRedirects'
 import { productSeoTitle, productSeoDescription, tomanToRial } from '../../lib/productSeo'
 import { CATEGORIES } from '../../data/categories'
-import { SHIPPING, shippingPrice } from '../../data/shipping'
 
 const { id } = Astro.params
 
@@ -63,31 +62,8 @@ const category = CATEGORIES.find(
   (c) => c.id === (initialData as { productCategorySlug?: string | null }).productCategorySlug,
 )
 
-// One entry per nationwide method checkout sells (Snapp Box is Tehran-only and would need
-// a region code). Priced as a single-item order, so free once the item alone reaches the
-// free-shipping threshold.
-const itemPrice = Number(product?.price) || 0
-const shippingDetails = SHIPPING.filter((o) => !o.teheranOnly).map((o) => ({
-  '@type': 'OfferShippingDetails',
-  shippingLabel: o.nameEn,
-  shippingRate: {
-    '@type': 'MonetaryAmount',
-    value: tomanToRial(shippingPrice(o.id, itemPrice)),
-    currency: 'IRR',
-  },
-  shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IR' },
-  deliveryTime: {
-    '@type': 'ShippingDeliveryTime',
-    handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' },
-    transitTime: {
-      '@type': 'QuantitativeValue',
-      minValue: o.transitDays.min,
-      maxValue: o.transitDays.max,
-      unitCode: 'DAY',
-    },
-  },
-}))
-
+// No shippingDetails: shipping is پس‌کرایه, so there is no rate to publish, and a 0 would
+// tell Google shipping is free.
 const productNode: Record<string, unknown> = {
   '@type': 'Product',
   name: h1Title,
@@ -111,7 +87,6 @@ const productNode: Record<string, unknown> = {
       returnFees: 'https://schema.org/FreeReturn',
       returnPolicyLink: 'https://luxera.ir/shipping',
     },
-    shippingDetails,
   },
 }
 

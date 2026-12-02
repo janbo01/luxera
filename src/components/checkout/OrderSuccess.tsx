@@ -41,7 +41,6 @@ const OrderSuccess: FC<OrderSuccessProps> = ({
 
   const confirmedTotal =
     confirmedItems.reduce((s, it) => s + it.price * it.qty, 0) +
-    (confirmedShipping?.price ?? 0) +
     (giftWrap ? giftWrapPrice : 0) -
     couponDiscount
 

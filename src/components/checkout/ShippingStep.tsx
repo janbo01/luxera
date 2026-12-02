@@ -1,9 +1,9 @@
 import { type FC } from 'react'
 import Icon from '../icons/Icon'
 import { Calendar } from 'lucide-react'
-import { formatSlot, formatToman, relativeDayLabel, toFa } from '../../utils/format'
+import { formatSlot, relativeDayLabel, toFa } from '../../utils/format'
 import { GIFT_MESSAGE_MAX, GIFT_WRAP_PRICE } from '../../data/checkout'
-import { shippingPrice, type ShippingId, type ShippingOption } from '../../data/shipping'
+import { SHIPPING_LABEL, type ShippingId, type ShippingOption } from '../../data/shipping'
 import type { ApiDeliverySlot } from '../../api/order'
 
 function formatPersianDate(isoDate: string): string {
@@ -37,8 +37,6 @@ interface ShippingStepProps {
   snappTimeIdx: number
   giftWrap: boolean
   giftMessage: string
-  /** Item subtotal, so prices show as free above the threshold. */
-  subtotal: number
   deliveryOptions: ApiDeliverySlot[]
   onSelectShipping: (id: ShippingId) => void
   onSnappDayChange: (i: number) => void
@@ -57,7 +55,6 @@ const ShippingStep: FC<ShippingStepProps> = ({
   snappTimeIdx,
   giftWrap,
   giftMessage,
-  subtotal,
   deliveryOptions,
   onSelectShipping,
   onSnappDayChange,
@@ -151,23 +148,9 @@ const ShippingStep: FC<ShippingStepProps> = ({
                 {opt.id === 'snapp_box' ? 'S' : opt.id === 'tipax' ? 'T' : 'P'}
               </span>
 
-              {/* Price */}
-              <span className="flex flex-col items-start gap-0.5 text-left">
-                <span className="font-heading text-[17px] font-bold leading-none">
-                  {shippingPrice(opt.id, subtotal) === 0 ? (
-                    <span className="text-ok">رایگان</span>
-                  ) : (
-                    <>
-                      {formatToman(opt.price).replace(' تومان', '')}
-                      <small className="text-[13px] font-normal text-muted mr-1">تومان</small>
-                    </>
-                  )}
-                </span>
-                {shippingPrice(opt.id, subtotal) === 0 && opt.price > 0 && (
-                  <span className="text-[12px] line-through text-muted">
-                    {formatToman(opt.price)}
-                  </span>
-                )}
+              {/* Price: every method is paid to the courier on delivery */}
+              <span className="text-[14px] font-medium text-ink-2 whitespace-nowrap">
+                {SHIPPING_LABEL}
               </span>
             </label>
 

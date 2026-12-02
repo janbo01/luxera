@@ -1,8 +1,7 @@
 import { usePageMeta } from '../../hooks/usePageMeta'
 import type { FC } from 'react'
 import { BTN_CLS, BTN_GHOST_CLS } from '../../components/ui/Button'
-import { FREE_SHIPPING_THRESHOLD, SHIPPING } from '../../data/shipping'
-import { formatToman } from '../../utils/format'
+import { SHIPPING, SHIPPING_LABEL, SHIPPING_NOTE } from '../../data/shipping'
 import PageHeader from '../../components/shared/PageHeader'
 import Icon from '../../components/icons/Icon'
 
@@ -11,7 +10,7 @@ const TIMELINE = SHIPPING.map((o) => ({
   zone: o.teheranOnly ? 'تهران' : 'سراسر ایران',
   method: o.name,
   time: o.teheranOnly ? 'همان روز یا روز بعد' : o.etaLabel,
-  note: `${formatToman(o.price)} · رایگان برای سفارش‌های بالای ${formatToman(FREE_SHIPPING_THRESHOLD)}`,
+  note: SHIPPING_LABEL,
 }))
 
 const RETURN_STEPS = [
@@ -49,7 +48,7 @@ const ShippingPage: FC = () => {
         <PageHeader
           crumbs={[{ label: 'ارسال و بازگشت' }]}
           title="ارسال و بازگشت کالا"
-          description={`ارسال رایگان برای سفارش‌های بالای ${formatToman(FREE_SHIPPING_THRESHOLD)}. بازگشت تا ۴ روز پس از دریافت.`}
+          description="ارسال به سراسر ایران به‌صورت پس‌کرایه. بازگشت تا ۴ روز پس از دریافت."
         />
       </div>
 
@@ -112,8 +111,9 @@ const ShippingPage: FC = () => {
             </table>
           </div>
           <div className="bg-plate px-5 py-4 text-sm text-ink-2 mt-5">
-            <strong className="text-ink">هزینه‌ی ارسال:</strong> رایگان برای سفارش‌های بالای{' '}
-            {formatToman(FREE_SHIPPING_THRESHOLD)}، با هر روشی که انتخاب کنید.
+            <strong className="text-ink">هزینه‌ی ارسال:</strong> {SHIPPING_LABEL}، با هر روشی که
+            انتخاب کنید. {SHIPPING_NOTE} مبلغ پرداختیِ سفارش فقط قیمت قطعه‌ها (و بسته‌بندی هدیه، اگر
+            انتخاب کنید) است.
           </div>
         </section>
 

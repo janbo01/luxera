@@ -7,9 +7,8 @@ import { formatToman, toFa } from '../../utils/format'
 import { useBodyLock } from '../../hooks/useBodyLock'
 import { useCart } from '../../hooks/useCart'
 import QuantityStepper from '../shared/QuantityStepper'
-import CartUpsell from './CartUpsell'
 import CartGift from './CartGift'
-import { FREE_SHIPPING_THRESHOLD, MIN_SHIPPING_COST } from '../../data/shipping'
+import { SHIPPING_LABEL, SHIPPING_NOTE } from '../../data/shipping'
 import { GIFT_WRAP_PRICE } from '../../data/checkout'
 import { useCartStore } from '../../store/cartStore'
 import type { CartItem } from '../../types'
@@ -19,8 +18,6 @@ import { variantLabel } from '../../utils/variant'
 const CartDrawer: FC = () => {
   const { items, isOpen, subtotal, totalQty, increment, decrement, remove, closeCart } = useCart()
 
-  // The method (and so the price) is chosen at checkout; here only "free" is certain.
-  const freeShipping = subtotal >= FREE_SHIPPING_THRESHOLD
   const restore = useCartStore((s) => s.restore)
   const giftWrap = useCartStore((s) => s.gift.wrap)
   const [removed, setRemoved] = useState<{ item: CartItem; index: number } | null>(null)
@@ -28,8 +25,6 @@ const CartDrawer: FC = () => {
     setRemoved({ item, index: items.findIndex((x) => x.key === item.key) })
     remove(item.key)
   }
-  const remainingForFree = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal)
-  const freeShipPct = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100))
 
   const drawerRef = useRef<HTMLDivElement>(null)
   const overlayRef = useRef<HTMLDivElement>(null)
@@ -156,43 +151,6 @@ const CartDrawer: FC = () => {
           </button>
         </div>
 
-        {/* Free-shipping progress — shows exactly how far the shopper is from the threshold */}
-        {items.length > 0 && (
-          <div className="px-7 py-3.5 border-b border-rule bg-bg-2/60">
-            <p className="m-0 text-[13.5px] text-ink-2 flex items-center gap-2" aria-live="polite">
-              <Icon name="truck" size={16} className="text-copper-dark shrink-0" />
-              {remainingForFree > 0 ? (
-                <span>
-                  <strong className="font-medium text-ink">{formatToman(remainingForFree)}</strong>{' '}
-                  تا ارسال رایگان
-                </span>
-              ) : (
-                <span className="text-ok font-medium">ارسال این سفارش رایگان است</span>
-              )}
-            </p>
-            <div
-              className="mt-2.5 h-1.5 rounded-full bg-plate overflow-hidden"
-              role="progressbar"
-              aria-label="پیشرفت تا ارسال رایگان"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={freeShipPct}
-            >
-              <div
-                className={`h-full rounded-full transition-[width] duration-500 ${remainingForFree > 0 ? 'bg-copper' : 'bg-ok'}`}
-                style={{ width: `${freeShipPct}%` }}
-              />
-            </div>
-            {remainingForFree > 0 && (
-              <CartUpsell
-                remaining={remainingForFree}
-                inCartIds={items.map((i) => i.id)}
-                active={isOpen}
-              />
-            )}
-          </div>
-        )}
-
         {/* Body */}
         <div className="flex-1 overflow-y-auto px-7 py-2">
           {removed && !items.some((x) => x.key === removed.item.key) && (
@@ -293,14 +251,11 @@ const CartDrawer: FC = () => {
                   <span>{formatToman(subtotal)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-muted">
+              <div className="flex justify-between gap-4 text-muted">
                 <span>ارسال</span>
-                <span>
-                  {freeShipping ? (
-                    <span className="text-ok">رایگان</span>
-                  ) : (
-                    `از ${formatToman(MIN_SHIPPING_COST)} · در مرحله‌ی بعد`
-                  )}
+                <span className="text-end">
+                  {SHIPPING_LABEL}
+                  <span className="block text-[12px]">{SHIPPING_NOTE}</span>
                 </span>
               </div>
               {giftWrap && (
@@ -310,9 +265,7 @@ const CartDrawer: FC = () => {
                 </div>
               )}
               <div className="flex justify-between text-ink pt-3 mt-1.5 border-t border-rule text-base font-medium [font-feature-settings:'tnum']">
-                <span>
-                  {freeShipping ? 'قابل پرداخت' : giftWrap ? 'جمع، بدون ارسال' : 'جمع کالاها'}
-                </span>
+                <span>قابل پرداخت</span>
                 <span>{formatToman(subtotal + (giftWrap ? GIFT_WRAP_PRICE : 0))}</span>
               </div>
             </div>

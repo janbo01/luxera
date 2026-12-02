@@ -8,7 +8,7 @@ import { HttpError } from '../api/client'
 import { formatSlot, formatToman, relativeDayLabel, toFa, toLatinDigits } from '../utils/format'
 import { variantLabel } from '../utils/variant'
 import { reconcilePendingPayment, rememberPendingPayment } from '../utils/pendingPayment'
-import { FREE_SHIPPING_THRESHOLD, SHIPPING, shippingPrice, type ShippingId } from '../data/shipping'
+import { SHIPPING, type ShippingId } from '../data/shipping'
 import {
   STEP_LABELS,
   DEFAULT_ADDRESS_FORM,
@@ -175,10 +175,9 @@ const CheckoutPage: FC = () => {
   const selectedShipping = SHIPPING.find((o) => o.id === shippingId)
 
   const subtotal = items.reduce((s, it) => s + it.price * it.qty, 0)
-  const shippingCost = shippingPrice(shippingId, subtotal)
   const loyaltyDiscount = loyaltyPointsToUse * loyaltyPointValue
-  const total =
-    subtotal + shippingCost + (giftWrap ? GIFT_WRAP_PRICE : 0) - couponDiscount - loyaltyDiscount
+  // Shipping is پس‌کرایه (paid to the courier), so it is not part of what's paid here.
+  const total = subtotal + (giftWrap ? GIFT_WRAP_PRICE : 0) - couponDiscount - loyaltyDiscount
 
   const addrMissing = [
     !addr.name.trim() && 'نام و نام خانوادگی',
@@ -627,7 +626,6 @@ const CheckoutPage: FC = () => {
                 snappTimeIdx={snappTimeIdx}
                 giftWrap={giftWrap}
                 giftMessage={giftMessage}
-                subtotal={subtotal}
                 deliveryOptions={deliveryOptions}
                 onSelectShipping={setShipping}
                 onSnappDayChange={setSnappDayIdx}
@@ -661,8 +659,6 @@ const CheckoutPage: FC = () => {
             step={step}
             subtotal={subtotal}
             selectedShipping={selectedShipping}
-            shippingCost={shippingCost}
-            freeShipping={subtotal >= FREE_SHIPPING_THRESHOLD}
             snappDate={snappDate}
             snappTime={snappTime}
             giftWrap={giftWrap}

@@ -19,11 +19,7 @@ import { CATEGORIES } from '../../data/categories'
 import { CLAIMS } from '../../data/claims'
 import { Illustration } from '../../illustrations'
 
-const ANNOUNCEMENTS = [
-  'ارسال رایگان سفارش‌های بالای ۲٫۵ میلیون تومان',
-  CLAIMS.returns,
-  CLAIMS.material,
-]
+const ANNOUNCEMENTS = ['ارسال پس‌کرایه به سراسر ایران', CLAIMS.returns, CLAIMS.material]
 
 /** One quiet line on every screen size. It rotates the store promises (once each, here only);
  *  the support phone sits at the start edge on wider screens. */

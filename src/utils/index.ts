@@ -9,7 +9,6 @@ export {
 export { flyToCart } from './flyToCart'
 export {
   STORAGE_KEYS,
-  FREE_SHIPPING_THRESHOLD,
   SEARCH_MAX_PRODUCTS,
   SEARCH_MAX_CATEGORIES,
   SEARCH_MIN_QUERY_LENGTH,

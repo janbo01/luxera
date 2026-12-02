@@ -7,7 +7,7 @@ import Icon from '../icons/Icon'
 import { useCartStore } from '../../store/cartStore'
 import { GIFT_WRAP_PRICE } from '../../data/checkout'
 import { CLAIMS } from '../../data/claims'
-import { MIN_SHIPPING_COST, type ShippingOption } from '../../data/shipping'
+import { SHIPPING_LABEL, SHIPPING_NOTE, type ShippingOption } from '../../data/shipping'
 import type { CartItem, CheckoutStep } from '../../types'
 
 interface OrderSummaryProps {
@@ -15,10 +15,6 @@ interface OrderSummaryProps {
   step: CheckoutStep
   subtotal: number
   selectedShipping: ShippingOption | undefined
-  /** Price after the free-shipping threshold (0 when free). */
-  shippingCost: number
-  /** Subtotal already qualifies for free shipping, whatever the method. */
-  freeShipping: boolean
   snappDate: string
   snappTime: string
   giftWrap: boolean
@@ -41,8 +37,6 @@ const OrderSummary: FC<OrderSummaryProps> = ({
   step,
   subtotal,
   selectedShipping,
-  shippingCost,
-  freeShipping,
   snappDate,
   snappTime,
   giftWrap,
@@ -56,7 +50,6 @@ const OrderSummary: FC<OrderSummaryProps> = ({
   promo,
   onGoStep,
 }) => {
-  const shippingKnown = !!selectedShipping || freeShipping
   return (
     <aside className="sticky top-[98px] self-start flex flex-col gap-3.5 max-[1100px]:static max-[1100px]:top-0">
       <div className="bg-surface rounded-[var(--radius)] border border-rule overflow-hidden">
@@ -132,17 +125,10 @@ const OrderSummary: FC<OrderSummaryProps> = ({
               <span className="font-body text-ink">{formatToman(subtotal)}</span>
             </div>
             <div className="flex justify-between items-center gap-3 text-[13px] text-ink-2">
-              <span>هزینه‌ی ارسال</span>
+              <span className="shrink-0">هزینه‌ی ارسال</span>
               <span className="font-body text-ink text-left">
-                {freeShipping ? (
-                  <span className="text-ok">رایگان</span>
-                ) : selectedShipping ? (
-                  formatToman(shippingCost)
-                ) : (
-                  <span className="text-muted">
-                    از {formatToman(MIN_SHIPPING_COST)} · انتخاب در مرحله‌ی ارسال
-                  </span>
-                )}
+                {SHIPPING_LABEL}
+                <span className="block text-[12px] text-muted">{SHIPPING_NOTE}</span>
               </span>
             </div>
             {couponDiscount > 0 && (
@@ -219,9 +205,7 @@ const OrderSummary: FC<OrderSummaryProps> = ({
 
           {/* Grand total: only "payable" once every cost is known. */}
           <div className="mt-[18px] pt-[18px] border-t border-ink flex justify-between items-baseline gap-2.5">
-            <span className="font-heading text-[15px] font-semibold">
-              {shippingKnown ? 'قابلِ پرداخت' : 'جمع، بدون هزینه‌ی ارسال'}
-            </span>
+            <span className="font-heading text-[15px] font-semibold">قابلِ پرداخت</span>
             <span className="font-heading text-[22px] font-bold text-ink whitespace-nowrap [font-variant-numeric:tabular-nums]">
               {formatToman(total).replace(' تومان', '')}
               <small className="font-body text-[13px] font-normal text-muted mr-1.5">تومان</small>
