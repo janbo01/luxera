@@ -4,6 +4,7 @@ import { BTN_CLS, BTN_GHOST_CLS } from '../../components/ui/Button'
 import { SHIPPING, SHIPPING_LABEL, SHIPPING_NOTE } from '../../data/shipping'
 import PageHeader from '../../components/shared/PageHeader'
 import Icon from '../../components/icons/Icon'
+import { RETURN_ELIGIBLE, RETURN_EXCLUDED } from '../../data/returns'
 
 // Built from the same options checkout sells, so the two can't drift apart.
 const TIMELINE = SHIPPING.map((o) => ({
@@ -161,38 +162,32 @@ const ShippingPage: FC = () => {
             شرایط بازگشت
           </h2>
           <div className="grid grid-cols-2 gap-10 mt-6 max-[900px]:grid-cols-1 max-[900px]:gap-7">
-            <div>
-              <h3 className="font-body text-sm font-medium m-0 mb-3 text-ink">✓ مشمول بازگشت</h3>
-              <ul className="list-none p-0 m-0 flex flex-col gap-2.5 text-sm text-ink-2">
-                {[
-                  'قطعه سالم و بدون آسیب فیزیکی',
-                  'پلاک اصلی دست‌نخورده',
-                  'در بسته‌بندی اصلی',
-                  'تا ۴ روز از تاریخ دریافت',
-                ].map((t) => (
-                  <li key={t} className="before:content-['✓'] before:text-plum before:ml-2">
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h3 className="font-body text-sm font-medium m-0 mb-3 text-ink">
-                ✗ شامل بازگشت نمی‌شود
-              </h3>
-              <ul className="list-none p-0 m-0 flex flex-col gap-2.5 text-sm text-ink-2">
-                {[
-                  'قطعاتی که استفاده شده‌اند',
-                  'قطعاتی که پلاکشان جدا شده',
-                  'آسیب فیزیکی ناشی از بی‌احتیاطی',
-                  'محصولات سفارشی‌سازی شده',
-                ].map((t) => (
-                  <li key={t} className="before:content-['✗'] before:text-sale before:ml-2">
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {(
+              [
+                ['مشمول بازگشت', RETURN_ELIGIBLE, 'check', 'text-ok'],
+                ['شامل بازگشت نمی‌شود', RETURN_EXCLUDED, 'close', 'text-sale'],
+              ] as const
+            ).map(([title, items, icon, tone]) => (
+              <div key={title}>
+                <h3 className="font-heading text-[15px] font-bold m-0 mb-3 text-ink flex items-center gap-2">
+                  <Icon name={icon} size={16} strokeWidth={2} className={tone} />
+                  {title}
+                </h3>
+                <ul className="list-none p-0 m-0 flex flex-col gap-2.5 text-sm text-ink-2">
+                  {items.map((t) => (
+                    <li key={t} className="flex items-start gap-2 leading-[1.7]">
+                      <Icon
+                        name={icon}
+                        size={14}
+                        strokeWidth={2}
+                        className={`${tone} shrink-0 mt-[5px]`}
+                      />
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </section>
       </div>

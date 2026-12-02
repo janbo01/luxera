@@ -6,12 +6,23 @@ import type { SocialSettings } from '../../lib/ssr'
 import { sendContactMessage } from '../../api/store'
 import { HttpError } from '../../api/client'
 import PageHeader from '../../components/shared/PageHeader'
-import { toFa, toLatinDigits } from '../../utils/format'
+import { groupPhone, toLatinDigits } from '../../utils/format'
 import Icon from '../../components/icons/Icon'
 
 /** Used when the admin has not set a support number in store settings. */
 const FALLBACK_PHONE = '+989128494308'
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const WHATSAPP_GREETING = 'سلام، از سایت لوکسرا پیام می‌دهم.'
+
+const telHref = (phone: string) => `tel:${toLatinDigits(phone).replace(/[^\d+]/g, '')}`
+
+/** wa.me wants the number in international form without the plus. */
+function waNumber(raw: string): string {
+  const d = toLatinDigits(raw).replace(/\D/g, '')
+  if (d.startsWith('98')) return d
+  if (d.startsWith('0')) return `98${d.slice(1)}`
+  return `98${d}`
+}
 
 const SUBJECTS = [
   'سوال درباره‌ی محصول',
@@ -44,15 +55,16 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
   const baleLink = useSettingsStore((s) => s.bale_link) || initialSettings?.bale_link
   const supportPhone =
     useSettingsStore((s) => s.support_phone) || initialSettings?.support_phone || FALLBACK_PHONE
+  const supportLandline =
+    useSettingsStore((s) => s.support_landline) || initialSettings?.support_landline || ''
   const supportEmail =
     useSettingsStore((s) => s.support_email) || initialSettings?.support_email || ''
-  const telHref = `tel:${toLatinDigits(supportPhone).replace(/[^\d+]/g, '')}`
 
-  const whatsappUrl = whatsappRaw ? `https://wa.me/${whatsappRaw.replace(/\D/g, '')}` : ''
+  // The support mobile answers on WhatsApp when no separate WhatsApp number is set.
+  const whatsappUrl = `https://wa.me/${waNumber(whatsappRaw || supportPhone)}?text=${encodeURIComponent(WHATSAPP_GREETING)}`
 
   const socialLinks = [
     { label: 'اینستاگرام', href: instagramUrl },
-    { label: 'واتس‌اپ', href: whatsappUrl },
     { label: 'بله', href: baleLink },
   ].filter((s) => s.href)
 
@@ -107,7 +119,7 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
         <PageHeader
           crumbs={[{ label: 'تماس با ما' }]}
           title="تماس با لوکسرا"
-          description="سوال دارید؟ تماس بگیرید یا فرم زیر را بفرستید؛ تیم لوکسرا پاسخ می‌دهد."
+          description="سوال دارید؟ در واتس‌اپ پیام بدهید، تماس بگیرید یا فرم زیر را بفرستید؛ تیم لوکسرا پاسخ می‌دهد."
         />
       </div>
 
@@ -131,17 +143,39 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
         {/* Info column */}
         <aside className="flex flex-col">
           <div className="py-6 border-b border-rule first:pt-0">
-            <p className="text-[13px] text-muted m-0 mb-2.5">تلفن و پیام</p>
-            <a
-              href={telHref}
-              dir="ltr"
-              className="inline-flex items-center min-h-11 text-[16px] font-medium text-ink transition-colors hover:text-plum [font-variant-numeric:tabular-nums]"
-            >
-              {toFa(supportPhone)}
-            </a>
-            <p className="text-[15px] leading-[1.85] text-ink-2 m-0 mt-1">
-              پشتیبانی واتس‌اپ: ۱۰ تا ۲۲ روزانه
+            <p className="text-[13px] text-muted m-0 mb-3">
+              سریع‌ترین راه: واتس‌اپ، ۱۰ تا ۲۲ روزانه
             </p>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${BTN_CLS} w-full justify-center`}
+            >
+              <Icon name="whatsapp" size={18} />
+              پیام در واتس‌اپ
+            </a>
+          </div>
+          <div className="py-6 border-b border-rule">
+            <p className="text-[13px] text-muted m-0 mb-2.5">تلفن</p>
+            <a
+              href={telHref(supportPhone)}
+              className="flex items-center gap-2 min-h-11 text-[16px] font-medium text-ink transition-colors hover:text-plum"
+            >
+              <Icon name="phone" size={16} className="text-muted" />
+              <bdi dir="ltr">{groupPhone(supportPhone)}</bdi>
+              <span className="text-[13px] font-normal text-muted">موبایل</span>
+            </a>
+            {supportLandline && (
+              <a
+                href={telHref(supportLandline)}
+                className="flex items-center gap-2 min-h-11 text-[16px] font-medium text-ink transition-colors hover:text-plum"
+              >
+                <Icon name="office" size={16} className="text-muted" />
+                <bdi dir="ltr">{groupPhone(supportLandline)}</bdi>
+                <span className="text-[13px] font-normal text-muted">ثابت</span>
+              </a>
+            )}
           </div>
           {supportEmail && (
             <div className="py-6 border-b border-rule">
@@ -245,7 +279,7 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
                   id="cf-subject"
                   value={form.subject}
                   onChange={set('subject')}
-                  className={`${INPUT} cursor-pointer bg-[url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238E667E' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")] bg-no-repeat bg-[left_14px_center] pl-9`}
+                  className={`${INPUT} cursor-pointer bg-[url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238E667E' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")] bg-no-repeat bg-[left_14px_center] pe-9`}
                 >
                   {SUBJECTS.map((s) => (
                     <option key={s} value={s}>

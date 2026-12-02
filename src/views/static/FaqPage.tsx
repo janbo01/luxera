@@ -1,5 +1,5 @@
 import { usePageMeta } from '../../hooks/usePageMeta'
-import { useEffect, useState, memo, type FC } from 'react'
+import { useEffect, useId, useState, memo, type FC } from 'react'
 import { BTN_CLS } from '../../components/ui/Button'
 import PageHeader from '../../components/shared/PageHeader'
 import Icon from '../../components/icons/Icon'
@@ -101,6 +101,7 @@ const SECTIONS: FaqSection[] = [
 
 const AccordionItem = memo<{ q: string; a: string; id?: string }>(({ q, a, id }) => {
   const [open, setOpen] = useState(false)
+  const panelId = useId()
   // A deep link (/faq#delivery) opens its answer, on load and when the hash changes.
   useEffect(() => {
     if (!id) return
@@ -117,9 +118,10 @@ const AccordionItem = memo<{ q: string; a: string; id?: string }>(({ q, a, id })
   return (
     <div id={id} className="border-b border-rule scroll-mt-28">
       <button
-        className={`w-full flex items-center justify-between gap-4 py-[18px] font-body text-[15px] text-right transition-colors ${open ? 'text-plum' : 'text-ink hover:text-plum'}`}
+        className={`w-full flex items-center justify-between gap-4 py-[18px] font-body text-[15px] text-start transition-colors ${open ? 'text-plum' : 'text-ink hover:text-plum'}`}
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
+        aria-controls={panelId}
       >
         <span>{q}</span>
         <span className="shrink-0 text-[18px] text-muted w-5 text-center" aria-hidden="true">
@@ -127,11 +129,12 @@ const AccordionItem = memo<{ q: string; a: string; id?: string }>(({ q, a, id })
         </span>
       </button>
       {/*
-        Answer stays in the DOM always (collapsed via grid-rows) so it is present
-        in the server-rendered HTML for crawlers and screen readers, not mounted
-        only on click.
+        Answer stays in the DOM always (collapsed via grid-rows) so it is in the server-rendered
+        HTML for crawlers; `inert` keeps a closed answer out of screen readers and Tab.
       */}
       <div
+        id={panelId}
+        inert={!open}
         className={`grid transition-[grid-template-rows] duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
       >
         <div className="overflow-hidden">

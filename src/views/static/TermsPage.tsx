@@ -1,11 +1,157 @@
 import { usePageMeta } from '../../hooks/usePageMeta'
 import type { FC } from 'react'
 import PageHeader from '../../components/shared/PageHeader'
+import PolicySections, {
+  MailLink,
+  POLICY_LI as LI,
+  POLICY_LINK,
+  POLICY_P as P,
+  POLICY_UL as UL,
+  type PolicySection,
+} from '../../components/shared/PolicySections'
+import { CLAIMS } from '../../data/claims'
+import { RETURN_EXCLUDED } from '../../data/returns'
 
-const SECTION = 'mb-11 pb-11 border-b border-rule last:border-b-0 last:mb-0'
-const H2 = 'font-body font-normal text-[18px] text-ink m-0 mb-3.5'
-const P = 'text-sm leading-[1.95] text-ink-2 m-0 mb-3 last:mb-0'
-const LI = 'text-sm leading-[1.7] text-ink-2'
+const SECTIONS: PolicySection[] = [
+  {
+    id: 'accept',
+    title: 'پذیرش شرایط',
+    body: (
+      <p className={P}>
+        با استفاده از وب‌سایت لوکسرا (luxera.ir) و انجام خرید، این شرایط و ضوابط را می‌پذیرید. اگر
+        با هر بخشی موافق نیستید، از خرید خودداری کنید.
+      </p>
+    ),
+  },
+  {
+    id: 'products',
+    title: 'محصولات و قیمت‌ها',
+    body: (
+      <ul className={UL}>
+        <li className={LI}>
+          تمام محصولات لوکسرا جواهرات فانتزی هستند و شامل فلزات قیمتی یا سنگ‌های قیمتی واقعی
+          نمی‌شوند.
+        </li>
+        <li className={LI}>قیمت‌ها به تومان و شامل مالیات بر ارزش افزوده هستند.</li>
+        <li className={LI}>
+          لوکسرا حق تغییر قیمت را در هر زمان بدون اطلاع قبلی دارد، اما قیمت سفارش‌های ثبت‌شده تغییر
+          نمی‌کند.
+        </li>
+        <li className={LI}>
+          تصاویر محصولات نمایانگر ظاهر واقعی هستند اما ممکن است بسته به نور و صفحه‌نمایش تفاوت جزئی
+          داشته باشد.
+        </li>
+      </ul>
+    ),
+  },
+  {
+    id: 'orders',
+    title: 'سفارش و پرداخت',
+    body: (
+      <ul className={UL}>
+        <li className={LI}>ثبت سفارش به منزله‌ی قرارداد خرید است.</li>
+        <li className={LI}>پرداخت از طریق درگاه‌های بانکی مجاز انجام می‌شود.</li>
+        <li className={LI}>
+          اگر پرداخت ناموفق باشد، سفارش در حساب شما با وضعیت «در انتظار پرداخت» می‌ماند و می‌توانید
+          از بخش سفارش‌ها همان سفارش را پرداخت کنید؛ تا پرداخت انجام نشود، سفارش ارسال نمی‌شود.
+        </li>
+        <li className={LI}>
+          لوکسرا حق لغو سفارش در شرایط استثنایی (اتمام موجودی، خطای قیمت) را دارد و مبلغ کامل
+          استرداد می‌شود.
+        </li>
+      </ul>
+    ),
+  },
+  {
+    id: 'shipping',
+    title: 'ارسال',
+    body: (
+      <p className={P}>
+        شرایط کامل ارسال در{' '}
+        <a href="/shipping" className={POLICY_LINK}>
+          صفحه‌ی ارسال و بازگشت
+        </a>{' '}
+        توضیح داده شده است. مسئولیت آدرس اشتباه وارد شده توسط مشتری بر عهده‌ی خریدار است.
+      </p>
+    ),
+  },
+  {
+    id: 'returns',
+    title: 'بازگشت و استرداد',
+    body: (
+      <>
+        <p className={P}>
+          {CLAIMS.returns}: {CLAIMS.returnsDetail}؛ هزینه‌ی ارسال برگشتی بر عهده‌ی لوکسرا است. شرایط
+          کامل در{' '}
+          <a href="/shipping#returns" className={POLICY_LINK}>
+            صفحه‌ی ارسال و بازگشت
+          </a>{' '}
+          آمده است. این موارد مشمول بازگشت نیست:
+        </p>
+        <ul className={UL}>
+          {RETURN_EXCLUDED.map((t) => (
+            <li key={t} className={LI}>
+              {t}
+            </li>
+          ))}
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: 'ip',
+    title: 'حقوق مالکیت معنوی',
+    body: (
+      <p className={P}>
+        تمام محتوای وب‌سایت لوکسرا شامل تصاویر، متن‌ها، لوگو و طراحی‌ها متعلق به لوکسرا یا
+        تأمین‌کنندگان آن است. استفاده‌ی تجاری از محتوا بدون مجوز کتبی ممنوع است.
+      </p>
+    ),
+  },
+  {
+    id: 'liability',
+    title: 'محدودیت مسئولیت',
+    body: (
+      <p className={P}>
+        لوکسرا در قبال خسارات غیرمستقیم ناشی از استفاده یا عدم دسترسی به وب‌سایت مسئولیتی ندارد.
+        حداکثر مسئولیت لوکسرا در هر حادثه برابر مبلغ سفارش مربوطه است.
+      </p>
+    ),
+  },
+  {
+    id: 'changes',
+    title: 'تغییر در شرایط',
+    body: (
+      <p className={P}>
+        لوکسرا حق تغییر این شرایط را دارد. تغییرات عمده از طریق ایمیل اطلاع‌رسانی می‌شود. ادامه‌ی
+        استفاده پس از اطلاع‌رسانی به منزله‌ی پذیرش است.
+      </p>
+    ),
+  },
+  {
+    id: 'law',
+    title: 'قانون حاکم',
+    body: (
+      <p className={P}>
+        این شرایط تابع قوانین جمهوری اسلامی ایران است. اختلافات ابتدا از طریق مذاکره و سپس در مراجع
+        قضایی تهران حل‌وفصل می‌شوند.
+      </p>
+    ),
+  },
+  {
+    id: 'contact',
+    title: 'تماس',
+    body: (
+      <p className={P}>
+        برای سوال درباره‌ی این شرایط از طریق{' '}
+        <a href="/contact" className={POLICY_LINK}>
+          فرم تماس
+        </a>{' '}
+        یا آدرس ایمیل <MailLink email="legal@luxera.ir" /> با ما در ارتباط باشید.
+      </p>
+    ),
+  },
+]
 
 const TermsPage: FC = () => {
   usePageMeta({
@@ -21,132 +167,7 @@ const TermsPage: FC = () => {
           meta="آخرین به‌روزرسانی: اردیبهشت ۱۴۰۵"
         />
       </div>
-
-      <div className="max-w-[760px] mb-16">
-        <section className={SECTION}>
-          <h2 className={H2}>۱. پذیرش شرایط</h2>
-          <p className={P}>
-            با استفاده از وب‌سایت لوکسرا (luxera.ir) و انجام خرید، این شرایط و ضوابط را می‌پذیرید.
-            اگر با هر بخشی موافق نیستید، از خرید خودداری کنید.
-          </p>
-        </section>
-
-        <section className={SECTION}>
-          <h2 className={H2}>۲. محصولات و قیمت‌ها</h2>
-          <ul className="pr-5 my-2.5 flex flex-col gap-2">
-            <li className={LI}>
-              تمام محصولات لوکسرا جواهرات فانتزی هستند و شامل فلزات قیمتی یا سنگ‌های قیمتی واقعی
-              نمی‌شوند.
-            </li>
-            <li className={LI}>قیمت‌ها به تومان و شامل مالیات بر ارزش افزوده هستند.</li>
-            <li className={LI}>
-              لوکسرا حق تغییر قیمت را در هر زمان بدون اطلاع قبلی دارد، اما قیمت سفارش‌های ثبت‌شده
-              تغییر نمی‌کند.
-            </li>
-            <li className={LI}>
-              تصاویر محصولات نمایانگر ظاهر واقعی هستند اما ممکن است بسته به نور و صفحه‌نمایش تفاوت
-              جزئی داشته باشد.
-            </li>
-          </ul>
-        </section>
-
-        <section className={SECTION}>
-          <h2 className={H2}>۳. سفارش و پرداخت</h2>
-          <ul className="pr-5 my-2.5 flex flex-col gap-2">
-            <li className={LI}>ثبت سفارش به منزله‌ی قرارداد خرید است.</li>
-            <li className={LI}>پرداخت از طریق درگاه‌های بانکی مجاز انجام می‌شود.</li>
-            <li className={LI}>
-              اگر پرداخت ناموفق باشد، سفارش در حساب شما با وضعیت «در انتظار پرداخت» می‌ماند و
-              می‌توانید از بخش سفارش‌ها همان سفارش را پرداخت کنید؛ تا پرداخت انجام نشود، سفارش ارسال
-              نمی‌شود.
-            </li>
-            <li className={LI}>
-              لوکسرا حق لغو سفارش در شرایط استثنایی (اتمام موجودی، خطای قیمت) را دارد و مبلغ کامل
-              استرداد می‌شود.
-            </li>
-          </ul>
-        </section>
-
-        <section className={SECTION}>
-          <h2 className={H2}>۴. ارسال</h2>
-          <p className={P}>
-            شرایط کامل ارسال در{' '}
-            <a
-              href="/shipping"
-              className="text-plum border-b border-plum/30 transition-[border-color] hover:border-plum"
-            >
-              صفحه‌ی ارسال و بازگشت
-            </a>{' '}
-            توضیح داده شده است. مسئولیت آدرس اشتباه وارد شده توسط مشتری بر عهده‌ی خریدار است.
-          </p>
-        </section>
-
-        <section className={SECTION}>
-          <h2 className={H2}>۵. بازگشت و استرداد</h2>
-          <p className={P}>
-            شرایط کامل بازگشت در{' '}
-            <a
-              href="/shipping"
-              className="text-plum border-b border-plum/30 transition-[border-color] hover:border-plum"
-            >
-              صفحه‌ی ارسال و بازگشت
-            </a>{' '}
-            آمده است. تا ۴ روز پس از دریافت سفارش، در صورت عدم استفاده و حفظ بسته‌بندی اصلی، امکان
-            بازگشت کالا وجود دارد و هزینه‌ی بازگشت بر عهده‌ی لوکسرا است. موارد زیر مشمول بازگشت
-            نیست: آسیب فیزیکی، استفاده‌ی نامتعارف، و تماس با مواد شیمیایی تهاجمی.
-          </p>
-        </section>
-
-        <section className={SECTION}>
-          <h2 className={H2}>۶. حقوق مالکیت معنوی</h2>
-          <p className={P}>
-            تمام محتوای وب‌سایت لوکسرا شامل تصاویر، متن‌ها، لوگو و طراحی‌ها متعلق به لوکسرا یا
-            تأمین‌کنندگان آن است. استفاده‌ی تجاری از محتوا بدون مجوز کتبی ممنوع است.
-          </p>
-        </section>
-
-        <section className={SECTION}>
-          <h2 className={H2}>۷. محدودیت مسئولیت</h2>
-          <p className={P}>
-            لوکسرا در قبال خسارات غیرمستقیم ناشی از استفاده یا عدم دسترسی به وب‌سایت مسئولیتی ندارد.
-            حداکثر مسئولیت لوکسرا در هر حادثه برابر مبلغ سفارش مربوطه است.
-          </p>
-        </section>
-
-        <section className={SECTION}>
-          <h2 className={H2}>۸. تغییر در شرایط</h2>
-          <p className={P}>
-            لوکسرا حق تغییر این شرایط را دارد. تغییرات عمده از طریق ایمیل اطلاع‌رسانی می‌شود.
-            ادامه‌ی استفاده پس از اطلاع‌رسانی به منزله‌ی پذیرش است.
-          </p>
-        </section>
-
-        <section className={SECTION}>
-          <h2 className={H2}>۹. قانون حاکم</h2>
-          <p className={P}>
-            این شرایط تابع قوانین جمهوری اسلامی ایران است. اختلافات ابتدا از طریق مذاکره و سپس در
-            مراجع قضایی تهران حل‌وفصل می‌شوند.
-          </p>
-        </section>
-
-        <section className={SECTION}>
-          <h2 className={H2}>۱۰. تماس</h2>
-          <p className={P}>
-            برای سوال درباره‌ی این شرایط از طریق{' '}
-            <a
-              href="/contact"
-              className="text-plum border-b border-plum/30 transition-[border-color] hover:border-plum"
-            >
-              فرم تماس
-            </a>{' '}
-            یا آدرس ایمیل{' '}
-            <span style={{ fontFamily: 'var(--mono)', direction: 'ltr', display: 'inline-block' }}>
-              legal@luxera.ir
-            </span>{' '}
-            با ما در ارتباط باشید.
-          </p>
-        </section>
-      </div>
+      <PolicySections sections={SECTIONS} />
     </div>
   )
 }

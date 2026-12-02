@@ -6,6 +6,10 @@ import Icon from '../components/icons/Icon'
 import ViewAllLink from '../components/shared/ViewAllLink'
 import { BTN_CLS } from '../components/ui/Button'
 import { imgSet } from '../utils/cdnImage'
+import { toFa } from '../utils/format'
+import { CATEGORIES } from '../data/categories'
+import { DELIVERY_PROMISE } from '../data/shipping'
+import { CATEGORY_HEADINGS } from '../data/storeCopy'
 
 declare global {
   interface Window {
@@ -33,6 +37,42 @@ function formatFaDate(iso: string): string {
     day: 'numeric',
     timeZone: 'Asia/Tehran',
   })
+}
+
+/** Gives every h2 in the article an id and lists them, for the table of contents. Plain string
+ *  work so the server and the browser produce the same markup. */
+function withHeadingIds(body: string): { html: string; toc: { id: string; text: string }[] } {
+  const toc: { id: string; text: string }[] = []
+  const html = body.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/gi, (_, attrs: string, inner: string) => {
+    const existing = /\bid\s*=\s*["']([^"']+)["']/i.exec(attrs)?.[1]
+    const id = existing ?? `section-${toc.length + 1}`
+    const text = inner
+      .replace(/<[^>]+>/g, '')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&amp;/g, '&')
+      .trim()
+    if (text) toc.push({ id, text })
+    return existing ? `<h2${attrs}>${inner}</h2>` : `<h2${attrs} id="${id}">${inner}</h2>`
+  })
+  return { html, toc }
+}
+
+/** Words that tie an article to a category; the specific ones (bridal, men's) are tried first. */
+const CATEGORY_WORDS: [slug: string, words: string[]][] = [
+  ['bridal', ['عروس', 'نامزدی']],
+  ['mens', ['مردانه']],
+  ['necklaces', ['گردنبند', 'گردن‌آویز', 'آویز']],
+  ['bracelets', ['دستبند', 'النگو']],
+  ['rings', ['انگشتر']],
+  ['earrings', ['گوشواره']],
+  ['sets', ['ست جواهر', 'سرویس']],
+]
+
+/** The category an article is about, read from its title and keywords; «new» when unclear. */
+function articleCategory(post: ApiBlogPost) {
+  const text = `${post.title} ${post.seo_keywords ?? ''}`
+  const slug = CATEGORY_WORDS.find(([, words]) => words.some((w) => text.includes(w)))?.[0]
+  return CATEGORIES.find((c) => c.id === (slug ?? 'new'))!
 }
 
 interface BlogDetailPageProps {
@@ -74,6 +114,8 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
   }, [post?.slug])
 
   const date = useMemo(() => (post?.published_at ? formatFaDate(post.published_at) : null), [post])
+  const article = useMemo(() => (post ? withHeadingIds(post.body) : null), [post])
+  const shopCategory = useMemo(() => (post ? articleCategory(post) : null), [post])
   // Shown only when the post was revised on a later day than it was published.
   const updatedDate = useMemo(() => {
     if (!post?.published_at || !post.updated_at) return null
@@ -182,7 +224,7 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
       <div
         ref={progressBarRef}
         aria-hidden="true"
-        className="fixed top-0 right-0 h-[2px] bg-plum z-50 pointer-events-none"
+        className="fixed top-0 start-0 h-[2px] bg-plum z-50 pointer-events-none"
         style={{ width: '0%', transition: 'width 80ms linear' }}
       />
 
@@ -235,7 +277,7 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
                 <span aria-hidden="true" className="opacity-40">
                   ·
                 </span>
-                <span>{readMinutes.toLocaleString('fa-IR')} دقیقه مطالعه</span>
+                <span>{toFa(readMinutes)} دقیقه مطالعه</span>
               </>
             )}
           </div>
@@ -253,31 +295,63 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
             <img
               {...imgSet(post.featured_image_url, {
                 widths: [640, 960, 1280],
+                ratio: 16 / 9,
                 sizes: '(max-width: 900px) 100vw, 820px',
               })}
               alt={post.title}
-              className="w-full object-cover"
+              width={1280}
+              height={720}
+              className="w-full aspect-[16/9] object-cover"
               fetchPriority="high"
               decoding="async"
             />
           </figure>
         )}
 
+        {article && article.toc.length >= 3 && (
+          <nav
+            aria-labelledby="toc-title"
+            className="mb-12 rounded-[var(--radius)] bg-surface ring-1 ring-inset ring-rule px-5 py-4 sm:px-6"
+          >
+            <h2 id="toc-title" className="font-heading font-bold text-[15px] m-0 mb-2 text-ink">
+              در این مطلب
+            </h2>
+            <ol className="m-0 ps-5 grid gap-1 text-[14px] leading-[1.8] text-ink-2 marker:text-muted">
+              {article.toc.map((h) => (
+                <li key={h.id}>
+                  <a
+                    href={`#${h.id}`}
+                    className="inline-block py-1.5 hover:text-ink underline-offset-4 hover:underline"
+                  >
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+
         {/* Article body */}
-        <article className="prose-blog" dangerouslySetInnerHTML={{ __html: post.body }} />
+        <article
+          className="prose-blog"
+          dangerouslySetInnerHTML={{ __html: article?.html ?? post.body }}
+        />
 
         {/* Shop the story */}
         <aside className="mt-16 rounded-[var(--radius-lg)] bg-surface ring-1 ring-inset ring-rule p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div>
             <span className="kicker mb-2">خرید از همین مطلب</span>
             <p className="font-heading font-bold text-[20px] leading-snug text-ink m-0">
-              استایل این مقاله را از لوکسرا بخرید
+              {shopCategory && shopCategory.id !== 'new'
+                ? `${CATEGORY_HEADINGS[shopCategory.id]} لوکسرا را ببینید`
+                : 'استایل این مقاله را از لوکسرا بخرید'}
             </p>
-            <p className="text-[13.5px] text-ink-2 m-0 mt-1.5">
-              جدیدترین جواهرات فانتزی با ارسال همان روز یا روز بعد در تهران.
-            </p>
+            <p className="text-[13.5px] text-ink-2 m-0 mt-1.5">ارسال: {DELIVERY_PROMISE.short}</p>
           </div>
-          <a href="/category/new" className={`${BTN_CLS} shrink-0 justify-center`}>
+          <a
+            href={`/category/${shopCategory?.id ?? 'new'}`}
+            className={`${BTN_CLS} shrink-0 justify-center`}
+          >
             مشاهده‌ی محصولات
             <span className="arr">
               <Icon name="arrow-left" size={16} />

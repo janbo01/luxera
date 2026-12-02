@@ -6,7 +6,8 @@ import { useCartStore } from '../store/cartStore'
 import ProductCard from '../components/product/ProductCard'
 import PullToRefresh from '../components/shared/PullToRefresh'
 import CategoryHero from '../components/category/CategoryHero'
-import FilterPanel, { MAX_PRICE } from '../components/category/FilterPanel'
+import ProductGridSkeleton, { skeletonCards } from '../components/shared/ProductSkeleton'
+import FilterPanel, { MAX_PRICE, PRICE_PRESETS } from '../components/category/FilterPanel'
 import { toFa, formatNumber } from '../utils/format'
 import { isSoldOut, soldOutLast } from '../utils/stock'
 import {
@@ -92,20 +93,7 @@ const VIEW_MODES = [
   { mode: 'list', title: 'لیست', Icon: List },
 ] as const
 
-const skeletonCards = (n: number) =>
-  Array.from({ length: n }, (_, i) => (
-    <div key={`sk-${i}`} className="animate-pulse" aria-hidden="true">
-      <div className="aspect-square bg-plate rounded-[var(--radius)]" />
-      <div className="h-4 bg-plate rounded-xs w-4/5 mt-3.5" />
-      <div className="h-4 bg-plate rounded-xs w-2/5 mt-2.5" />
-    </div>
-  ))
-
-const PRODUCT_SKELETON = (
-  <div className="products-grid" aria-busy="true" aria-label="در حال بارگذاری محصولات">
-    {skeletonCards(6)}
-  </div>
-)
+const PRODUCT_SKELETON = <ProductGridSkeleton />
 // One more row while «نمایش بیشتر» fetches the next server page.
 const PRODUCT_SKELETON_CARDS = skeletonCards(4)
 
@@ -329,6 +317,16 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
     setPriceMax(MAX_PRICE)
     setSelectedColorIds([])
     setPage(1)
+  }, [])
+
+  // A gift-finder answer arrives as ?budget=b2; read after hydration so the server render matches.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('budget')
+    const preset = PRICE_PRESETS.find((p) => p.id === id)
+    if (!preset) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPriceMax(preset.max)
+    setPriceMin(preset.min)
   }, [])
 
   const handlePriceMin = useCallback((v: number) => {

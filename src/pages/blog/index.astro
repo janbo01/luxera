@@ -7,8 +7,13 @@ import AboutBlock from '../../components/shared/AboutBlock.astro'
 
 const BASE_TITLE = 'Luxera · لوکسرا'
 
+const rawPage = Number(Astro.url.searchParams.get('page') ?? '1')
+const page = Number.isInteger(rawPage) && rawPage > 1 ? rawPage : 1
+const canonical = page > 1 ? `/blog?page=${page}` : '/blog'
+const pageSuffix = page > 1 ? `، صفحه‌ی ${page.toLocaleString('fa-IR')}` : ''
+
 const [{ initialData, initialScript }, footerData] = await Promise.all([
-  fetchBlogListData(),
+  fetchBlogListData(page),
   fetchFooterData(),
 ])
 
@@ -25,13 +30,13 @@ const blogJsonLd = JSON.stringify({
 ---
 
 <BaseLayout
-  title={`بلاگ جواهرات فانتزی و راهنمای مد | ${BASE_TITLE}`}
+  title={`بلاگ جواهرات فانتزی و راهنمای مد${pageSuffix} | ${BASE_TITLE}`}
   description="مقالات تخصصی و راهنماهای لوکسرا درباره جواهرات فانتزی، مراقبت از زیورآلات، راهنمای انتخاب هوشمند و آخرین ترندهای مد و زیورآلات."
-  canonical="/blog"
+  canonical={canonical}
   jsonLd={blogJsonLd}
 >
   <Fragment set:html={initialScript + footerScript} />
-  <BlogListPage client:load initialData={initialData as ServerInitialData} />
+  <BlogListPage client:load initialData={initialData as ServerInitialData} page={page} />
   <AboutBlock
     id="blog-about"
     title="درباره‌ی مجله‌ی لوکسرا"

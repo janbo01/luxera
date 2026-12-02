@@ -4,6 +4,8 @@ import ProductCard from '../components/product/ProductCard'
 import PageIntro from '../components/shared/PageIntro'
 import Breadcrumb from '../components/shared/Breadcrumb'
 import { toFa } from '../utils/format'
+import { isSoldOut, soldOutLast } from '../utils/stock'
+import ProductGridSkeleton from '../components/shared/ProductSkeleton'
 import { useCartStore } from '../store/cartStore'
 import { getCollectionBySlug, adaptProduct, type ApiCollectionDetail } from '../api/product'
 import { imgSet } from '../utils/cdnImage'
@@ -69,11 +71,13 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
   }, [collection, slug, products])
 
   const [sort, setSort] = useState<'default' | 'price-asc' | 'price-desc'>('default')
+  // Whatever the order, sold pieces go last, as on category and search pages.
   const sortedProducts = useMemo(() => {
-    if (sort === 'default') return products
+    if (sort === 'default') return soldOutLast(products)
     const dir = sort === 'price-asc' ? 1 : -1
-    return [...products].sort((a, b) => (a.price - b.price) * dir)
+    return soldOutLast([...products].sort((a, b) => (a.price - b.price) * dir))
   }, [products, sort])
+  const buyableCount = products.filter((p) => !isSoldOut(p)).length
 
   usePageMeta({
     title: collection?.name_fa ?? 'مجموعه',
@@ -95,7 +99,11 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
         setCollection(col)
         setProducts(col.products.map((p) => adaptProduct(p)))
       } catch (e) {
-        setError((e as { message?: string })?.message ?? 'خطا در بارگذاری کالکشن')
+        setError(
+          (e as { status?: number })?.status === 404
+            ? 'این کالکشن پیدا نشد.'
+            : 'کالکشن بارگذاری نشد. اتصال را بررسی کنید و دوباره تلاش کنید.',
+        )
       } finally {
         setLoading(false)
       }
@@ -104,8 +112,13 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
 
   if (loading) {
     return (
-      <div className="max-w-[1480px] mx-auto px-[clamp(20px,4vw,56px)] py-20 text-center">
-        <span className="inline-block w-5 h-5 border-2 border-plate border-t-plum rounded-full animate-spin" />
+      <div className="max-w-[var(--maxw)] mx-auto px-[var(--pad)] pt-10 pb-2">
+        <div className="animate-pulse mb-10" aria-hidden="true">
+          <div className="h-4 w-24 bg-plate rounded-xs" />
+          <div className="h-9 w-64 max-w-full bg-plate rounded-xs mt-4" />
+          <div className="h-4 w-80 max-w-full bg-plate rounded-xs mt-4" />
+        </div>
+        <ProductGridSkeleton count={8} />
       </div>
     )
   }
@@ -138,7 +151,13 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
           kicker="کالکشن"
           title={col.name_fa}
           description={col.description}
-          meta={<span>{toFa(products.length)} محصول در این کالکشن</span>}
+          meta={
+            <span>
+              {buyableCount > 0
+                ? `${toFa(buyableCount)} محصول موجود در این کالکشن`
+                : 'فعلاً قطعه‌ی موجودی در این کالکشن نیست'}
+            </span>
+          }
           aside={
             col.cover_image_url || products.some((p) => p.imageUrl) ? (
               <div className="flex gap-2 w-full md:w-[min(38vw,420px)]" aria-hidden>

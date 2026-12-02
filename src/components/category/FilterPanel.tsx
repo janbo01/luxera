@@ -5,6 +5,7 @@ import { formatNumber, toFa } from '../../utils/format'
 import Icon from '../icons/Icon'
 import type { ApiColor } from '../../api/product'
 import { hexToSwatch, colorFamily, COLOR_FAMILIES } from '../../utils/colorSwatch'
+import { PRICE_BUCKETS } from '../../data/priceBuckets'
 
 export const MAX_PRICE = 3_000_000
 const COLOR_PREVIEW = 10
@@ -41,12 +42,13 @@ function parseAmount(raw: string): number {
   return latin ? Number(latin) : 0
 }
 
-const PRICE_PRESETS: { label: string; min: number; max: number }[] = [
-  { label: 'زیر ۲۵۰ هزار', min: 0, max: 250_000 },
-  { label: '۲۵۰ تا ۵۰۰ هزار', min: 250_000, max: 500_000 },
-  { label: '۵۰۰ هزار تا ۱ میلیون', min: 500_000, max: 1_000_000 },
-  { label: 'بالای ۱ میلیون', min: 1_000_000, max: MAX_PRICE },
-]
+/** The gift finder's bands, so a gift answer and this filter mean the same prices. */
+export const PRICE_PRESETS = PRICE_BUCKETS.map((b) => ({
+  id: b.id,
+  label: b.label,
+  min: b.min,
+  max: Number.isFinite(b.max) ? b.max : MAX_PRICE,
+}))
 
 interface SectionProps {
   id: string
@@ -230,7 +232,8 @@ const FilterPanel: FC<FilterPanelProps> = ({
               const on = activePreset === p
               return (
                 <button
-                  key={p.label}
+                  key={p.id}
+                  type="button"
                   onClick={() => {
                     if (on) {
                       onPriceMinChange(0)

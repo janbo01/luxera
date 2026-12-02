@@ -1,12 +1,13 @@
-import { useState, useEffect, useTransition, useRef, memo, type FC } from 'react'
+import { useState, useEffect, useRef, memo, type FC } from 'react'
 import { usePageMeta } from '../hooks/usePageMeta'
 import type { ServerInitialData } from '../context/initialData'
 import { getBlogPosts, type ApiBlogPost, type ApiBlogPostList } from '../api/blog'
-import PageIntro from '../components/shared/PageIntro'
-import { scrollBehavior } from '../utils/motion'
-import { formatNumber } from '../utils/format'
+import PageHeader from '../components/shared/PageHeader'
+import LoadError from '../components/shared/LoadError'
+import { formatNumber, toFa } from '../utils/format'
 import { imgSet } from '../utils/cdnImage'
 import Icon from '../components/icons/Icon'
+import { LABELS } from '../data/navigation'
 
 declare global {
   interface Window {
@@ -20,6 +21,22 @@ function getInitialList(serverList: ApiBlogPostList | undefined): ApiBlogPostLis
     return window.__BLOG_LIST_INITIAL__
   }
   return null
+}
+
+export const blogPageHref = (n: number) => (n > 1 ? `/blog?page=${n}` : '/blog')
+
+/** First, last, and the pages next to the current one; null marks a gap. */
+function pageWindow(page: number, total: number): (number | null)[] {
+  const keep = new Set([1, total, page - 1, page, page + 1].filter((n) => n >= 1 && n <= total))
+  const out: (number | null)[] = []
+  let prev = 0
+  for (const n of [...keep].sort((a, b) => a - b)) {
+    if (n - prev === 2) out.push(n - 1)
+    else if (n - prev > 2) out.push(null)
+    out.push(n)
+    prev = n
+  }
+  return out
 }
 
 /* ─── Featured hero card (first post on each page) ─────────── */
@@ -149,66 +166,95 @@ const PostCard = memo(function PostCard({ post, index }: { post: ApiBlogPost; in
   )
 })
 
+const PAGE_LINK_CLS =
+  'w-11 h-11 rounded-full grid place-items-center border text-sm transition-colors duration-[var(--dur-fast)]'
+
+const PageLink: FC<{
+  n: number
+  label: string
+  current?: boolean
+  disabled?: boolean
+  className?: string
+  children: React.ReactNode
+}> = ({ n, label, current = false, disabled = false, className = '', children }) =>
+  current || disabled ? (
+    <span
+      aria-current={current ? 'page' : undefined}
+      aria-label={label}
+      aria-disabled={disabled || undefined}
+      className={`${PAGE_LINK_CLS} ${className} ${current ? 'border-ink bg-ink text-bg font-medium' : 'border-rule bg-surface text-ink-2 opacity-30'}`}
+    >
+      {children}
+    </span>
+  ) : (
+    <a
+      href={blogPageHref(n)}
+      aria-label={label}
+      className={`${PAGE_LINK_CLS} ${className} border-rule bg-surface text-ink-2 hover:border-ink hover:bg-ink hover:text-bg`}
+    >
+      {children}
+    </a>
+  )
+
 /* ─── Page ──────────────────────────────────────────────────── */
 interface BlogListPageProps {
   initialData?: ServerInitialData
+  /** From the URL (/blog?page=n), read on the server so every page is a real, crawlable link. */
+  page?: number
 }
 
-const BlogListPage: FC<BlogListPageProps> = ({ initialData }) => {
+const BlogListPage: FC<BlogListPageProps> = ({ initialData, page = 1 }) => {
   const { blogList: serverList } = initialData ?? {}
   const [data, setData] = useState<ApiBlogPostList | null>(() => getInitialList(serverList))
   const [error, setError] = useState(false)
-  const [page, setPage] = useState(1)
-  const [isPending, startTransition] = useTransition()
+  const [loading, setLoading] = useState(() => !getInitialList(serverList))
+  const [reloadKey, setReloadKey] = useState(0)
 
   const hadInitialData = useRef(!!getInitialList(serverList))
 
   usePageMeta({
-    title: 'بلاگ جواهرات فانتزی و راهنمای مد',
+    title:
+      page > 1
+        ? `بلاگ جواهرات فانتزی و راهنمای مد، صفحه‌ی ${toFa(page)}`
+        : 'بلاگ جواهرات فانتزی و راهنمای مد',
     description: 'مقالات و راهنماهای لوکسرا درباره جواهرات فانتزی، مراقبت از زیورآلات و ترندهای مد',
-    canonical: '/blog',
+    canonical: blogPageHref(page),
   })
 
   useEffect(() => {
-    if (hadInitialData.current) return
-    startTransition(async () => {
-      try {
-        const list = await getBlogPosts(1)
-        setData(list)
-      } catch {
-        setError(true)
-      }
-    })
-  }, [])
+    if (hadInitialData.current) {
+      hadInitialData.current = false
+      return
+    }
+    let cancelled = false
+    getBlogPosts(page)
+      .then((list) => !cancelled && setData(list))
+      .catch(() => !cancelled && setError(true))
+      .finally(() => !cancelled && setLoading(false))
+    return () => {
+      cancelled = true
+    }
+  }, [page, reloadKey])
 
-  function goToPage(next: number) {
+  const retry = () => {
     setError(false)
-    startTransition(async () => {
-      try {
-        const list = await getBlogPosts(next)
-        setData(list)
-        setPage(next)
-        window.scrollTo({ top: 0, behavior: scrollBehavior() })
-      } catch {
-        setError(true)
-      }
-    })
+    setLoading(true)
+    setReloadKey((k) => k + 1)
   }
 
-  const totalPages = data ? Math.ceil(data.total / data.page_size) : 1
-  const isInitialLoading = isPending && !data
+  const totalPages = data ? Math.max(1, Math.ceil(data.total / data.page_size)) : 1
+  const isInitialLoading = loading && !data
 
   return (
     <div className="max-w-[var(--maxw)] mx-auto px-[var(--pad)] pb-12">
-      <div className="pt-2 md:pt-3 mb-8 md:mb-12">
-        <PageIntro
-          kicker="مجله‌ی لوکسرا"
-          title={
-            <>
-              مجله‌ی جواهرات فانتزی <em>لوکسرا</em>
-            </>
-          }
-          description="راهنماها، نکات مراقبتی و ترندهای جواهرات فانتزی — برای انتخاب آگاهانه‌تر."
+      <div className="-mx-[var(--pad)] mb-8 md:mb-12">
+        <PageHeader
+          crumbs={[
+            { label: LABELS.blog, to: page > 1 ? '/blog' : undefined },
+            ...(page > 1 ? [{ label: `صفحه‌ی ${toFa(page)}` }] : []),
+          ]}
+          title="مجله‌ی جواهرات فانتزی لوکسرا"
+          description="راهنماها، نکات مراقبتی و ترندهای جواهرات فانتزی، برای انتخاب آگاهانه‌تر."
           meta={data ? <span>{formatNumber(data.total)} مطلب</span> : undefined}
         />
       </div>
@@ -244,25 +290,20 @@ const BlogListPage: FC<BlogListPageProps> = ({ initialData }) => {
           </div>
         </>
       ) : error ? (
-        <div className="py-24 text-center">
-          <p className="text-muted">خطا در بارگذاری مقاله‌ها.</p>
-          <button
-            onClick={() => goToPage(page)}
-            className="mt-6 text-sm text-plum border-b border-plum/30 hover:border-plum transition-colors pb-0.5"
-          >
-            تلاش مجدد
-          </button>
-        </div>
+        <LoadError what="مقاله‌ها" onRetry={retry} className="py-24" />
       ) : data?.posts.length === 0 ? (
-        <p className="text-center text-muted py-24">هنوز مقاله‌ای منتشر نشده است.</p>
+        page > 1 ? (
+          <p className="text-center text-muted py-24">
+            این صفحه مطلبی ندارد.{' '}
+            <a href="/blog" className="text-copper-dark underline underline-offset-4">
+              بازگشت به صفحه‌ی اول مجله
+            </a>
+          </p>
+        ) : (
+          <p className="text-center text-muted py-24">هنوز مقاله‌ای منتشر نشده است.</p>
+        )
       ) : data ? (
-        <div
-          className={
-            isPending
-              ? 'opacity-50 pointer-events-none transition-opacity duration-[var(--dur-fast)]'
-              : undefined
-          }
-        >
+        <div>
           {/* Featured card */}
           <FeaturedPostCard post={data.posts[0]} />
 
@@ -275,49 +316,49 @@ const BlogListPage: FC<BlogListPageProps> = ({ initialData }) => {
             </div>
           )}
 
-          {/* Pagination */}
+          {/* Pagination: plain links, so Back, shared links and crawlers all keep the page. */}
           {totalPages > 1 && (
-            <div className="mt-16 flex items-center justify-center gap-1.5">
-              <button
-                onClick={() => goToPage(Math.max(1, page - 1))}
-                disabled={page === 1 || isPending}
-                className="w-11 h-11 rounded-full flex items-center justify-center border border-rule bg-surface text-ink-2 hover:border-ink hover:bg-ink hover:text-bg transition-colors disabled:opacity-30 disabled:cursor-not-allowed text-lg leading-none"
-                aria-label="صفحه قبلی"
-              >
-                ›
-              </button>
-
-              {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => i + 1).map((n) => (
-                <button
-                  key={n}
-                  onClick={() => goToPage(n)}
-                  disabled={n === page || isPending}
-                  aria-current={n === page ? 'page' : undefined}
-                  className={`w-11 h-11 rounded-full flex items-center justify-center border text-sm transition-colors disabled:cursor-default ${
-                    n === page
-                      ? 'border-ink bg-ink text-bg font-medium'
-                      : 'border-rule bg-surface text-ink-2 hover:border-ink'
-                  }`}
-                >
-                  {n}
-                </button>
-              ))}
-
-              {totalPages > 7 && page < totalPages - 3 && (
-                <span className="w-10 h-10 flex items-center justify-center text-muted text-sm">
-                  …
-                </span>
-              )}
-
-              <button
-                onClick={() => goToPage(Math.min(totalPages, page + 1))}
-                disabled={page === totalPages || isPending}
-                className="w-11 h-11 rounded-full flex items-center justify-center border border-rule bg-surface text-ink-2 hover:border-ink hover:bg-ink hover:text-bg transition-colors disabled:opacity-30 disabled:cursor-not-allowed text-lg leading-none"
-                aria-label="صفحه بعدی"
-              >
-                ‹
-              </button>
-            </div>
+            <nav aria-label="صفحه‌های مجله" className="mt-16">
+              <ul className="list-none p-0 m-0 flex items-center justify-center gap-1.5 flex-wrap">
+                <li>
+                  <PageLink
+                    n={page - 1}
+                    disabled={page <= 1}
+                    label="صفحه‌ی قبلی"
+                    className="text-lg leading-none"
+                  >
+                    ›
+                  </PageLink>
+                </li>
+                {pageWindow(page, totalPages).map((n, i) =>
+                  n === null ? (
+                    <li
+                      key={`gap-${i}`}
+                      aria-hidden="true"
+                      className="w-8 h-11 grid place-items-center text-muted text-sm"
+                    >
+                      …
+                    </li>
+                  ) : (
+                    <li key={n}>
+                      <PageLink n={n} current={n === page} label={`صفحه‌ی ${toFa(n)}`}>
+                        {toFa(n)}
+                      </PageLink>
+                    </li>
+                  ),
+                )}
+                <li>
+                  <PageLink
+                    n={page + 1}
+                    disabled={page >= totalPages}
+                    label="صفحه‌ی بعدی"
+                    className="text-lg leading-none"
+                  >
+                    ‹
+                  </PageLink>
+                </li>
+              </ul>
+            </nav>
           )}
         </div>
       ) : null}

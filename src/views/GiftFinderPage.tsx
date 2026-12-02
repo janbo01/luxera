@@ -4,6 +4,7 @@ import PageHeader from '../components/shared/PageHeader'
 import ProductCard from '../components/product/ProductCard'
 import Icon from '../components/icons/Icon'
 import LoadError from '../components/shared/LoadError'
+import { BTN_GHOST_CLS } from '../components/ui/Button'
 import { useCartStore } from '../store/cartStore'
 import { CATEGORIES } from '../data/categories'
 import { listCategories, listProducts, adaptProduct } from '../api/product'
@@ -11,6 +12,7 @@ import { formatToman, toFa } from '../utils/format'
 import { isRedTone } from '../utils/colorSwatch'
 import { GIFT_WRAP_PRICE } from '../data/checkout'
 import { deadlineLine, occasionDeadline, type OccasionId } from '../data/occasions'
+import { PRICE_BUCKETS, inBucket } from '../data/priceBuckets'
 import type { Product } from '../types'
 
 interface Option {
@@ -42,12 +44,8 @@ const OCCASIONS: (Option & {
   { id: 'none', label: 'بدون مناسبت' },
 ]
 
-const BUDGETS: (Option & { min: number; max: number })[] = [
-  { id: 'b1', label: 'تا ۵۰۰ هزار', min: 0, max: 500_000 },
-  { id: 'b2', label: '۵۰۰ هزار تا ۱ میلیون', min: 500_000, max: 1_000_000 },
-  { id: 'b3', label: '۱ تا ۲ میلیون', min: 1_000_000, max: 2_000_000 },
-  { id: 'b4', label: 'بالای ۲ میلیون', min: 2_000_000, max: Infinity },
-]
+const BUDGETS = PRICE_BUCKETS
+const RESULT_LIMIT = 12
 
 const KEYS = ['for', 'occasion', 'budget'] as const
 type Key = (typeof KEYS)[number]
@@ -84,7 +82,7 @@ const Group: FC<{
           role="radio"
           aria-checked={value === o.id}
           onClick={() => onChange(value === o.id ? '' : o.id)}
-          className={`min-h-11 px-5 rounded-full text-[14px] cursor-pointer transition-colors duration-[var(--dur-fast)] ${value === o.id ? 'bg-plum text-bg' : 'bg-surface ring-1 ring-inset ring-rule text-ink-2 hover:ring-ink'}`}
+          className={`min-h-11 px-5 rounded-full text-[14px] cursor-pointer transition-colors duration-[var(--dur-fast)] ${value === o.id ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-rule text-ink-2 hover:ring-ink'}`}
         >
           {o.label}
         </button>
@@ -155,7 +153,7 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
 
   const touched = KEYS.some((k) => answers[k])
 
-  const results = useMemo(() => {
+  const matches = useMemo(() => {
     const budget = BUDGETS.find((b) => b.id === answers.budget)
     const recipient = RECIPIENTS.find((r) => r.id === answers.for)
     const occasion = OCCASIONS.find((o) => o.id === answers.occasion)
@@ -165,7 +163,7 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
     const occasionCats = ids(occasion?.cats)
     const mens = ids(['mens'])
 
-    let list = pool.filter((p) => !budget || (p.price >= budget.min && p.price < budget.max))
+    let list = pool.filter((p) => !budget || inBucket(p.price, budget))
     if (recipient?.only) list = list.filter((p) => preferred.has(p.catId))
     else if (recipient && recipient.id !== 'self') list = list.filter((p) => !mens.has(p.catId))
 
@@ -177,9 +175,32 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
     return list
       .map((p, i) => ({ p, i, s: score(p) }))
       .sort((a, b) => b.s - a.s || a.i - b.i)
-      .slice(0, 12)
       .map((x) => x.p)
   }, [pool, answers.budget, answers.for, answers.occasion, catIdBySlug])
+  const results = matches.slice(0, RESULT_LIMIT)
+
+  // A band with nothing in stock isn't offered (unless a shared link already picked it).
+  const budgets = useMemo(
+    () =>
+      loading || failed
+        ? BUDGETS
+        : BUDGETS.filter((b) => b.id === answers.budget || pool.some((p) => inBucket(p.price, b))),
+    [loading, failed, pool, answers.budget],
+  )
+
+  // More than fit here: continue in the category these answers point at, same budget.
+  const seeAll = useMemo(() => {
+    if (matches.length <= RESULT_LIMIT) return null
+    const recipient = RECIPIENTS.find((r) => r.id === answers.for)
+    const occasion = OCCASIONS.find((o) => o.id === answers.occasion)
+    const slug = recipient?.cats[0] ?? occasion?.cats?.[0] ?? 'new'
+    const cat = CATEGORIES.find((c) => c.id === slug)
+    const q = answers.budget ? `?budget=${answers.budget}` : ''
+    return {
+      href: `/category/${slug}${q}`,
+      label: cat ? `مشاهده‌ی همه در «${cat.fa}»` : 'مشاهده‌ی همه',
+    }
+  }, [matches.length, answers.for, answers.occasion, answers.budget])
 
   const occasion = OCCASIONS.find((o) => o.id === answers.occasion)
   const deadline = useMemo(() => {
@@ -248,14 +269,14 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
           <Group
             step={3}
             title="بودجه‌ی شما چقدر است؟"
-            options={BUDGETS}
+            options={budgets}
             value={answers.budget}
             onChange={(v) => set('budget', v)}
           />
         </div>
 
         {/* Phones: the results sit below three questions, so offer a jump to them. */}
-        {touched && !loading && (
+        {touched && !loading && results.length > 0 && (
           <div className="md:hidden sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-20 flex justify-center pointer-events-none -mt-4 mb-4">
             <a
               href="#gift-results"
@@ -267,13 +288,21 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
           </div>
         )}
 
-        <section id="gift-results" className="pt-10 scroll-mt-24" aria-live="polite">
+        <section id="gift-results" className="pt-10 scroll-mt-24" aria-labelledby="gift-results-h">
           <div className="flex items-end justify-between gap-4 flex-wrap mb-8">
             <div className="min-w-0">
-              <h2 className="font-heading font-bold text-[24px] m-0">
-                {touched ? 'پیشنهادهای ما' : 'پیشنهادهای محبوب'}
+              <h2 id="gift-results-h" className="font-heading font-bold text-[24px] m-0">
+                {touched ? 'پیشنهادهای ما' : 'پیشنهادهای تازه'}
               </h2>
               {headline && <p className="m-0 mt-1.5 text-muted text-[14px]">{headline}</p>}
+              {/* The only live part: one short line per change instead of the whole grid. */}
+              <p className="m-0 mt-1.5 text-[13.5px] text-ink-2" aria-live="polite">
+                {touched && !loading && !failed && results.length > 0
+                  ? matches.length > RESULT_LIMIT
+                    ? `${toFa(results.length)} پیشنهاد از ${toFa(matches.length)} قطعه‌ی مناسب`
+                    : `${toFa(results.length)} پیشنهاد`
+                  : ''}
+              </p>
               {deadline && (
                 <p className="m-0 mt-2 text-[13.5px] text-copper-dark flex items-center gap-1.5">
                   <Icon name="truck" size={14} />
@@ -287,7 +316,7 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
                 </p>
               )}
             </div>
-            {touched && (
+            {touched && !loading && results.length > 0 && (
               <button
                 type="button"
                 onClick={copyLink}
@@ -311,11 +340,21 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
           ) : failed ? (
             <LoadError what="پیشنهادها" onRetry={retry} />
           ) : results.length > 0 ? (
-            <div className="products-grid">
-              {results.map((p, i) => (
-                <ProductCard key={p.id} product={p} onAdd={handleAdd} priority={i < 4} />
-              ))}
-            </div>
+            <>
+              <div className="products-grid">
+                {results.map((p, i) => (
+                  <ProductCard key={p.id} product={p} onAdd={handleAdd} priority={i < 4} />
+                ))}
+              </div>
+              {seeAll && (
+                <div className="mt-10 flex justify-center">
+                  <a href={seeAll.href} className={BTN_GHOST_CLS}>
+                    {seeAll.label}
+                    <Icon name="arrow-left" size={16} />
+                  </a>
+                </div>
+              )}
+            </>
           ) : (
             <div className="p-8 bg-surface rounded-[var(--radius)] border border-rule text-center">
               <p className="m-0 mb-4 text-ink-2">

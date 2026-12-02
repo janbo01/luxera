@@ -41,6 +41,18 @@ export function toLocalPhone(phone: string): string {
   return d
 }
 
+/** A phone number as people read it, in Farsi digits: «۰۹۱۲ ۸۴۹ ۴۳۰۸», «۰۲۱ ۱۲۳۴ ۵۶۷۸».
+ *  Anything that isn't an Iranian mobile or landline is returned as it came. */
+export function groupPhone(raw: string): string {
+  let d = toLatinDigits(raw).replace(/\D/g, '')
+  if (d.startsWith('0098')) d = `0${d.slice(4)}`
+  else if (d.startsWith('98')) d = `0${d.slice(2)}`
+  else if (!d.startsWith('0')) d = `0${d}`
+  if (/^09\d{9}$/.test(d)) return toFa(`${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}`)
+  if (/^0\d{10}$/.test(d)) return toFa(`${d.slice(0, 3)} ${d.slice(3, 7)} ${d.slice(7)}`)
+  return toFa(raw)
+}
+
 export const toFa = (n: string | number): string =>
   String(n).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)] ?? d)
 
