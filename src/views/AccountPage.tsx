@@ -100,11 +100,23 @@ const AccountPage: FC = () => {
     }
   }, [])
 
+  const [ordersState, setOrdersState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const loadOrders = useCallback(
+    () =>
+      fetchOrders()
+        .then(() => setOrdersState('ready'))
+        .catch(() => setOrdersState('error')),
+    [fetchOrders],
+  )
+  const retryOrders = () => {
+    setOrdersState('loading')
+    void loadOrders()
+  }
   useEffect(() => {
     if (!isLoggedIn) return
-    fetchOrders().catch(() => {})
+    void loadOrders()
     fetchAddresses().catch(() => {})
-  }, [isLoggedIn, fetchOrders, fetchAddresses])
+  }, [isLoggedIn, loadOrders, fetchAddresses])
   const wishCount = useWishlistStore((s) => s.items.length)
 
   const counts = useMemo<Record<string, number>>(
@@ -206,7 +218,7 @@ const AccountPage: FC = () => {
               <Suspense fallback={<PaneFallback />}>
                 {tab === 'overview' && <OverviewPane setTab={setTab} />}
                 {tab === 'profile' && <ProfilePane />}
-                {tab === 'orders' && <OrdersPane />}
+                {tab === 'orders' && <OrdersPane state={ordersState} onRetry={retryOrders} />}
                 {tab === 'addresses' && <AddressesPane />}
                 {tab === 'wishlist' && <WishlistPane />}
                 {tab === 'security' && <SecurityPane />}
@@ -247,14 +259,11 @@ function GuestAccount() {
       >
         ورود / ثبت‌نام
       </button>
-      <ul className="list-none p-0 m-0 mt-9 grid gap-3 text-start">
+      <ul className="list-none p-0 m-0 mt-8 mx-auto w-fit grid gap-2.5 text-start">
         {GUEST_PERKS.map(({ icon: PerkIcon, text }) => (
-          <li
-            key={text}
-            className="flex items-center gap-3 px-4 py-3.5 rounded-[var(--radius)] bg-surface border border-rule text-[14.5px] text-ink-2"
-          >
+          <li key={text} className="flex items-center gap-2.5 text-[14px] text-ink-2 leading-[1.7]">
             <PerkIcon
-              size={18}
+              size={15}
               strokeWidth={1.7}
               className="text-copper-dark shrink-0"
               aria-hidden="true"

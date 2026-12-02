@@ -38,6 +38,8 @@ interface WishlistState {
   items: Product[]
   toggle: (product: Product) => void
   remove: (id: string) => void
+  /** Puts a just-removed piece back where it was, saved price included (undo). */
+  restore: (product: Product, index: number) => void
   has: (id: string) => boolean
   clear: () => void
   /** Updates current price and stock (keeps the saved price) so drops and sell-outs show. */
@@ -70,6 +72,18 @@ export const useWishlistStore = create<WishlistState>()(
         set((state) => ({ items: state.items.filter((x) => x.id !== id) }))
         if (isLoggedIn()) {
           userApi.removeWishlistItem(id).catch(() => {})
+        }
+      },
+
+      restore: (product, index) => {
+        if (get().items.some((x) => x.id === product.id)) return
+        set((state) => {
+          const items = [...state.items]
+          items.splice(Math.min(index, items.length), 0, product)
+          return { items }
+        })
+        if (isLoggedIn()) {
+          userApi.addWishlistItem(product.id).catch(() => {})
         }
       },
 

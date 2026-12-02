@@ -45,6 +45,7 @@ interface ShippingStepProps {
   giftWrap: boolean
   giftMessage: string
   deliveryOptions: ApiDeliverySlot[]
+  snappUnavailable?: boolean
   onSelectShipping: (id: ShippingId) => void
   onSnappDayChange: (i: number) => void
   onSnappTimeChange: (i: number) => void
@@ -63,6 +64,7 @@ const ShippingStep: FC<ShippingStepProps> = ({
   giftWrap,
   giftMessage,
   deliveryOptions,
+  snappUnavailable = false,
   onSelectShipping,
   onSnappDayChange,
   onSnappTimeChange,
@@ -86,10 +88,17 @@ const ShippingStep: FC<ShippingStepProps> = ({
       </span>
     </div>
 
-    {!shipping && (
-      <p className="mt-0 mb-3 text-[13px] text-ink-2">
-        یک روش را انتخاب کنید. ارسال با همه‌ی روش‌ها پس‌کرایه است و هزینه‌اش را هنگام تحویل
-        می‌پردازید.
+    <p className="mt-0 mb-3 text-[13px] text-ink-2 leading-[1.8]">
+      ارسال با همه‌ی روش‌ها پس‌کرایه است و هزینه‌اش را هنگام تحویل می‌پردازید.
+    </p>
+
+    {snappUnavailable && (
+      <p
+        className="mt-0 mb-3 flex items-start gap-2 text-[13px] text-ink-2 leading-[1.8]"
+        role="status"
+      >
+        <Icon name="info" size={14} className="shrink-0 mt-1 text-muted" />
+        اسنپ‌باکس فعلاً در دسترس نیست؛ سفارش تهران با تیپاکس یا پست ارسال می‌شود.
       </p>
     )}
 
@@ -101,7 +110,7 @@ const ShippingStep: FC<ShippingStepProps> = ({
           <div
             key={opt.id}
             className={`relative border rounded-[var(--radius)] bg-bg overflow-hidden transition-[border-color,box-shadow] hover:border-ink-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink has-[:focus-visible]:ring-offset-1 ${
-              isOn ? 'border-ink shadow-[0_0_0_1px_var(--ink)]' : 'border-rule'
+              isOn ? 'border-ink shadow-[0_0_0_1px_var(--color-ink)]' : 'border-rule'
             }`}
           >
             {/* Header row */}
@@ -181,7 +190,7 @@ const ShippingStep: FC<ShippingStepProps> = ({
                         type="button"
                         aria-pressed={snappDayIdx === i}
                         key={d.date}
-                        className={`flex-1 min-w-[120px] max-[640px]:min-w-0 px-3.5 py-3 border rounded-sm cursor-pointer transition-all flex flex-col gap-0.5 text-right ${
+                        className={`flex-1 min-w-[120px] max-[640px]:min-w-0 px-3.5 py-3 border rounded-sm cursor-pointer transition-all flex flex-col gap-0.5 text-start ${
                           snappDayIdx === i
                             ? 'bg-ink text-bg border-ink'
                             : 'bg-bg border-rule hover:border-ink-2'

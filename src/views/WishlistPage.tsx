@@ -10,6 +10,9 @@ import Icon from '../components/icons/Icon'
 import { BTN_CLS, BTN_GHOST_CLS } from '../components/ui/Button'
 import ProductCard from '../components/product/ProductCard'
 import PageHeader from '../components/shared/PageHeader'
+import UndoToast from '../components/shared/UndoToast'
+import { useWishlistUndo } from '../hooks/useWishlistUndo'
+import { soldOutLast } from '../utils/stock'
 import SharedWishlist, {
   readSharedIds,
   sharedWishlistUrl,
@@ -48,6 +51,7 @@ const WishlistPlaceholder: FC = () => (
 const OwnWishlist: FC = () => {
   const { items, clear, refreshLive } = useWishlistStore()
   const addItem = useCartStore((s) => s.addItem)
+  const undo = useWishlistUndo()
 
   // Fetch today's prices once so a drop since saving can be shown on the card. The grid
   // waits for the answer: drawn from the saved snapshot first, a sell-out (restock form)
@@ -90,6 +94,7 @@ const OwnWishlist: FC = () => {
 
   return (
     <div className="px-[clamp(20px,4vw,56px)] pb-[88px] max-w-[1480px] mx-auto">
+      <UndoToast toast={undo.toast} onUndo={undo.undo} onExpire={undo.dismiss} />
       <div className="-mx-[clamp(20px,4vw,56px)] mb-8 border-b border-rule">
         <PageHeader
           crumbs={[{ label: 'علاقه‌مندی‌ها' }]}
@@ -151,7 +156,7 @@ const OwnWishlist: FC = () => {
         <>
           {/* The same card as every other grid; a price drop since saving shows as a sale. */}
           <div className="products grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-[clamp(12px,1.5vw,22px)] gap-y-[clamp(28px,3vw,44px)]">
-            {items.map((product) => {
+            {soldOutLast(items).map((product) => {
               const dropped = product.savedPrice != null && product.price < product.savedPrice
               const shown = dropped
                 ? {

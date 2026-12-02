@@ -1,19 +1,17 @@
-import { type FC, useState } from 'react'
+import { type FC, useCallback, useEffect, useRef, useState } from 'react'
 import { useAuthStore } from '../../store/authStore'
-import { toFa, toLatinDigits } from '../../utils/format'
+import { toFa, toLocalPhone } from '../../utils/format'
 import Icon from '../icons/Icon'
-import type { Address } from '../../types'
+import type { Address, AddressForm } from '../../types'
 import { Modal } from '../ui/Modal'
-import { PROVINCES, CITIES_BY_PROVINCE } from '../../data/locations'
+import AddressFields, { addressIssues, focusFirstIssue } from '../checkout/AddressFields'
+import UndoToast from '../shared/UndoToast'
 import {
   BTN_MUTE,
   BTN_PRIMARY,
   BTN_SM,
   CARD,
-  F_FIELD,
-  F_LABEL,
   IC_SECT,
-  INPUT_CLS,
   IcoCard,
   IcoEdit,
   IcoHome,
@@ -24,8 +22,6 @@ import {
   IcoStar,
   IcoTrash,
   SECTION_H,
-  SELECT_BG,
-  SELECT_CLS,
 } from './shared'
 
 interface AddressModalProps {
@@ -35,54 +31,51 @@ interface AddressModalProps {
 
 const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
   const { addAddress, updateAddress } = useAuthStore()
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<AddressForm>({
     label: initial?.label ?? 'خانه',
-    fullName: initial?.fullName ?? '',
+    name: initial?.fullName ?? '',
     phone: initial?.phone ?? '',
     province: initial?.province ?? '',
     city: initial?.city ?? '',
     street: initial?.street ?? '',
-    postalCode: initial?.postalCode ?? '',
-    isDefault: initial?.isDefault ?? false,
+    postal: initial?.postalCode ?? '',
   })
+  const [isDefault, setIsDefault] = useState(initial?.isDefault ?? false)
+  const [tried, setTried] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const isEdit = !!initial
+  const issues = addressIssues(form)
+  const errors = tried ? Object.fromEntries(issues.map((i) => [i.field, i.message])) : {}
+
+  const handleChange = (field: keyof AddressForm, value: string) =>
+    setForm((f) => ({ ...f, [field]: value, ...(field === 'province' && { city: '' }) }))
 
   const handleSubmit = async () => {
-    if (!form.fullName.trim()) {
-      setError('نام گیرنده الزامی است')
-      return
-    }
-    if (!form.phone.trim()) {
-      setError('شماره تماس الزامی است')
-      return
-    }
-    if (!form.province) {
-      setError('استان را انتخاب کنید')
-      return
-    }
-    if (!form.city.trim()) {
-      setError('شهر الزامی است')
-      return
-    }
-    if (!form.street.trim()) {
-      setError('آدرس الزامی است')
-      return
-    }
-    // Checkout rejects anything else, so an address saved here must already pass.
-    if (!/^\d{10}$/.test(form.postalCode)) {
-      setError('کد پستی باید ۱۰ رقم باشد')
+    // Checkout rejects anything less, so an address saved here must already pass its rules.
+    if (issues.length > 0) {
+      setTried(true)
+      focusFirstIssue('am', issues)
       return
     }
     setLoading(true)
     setError('')
+    const data = {
+      label: form.label.trim() || 'خانه',
+      fullName: form.name.trim(),
+      phone: form.phone,
+      province: form.province,
+      city: form.city,
+      street: form.street.trim(),
+      postalCode: form.postal,
+      isDefault,
+    }
     try {
-      if (isEdit) await updateAddress(initial!.id, form)
-      else await addAddress(form)
+      if (isEdit) await updateAddress(initial!.id, data)
+      else await addAddress(data)
       onClose()
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'خطا در ذخیره‌ی آدرس')
+    } catch {
+      setError('ذخیره‌ی آدرس انجام نشد. اتصال را بررسی کنید و دوباره تلاش کنید.')
     } finally {
       setLoading(false)
     }
@@ -112,162 +105,39 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
 
         {/* Body */}
         <div className="px-6 py-5 overflow-y-auto max-h-[calc(90vh-148px)] flex flex-col gap-[22px]">
-          <div className={F_FIELD}>
-            <label htmlFor="am-label" className={F_LABEL}>
-              برچسب{' '}
-              <span className="mr-auto font-mono text-[12px] text-muted font-normal">
-                (اختیاری)
-              </span>
-            </label>
-            <input
-              id="am-label"
-              className={INPUT_CLS}
-              value={form.label}
-              placeholder="مثلاً: خانه، محل کار، انبار…"
-              onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))}
-            />
-          </div>
-
-          <div className="flex flex-col gap-2.5">
-            <p className="m-0 text-[13px] text-muted font-medium">اطلاعاتِ گیرنده</p>
-            <div className="grid grid-cols-2 max-sm:grid-cols-1 gap-[18px]">
-              <div className={F_FIELD}>
-                <label htmlFor="am-name" className={F_LABEL}>
-                  نام گیرنده <span className="text-sale">*</span>
-                </label>
-                <input
-                  id="am-name"
-                  autoComplete="name"
-                  className={INPUT_CLS}
-                  value={form.fullName}
-                  placeholder="مثال: زهرا رضایی"
-                  onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))}
-                />
-              </div>
-              <div className={F_FIELD}>
-                <label htmlFor="am-phone" className={F_LABEL}>
-                  شماره تماس <span className="text-sale">*</span>
-                </label>
-                <input
-                  id="am-phone"
-                  type="tel"
-                  inputMode="numeric"
-                  autoComplete="tel"
-                  className={INPUT_CLS}
-                  dir="ltr"
-                  value={form.phone}
-                  placeholder="۰۹۱۲۳۴۵۶۷۸۹"
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, phone: toLatinDigits(e.target.value).slice(0, 13) }))
-                  }
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-2.5">
-            <p className="m-0 text-[13px] text-muted font-medium">آدرس</p>
-            <div className="grid grid-cols-2 max-sm:grid-cols-1 gap-[18px]">
-              <div className={F_FIELD}>
-                <label htmlFor="am-province" className={F_LABEL}>
-                  استان <span className="text-sale">*</span>
-                </label>
-                <select
-                  id="am-province"
-                  autoComplete="address-level1"
-                  className={SELECT_CLS}
-                  style={{ backgroundImage: SELECT_BG }}
-                  value={form.province}
-                  onChange={(e) => setForm((f) => ({ ...f, province: e.target.value, city: '' }))}
-                >
-                  <option value="">انتخاب کنید</option>
-                  {PROVINCES.map((p) => (
-                    <option key={p} value={p}>
-                      {p}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className={F_FIELD}>
-                <label htmlFor="am-city" className={F_LABEL}>
-                  شهر <span className="text-sale">*</span>
-                </label>
-                <select
-                  id="am-city"
-                  autoComplete="address-level2"
-                  className={SELECT_CLS}
-                  style={{ backgroundImage: SELECT_BG }}
-                  value={form.city}
-                  onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
-                  disabled={!form.province}
-                >
-                  <option value="">
-                    {form.province ? 'انتخاب شهر' : 'ابتدا استان را انتخاب کنید'}
-                  </option>
-                  {(CITIES_BY_PROVINCE[form.province] ?? []).map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className={`${F_FIELD} col-span-full`}>
-                <label htmlFor="am-street" className={F_LABEL}>
-                  آدرس کامل <span className="text-sale">*</span>
-                </label>
-                <input
-                  id="am-street"
-                  autoComplete="street-address"
-                  className={INPUT_CLS}
-                  value={form.street}
-                  placeholder="خیابان، کوچه، پلاک، واحد"
-                  onChange={(e) => setForm((f) => ({ ...f, street: e.target.value }))}
-                />
-              </div>
-              <div className={F_FIELD}>
-                <label htmlFor="am-postal" className={F_LABEL}>
-                  کد پستی <span className="text-sale">*</span>
-                </label>
-                <input
-                  id="am-postal"
-                  inputMode="numeric"
-                  autoComplete="postal-code"
-                  className={INPUT_CLS}
-                  dir="ltr"
-                  value={form.postalCode}
-                  placeholder="۱۰ رقم، بدون خط تیره"
-                  onChange={(e) =>
-                    setForm((f) => ({
-                      ...f,
-                      postalCode: toLatinDigits(e.target.value).replace(/\D/g, '').slice(0, 10),
-                    }))
-                  }
-                />
-              </div>
-            </div>
-          </div>
+          <AddressFields
+            idPrefix="am"
+            addr={form}
+            onChange={handleChange}
+            errors={errors}
+            showLabel
+          />
 
           {/* Default toggle */}
           <label
-            className={`flex items-center gap-2.5 cursor-pointer py-3 px-3.5 rounded-sm border-[1.5px] transition-[border-color,background] select-none ${form.isDefault ? 'border-ink bg-surface' : 'border-rule bg-bg'}`}
+            className={`flex items-center gap-2.5 cursor-pointer py-3 px-3.5 rounded-sm border-[1.5px] transition-[border-color,background] select-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink ${isDefault ? 'border-ink bg-surface' : 'border-rule bg-bg'}`}
           >
             <input
               type="checkbox"
               className="sr-only"
-              checked={form.isDefault}
-              onChange={(e) => setForm((f) => ({ ...f, isDefault: e.target.checked }))}
+              checked={isDefault}
+              onChange={(e) => setIsDefault(e.target.checked)}
             />
             <span
-              className={`w-[18px] h-[18px] rounded-xs border-[1.5px] shrink-0 grid place-items-center transition-all ${form.isDefault ? 'border-ink bg-ink' : 'border-rule bg-bg'}`}
+              className={`w-[18px] h-[18px] rounded-xs border-[1.5px] shrink-0 grid place-items-center transition-all ${isDefault ? 'border-ink bg-ink' : 'border-rule bg-bg'}`}
             >
               <span
-                className={`w-[9px] h-[9px] rounded-xs transition-colors ${form.isDefault ? 'bg-bg' : 'bg-transparent'}`}
+                className={`w-[9px] h-[9px] rounded-xs transition-colors ${isDefault ? 'bg-bg' : 'bg-transparent'}`}
               />
             </span>
             <span className="text-[13px] text-ink-2">تنظیم به‌عنوانِ آدرسِ پیش‌فرض</span>
           </label>
 
-          {error && <p className="m-0 text-sale text-[13px]">{error}</p>}
+          {error && (
+            <p className="m-0 text-sale text-[13px]" role="alert">
+              {error}
+            </p>
+          )}
         </div>
 
         {/* Foot */}
@@ -276,7 +146,7 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
             لغو
           </button>
           <button className={`${BTN_PRIMARY} ${BTN_SM}`} onClick={handleSubmit} disabled={loading}>
-            {loading ? '...' : isEdit ? 'ذخیره‌ی تغییرات' : 'افزودنِ آدرس'}
+            {loading ? 'در حال ذخیره…' : isEdit ? 'ذخیره‌ی تغییرات' : 'افزودنِ آدرس'}
           </button>
         </div>
       </div>
@@ -286,8 +156,34 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
 
 // ─── Addresses Pane ───────────────────────────────────────────────────────────
 const AddressesPane: FC = () => {
-  const { addresses, removeAddress, setDefaultAddress } = useAuthStore()
+  const { addresses: allAddresses, removeAddress, setDefaultAddress } = useAuthStore()
   const [modal, setModal] = useState<{ open: boolean; address?: Address }>({ open: false })
+  // A removal waits out the undo toast before it reaches the server; leaving the pane
+  // makes it final.
+  const [removing, setRemoving] = useState<Address | null>(null)
+  const [removeError, setRemoveError] = useState('')
+  const removingRef = useRef(removing)
+  useEffect(() => {
+    removingRef.current = removing
+  })
+  const commitRemoval = useCallback(
+    (adr: Address) => {
+      removeAddress(adr.id).catch(() => setRemoveError('حذفِ آدرس انجام نشد. دوباره تلاش کنید.'))
+    },
+    [removeAddress],
+  )
+  useEffect(
+    () => () => {
+      if (removingRef.current) commitRemoval(removingRef.current)
+    },
+    [commitRemoval],
+  )
+  const startRemoval = (adr: Address) => {
+    if (removing) commitRemoval(removing)
+    setRemoveError('')
+    setRemoving(adr)
+  }
+  const addresses = removing ? allAddresses.filter((a) => a.id !== removing.id) : allAddresses
 
   const addrIcon = (label: string) => {
     if (label?.includes('کار') || label?.includes('office')) return <IcoOffice />
@@ -296,6 +192,24 @@ const AddressesPane: FC = () => {
 
   return (
     <div className="flex flex-col gap-[18px]">
+      <UndoToast
+        toast={
+          removing && {
+            id: removing.id,
+            message: `آدرس «${removing.label || 'بدون برچسب'}» حذف شد`,
+          }
+        }
+        onUndo={() => setRemoving(null)}
+        onExpire={() => {
+          if (removing) commitRemoval(removing)
+          setRemoving(null)
+        }}
+      />
+      {removeError && (
+        <p className="m-0 text-[13px] text-sale" role="alert">
+          {removeError}
+        </p>
+      )}
       {modal.open && (
         <AddressModal initial={modal.address} onClose={() => setModal({ open: false })} />
       )}
@@ -308,7 +222,7 @@ const AddressesPane: FC = () => {
               </span>{' '}
               آدرس‌های من
             </h2>
-            <p className="m-0 mt-1.5 text-[13px] text-muted mr-11">
+            <p className="m-0 mt-1.5 text-[13px] text-muted ms-11">
               برای ارسالِ سریع‌تر، می‌توانید چند آدرس ذخیره کنید.
             </p>
           </div>
@@ -360,7 +274,7 @@ const AddressesPane: FC = () => {
                       dir="ltr"
                     >
                       <IcoPhone />
-                      {toFa(addr.phone)}
+                      {toFa(`0${toLocalPhone(addr.phone)}`)}
                     </span>
                     <span
                       className="inline-flex items-center gap-1.5 font-mono [&_svg]:w-[11px] [&_svg]:h-[11px]"
@@ -394,7 +308,8 @@ const AddressesPane: FC = () => {
                     </button>
                     <button
                       className="inline-flex items-center gap-1.5 px-3 py-[7px] rounded-lg text-[13px] bg-bg text-ink-2 border border-rule transition-all cursor-pointer font-body hover:bg-sale hover:text-bg hover:border-sale [&_svg]:w-3 [&_svg]:h-3"
-                      onClick={() => removeAddress(addr.id)}
+                      onClick={() => startRemoval(addr)}
+                      aria-label={`حذف آدرس ${addr.label || addr.street}`}
                     >
                       <IcoTrash />
                     </button>

@@ -21,7 +21,7 @@ export const SHIPPING: ShippingOption[] = [
     etaLabel: 'زمان دلخواه شما',
     transitDays: { min: 0, max: 1 },
     teheranOnly: true,
-    desc: 'تحویل درب منزل در بازه زمانی دلخواه — فقط تهران',
+    desc: 'تحویل درِ منزل، فقط تهران',
   },
   {
     id: 'tipax',
@@ -30,7 +30,7 @@ export const SHIPPING: ShippingOption[] = [
     etaLabel: '۲ تا ۳ روز کاری',
     transitDays: { min: 2, max: 3 },
     teheranOnly: false,
-    desc: 'ارسال به سراسر کشور — ۲ تا ۳ روز کاری',
+    desc: 'ارسال به سراسر کشور',
   },
   {
     id: 'post',
@@ -39,7 +39,7 @@ export const SHIPPING: ShippingOption[] = [
     etaLabel: '۳ تا ۵ روز کاری',
     transitDays: { min: 3, max: 5 },
     teheranOnly: false,
-    desc: 'ارسال به سراسر کشور — ۳ تا ۵ روز کاری',
+    desc: 'ارسال به سراسر کشور',
   },
 ]
 

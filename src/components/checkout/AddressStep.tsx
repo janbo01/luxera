@@ -1,7 +1,7 @@
-import { type FC, type ChangeEvent, useCallback } from 'react'
+import { type FC, useEffect, useRef, useState } from 'react'
 import Icon from '../icons/Icon'
-import { toFa, normalizePhoneInput, toLocalPhone, isValidMobile } from '../../utils/format'
-import { PROVINCES, CITIES_BY_PROVINCE } from '../../data/locations'
+import { toFa, toLocalPhone } from '../../utils/format'
+import AddressFields, { focusFirstIssue, type AddressIssue } from './AddressFields'
 import type { AddressForm, Address } from '../../types'
 
 /** saved: a saved address is picked, no form · new: blank form, saved when paying ·
@@ -14,8 +14,10 @@ interface AddressStepProps {
   savedAddresses: Address[]
   selectedAdr: string | null
   orderNotes: string
-  /** Labels of required fields still empty or invalid; the CTA stays disabled until none. */
-  addrMissing: string[]
+  /** What still stops the order; marked on the fields once the shopper tries to continue. */
+  issues: AddressIssue[]
+  /** Signed in, so the address is kept in the account and a label («خانه») means something. */
+  canSaveLabel: boolean
   saveDefault: boolean
   savingEdit: boolean
   editError: string
@@ -23,24 +25,18 @@ interface AddressStepProps {
   onEditSaved: (adr: Address) => void
   onAddNew: () => void
   onCancelForm: () => void
-  onAddrChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+  onFieldChange: (field: keyof AddressForm, value: string) => void
   onSaveDefaultChange: (v: boolean) => void
   onNotesChange: (v: string) => void
   onSaveEdit: () => void
   onNext: () => void
 }
 
-const SELECT_BG = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237A6555' stroke-width='1.8' stroke-linecap='round'><path d='m6 9 6 6 6-6'/></svg>")`
-
-const inputCls =
-  'bg-bg border border-field rounded-sm px-4 py-[13px] text-[15px] text-ink transition-all font-body w-full outline-none placeholder:text-muted placeholder:font-light focus:border-ink focus:bg-surface focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-ink)_8%,transparent)]'
-const selectCls =
-  'appearance-none bg-bg border border-field rounded-sm px-4 py-[13px] pl-[38px] text-[15px] text-ink font-body w-full outline-none cursor-pointer bg-no-repeat bg-[position:left_14px_center] bg-[length:14px] focus:border-ink focus:bg-surface focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-ink)_8%,transparent)] disabled:opacity-50'
-const textareaCls = `${inputCls} resize-y min-h-24 leading-[1.7]`
+const textareaCls =
+  'bg-bg border border-field rounded-sm px-4 py-[13px] text-[15px] text-ink transition-all font-body w-full outline-none placeholder:text-muted placeholder:font-light focus:border-ink focus:bg-surface focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-ink)_8%,transparent)] resize-y min-h-24 leading-[1.7]'
 const fieldCls = 'flex flex-col gap-2 min-w-0'
 const labelCls = 'text-[14px] font-medium text-ink flex items-center gap-1.5'
-const reqSpan = <span className="text-sale text-[14px] leading-none">*</span>
-const optCls = 'font-mono text-[12px] text-muted font-normal'
+const optCls = 'text-[12px] text-muted font-normal'
 
 const AddressStep: FC<AddressStepProps> = ({
   mode,
@@ -48,7 +44,8 @@ const AddressStep: FC<AddressStepProps> = ({
   savedAddresses,
   selectedAdr,
   orderNotes,
-  addrMissing,
+  issues,
+  canSaveLabel,
   saveDefault,
   savingEdit,
   editError,
@@ -56,7 +53,7 @@ const AddressStep: FC<AddressStepProps> = ({
   onEditSaved,
   onAddNew,
   onCancelForm,
-  onAddrChange,
+  onFieldChange,
   onSaveDefaultChange,
   onNotesChange,
   onSaveEdit,
@@ -64,20 +61,31 @@ const AddressStep: FC<AddressStepProps> = ({
 }) => {
   const hasSaved = savedAddresses.length > 0
   const editing = savedAddresses.find((a) => a.id === selectedAdr)
-  const cities = CITIES_BY_PROVINCE[addr.province] ?? []
-  // A saved city outside today's list still shows instead of reading as unpicked.
-  const cityOptions = addr.city && !cities.includes(addr.city) ? [addr.city, ...cities] : cities
+  // Fields are only marked after a first try, so an empty form doesn't open in red.
+  const [tried, setTried] = useState(false)
+  const errors = tried ? Object.fromEntries(issues.map((i) => [i.field, i.message])) : {}
+  // An incomplete saved address opens its form first; focus waits for the fields to exist.
+  const focusPending = useRef(false)
+  useEffect(() => {
+    if (!focusPending.current || mode === 'saved') return
+    focusPending.current = false
+    focusFirstIssue('addr', issues)
+  }, [mode, issues])
 
-  const handlePhoneChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => {
-      const syntheticEvent = {
-        ...e,
-        target: { ...e.target, name: 'phone', value: normalizePhoneInput(e.target.value) },
-      } as ChangeEvent<HTMLInputElement>
-      onAddrChange(syntheticEvent)
-    },
-    [onAddrChange],
-  )
+  const handleContinue = () => {
+    if (issues.length > 0) {
+      setTried(true)
+      if (mode === 'saved' && editing) {
+        focusPending.current = true
+        onEditSaved(editing)
+      } else {
+        focusFirstIssue('addr', issues)
+      }
+      return
+    }
+    if (mode === 'edit') onSaveEdit()
+    else onNext()
+  }
 
   return (
     <section className="bg-surface rounded-[var(--radius)] border border-rule px-9 pt-9 pb-8 max-[640px]:px-5 max-[640px]:py-6">
@@ -108,7 +116,7 @@ const AddressStep: FC<AddressStepProps> = ({
               <div key={adr.id} className="relative">
                 <label
                   htmlFor={`adr-${adr.id}`}
-                  className={`relative h-full px-4 pt-4 pb-12 border rounded-sm cursor-pointer transition-[border-color,background,box-shadow] flex flex-col gap-1.5 text-right hover:border-ink-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink has-[:focus-visible]:ring-offset-1 ${
+                  className={`relative h-full px-4 pt-4 pb-12 border rounded-sm cursor-pointer transition-[border-color,background,box-shadow] flex flex-col gap-1.5 text-start hover:border-ink-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink has-[:focus-visible]:ring-offset-1 ${
                     isOn
                       ? 'border-ink bg-surface-2 shadow-[inset_0_0_0_1px_var(--color-ink)]'
                       : 'border-rule bg-bg'
@@ -125,7 +133,7 @@ const AddressStep: FC<AddressStepProps> = ({
                   />
                   {/* Check circle */}
                   <span
-                    className={`absolute top-3 left-3 w-5 h-5 rounded-full border-[1.5px] grid place-items-center transition-all [&_svg]:w-2.5 [&_svg]:h-2.5 [&_svg]:stroke-[2.5] ${
+                    className={`absolute top-3 end-3 w-5 h-5 rounded-full border-[1.5px] grid place-items-center transition-all [&_svg]:w-2.5 [&_svg]:h-2.5 [&_svg]:stroke-[2.5] ${
                       isOn
                         ? 'bg-ink border-ink text-bg [&_svg]:opacity-100'
                         : 'bg-surface border-field text-surface [&_svg]:opacity-0'
@@ -138,7 +146,7 @@ const AddressStep: FC<AddressStepProps> = ({
                     {adr.isDefault ? ' · پیش‌فرض' : ''}
                   </span>
                   <span className="font-heading text-[14px] font-semibold">
-                    {adr.fullName} · {adr.phone}
+                    {adr.fullName} · <bdi dir="ltr">{toFa(`0${toLocalPhone(adr.phone)}`)}</bdi>
                   </span>
                   <span className="text-[13px] text-ink-2 leading-[1.5] line-clamp-2">
                     {adr.province}، {adr.city}، {adr.street}
@@ -192,168 +200,14 @@ const AddressStep: FC<AddressStepProps> = ({
             </div>
           )}
 
-          {/* Form grid */}
-          <div className="grid grid-cols-2 gap-[18px] max-[1100px]:grid-cols-1">
-            {/* Label (optional) */}
-            <div className={`${fieldCls} col-span-full`}>
-              <label htmlFor="addr-label" className={labelCls}>
-                برچسب <span className={optCls}>(اختیاری)</span>
-              </label>
-              <div className="relative">
-                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none [&_svg]:w-4 [&_svg]:h-4">
-                  <Icon name="tag" size={16} strokeWidth={1.8} />
-                </span>
-                <input
-                  id="addr-label"
-                  name="label"
-                  autoComplete="off"
-                  className={`${inputCls} pr-[42px]`}
-                  value={addr.label}
-                  onChange={onAddrChange}
-                  placeholder="مثلاً: خانه، محل کار، انبار…"
-                />
-              </div>
-            </div>
-
-            {/* Full name */}
-            <div className={fieldCls}>
-              <label htmlFor="addr-name" className={labelCls}>
-                نام و نام خانوادگی {reqSpan}
-              </label>
-              <div className="relative">
-                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none [&_svg]:w-4 [&_svg]:h-4">
-                  <Icon name="user" size={16} strokeWidth={1.8} />
-                </span>
-                <input
-                  id="addr-name"
-                  name="name"
-                  autoComplete="name"
-                  className={`${inputCls} pr-[42px]`}
-                  value={addr.name}
-                  onChange={onAddrChange}
-                  placeholder="نام گیرنده‌ی سفارش"
-                />
-              </div>
-            </div>
-
-            <div className={fieldCls}>
-              <label htmlFor="addr-phone" className={labelCls}>
-                شماره‌ی موبایل {reqSpan}
-              </label>
-              <div className="flex items-stretch [direction:ltr] border border-field rounded-sm overflow-hidden bg-bg transition-[border-color] duration-[var(--dur-fast)] focus-within:border-ink">
-                <span className="flex items-center px-[11px] text-[13px] font-mono text-muted bg-surface border-r border-rule whitespace-nowrap select-none shrink-0">
-                  +98
-                </span>
-                <input
-                  id="addr-phone"
-                  name="phone"
-                  type="tel"
-                  inputMode="numeric"
-                  autoComplete="tel-national"
-                  dir="ltr"
-                  placeholder="۹۱۲۰۰۰۰۰۰۰"
-                  value={toLocalPhone(addr.phone)}
-                  onChange={handlePhoneChange}
-                  className="flex-1 min-w-0 border-none outline-none bg-transparent px-[14px] py-3 text-[14px] text-ink [direction:ltr] [font-variant-numeric:tabular-nums] placeholder:text-muted placeholder:font-body placeholder:tracking-normal"
-                />
-              </div>
-              {isValidMobile(addr.phone) && (
-                <span className="flex items-center gap-1.5 text-[12px] text-ok -mt-0.5 [&_svg]:w-3 [&_svg]:h-3">
-                  <Icon name="check" size={12} strokeWidth={2} />
-                  شماره‌ی موبایل معتبر است
-                </span>
-              )}
-            </div>
-
-            {/* Province */}
-            <div className={fieldCls}>
-              <label htmlFor="addr-province" className={labelCls}>
-                استان {reqSpan}
-              </label>
-              <select
-                id="addr-province"
-                autoComplete="address-level1"
-                name="province"
-                className={selectCls}
-                style={{ backgroundImage: SELECT_BG }}
-                value={addr.province}
-                onChange={onAddrChange}
-              >
-                <option value="">انتخاب استان</option>
-                {PROVINCES.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* City */}
-            <div className={fieldCls}>
-              <label htmlFor="addr-city" className={labelCls}>
-                شهر {reqSpan}
-              </label>
-              <select
-                id="addr-city"
-                autoComplete="address-level2"
-                name="city"
-                className={selectCls}
-                style={{ backgroundImage: SELECT_BG }}
-                value={addr.city}
-                onChange={onAddrChange}
-                disabled={!addr.province}
-              >
-                <option value="">
-                  {addr.province ? 'انتخاب شهر' : 'ابتدا استان را انتخاب کنید'}
-                </option>
-                {cityOptions.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Street */}
-            <div className={`${fieldCls} col-span-full`}>
-              <label htmlFor="addr-street" className={labelCls}>
-                آدرسِ دقیق {reqSpan}
-              </label>
-              <textarea
-                id="addr-street"
-                name="street"
-                autoComplete="street-address"
-                className={textareaCls}
-                value={addr.street}
-                onChange={onAddrChange}
-                placeholder="خیابان، کوچه، پلاک، واحد"
-              />
-            </div>
-
-            {/* Postal code */}
-            <div className={fieldCls}>
-              <label htmlFor="addr-postal" className={labelCls}>
-                کد پستی {reqSpan}
-                <span className={optCls}>(۱۰ رقم)</span>
-              </label>
-              <div className="relative">
-                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none [&_svg]:w-4 [&_svg]:h-4">
-                  <Icon name="mail" size={16} strokeWidth={1.8} />
-                </span>
-                <input
-                  id="addr-postal"
-                  name="postal"
-                  className={`${inputCls} pr-[42px]`}
-                  value={addr.postal}
-                  onChange={onAddrChange}
-                  inputMode="numeric"
-                  autoComplete="postal-code"
-                  placeholder="بدون خط تیره"
-                  dir="ltr"
-                />
-              </div>
-            </div>
-          </div>
+          <AddressFields
+            idPrefix="addr"
+            addr={addr}
+            onChange={onFieldChange}
+            errors={errors}
+            showLabel={canSaveLabel}
+            className="grid grid-cols-2 gap-[18px] max-[1100px]:grid-cols-1"
+          />
         </>
       )}
 
@@ -370,7 +224,7 @@ const AddressStep: FC<AddressStepProps> = ({
             onChange={(e) => onNotesChange(e.target.value.slice(0, 300))}
             placeholder="مثلاً: تماس قبل از تحویل، رنگ دلخواه بسته‌بندی…"
           />
-          <div className="font-mono text-[12px] text-muted text-left mt-1">
+          <div className="font-mono text-[12px] text-muted text-end mt-1">
             {toFa(orderNotes.length)} / ۳۰۰
           </div>
         </div>
@@ -397,11 +251,14 @@ const AddressStep: FC<AddressStepProps> = ({
           <span />
         )}
         <button
+          type="button"
           className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full font-medium text-sm bg-ink text-bg border-none cursor-pointer transition-[transform,background,color,border-color,opacity] duration-[var(--dur-fast)] hover:enabled:-translate-y-px hover:enabled:bg-plum disabled:opacity-50 disabled:cursor-not-allowed max-[640px]:justify-center"
-          disabled={addrMissing.length > 0 || savingEdit}
+          disabled={savingEdit}
           aria-busy={savingEdit || undefined}
-          aria-describedby={addrMissing.length > 0 ? 'addr-missing' : undefined}
-          onClick={mode === 'edit' ? onSaveEdit : onNext}
+          aria-describedby={
+            issues.length > 0 && (tried || mode === 'saved') ? 'addr-missing' : undefined
+          }
+          onClick={handleContinue}
         >
           {mode === 'edit' ? (savingEdit ? 'در حال ذخیره…' : 'ذخیره و ادامه') : 'ادامه — روش ارسال'}
           <Icon name="arrow-left" size={16} strokeWidth={1.8} />
@@ -409,21 +266,21 @@ const AddressStep: FC<AddressStepProps> = ({
       </div>
       {editError && (
         <p
-          className="mt-3 mb-0 text-[13px] text-sale text-left max-[640px]:text-center"
+          className="mt-3 mb-0 text-[13px] text-sale text-end max-[640px]:text-center"
           role="alert"
         >
           {editError}
         </p>
       )}
-      {addrMissing.length > 0 && (
+      {issues.length > 0 && (tried || mode === 'saved') && (
         <p
           id="addr-missing"
-          className="mt-3 mb-0 text-[13px] text-muted text-left max-[640px]:text-center"
+          className="mt-3 mb-0 text-[13px] text-muted text-end max-[640px]:text-center"
           aria-live="polite"
         >
           {mode === 'saved'
-            ? `این آدرس کامل نیست. «ویرایش» را بزنید و این موارد را کامل کنید: ${addrMissing.join('، ')}`
-            : `برای ادامه، این موارد را کامل کنید: ${addrMissing.join('، ')}`}
+            ? `این آدرس کامل نیست. «ویرایش» را بزنید و این موارد را کامل کنید: ${issues.map((i) => i.label).join('، ')}`
+            : `برای ادامه، این موارد را کامل کنید: ${issues.map((i) => i.label).join('، ')}`}
         </p>
       )}
     </section>

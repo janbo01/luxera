@@ -75,11 +75,18 @@ export function useDialog(
     )
     const restoreInert = isolate(node, kept)
 
-    const raf = requestAnimationFrame(() => {
+    // A panel that transitions `visibility` is still hidden on its first frame and refuses
+    // focus, so try again for a few frames until it lands.
+    let raf = 0
+    const moveFocus = (tries: number) => {
       const target =
         optsRef.current.initialFocus?.current ?? node.querySelector<HTMLElement>(FOCUSABLE) ?? node
       target.focus({ preventScroll: true })
-    })
+      if (document.activeElement !== target && tries > 0) {
+        raf = requestAnimationFrame(() => moveFocus(tries - 1))
+      }
+    }
+    raf = requestAnimationFrame(() => moveFocus(10))
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || stack[stack.length - 1] !== id) return

@@ -48,12 +48,16 @@ export const STATUS_FA: Record<OrderStatus, string> = {
   delivered: 'تحویل شد',
   cancelled: 'لغو شده',
 }
-export const TIMELINE_STEPS: Record<OrderStatus, string[]> = {
-  pending: ['ثبتِ سفارش'],
-  processing: ['ثبتِ سفارش', 'آماده‌سازی'],
-  shipped: ['ثبتِ سفارش', 'آماده‌سازی', 'ارسال شد'],
-  delivered: ['ثبتِ سفارش', 'آماده‌سازی', 'ارسال شد', 'تحویلِ موفق'],
-  cancelled: ['ثبتِ سفارش', 'لغو شده'],
+/** Every order walks the same path; a cancelled one stops after the first step. */
+export const ORDER_STEPS = ['ثبتِ سفارش', 'آماده‌سازی', 'ارسال', 'تحویل'] as const
+export const CANCELLED_STEPS = ['ثبتِ سفارش', 'لغو شده'] as const
+/** Index of the last step reached. */
+export const STEP_REACHED: Record<OrderStatus, number> = {
+  pending: 0,
+  processing: 1,
+  shipped: 2,
+  delivered: 3,
+  cancelled: 1,
 }
 
 // ── Reusable style constants ───────────────────────────────────────────────────

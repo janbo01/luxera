@@ -15,6 +15,7 @@ import {
 } from '../api/payment'
 import { reconcilePendingPayment } from '../utils/pendingPayment'
 import { CLAIMS } from '../data/claims'
+import { ALL_PAYMENT_OPTS } from '../data/checkout'
 import { formatToman, toFa, toLocalPhone } from '../utils/format'
 import { BTN_CLS, BTN_GHOST_CLS } from '../components/ui/Button'
 import Icon from '../components/icons/Icon'
@@ -29,10 +30,9 @@ const FAST_POLLS = 10
 const MAX_POLLS = 25
 const pollDelay = (attempt: number) => (attempt < FAST_POLLS ? 3000 : 10_000)
 
-const GATEWAY_NAMES: Record<string, string> = {
-  zarinpal: 'زرین‌پال',
-  mock: 'درگاه آزمایشی',
-}
+const GATEWAY_NAMES: Record<string, string> = Object.fromEntries(
+  ALL_PAYMENT_OPTS.map((o) => [o.id, o.name]),
+)
 
 const REFUND_NOTE =
   'اگر مبلغی از حساب شما کسر شده و پرداخت تأیید نشده باشد، طبق مقررات بانکی حداکثر تا ۷۲ ساعت به همان کارت بازمی‌گردد.'

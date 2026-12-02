@@ -5,14 +5,7 @@ import { useCartStore } from '../store/cartStore'
 import { useAuthStore } from '../store/authStore'
 import { useUIStore } from '../store/uiStore'
 import { HttpError } from '../api/client'
-import {
-  formatSlot,
-  formatToman,
-  isValidMobile,
-  relativeDayLabel,
-  toFa,
-  toLatinDigits,
-} from '../utils/format'
+import { formatSlot, formatToman, relativeDayLabel, toFa } from '../utils/format'
 import { variantLabel } from '../utils/variant'
 import { scrollBehavior } from '../utils/motion'
 import {
@@ -44,6 +37,7 @@ import type { Address, CheckoutStep, CouponState, PaymentGateway, AddressForm } 
 import Icon from '../components/icons/Icon'
 import OrderSummary from '../components/checkout/OrderSummary'
 import AddressStep, { type AddressMode } from '../components/checkout/AddressStep'
+import { addressIssues } from '../components/checkout/AddressFields'
 import ShippingStep from '../components/checkout/ShippingStep'
 import PaymentStep from '../components/checkout/PaymentStep'
 import PromoFields from '../components/checkout/PromoFields'
@@ -87,6 +81,7 @@ const CheckoutPage: FC = () => {
   const [orderNotes, setOrderNotes] = useState('')
 
   const [deliveryOptions, setDeliveryOptions] = useState<ApiDeliverySlot[]>([])
+  const [slotsLoaded, setSlotsLoaded] = useState(false)
   const [paymentOptions, setPaymentOptions] = useState<PaymentOption[]>([])
   const [gatewaysUnavailable, setGatewaysUnavailable] = useState(false)
   const [gateway, setGateway] = useState<PaymentGateway>('zarinpal')
@@ -101,6 +96,7 @@ const CheckoutPage: FC = () => {
     getDeliverySlots()
       .then(setDeliveryOptions)
       .catch(() => {})
+      .finally(() => setSlotsLoaded(true))
     getPaymentProviders()
       .then((providers) => {
         const ids = new Set(providers.map((p) => p.id))
@@ -173,7 +169,8 @@ const CheckoutPage: FC = () => {
     }))
   }, [profile, addresses.length])
 
-  // Nothing is pre-selected: the price of a method only counts once the shopper sees it.
+  // Until the shopper picks one, the fastest method the address can use is selected
+  // (SHIPPING is ordered fastest first); every method is پس‌کرایه, so it adds nothing to pay.
   const [shipping, setShipping] = useState<ShippingId | null>(null)
   const [snappDayIdx, setSnappDayIdx] = useState(0)
   const [snappTimeIdx, setSnappTimeIdx] = useState(0)
@@ -195,7 +192,11 @@ const CheckoutPage: FC = () => {
   )
   // Derived, so a method the current address can't use (Snapp Box outside Tehran) drops out
   // however the address changed: typed, picked, or filled from the default.
-  const shippingId = availableShipping.some((o) => o.id === shipping) ? shipping : null
+  const shippingId = availableShipping.some((o) => o.id === shipping)
+    ? shipping
+    : (availableShipping[0]?.id ?? null)
+  // Tehran without bookable slots: say why Snapp Box is missing instead of hiding it silently.
+  const snappUnavailable = isTehran && slotsLoaded && deliveryOptions.length === 0
   const selectedShipping = SHIPPING.find((o) => o.id === shippingId)
 
   const subtotal = items.reduce((s, it) => s + it.price * it.qty, 0)
@@ -210,15 +211,8 @@ const CheckoutPage: FC = () => {
   const loyaltyDiscount = pointsUsed * loyaltyPointValue
   const total = Math.max(0, beforePoints - loyaltyDiscount)
 
-  const addrMissing = [
-    !addr.name.trim() && 'نام و نام خانوادگی',
-    !isValidMobile(addr.phone) && 'شماره‌ی موبایلِ ۱۰ رقمی',
-    !addr.province && 'استان',
-    !addr.city.trim() && 'شهر',
-    !addr.street.trim() && 'آدرسِ دقیق',
-    !/^\d{10}$/.test(toLatinDigits(addr.postal)) && 'کد پستیِ ۱۰ رقمی',
-  ].filter((x): x is string => Boolean(x))
-  const addrValid = addrMissing.length === 0
+  const addrIssues = addressIssues(addr)
+  const addrValid = addrIssues.length === 0
   const shippingValid = shippingId !== null
 
   const snappDate = relativeDayLabel(deliveryOptions[snappDayIdx]?.date ?? '')
@@ -228,6 +222,21 @@ const CheckoutPage: FC = () => {
     setStep(n)
     window.scrollTo({ top: 0, behavior: scrollBehavior() })
   }
+
+  // A new step announces itself: focus moves to its heading instead of staying on a button
+  // that no longer exists.
+  const stepPane = useRef<HTMLDivElement>(null)
+  const firstStep = useRef(true)
+  useEffect(() => {
+    if (firstStep.current) {
+      firstStep.current = false
+      return
+    }
+    const heading = stepPane.current?.querySelector<HTMLElement>('h2')
+    if (!heading) return
+    heading.tabIndex = -1
+    heading.focus({ preventScroll: true })
+  }, [step])
 
   const selectSavedAddr = (adr: Address) => {
     setSelectedAdr(adr.id)
@@ -280,19 +289,8 @@ const CheckoutPage: FC = () => {
     }
   }
 
-  const handleAddrChange = (
-    e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
-  ) => {
-    const { name } = e.target
-    const value =
-      name === 'postal'
-        ? toLatinDigits(e.target.value).replace(/\D/g, '').slice(0, 10)
-        : e.target.value
-    setAddr((prev) => {
-      const next = { ...prev, [name]: value }
-      if (name === 'province') next.city = ''
-      return next
-    })
+  const handleAddrChange = (field: keyof AddressForm, value: string) => {
+    setAddr((prev) => ({ ...prev, [field]: value, ...(field === 'province' && { city: '' }) }))
   }
 
   const handleApplyCoupon = async () => {
@@ -635,7 +633,7 @@ const CheckoutPage: FC = () => {
         </div>
 
         <div className="grid grid-cols-[1fr_380px] max-[1100px]:grid-cols-1 gap-6 items-start">
-          <div className="min-w-0">
+          <div className="min-w-0" ref={stepPane}>
             {step === 0 && !isLoggedIn && (
               <p className="m-0 mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[var(--radius)] border border-rule bg-bg-2/60 px-4 py-3 text-[13.5px] leading-[1.8] text-ink-2">
                 <span className="inline-flex items-center gap-2">
@@ -671,7 +669,8 @@ const CheckoutPage: FC = () => {
                 savedAddresses={addresses}
                 selectedAdr={selectedAdr}
                 orderNotes={orderNotes}
-                addrMissing={addrMissing}
+                issues={addrIssues}
+                canSaveLabel={isLoggedIn}
                 saveDefault={saveDefault}
                 savingEdit={savingEdit}
                 editError={editError}
@@ -679,7 +678,7 @@ const CheckoutPage: FC = () => {
                 onEditSaved={editSavedAddr}
                 onAddNew={addNewAddr}
                 onCancelForm={cancelAddrForm}
-                onAddrChange={handleAddrChange}
+                onFieldChange={handleAddrChange}
                 onSaveDefaultChange={setSaveDefault}
                 onNotesChange={setOrderNotes}
                 onSaveEdit={saveEditedAddr}
@@ -695,6 +694,7 @@ const CheckoutPage: FC = () => {
                 giftWrap={giftWrap}
                 giftMessage={giftMessage}
                 deliveryOptions={deliveryOptions}
+                snappUnavailable={snappUnavailable}
                 onSelectShipping={setShipping}
                 onSnappDayChange={setSnappDayIdx}
                 onSnappTimeChange={setSnappTimeIdx}

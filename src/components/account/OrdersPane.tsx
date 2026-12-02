@@ -5,6 +5,7 @@ import { initiatePayment, paymentErrorMessage, preferredProvider } from '../../a
 import { rememberPendingPayment } from '../../utils/pendingPayment'
 import { formatNumber, formatToman, toFa, UNIT_SPACE } from '../../utils/format'
 import type { Order } from '../../types'
+import LoadError from '../shared/LoadError'
 import {
   BTN_MUTE,
   BTN_PRIMARY,
@@ -24,7 +25,9 @@ import {
   SELECT_CLS,
   STATUS_FA,
   STATUS_PILL,
-  TIMELINE_STEPS,
+  CANCELLED_STEPS,
+  ORDER_STEPS,
+  STEP_REACHED,
   illusSvg,
   orderLabel,
 } from './shared'
@@ -47,8 +50,26 @@ function reorderItems(order: Order, addItem: (p: import('../../types').Product) 
   })
 }
 
+const ORDER_SKELETON = (
+  <div
+    className="flex flex-col gap-3 animate-pulse"
+    aria-busy="true"
+    aria-label="در حال بارگذاری سفارش‌ها"
+  >
+    {[0, 1, 2].map((i) => (
+      <div key={i} className="h-[78px] rounded-[var(--radius)] bg-plate" />
+    ))}
+  </div>
+)
+
+interface OrdersPaneProps {
+  /** Where the order list stands; until it's ready the pane must not say «no orders». */
+  state: 'loading' | 'ready' | 'error'
+  onRetry: () => void
+}
+
 // ─── Orders Pane ──────────────────────────────────────────────────────────────
-const OrdersPane: FC = () => {
+const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry }) => {
   const orders = useAuthStore((s) => s.orders)
   const addItem = useCartStore((s) => s.addItem)
   const openCart = useCartStore((s) => s.openCart)
@@ -139,7 +160,9 @@ const OrdersPane: FC = () => {
         <div className="flex-1 min-w-[220px] flex items-center gap-2 px-3.5 py-2 bg-bg border border-rule rounded-full text-[13px] text-muted">
           <IcoSearch />
           <input
-            className="flex-1 bg-transparent border-0 outline-none text-ink text-[13px] text-right font-body"
+            type="search"
+            aria-label="جستجو در سفارش‌ها"
+            className="flex-1 bg-transparent border-0 outline-none text-ink text-[13px] text-start font-body"
             placeholder="جستجو بر اساسِ کدِ سفارش، محصول…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -154,6 +177,7 @@ const OrdersPane: FC = () => {
                   ? 'bg-ink text-bg border-ink'
                   : 'bg-bg text-ink-2 border-rule hover:border-ink'
               }`}
+              aria-pressed={filter === c.key}
               onClick={() => setFilter(c.key)}
             >
               {c.label}
@@ -163,6 +187,7 @@ const OrdersPane: FC = () => {
         </div>
         <select
           className={`${SELECT_CLS} w-auto text-[13px]`}
+          aria-label="بازه‌ی زمانی"
           style={{ backgroundImage: SELECT_BG, padding: '9px 32px 9px 14px' }}
           value={dateRange}
           onChange={(e) => setDateRange(e.target.value)}
@@ -175,28 +200,38 @@ const OrdersPane: FC = () => {
 
       {/* Order list */}
       <div className="flex flex-col gap-3">
-        {filtered.length === 0 && (
-          <div className="text-center py-14 text-muted text-sm">سفارشی یافت نشد</div>
+        {state === 'loading' && orders.length === 0 && ORDER_SKELETON}
+        {state === 'error' && orders.length === 0 && (
+          <LoadError what="سفارش‌ها" onRetry={onRetry} />
+        )}
+        {state === 'ready' && filtered.length === 0 && (
+          <div className="text-center py-14 text-muted text-sm">
+            {orders.length === 0 ? 'هنوز سفارشی ثبت نکرده‌اید.' : 'سفارشی با این فیلتر پیدا نشد.'}
+          </div>
         )}
         {filtered.map((order) => {
           const isOpen = expanded === order.id
-          const steps = TIMELINE_STEPS[order.status]
-          const doneIdx = steps.length - 1
+          const steps = order.status === 'cancelled' ? CANCELLED_STEPS : ORDER_STEPS
+          const doneIdx = STEP_REACHED[order.status]
+          const bodyId = `order-${order.id}`
           return (
             <article
               key={order.id}
               className="bg-surface border border-rule rounded-[var(--radius)] overflow-hidden"
             >
               {/* Head */}
-              <div
-                className="grid grid-cols-[auto_1fr_auto_auto_auto] gap-[18px] items-center px-[22px] py-[18px] cursor-pointer transition-colors hover:bg-surface-2 max-[1100px]:grid-cols-[1fr_auto_auto]"
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={bodyId}
+                className="w-full text-start grid grid-cols-[auto_1fr_auto_auto_auto] gap-[18px] items-center px-[22px] py-[18px] cursor-pointer transition-colors hover:bg-surface-2 max-[1100px]:grid-cols-[1fr_auto_auto]"
                 onClick={() => setExpanded(isOpen ? null : order.id)}
               >
-                <div className="flex max-[1100px]:hidden">
+                <span className="flex max-[1100px]:hidden" aria-hidden="true">
                   {order.items.slice(0, 2).map((item, i) => (
                     <span
                       key={i}
-                      className="w-[42px] h-[42px] rounded-sm bg-bg-2 grid place-items-center text-ink-2 border-2 border-surface -mr-3 first:mr-0"
+                      className="w-[42px] h-[42px] rounded-sm bg-bg-2 grid place-items-center text-ink-2 border-2 border-surface -ms-3 first:ms-0"
                     >
                       <svg
                         viewBox="0 0 100 100"
@@ -210,19 +245,19 @@ const OrdersPane: FC = () => {
                     </span>
                   ))}
                   {order.items.length > 2 && (
-                    <span className="w-[42px] h-[42px] rounded-sm bg-ink text-bg font-mono text-[12px] font-semibold grid place-items-center border-2 border-surface -mr-3">
+                    <span className="w-[42px] h-[42px] rounded-sm bg-ink text-bg font-mono text-[12px] font-semibold grid place-items-center border-2 border-surface -ms-3">
                       {toFa(order.items.length - 2)}+
                     </span>
                   )}
-                </div>
-                <div className="flex flex-col gap-0.5 min-w-0">
+                </span>
+                <span className="flex flex-col gap-0.5 min-w-0">
                   <span className="text-[14px] font-semibold text-ink [font-variant-numeric:tabular-nums]">
                     سفارش {orderLabel(order)}
                   </span>
                   <span className="text-[12px] text-muted font-mono">
                     {order.date} · {toFa(order.items.reduce((n, it) => n + it.qty, 0))} قطعه
                   </span>
-                </div>
+                </span>
                 <span className={`${PILL_BASE} ${PILL_COLORS[STATUS_PILL[order.status]]}`}>
                   {STATUS_FA[order.status]}
                 </span>
@@ -231,17 +266,18 @@ const OrdersPane: FC = () => {
                   <small className="text-[13px] font-normal text-muted">{UNIT_SPACE}تومان</small>
                 </span>
                 <span
+                  aria-hidden="true"
                   className={`w-9 h-9 rounded-full grid place-items-center transition-[transform,background,color] shrink-0 [&_svg]:w-3.5 [&_svg]:h-3.5 ${
                     isOpen ? 'rotate-180 bg-ink text-bg' : 'bg-bg-2'
                   }`}
                 >
                   <IcoChevDown />
                 </span>
-              </div>
+              </button>
 
               {/* Body */}
               {isOpen && (
-                <div className="border-t border-rule p-6 bg-surface-2">
+                <div id={bodyId} className="border-t border-rule p-6 bg-surface-2">
                   <div className="grid grid-cols-[1fr_280px] gap-7 max-[1100px]:grid-cols-1">
                     {/* Items */}
                     <div>
@@ -255,7 +291,7 @@ const OrdersPane: FC = () => {
                             className="grid grid-cols-[54px_1fr_auto] gap-3.5 items-center p-3 px-3.5 bg-surface border border-rule rounded-sm"
                           >
                             <div className="w-[54px] h-[54px] rounded-sm bg-bg-2 grid place-items-center text-ink-2 relative shrink-0">
-                              <span className="absolute -top-1.5 -left-1.5 min-w-5 h-5 rounded-sm bg-ink text-bg font-mono text-[12px] grid place-items-center px-[5px] border-2 border-surface">
+                              <span className="absolute -top-1.5 -end-1.5 min-w-5 h-5 rounded-sm bg-ink text-bg font-mono text-[12px] grid place-items-center px-[5px] border-2 border-surface">
                                 {toFa(item.qty)}
                               </span>
                               <svg
@@ -344,26 +380,23 @@ const OrdersPane: FC = () => {
                                     : 'border-rule bg-bg text-muted'
                                 }`}
                               >
-                                <IcoCheck />
+                                {isDone && <IcoCheck />}
                               </span>
                               {i < steps.length - 1 && (
                                 <span
-                                  className={`absolute right-[11px] top-6 bottom-0 w-[1.5px] ${isDone ? 'bg-ok' : 'bg-rule'}`}
+                                  className={`absolute start-[11px] top-6 bottom-0 w-[1.5px] ${i < doneIdx ? 'bg-ok' : 'bg-rule'}`}
                                 />
                               )}
                               <div>
                                 <div
-                                  className={`font-heading text-[13px] font-semibold leading-[1.2] ${isDone ? '' : 'text-muted'}`}
+                                  className={`font-heading text-[13px] font-semibold leading-[1.2] ${isDone ? '' : 'text-muted font-normal'}`}
                                 >
                                   {step}
+                                  {isDone && <span className="sr-only"> (انجام شد)</span>}
                                 </div>
-                                <div
-                                  className="font-mono text-[12px] text-muted mt-0.5"
-                                  dir="ltr"
-                                  style={{ textAlign: 'right' }}
-                                >
-                                  {order.date}
-                                </div>
+                                {i === 0 && (
+                                  <div className="text-[12px] text-muted mt-0.5">{order.date}</div>
+                                )}
                               </div>
                             </div>
                           )

@@ -1,6 +1,6 @@
 import { type FC, useState, useRef } from 'react'
 import { useAuthStore } from '../../store/authStore'
-import { toFa } from '../../utils/format'
+import { toFa, toLatinDigits, toLocalPhone } from '../../utils/format'
 import type { UserProfile } from '../../types'
 import DatePickerImport from 'react-multi-date-picker'
 import type { DateObject } from 'react-multi-date-picker'
@@ -60,8 +60,16 @@ const ProfilePane: FC = () => {
   const [avatarLoading, setAvatarLoading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
+  const nationalIdBad = form.nationalId !== '' && !/^\d{10}$/.test(form.nationalId)
+  const [tried, setTried] = useState(false)
+
   const handleSave = () => {
     if (!profile) return
+    if (nationalIdBad) {
+      setTried(true)
+      document.getElementById('pf-national-id')?.focus()
+      return
+    }
     setSaveError('')
     setSaving(true)
     updateProfile({
@@ -109,13 +117,13 @@ const ProfilePane: FC = () => {
             </span>{' '}
             اطلاعاتِ شخصی
           </h2>
-          <p className="m-0 mt-1.5 text-[13px] text-muted mr-11">
+          <p className="m-0 mt-1.5 text-[13px] text-muted ms-11">
             این اطلاعات روی فاکتورها و رسیدِ تحویلِ سفارش استفاده می‌شود.
           </p>
         </div>
         <div className="flex items-center gap-[18px] px-7 py-5 bg-surface-2 border-b border-rule">
           {profile?.avatarUrl ? (
-            <img src={profile.avatarUrl} alt="avatar" className={`${AVA_LG} object-cover`} />
+            <img src={profile.avatarUrl} alt="" className={`${AVA_LG} object-cover`} />
           ) : (
             <span className={AVA_LG}>{firstLetter(profile?.name)}</span>
           )}
@@ -138,7 +146,7 @@ const ProfilePane: FC = () => {
               disabled={avatarLoading}
               onClick={() => fileInputRef.current?.click()}
             >
-              {avatarLoading ? '...' : 'بارگذاریِ عکس'}
+              {avatarLoading ? 'در حال بارگذاری…' : 'بارگذاریِ عکس'}
             </button>
             {profile?.avatarUrl && (
               <button
@@ -152,35 +160,43 @@ const ProfilePane: FC = () => {
           </div>
         </div>
         <div className={SECTION_B}>
-          <div className="grid grid-cols-2 gap-[18px]">
+          <div className="grid grid-cols-2 gap-[18px] max-sm:grid-cols-1">
             <div className={F_FIELD}>
-              <label className={F_LABEL}>
+              <label htmlFor="pf-name" className={F_LABEL}>
                 نام <span className="text-sale">*</span>
               </label>
               <input
+                id="pf-name"
+                autoComplete="given-name"
                 className={INPUT_CLS}
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
               />
             </div>
             <div className={F_FIELD}>
-              <label className={F_LABEL}>
+              <label htmlFor="pf-family" className={F_LABEL}>
                 نامِ خانوادگی <span className="text-sale">*</span>
               </label>
               <input
+                id="pf-family"
+                autoComplete="family-name"
                 className={INPUT_CLS}
                 value={form.family}
                 onChange={(e) => setForm((f) => ({ ...f, family: e.target.value }))}
               />
             </div>
             <div className={F_FIELD}>
-              <label className={F_LABEL}>
+              <label htmlFor="pf-email" className={F_LABEL}>
                 ایمیل{' '}
                 <span className="ms-auto font-mono text-[12px] text-muted font-normal">
                   (اختیاری)
                 </span>
               </label>
               <input
+                id="pf-email"
+                type="email"
+                autoComplete="email"
+                inputMode="email"
                 className={INPUT_CLS}
                 dir="ltr"
                 value={form.email}
@@ -188,19 +204,25 @@ const ProfilePane: FC = () => {
               />
             </div>
             <div className={F_FIELD}>
-              <label className={F_LABEL}>
+              <label htmlFor="pf-phone" className={F_LABEL}>
                 موبایل{' '}
-                <span className="mr-auto inline-flex items-center gap-1 font-mono text-[12px] text-ok [&_svg]:w-[11px] [&_svg]:h-[11px]">
+                <span className="ms-auto inline-flex items-center gap-1 font-mono text-[12px] text-ok [&_svg]:w-[11px] [&_svg]:h-[11px]">
                   <IcoCheck />
                   تأیید شده
                 </span>
               </label>
-              <input className={INPUT_CLS} dir="ltr" value={toFa(form.phone)} disabled />
+              <input
+                id="pf-phone"
+                className={INPUT_CLS}
+                dir="ltr"
+                value={form.phone ? toFa(`0${toLocalPhone(form.phone)}`) : ''}
+                disabled
+              />
             </div>
             <div className={F_FIELD}>
-              <label className={F_LABEL}>
+              <label htmlFor="pf-birth" className={F_LABEL}>
                 تاریخِ تولد{' '}
-                <span className="mr-auto font-mono text-[12px] text-muted font-normal">
+                <span className="ms-auto font-mono text-[12px] text-muted font-normal">
                   (اختیاری)
                 </span>
               </label>
@@ -222,6 +244,7 @@ const ProfilePane: FC = () => {
                   }))
                 }
                 inputClass={INPUT_CLS}
+                id="pf-birth"
                 containerStyle={{ width: '100%' }}
                 maxDate={new Date()}
                 format="YYYY/MM/DD"
@@ -231,13 +254,14 @@ const ProfilePane: FC = () => {
               />
             </div>
             <div className={F_FIELD}>
-              <label className={F_LABEL}>
+              <label htmlFor="pf-gender" className={F_LABEL}>
                 جنسیت{' '}
-                <span className="mr-auto font-mono text-[12px] text-muted font-normal">
+                <span className="ms-auto font-mono text-[12px] text-muted font-normal">
                   (اختیاری)
                 </span>
               </label>
               <select
+                id="pf-gender"
                 className={SELECT_CLS}
                 style={{ backgroundImage: SELECT_BG }}
                 value={form.gender}
@@ -251,19 +275,35 @@ const ProfilePane: FC = () => {
                 ))}
               </select>
             </div>
-            <div className={`${F_FIELD} col-span-2`}>
-              <label className={F_LABEL}>
+            <div className={`${F_FIELD} col-span-full`}>
+              <label htmlFor="pf-national-id" className={F_LABEL}>
                 کدِ ملی{' '}
-                <span className="mr-auto font-mono text-[12px] text-muted font-normal">
-                  (برای صدورِ فاکتورِ رسمی)
+                <span className="ms-auto font-mono text-[12px] text-muted font-normal">
+                  (اختیاری، برای صدورِ فاکتورِ رسمی)
                 </span>
               </label>
               <input
-                className={INPUT_CLS}
-                placeholder="۰۰۸۷۶۵۴۳۲۱"
-                value={form.nationalId}
-                onChange={(e) => setForm((f) => ({ ...f, nationalId: e.target.value }))}
+                id="pf-national-id"
+                inputMode="numeric"
+                autoComplete="off"
+                dir="ltr"
+                className={`${INPUT_CLS} ${tried && nationalIdBad ? 'border-sale' : ''}`}
+                placeholder="۱۰ رقم"
+                value={toFa(form.nationalId)}
+                aria-invalid={(tried && nationalIdBad) || undefined}
+                aria-describedby={tried && nationalIdBad ? 'pf-national-id-err' : undefined}
+                onChange={(e) =>
+                  setForm((f) => ({
+                    ...f,
+                    nationalId: toLatinDigits(e.target.value).replace(/\D/g, '').slice(0, 10),
+                  }))
+                }
               />
+              {tried && nationalIdBad && (
+                <span id="pf-national-id-err" className="text-[12.5px] text-sale">
+                  کد ملی ۱۰ رقم است.
+                </span>
+              )}
             </div>
           </div>
         </div>
