@@ -1,0 +1,50 @@
+---
+/**
+ * The «درباره‌ی …» text under a listing: visible and server-rendered, collapsed so the
+ * products stay first. Replaces copy that used to be hidden with sr-only.
+ */
+interface Props {
+  id: string
+  title: string
+  paragraphs: string[]
+  class?: string
+}
+
+const { id, title, paragraphs, class: className } = Astro.props
+const text = paragraphs.filter(Boolean)
+---
+
+{
+  text.length > 0 && (
+    <section
+      aria-labelledby={id}
+      class:list={['max-w-[var(--maxw)] mx-auto px-[var(--pad)]', className]}
+    >
+      <details class="group border-y border-rule">
+        <summary class="flex items-center justify-between gap-4 min-h-14 py-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+          <h2 id={id} class="font-heading font-bold text-[18px] m-0 text-ink">
+            {title}
+          </h2>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            class="shrink-0 text-muted transition-transform duration-[var(--dur-fast)] ease-[var(--ease-lux)] group-open:rotate-180 motion-reduce:transition-none"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </summary>
+        <div class="pb-6 max-w-[72ch] flex flex-col gap-3">
+          {text.map((p) => (
+            <p class="m-0 text-[14.5px] leading-[1.9] text-ink-2">{p}</p>
+          ))}
+        </div>
+      </details>
+    </section>
+  )
+}

@@ -42,6 +42,12 @@ export async function getPaymentProviders(): Promise<ApiPaymentProvider[]> {
   return res?.providers ?? []
 }
 
+/** The gateway to use when the shopper isn't choosing one (paying an existing order). */
+export async function preferredProvider(): Promise<string | null> {
+  const ids = (await getPaymentProviders()).map((p) => p.id)
+  return ids.find((id) => id !== 'mock') ?? ids[0] ?? null
+}
+
 export async function initiatePayment(
   data: ApiInitiatePaymentInput,
 ): Promise<ApiInitiatePaymentResponse> {

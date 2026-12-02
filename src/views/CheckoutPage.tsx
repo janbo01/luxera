@@ -5,9 +5,20 @@ import { useCartStore } from '../store/cartStore'
 import { useAuthStore } from '../store/authStore'
 import { useUIStore } from '../store/uiStore'
 import { HttpError } from '../api/client'
-import { formatSlot, formatToman, relativeDayLabel, toFa, toLatinDigits } from '../utils/format'
+import {
+  formatSlot,
+  formatToman,
+  isValidMobile,
+  relativeDayLabel,
+  toFa,
+  toLatinDigits,
+} from '../utils/format'
 import { variantLabel } from '../utils/variant'
-import { reconcilePendingPayment, rememberPendingPayment } from '../utils/pendingPayment'
+import {
+  reconcilePendingPayment,
+  rememberPendingPayment,
+  unpaidPendingOrder,
+} from '../utils/pendingPayment'
 import { SHIPPING, type ShippingId } from '../data/shipping'
 import {
   STEP_LABELS,
@@ -23,6 +34,7 @@ import {
   checkoutErrorMessage,
   type ApiDeliverySlot,
   type ApiCoupon,
+  type ApiOrder,
 } from '../api/order'
 import { initiatePayment, getPaymentProviders, paymentErrorMessage } from '../api/payment'
 import { createAddress, getLoyaltyBalance } from '../api/user'
@@ -110,12 +122,23 @@ const CheckoutPage: FC = () => {
       .finally(() => setAddressesLoaded(true))
   }, [isLoggedIn, fetchAddresses])
 
-  // Back from the bank without paying: say so, since the cart looks exactly as it did.
+  // Back from the bank without paying: say so, since the cart looks exactly as it did, and
+  // offer to pay that order. Placing the same order again reuses it instead of adding a
+  // second unpaid one.
   const [unpaidReturn, setUnpaidReturn] = useState(false)
+  const [pendingOrder, setPendingOrder] = useState<ApiOrder | null>(null)
   useEffect(() => {
     if (!isLoggedIn) return
     reconcilePendingPayment()
-      .then((outcome) => setUnpaidReturn(outcome === 'unpaid'))
+      .then(async (outcome) => {
+        setUnpaidReturn(outcome === 'unpaid')
+        const pending = await unpaidPendingOrder()
+        if (!pending) return
+        setPendingOrder(pending.order)
+        if (pending.key && !placedOrder.current) {
+          placedOrder.current = { id: pending.order.id, key: pending.key }
+        }
+      })
       .catch(() => {})
   }, [isLoggedIn])
 
@@ -175,13 +198,20 @@ const CheckoutPage: FC = () => {
   const selectedShipping = SHIPPING.find((o) => o.id === shippingId)
 
   const subtotal = items.reduce((s, it) => s + it.price * it.qty, 0)
-  const loyaltyDiscount = loyaltyPointsToUse * loyaltyPointValue
   // Shipping is پس‌کرایه (paid to the courier), so it is not part of what's paid here.
-  const total = subtotal + (giftWrap ? GIFT_WRAP_PRICE : 0) - couponDiscount - loyaltyDiscount
+  const beforePoints = Math.max(0, subtotal + (giftWrap ? GIFT_WRAP_PRICE : 0) - couponDiscount)
+  // Points can cover what is left to pay, never more; derived so a later coupon re-clamps them.
+  const loyaltyMaxPoints =
+    loyaltyPointValue > 0
+      ? Math.min(loyaltyBalance, Math.floor(beforePoints / loyaltyPointValue))
+      : 0
+  const pointsUsed = Math.min(loyaltyPointsToUse, loyaltyMaxPoints)
+  const loyaltyDiscount = pointsUsed * loyaltyPointValue
+  const total = Math.max(0, beforePoints - loyaltyDiscount)
 
   const addrMissing = [
     !addr.name.trim() && 'نام و نام خانوادگی',
-    !addr.phone.trim() && 'شماره‌ی موبایل',
+    !isValidMobile(addr.phone) && 'شماره‌ی موبایلِ ۱۰ رقمی',
     !addr.province && 'استان',
     !addr.city.trim() && 'شهر',
     !addr.street.trim() && 'آدرسِ دقیق',
@@ -325,7 +355,7 @@ const CheckoutPage: FC = () => {
       orderNotes,
       giftWrap,
       giftMessage,
-      loyaltyPointsToUse,
+      pointsUsed,
       selectedAdr,
       addr,
     ])
@@ -365,7 +395,7 @@ const CheckoutPage: FC = () => {
         variant_id: item.variant?.id,
         variant_label: variantLabel(item.variant) || undefined,
       })),
-      loyalty_points_to_use: loyaltyPointsToUse > 0 ? loyaltyPointsToUse : undefined,
+      loyalty_points_to_use: pointsUsed > 0 ? pointsUsed : undefined,
     })
     placedOrder.current = { id: order.id, key }
     return order.id
@@ -399,21 +429,35 @@ const CheckoutPage: FC = () => {
       setPaying(false)
       return
     }
+    await startPayment(orderId)
+  }
 
+  const startPayment = async (orderId: string) => {
     try {
       const payment = await initiatePayment({ order_id: orderId, provider: gateway })
       rememberPendingPayment(
         orderId,
         items.map((it) => it.key),
+        placedOrder.current?.id === orderId ? placedOrder.current.key : undefined,
       )
       // Stays busy while the browser leaves for the gateway.
       window.location.href = payment.redirect_url
     } catch (err) {
       if (err instanceof HttpError && err.status === 401) handleSessionEnded()
       else setPayError(paymentErrorMessage(err))
-      if (err instanceof HttpError && err.status === 409) placedOrder.current = null
+      if (err instanceof HttpError && err.status === 409) {
+        if (placedOrder.current?.id === orderId) placedOrder.current = null
+        setPendingOrder(null)
+      }
       setPaying(false)
     }
+  }
+
+  const payPendingOrder = async () => {
+    if (!pendingOrder || gatewaysUnavailable) return
+    setPaying(true)
+    setPayError('')
+    await startPayment(pendingOrder.id)
   }
 
   useEffect(() => {
@@ -437,7 +481,8 @@ const CheckoutPage: FC = () => {
       coupon={coupon}
       loyaltyBalance={loyaltyBalance}
       loyaltyPointValue={loyaltyPointValue}
-      loyaltyPointsToUse={loyaltyPointsToUse}
+      loyaltyPointsToUse={pointsUsed}
+      loyaltyMaxPoints={loyaltyMaxPoints}
       loyaltyDiscount={loyaltyDiscount}
       onLoyaltyPointsChange={setLoyaltyPointsToUse}
       onCouponChange={handleCouponChange}
@@ -508,13 +553,35 @@ const CheckoutPage: FC = () => {
         </details>
 
         {unpaidReturn && (
-          <p
-            className="mt-4 mb-0 flex items-start gap-2.5 rounded-[var(--radius)] border border-copper/30 bg-copper/[.06] px-4 py-3 text-[14px] leading-[1.8] text-ink-2"
+          <div
+            className="mt-4 flex flex-col gap-3 rounded-[var(--radius)] border border-copper/30 bg-copper/[.06] px-4 py-3 text-[14px] leading-[1.8] text-ink-2"
             role="status"
           >
-            <Icon name="refresh" size={16} className="text-copper-dark shrink-0 mt-1" />
-            پرداختِ قبلیِ شما تأیید نشد. سبد خرید دست‌نخورده است و می‌توانید دوباره پرداخت کنید.
-          </p>
+            <p className="m-0 flex items-start gap-2.5">
+              <Icon name="refresh" size={16} className="text-copper-dark shrink-0 mt-1" />
+              {pendingOrder
+                ? `پرداختِ سفارش ${pendingOrder.order_number ? `#${toFa(pendingOrder.order_number)} ` : ''}(${formatToman(Number(pendingOrder.total_amount))}) تأیید نشد. همان سفارش را پرداخت کنید؛ اگر چیزی را تغییر دهید، سفارش تازه‌ای ثبت می‌شود.`
+                : 'پرداختِ قبلیِ شما تأیید نشد. سبد خرید دست‌نخورده است و می‌توانید دوباره پرداخت کنید.'}
+            </p>
+            {pendingOrder && (
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  className={`${BTN_CLS} justify-center max-sm:w-full`}
+                  onClick={payPendingOrder}
+                  disabled={paying || gatewaysUnavailable}
+                  aria-busy={paying || undefined}
+                >
+                  {paying ? 'در حال انتقال به درگاه…' : 'پرداخت همین سفارش'}
+                </button>
+                {payError && step !== 2 && (
+                  <span className="text-[13px] text-sale" role="alert">
+                    {payError}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
         )}
 
         <div className="my-7">

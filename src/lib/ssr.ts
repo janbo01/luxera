@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 import { deriveThemeCSS } from '../utils/themeTokens'
 import { CATEGORIES } from '../data/categories'
 import { imgSet, HERO_LCP } from '../utils/cdnImage'
-import { isApiSoldOut, POOL_FETCH, POOL_KEY, RAIL_FETCH, RAIL_SIZE } from '../utils/stock'
+import { hasPrice, isApiSoldOut, POOL_FETCH, POOL_KEY, RAIL_FETCH, RAIL_SIZE } from '../utils/stock'
 import type { ApiBanner } from '../api/store'
 import type { HomeInitialData } from '../components/home/homeInitial'
 import type { CspHash } from 'astro'
@@ -422,7 +422,7 @@ async function loadHomeLists(): Promise<HomeInitialData | null> {
         const data = unwrap(await r.json()) as { items?: Array<Record<string, unknown>> }
         const items = (data.items ?? [])
           .map(slimProduct)
-          .filter((p) => !isApiSoldOut(p))
+          .filter((p) => !isApiSoldOut(p) && hasPrice(p))
           .slice(0, RAIL_SIZE)
         return [slug, items] as const
       })
@@ -439,7 +439,7 @@ async function loadHomeLists(): Promise<HomeInitialData | null> {
         const data = unwrap(await r.json()) as { items?: Array<Record<string, unknown>> }
         return [
           POOL_KEY,
-          (data.items ?? []).map(slimProduct).filter((p) => !isApiSoldOut(p)),
+          (data.items ?? []).map(slimProduct).filter((p) => !isApiSoldOut(p) && hasPrice(p)),
         ] as const
       })(),
     )
@@ -629,8 +629,12 @@ export async function fetchCollectionData(slug: string) {
     if (!r.ok) {
       return { initialData: {}, lcpPreload: '', initialScript: '', notFound: r.status === 404 }
     }
-    const data = unwrap(await r.json())
-    const cover = (data as { cover_image_url?: string })?.cover_image_url
+    const raw = unwrap(await r.json()) as {
+      cover_image_url?: string
+      products?: Array<{ price?: string }>
+    }
+    const data = { ...raw, products: (raw?.products ?? []).filter(hasPrice) }
+    const cover = data.cover_image_url
     return {
       initialData: { collection: data },
       initialScript: jsonIsland('__COLLECTION_INITIAL__', data),
@@ -771,10 +775,13 @@ export async function fetchCategoryData(slug: string) {
     if (apiCategoryId) qs.set('category_id', apiCategoryId)
     const r = await fetch(`${productApiBase}/products?${qs}`)
     if (!r.ok) return { initialData: {}, initialScript: '' }
-    const data = unwrap(await r.json()) as { items?: unknown[]; next_cursor?: string }
+    const data = unwrap(await r.json()) as {
+      items?: Array<{ price?: string }>
+      next_cursor?: string
+    }
     const categoryColors = await colorsPromise
     const initialData = {
-      categoryProducts: data,
+      categoryProducts: { ...data, items: (data.items ?? []).filter(hasPrice) },
       categoryResolvedId: apiCategoryId ?? null,
       ...(categoryColors.length ? { categoryColors } : {}),
     }

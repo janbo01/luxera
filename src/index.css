@@ -506,6 +506,9 @@
 @layer base {
   :root {
     --ease-lux: cubic-bezier(0.22, 0.61, 0.36, 1);
+    /* The only two durations: state changes, and panels / sheets / drawers. */
+    --dur-fast: 180ms;
+    --dur-panel: 320ms;
     --shadow-soft:
       0 1px 2px color-mix(in srgb, var(--color-ink) 4%, transparent),
       0 8px 24px -12px color-mix(in srgb, var(--color-ink) 12%, transparent);

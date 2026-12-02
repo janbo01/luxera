@@ -2,22 +2,17 @@ import { useCallback, useEffect, useRef, type FC } from 'react'
 import { createPortal } from 'react-dom'
 import Icon from '../icons/Icon'
 import { useBodyLock } from '../../hooks/useBodyLock'
+import type { SizeGuide } from '../../data/sizeGuides'
 
 interface SizeGuideModalProps {
   open: boolean
   onClose: () => void
+  guide?: SizeGuide
+  /** The neck illustration only fits necklaces. */
+  showNeck?: boolean
 }
 
-const SIZES = [
-  { cm: '۴۰', label: 'چوکر', fit: 'گردن باریک', recommended: false },
-  { cm: '۴۲', label: 'کوتاه', fit: 'گردن باریک تا متوسط', recommended: false },
-  { cm: '۴۵', label: 'روزانه', fit: 'گردن متوسط', recommended: true },
-  { cm: '۵۰', label: 'متوسط', fit: 'همه گردن‌ها', recommended: false },
-  { cm: '۵۵', label: 'بلند', fit: 'همه گردن‌ها', recommended: false },
-  { cm: '۶۰', label: 'لایه‌بندی', fit: 'همه گردن‌ها', recommended: false },
-]
-
-const SizeGuideModal: FC<SizeGuideModalProps> = ({ open, onClose }) => {
+const SizeGuideModal: FC<SizeGuideModalProps> = ({ open, onClose, guide, showNeck }) => {
   const closeBtnRef = useRef<HTMLButtonElement>(null)
   const triggerRef = useRef<Element | null>(null)
 
@@ -61,7 +56,7 @@ const SizeGuideModal: FC<SizeGuideModalProps> = ({ open, onClose }) => {
     }
   }, [open, onClose, trapFocus])
 
-  if (!open) return null
+  if (!open || !guide) return null
 
   return createPortal(
     <>
@@ -80,7 +75,7 @@ const SizeGuideModal: FC<SizeGuideModalProps> = ({ open, onClose }) => {
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-rule sticky top-0 bg-surface z-[1]">
           <h2 className="font-heading font-bold text-[18px] m-0 text-ink" id="sg-title">
-            راهنمای سایز
+            {guide.title}
           </h2>
           <button
             ref={closeBtnRef}
@@ -94,129 +89,123 @@ const SizeGuideModal: FC<SizeGuideModalProps> = ({ open, onClose }) => {
         </div>
 
         {/* Illustration */}
-        <div className="px-6 pt-6 bg-[var(--color-bg-2)]" aria-hidden="true">
-          <svg
-            viewBox="0 0 280 200"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="w-full h-[180px]"
-          >
-            <path
-              d="M100 10 Q120 8 140 10 Q160 8 180 10 L185 60 Q170 90 155 100 Q150 105 140 108 Q130 105 125 100 Q110 90 95 60 Z"
-              fill="var(--color-bg-2)"
-              stroke="var(--color-rule)"
-              strokeWidth="1"
-            />
-            <ellipse
-              cx="140"
-              cy="100"
-              rx="28"
-              ry="6"
-              stroke="var(--color-muted)"
-              strokeWidth="1"
-              strokeDasharray="3 2"
+        {showNeck && (
+          <div className="px-6 pt-6 bg-[var(--color-bg-2)]" aria-hidden="true">
+            <svg
+              viewBox="0 0 280 200"
               fill="none"
-              opacity="0.5"
-            />
-            <ellipse
-              cx="140"
-              cy="108"
-              rx="34"
-              ry="8"
-              stroke="var(--color-muted)"
-              strokeWidth="1"
-              strokeDasharray="3 2"
-              fill="none"
-              opacity="0.5"
-            />
-            <ellipse
-              cx="140"
-              cy="118"
-              rx="42"
-              ry="11"
-              stroke="var(--color-plum)"
-              strokeWidth="1.5"
-              fill="none"
-            />
-            <circle cx="140" cy="129" r="3" fill="var(--color-plum)" />
-            <ellipse
-              cx="140"
-              cy="130"
-              rx="50"
-              ry="14"
-              stroke="var(--color-muted)"
-              strokeWidth="1"
-              strokeDasharray="3 2"
-              fill="none"
-              opacity="0.5"
-            />
-            <ellipse
-              cx="140"
-              cy="144"
-              rx="60"
-              ry="17"
-              stroke="var(--color-muted)"
-              strokeWidth="1"
-              strokeDasharray="3 2"
-              fill="none"
-              opacity="0.5"
-            />
-            <text
-              x="196"
-              y="122"
-              fontSize="9"
-              fill="var(--color-plum)"
-              fontFamily="var(--font-body)"
+              xmlns="http://www.w3.org/2000/svg"
+              className="w-full h-[180px]"
             >
-              ۴۵ سانت
-            </text>
-          </svg>
-        </div>
+              <path
+                d="M100 10 Q120 8 140 10 Q160 8 180 10 L185 60 Q170 90 155 100 Q150 105 140 108 Q130 105 125 100 Q110 90 95 60 Z"
+                fill="var(--color-bg-2)"
+                stroke="var(--color-rule)"
+                strokeWidth="1"
+              />
+              <ellipse
+                cx="140"
+                cy="100"
+                rx="28"
+                ry="6"
+                stroke="var(--color-muted)"
+                strokeWidth="1"
+                strokeDasharray="3 2"
+                fill="none"
+                opacity="0.5"
+              />
+              <ellipse
+                cx="140"
+                cy="108"
+                rx="34"
+                ry="8"
+                stroke="var(--color-muted)"
+                strokeWidth="1"
+                strokeDasharray="3 2"
+                fill="none"
+                opacity="0.5"
+              />
+              <ellipse
+                cx="140"
+                cy="118"
+                rx="42"
+                ry="11"
+                stroke="var(--color-plum)"
+                strokeWidth="1.5"
+                fill="none"
+              />
+              <circle cx="140" cy="129" r="3" fill="var(--color-plum)" />
+              <ellipse
+                cx="140"
+                cy="130"
+                rx="50"
+                ry="14"
+                stroke="var(--color-muted)"
+                strokeWidth="1"
+                strokeDasharray="3 2"
+                fill="none"
+                opacity="0.5"
+              />
+              <ellipse
+                cx="140"
+                cy="144"
+                rx="60"
+                ry="17"
+                stroke="var(--color-muted)"
+                strokeWidth="1"
+                strokeDasharray="3 2"
+                fill="none"
+                opacity="0.5"
+              />
+              <text
+                x="196"
+                y="122"
+                fontSize="9"
+                fill="var(--color-plum)"
+                fontFamily="var(--font-body)"
+              >
+                ۴۵ سانت
+              </text>
+            </svg>
+          </div>
+        )}
 
         {/* Size table */}
         <div className="px-6 overflow-x-auto">
           <table className="w-full border-collapse font-body text-[13px] m-0">
-            <caption className="sr-only">جدول اندازه‌های گردنبند</caption>
+            <caption className="sr-only">{guide.caption}</caption>
             <thead>
               <tr>
-                <th className="py-3.5 px-3 text-end font-normal text-[13px] text-muted border-b border-rule">
-                  طول
-                </th>
-                <th className="py-3.5 px-3 text-end font-normal text-[13px] text-muted border-b border-rule">
-                  سبک
-                </th>
-                <th className="py-3.5 px-3 text-end font-normal text-[13px] text-muted border-b border-rule">
-                  مناسب برای
-                </th>
+                {guide.columns.map((c) => (
+                  <th
+                    key={c}
+                    scope="col"
+                    className="py-3.5 px-3 text-start font-normal text-[13px] text-muted border-b border-rule"
+                  >
+                    {c}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {SIZES.map((s) => (
-                <tr key={s.cm} className={s.recommended ? 'bg-bg-2' : ''}>
-                  <td
-                    className={`py-[11px] px-3 border-b border-rule align-middle font-mono whitespace-nowrap ${s.recommended ? 'border-e-2 border-e-plum text-plum font-medium' : 'text-ink'}`}
-                    dir="ltr"
-                  >
-                    {s.cm} سانت
-                  </td>
-                  <td
-                    className={`py-[11px] px-3 border-b border-rule align-middle ${s.recommended ? 'text-ink' : 'text-ink-2'}`}
-                  >
-                    {s.label}
-                  </td>
-                  <td
-                    className={`py-[11px] px-3 border-b border-rule align-middle ${s.recommended ? 'text-ink' : 'text-ink-2'}`}
-                  >
-                    {s.fit}
-                  </td>
+              {guide.rows.map(({ cells, recommended }) => (
+                <tr key={cells[0]} className={recommended ? 'bg-bg-2' : ''}>
+                  {cells.map((cell, i) => (
+                    <td
+                      key={i}
+                      className={`py-[11px] px-3 border-b border-rule align-middle ${i === 0 ? "whitespace-nowrap [font-feature-settings:'tnum']" : ''} ${i === 0 && recommended ? 'border-s-2 border-s-plum text-plum font-medium' : recommended ? 'text-ink' : 'text-ink-2'}`}
+                    >
+                      {cell}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
 
-        <p className="text-[13px] text-muted px-6 py-6 m-0 border-t border-rule mt-2">
-          نکته: اندازه‌گیری با متر نواری از وسط گردن در جلو انجام دهید.
+        <p className="text-[13px] leading-[1.9] text-muted px-6 py-6 m-0 border-t border-rule mt-2">
+          {guide.tip}
         </p>
       </div>
     </>,

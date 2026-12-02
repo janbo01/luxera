@@ -214,10 +214,9 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
   return (
     <>
       <PageHeader
-        as="h2"
         crumbs={[{ label: 'راهنمای هدیه' }]}
-        title="هدیه‌ی مناسب را پیدا کنید"
-        description="هر سه پرسش اختیاری است. هر چه بیشتر پاسخ بدهید، پیشنهادها دقیق‌تر می‌شود."
+        title="راهنمای انتخاب هدیه"
+        description="هدیه‌ی مناسب را با سه پرسش پیدا کنید. همه اختیاری است؛ هر چه بیشتر پاسخ بدهید، پیشنهادها دقیق‌تر می‌شود."
       />
       <div className="max-w-[var(--maxw)] mx-auto px-[var(--pad)] pb-[clamp(56px,7vw,96px)]">
         {/* Phones: the extra bottom room lets the last chips scroll clear of the floating pill. */}

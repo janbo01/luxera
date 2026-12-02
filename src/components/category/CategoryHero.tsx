@@ -1,6 +1,7 @@
 import { useState, type FC } from 'react'
 
 import { CATEGORIES } from '../../data/categories'
+import { CATEGORY_HEADINGS } from '../../data/storeCopy'
 import { toFa } from '../../utils/format'
 import type { Category } from '../../types'
 import Icon from '../icons/Icon'
@@ -8,11 +9,11 @@ import Icon from '../icons/Icon'
 const CAT_DESC: Record<string, string> = {
   necklaces:
     'از زنجیرهای ظریف روزمره تا گردنبندهای چشمگیر مهمانی — با روکش‌های باکیفیت و طرح‌های روز برای هر سبک.',
-  bracelets: 'دستبندهای ظریف و زیبا برای هر مناسبت، با متریال بی‌آلرژی و روکش ماندگار.',
+  bracelets: 'دستبندهای ظریف و زیبا برای هر مناسبت، از آلیاژ بدون نیکل با روکش ماندگار.',
   rings: 'انگشترهای طراحی‌شده با ذوق، از مینیمال تا جواهری — برای هر انگشت و هر سبک.',
   earrings: 'گوشواره‌های سبک و شیک از آویزان تا دکمه‌ای — متناسب با هر چهره و هر لباس.',
   sets: 'ست‌های هماهنگ شامل گردنبند، دستبند و گوشواره — برای هدیه‌ای بی‌نظیر.',
-  new: 'جدیدترین طرح‌های فصل — همه‌ی دسته‌بندی‌ها، همه‌ی سبک‌ها، تازه‌ترین کالکشن.',
+  new: 'تازه‌ترین قطعه‌های لوکسرا — از همه‌ی دسته‌ها و سبک‌ها، به ترتیب ورود.',
   bridal: 'جواهرات ویژه‌ی عروس — از حلقه تا تیاره، برای خاص‌ترین روز زندگی.',
   mens: 'اکسسوری مردانه با طراحی مدرن — انگشتر، دستبند و گردنبند مردانه.',
 }
@@ -52,9 +53,9 @@ const CategoryHero: FC<CategoryHeroProps> = ({ category, catId, catProductCounts
       </nav>
 
       <header className="mt-4 md:mt-6">
-        <h2 className="font-heading font-bold text-[clamp(28px,3.4vw,44px)] leading-[1.15] m-0 text-ink">
-          {category.fa}
-        </h2>
+        <h1 className="font-heading font-bold text-[clamp(28px,3.4vw,44px)] leading-[1.15] m-0 text-ink">
+          {CATEGORY_HEADINGS[catId] ?? category.fa}
+        </h1>
         {description && (
           <div className="mt-1.5 flex items-start gap-2 max-w-[72ch]">
             <p

@@ -35,7 +35,15 @@ export function useVariantSelector(
     [apiSizes],
   )
 
-  const [color, setColor] = useState(allColorOptions[0]?.id ?? '')
+  // Start on a colour that can be bought, so a sold-out first colour doesn't make the
+  // whole product read as sold.
+  const [color, setColor] = useState(
+    () =>
+      allColorOptions.find((c) => apiVariants?.some((v) => v.color_id === c.id && v.quantity > 0))
+        ?.id ??
+      allColorOptions[0]?.id ??
+      '',
+  )
   const [size, setSize] = useState(
     allSizeOptions.find((s) => !s.disabled)?.id ?? allSizeOptions[0]?.id ?? '',
   )
@@ -81,6 +89,8 @@ export function useVariantSelector(
   // Stock lives on variants (the order service sums their quantities), so a product
   // with no variants has nothing to sell.
   const outOfStock = hasVariants ? variantQuantity === 0 : true
+  // Only the picked colour is gone; another one can still be bought.
+  const colorSoldOut = outOfStock && hasVariants && apiVariants!.some((v) => v.quantity > 0)
 
   return {
     color,
@@ -95,5 +105,6 @@ export function useVariantSelector(
     selectedVariant,
     variantQuantity,
     outOfStock,
+    colorSoldOut,
   }
 }

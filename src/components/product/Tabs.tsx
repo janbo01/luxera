@@ -1,6 +1,6 @@
 import { useState, Fragment, type FC } from 'react'
 import Icon from '../icons/Icon'
-import { SHIPPING } from '../../data/shipping'
+import { DELIVERY_PROMISE, SHIPPING, SHIPPING_LABEL, SHIPPING_NOTE } from '../../data/shipping'
 import { PRODUCT_DETAIL } from '../../data/productDetail'
 import { CLAIMS } from '../../data/claims'
 import type { ProductDetail } from '../../types'
@@ -190,13 +190,12 @@ const Tabs: FC<TabsProps> = ({ product }) => {
               ارسال و بازگشت
             </h2>
             <p className="m-0 mb-3.5 text-[15px] leading-[1.95] text-ink-2 max-w-[55ch]">
-              سفارش‌های تهران در ۴ تا ۶ ساعت با اسنپ‌باکس به‌دستِ شما می‌رسد. شهرستان‌ها از طریقِ
-              تیپاکس یا پستِ پیشتاز در ۲ تا ۵ روز کاری ارسال می‌شود. ارسال پس‌کرایه است: هزینه‌اش به
-              مبلغ سفارش اضافه نمی‌شود و آن را هنگام تحویل به مأمور ارسال می‌پردازید.
+              {DELIVERY_PROMISE.tehran}. {DELIVERY_PROMISE.iran}. ارسال {SHIPPING_LABEL} است:
+              هزینه‌اش به مبلغ سفارش اضافه نمی‌شود و {SHIPPING_NOTE}
             </p>
             <p className="m-0 mb-3.5 text-[15px] leading-[1.95] text-ink-2 max-w-[55ch]">
-              شما تا ۴ روز پس از دریافتِ قطعه می‌توانید آن را با بسته‌بندیِ اصلی به ما بازگردانید. پس
-              از این مهلت امکان پذیرش مرجوعی وجود ندارد.
+              {CLAIMS.returns}: {CLAIMS.returnsDetail}. پس از این مهلت امکان پذیرش مرجوعی وجود
+              ندارد.
             </p>
           </div>
           <div>

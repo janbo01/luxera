@@ -134,7 +134,6 @@ export function StockNotifyForm({ productId }: StockNotifyFormProps) {
             onChange={(e) => setPhone(normalizePhoneInput(e.target.value))}
             className="flex-1 min-w-0 h-full pe-4 font-body text-[15px] text-ink bg-transparent outline-none placeholder:text-muted [font-feature-settings:'tnum']"
             aria-invalid={!!error}
-            maxLength={10}
           />
         </div>
         <button

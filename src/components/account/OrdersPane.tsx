@@ -1,17 +1,19 @@
 import { type FC, useState, useMemo } from 'react'
 import { useAuthStore } from '../../store/authStore'
 import { useCartStore } from '../../store/cartStore'
-import { formatToman, toFa } from '../../utils/format'
+import { initiatePayment, paymentErrorMessage, preferredProvider } from '../../api/payment'
+import { rememberPendingPayment } from '../../utils/pendingPayment'
+import { formatNumber, formatToman, toFa } from '../../utils/format'
 import type { Order } from '../../types'
 import {
   BTN_MUTE,
   BTN_PRIMARY,
   BTN_SM,
   IcoBag,
+  IcoCard,
   IcoCheck,
   IcoChevDown,
   IcoCopy,
-  IcoInvoice,
   IcoReorder,
   IcoSearch,
   IcoStar,
@@ -54,6 +56,35 @@ const OrdersPane: FC = () => {
   const [filter, setFilter] = useState<string>('all')
   const [search, setSearch] = useState('')
   const [dateRange, setDateRange] = useState('all')
+  const cartItems = useCartStore((s) => s.items)
+  const [payingId, setPayingId] = useState<string | null>(null)
+  const [payError, setPayError] = useState('')
+  const [payErrorFor, setPayErrorFor] = useState<string | null>(null)
+
+  // An unpaid order is paid as it stands; checkout would place a second one.
+  const payOrder = async (order: Order) => {
+    setPayingId(order.id)
+    setPayError('')
+    try {
+      const provider = await preferredProvider()
+      if (!provider) throw new Error('no gateway')
+      const payment = await initiatePayment({ order_id: order.id, provider })
+      const ids = new Set(order.items.map((it) => it.productId))
+      rememberPendingPayment(
+        order.id,
+        cartItems.filter((it) => ids.has(it.id)).map((it) => it.key),
+      )
+      window.location.assign(payment.redirect_url)
+    } catch (err) {
+      setPayError(
+        err instanceof Error && err.message === 'no gateway'
+          ? 'درگاه پرداخت در دسترس نیست. چند لحظه‌ی دیگر دوباره تلاش کنید.'
+          : paymentErrorMessage(err),
+      )
+      setPayErrorFor(order.id)
+      setPayingId(null)
+    }
+  }
 
   const filtered = useMemo(() => {
     let result = orders
@@ -195,9 +226,9 @@ const OrdersPane: FC = () => {
                 <span className={`${PILL_BASE} ${PILL_COLORS[STATUS_PILL[order.status]]}`}>
                   {STATUS_FA[order.status]}
                 </span>
-                <span className="font-heading text-[16px] font-bold max-[1100px]:hidden">
-                  {formatToman(order.total)}
-                  <small className="text-[13px] font-normal text-muted mr-[3px]">تومان</small>
+                <span className="font-heading text-[16px] font-bold whitespace-nowrap [font-feature-settings:'tnum'] max-[1100px]:col-start-1 max-[1100px]:row-start-2 max-[1100px]:-mt-3 max-[1100px]:text-[14.5px]">
+                  {formatNumber(order.total)}
+                  <small className="text-[13px] font-normal text-muted ms-1">تومان</small>
                 </span>
                 <span
                   className={`w-9 h-9 rounded-full grid place-items-center transition-[transform,background,color] shrink-0 [&_svg]:w-3.5 [&_svg]:h-3.5 ${
@@ -244,6 +275,14 @@ const OrdersPane: FC = () => {
                               <span className="text-[12px] text-muted font-mono">
                                 {item.variantLabel || 'قطعه‌ی جواهری'}
                               </span>
+                              {order.status === 'delivered' && (
+                                <a
+                                  href={`/product/${item.productId}#reviews`}
+                                  className="self-start inline-flex items-center gap-1 min-h-11 -my-2 text-[12.5px] text-copper-dark underline underline-offset-4 hover:text-plum [&_svg]:w-3 [&_svg]:h-3"
+                                >
+                                  <IcoStar /> ثبتِ نظر
+                                </a>
+                              )}
                             </div>
                             <span className="font-heading text-[13px] font-semibold whitespace-nowrap">
                               {formatToman(item.price)}
@@ -252,8 +291,19 @@ const OrdersPane: FC = () => {
                         ))}
                       </div>
                       <div className="flex gap-2 mt-3.5 flex-wrap">
+                        {order.status === 'pending' && (
+                          <button
+                            className={`${BTN_PRIMARY} ${BTN_SM} min-h-11 [&_svg]:w-[13px] [&_svg]:h-[13px]`}
+                            onClick={() => void payOrder(order)}
+                            disabled={payingId !== null}
+                            aria-busy={payingId === order.id || undefined}
+                          >
+                            <IcoCard />
+                            {payingId === order.id ? 'در حال انتقال به درگاه…' : 'پرداخت'}
+                          </button>
+                        )}
                         <button
-                          className={`${BTN_PRIMARY} ${BTN_SM} [&_svg]:w-[13px] [&_svg]:h-[13px]`}
+                          className={`${order.status === 'pending' ? BTN_MUTE : BTN_PRIMARY} ${BTN_SM} min-h-11 [&_svg]:w-[13px] [&_svg]:h-[13px]`}
                           onClick={() => {
                             reorderItems(order, addItem)
                             openCart()
@@ -261,30 +311,17 @@ const OrdersPane: FC = () => {
                         >
                           <IcoReorder /> سفارشِ مجدد
                         </button>
-                        <button
-                          className={`${BTN_MUTE} ${BTN_SM} [&_svg]:w-[13px] [&_svg]:h-[13px]`}
-                          disabled
-                          title="API موجود نیست"
-                        >
-                          <IcoInvoice /> دانلود فاکتور
-                        </button>
-                        <button
-                          className={`${BTN_MUTE} ${BTN_SM} [&_svg]:w-[13px] [&_svg]:h-[13px]`}
-                          disabled
-                          title="API موجود نیست"
-                        >
-                          <IcoStar /> ثبتِ نظر
-                        </button>
                         {order.status === 'delivered' && (
-                          <button
-                            className={`${BTN_MUTE} ${BTN_SM} text-sale`}
-                            disabled
-                            title="API موجود نیست"
-                          >
-                            درخواستِ بازگشت
-                          </button>
+                          <a href="/shipping#returns" className={`${BTN_MUTE} ${BTN_SM} min-h-11`}>
+                            شرایط بازگشت کالا
+                          </a>
                         )}
                       </div>
+                      {payError && payErrorFor === order.id && (
+                        <p className="mt-2.5 mb-0 text-[13px] text-sale" role="alert">
+                          {payError}
+                        </p>
+                      )}
                     </div>
 
                     {/* Timeline */}

@@ -42,7 +42,7 @@ export const STATUS_PILL: Record<OrderStatus, string> = {
   cancelled: 'cancel',
 }
 export const STATUS_FA: Record<OrderStatus, string> = {
-  pending: 'در انتظار',
+  pending: 'در انتظار پرداخت',
   processing: 'در حالِ آماده‌سازی',
   shipped: 'در راه',
   delivered: 'تحویل شد',

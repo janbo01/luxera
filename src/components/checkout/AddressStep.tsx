@@ -1,6 +1,6 @@
 import { type FC, type ChangeEvent, useCallback } from 'react'
 import Icon from '../icons/Icon'
-import { toFa, normalizePhoneInput, toLocalPhone } from '../../utils/format'
+import { toFa, normalizePhoneInput, toLocalPhone, isValidMobile } from '../../utils/format'
 import { PROVINCES, CITIES_BY_PROVINCE } from '../../data/locations'
 import type { AddressForm, Address } from '../../types'
 
@@ -254,11 +254,10 @@ const AddressStep: FC<AddressStepProps> = ({
                   placeholder="۹۱۲۰۰۰۰۰۰۰"
                   value={toLocalPhone(addr.phone)}
                   onChange={handlePhoneChange}
-                  maxLength={10}
                   className="flex-1 min-w-0 border-none outline-none bg-transparent px-[14px] py-3 text-[14px] text-ink [direction:ltr] [font-variant-numeric:tabular-nums] placeholder:text-muted placeholder:font-body placeholder:tracking-normal"
                 />
               </div>
-              {/^9\d{9}$/.test(addr.phone) && (
+              {isValidMobile(addr.phone) && (
                 <span className="flex items-center gap-1.5 text-[12px] text-ok -mt-0.5 [&_svg]:w-3 [&_svg]:h-3">
                   <Icon name="check" size={12} strokeWidth={2} />
                   شماره‌ی موبایل معتبر است
@@ -350,7 +349,6 @@ const AddressStep: FC<AddressStepProps> = ({
                   inputMode="numeric"
                   autoComplete="postal-code"
                   placeholder="بدون خط تیره"
-                  maxLength={10}
                   dir="ltr"
                 />
               </div>

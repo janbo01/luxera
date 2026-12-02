@@ -102,7 +102,7 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
       setForm((f) => ({ ...f, [field]: e.target.value }))
 
   return (
-    <div className="max-w-[1480px] mx-auto px-[clamp(20px,4vw,56px)] pb-[100px]">
+    <div className="max-w-[1480px] mx-auto px-[clamp(20px,4vw,56px)] pb-12">
       <div className="-mx-[clamp(20px,4vw,56px)] mb-6 border-b border-rule">
         <PageHeader
           crumbs={[{ label: 'تماس با ما' }]}

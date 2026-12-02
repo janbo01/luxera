@@ -1,5 +1,6 @@
 import { apiFetch } from './client'
 import { cachedFetch, invalidateCacheByPrefix } from './cache'
+import { hasPrice } from '../utils/stock'
 import type { Product } from '../types'
 
 const TTL = {
@@ -241,7 +242,7 @@ export async function listProducts(
     `products:${qs}`,
     async () => {
       const res = await apiFetch<ApiProductsResponse>(url)
-      return { items: res.items ?? [], nextCursor: res.next_cursor ?? '' }
+      return { items: (res.items ?? []).filter(hasPrice), nextCursor: res.next_cursor ?? '' }
     },
     TTL.products,
   )
@@ -298,7 +299,10 @@ export async function listCollections(): Promise<ApiCollection[]> {
 export async function getCollectionBySlug(slug: string): Promise<ApiCollectionDetail> {
   return cachedFetch(
     `collection:${slug}`,
-    () => apiFetch<ApiCollectionDetail>(`${BASE}/collections/${slug}`),
+    async () => {
+      const col = await apiFetch<ApiCollectionDetail>(`${BASE}/collections/${slug}`)
+      return { ...col, products: (col.products ?? []).filter(hasPrice) }
+    },
     TTL.product,
   )
 }

@@ -54,13 +54,12 @@ const CollectionsPage: FC<CollectionsPageProps> = ({ initialData }) => {
     <>
       <Breadcrumb items={[{ label: 'خانه', to: '/' }, { label: 'کالکشن‌ها' }]} />
 
-      <div className="max-w-[var(--maxw)] mx-auto px-[var(--pad)] pb-[clamp(56px,7vw,96px)]">
+      <div className="max-w-[var(--maxw)] mx-auto px-[var(--pad)] pb-12">
         <PageIntro
-          as="h2"
           kicker="کالکشن‌ها"
           title={
             <>
-              کالکشن‌های <em>منتخب</em>
+              کالکشن‌های <em>منتخب</em> جواهرات لوکسرا
             </>
           }
           description="مجموعه‌های دستچین‌شده برای هر مناسبت و سلیقه‌ای — هر کالکشن، یک داستان."

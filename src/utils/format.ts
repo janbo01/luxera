@@ -19,14 +19,19 @@ export function normalizeQuery(raw: string): string {
     .trim()
 }
 
-/** Strip non-digits, remove leading +98 or 0, clamp to 10 chars (Iranian mobile format). */
+/** Strip non-digits, remove leading 0098, +98 or 0, clamp to 10 chars (Iranian mobile format).
+ *  Phone inputs must not set maxLength: the browser cuts a pasted «09…» before this runs. */
 export function normalizePhoneInput(raw: string): string {
   const d = toLatinDigits(raw).replace(/\D/g, '')
   let local = d
-  if (local.startsWith('98') && local.length >= 12) local = local.slice(2)
+  if (local.startsWith('0098')) local = local.slice(4)
+  else if (local.startsWith('98') && local.length >= 12) local = local.slice(2)
   else if (local.startsWith('0')) local = local.slice(1)
   return local.slice(0, 10)
 }
+
+/** A complete Iranian mobile number in local form (9XXXXXXXXX). */
+export const isValidMobile = (raw: string): boolean => /^9\d{9}$/.test(normalizePhoneInput(raw))
 
 /** Display a stored phone (E.164 or local) as a 10-digit local number. */
 export function toLocalPhone(phone: string): string {

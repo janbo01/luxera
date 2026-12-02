@@ -1,5 +1,5 @@
 import { type FC, type ChangeEvent } from 'react'
-import { formatToman, toFa } from '../../utils/format'
+import { formatToman, toFa, toLatinDigits } from '../../utils/format'
 import Icon from '../icons/Icon'
 import type { CouponState } from '../../types'
 import type { ApiCoupon } from '../../api/order'
@@ -13,6 +13,8 @@ export interface PromoFieldsProps {
   loyaltyBalance: number
   loyaltyPointValue: number
   loyaltyPointsToUse: number
+  /** Balance capped at what is left to pay after the coupon. */
+  loyaltyMaxPoints: number
   loyaltyDiscount: number
   onLoyaltyPointsChange: (n: number) => void
   onCouponChange: (e: ChangeEvent<HTMLInputElement>) => void
@@ -34,6 +36,7 @@ const PromoFields: FC<PromoFieldsProps> = ({
   loyaltyBalance,
   loyaltyPointValue,
   loyaltyPointsToUse,
+  loyaltyMaxPoints,
   loyaltyDiscount,
   onLoyaltyPointsChange,
   onCouponChange,
@@ -55,13 +58,12 @@ const PromoFields: FC<PromoFieldsProps> = ({
         <div className="flex gap-2 items-center">
           <input
             className={`${inputCls} text-center`}
-            type="number"
-            min={0}
-            max={loyaltyBalance}
-            value={loyaltyPointsToUse || ''}
+            type="text"
+            inputMode="numeric"
+            value={loyaltyPointsToUse ? toFa(loyaltyPointsToUse) : ''}
             onChange={(e) => {
-              const v = Math.max(0, Math.min(loyaltyBalance, Number(e.target.value) || 0))
-              onLoyaltyPointsChange(v)
+              const n = Number(toLatinDigits(e.target.value).replace(/\D/g, '')) || 0
+              onLoyaltyPointsChange(Math.max(0, Math.min(loyaltyMaxPoints, n)))
             }}
             placeholder="تعداد امتیاز"
             aria-label="تعداد امتیاز برای استفاده"
@@ -70,7 +72,7 @@ const PromoFields: FC<PromoFieldsProps> = ({
           <button
             type="button"
             className="shrink-0 px-3.5 py-[11px] bg-bg-2 text-ink-2 text-[13px] rounded-sm border border-rule cursor-pointer hover:bg-bg hover:text-ink transition-colors whitespace-nowrap"
-            onClick={() => onLoyaltyPointsChange(loyaltyBalance)}
+            onClick={() => onLoyaltyPointsChange(loyaltyMaxPoints)}
           >
             همه
           </button>

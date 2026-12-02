@@ -30,8 +30,9 @@ export interface ApiOrderItem {
   variant_label?: string
 }
 
+/** The order service writes «canceled»; older rows and the storefront type say «cancelled». */
 export type ApiOrderStatus =
-  'pending' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled'
+  'pending' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'canceled'
 
 export interface ApiOrder {
   id: string
@@ -192,6 +193,7 @@ const ORDER_STATUS_MAP: Record<string, OrderStatus> = {
   shipped: 'shipped',
   delivered: 'delivered',
   cancelled: 'cancelled',
+  canceled: 'cancelled',
 }
 
 export function adaptOrder(o: ApiOrder): Order {

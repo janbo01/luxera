@@ -2,6 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import CollectionsPage from '../../views/CollectionsPage'
 import { fetchCollectionsListData, fetchFooterData, buildFooterScript } from '../../lib/ssr'
+import { STORE_PROMISE_PARAGRAPH } from '../../data/storeCopy'
+import AboutBlock from '../../components/shared/AboutBlock.astro'
 
 const BASE_TITLE = 'Luxera · لوکسرا'
 
@@ -11,10 +13,6 @@ const [{ initialData, initialScript }, footerData] = await Promise.all([
 ])
 
 const footerScript = buildFooterScript(footerData)
-
-type CollectionLink = { slug: string; name_fa: string }
-const collectionItems: CollectionLink[] =
-  (initialData as { collections?: CollectionLink[] })?.collections ?? []
 
 const collectionsJsonLd = JSON.stringify({
   '@context': 'https://schema.org',
@@ -32,31 +30,15 @@ const collectionsJsonLd = JSON.stringify({
   canonical="/collections"
   jsonLd={collectionsJsonLd}
 >
-  <h1 class="sr-only">مجموعه‌های اختصاصی جواهرات لوکسرا</h1>
-  <p class="sr-only">
-    مجموعه‌های اختصاصی لوکسرا گزیده‌ای از جواهرات فانتزی با طراحی هماهنگ برای هر سبک و مناسبت هستند.
-    برخلاف خرید تکی، هر مجموعه شامل قطعاتی است که از نظر طرح، رنگ و متریال با یکدیگر ست می‌شوند و
-    ظاهری یکدست و حرفه‌ای می‌سازند. مجموعه‌های لوکسرا طیف گسترده‌ای از سبک‌ها را پوشش می‌دهند:
-    از مدل‌های رمانتیک و ظریف با نگین‌های ریز تا طرح‌های مدرن و جسور با لاین‌های هندسی. همه قطعات
-    هر مجموعه از آلیاژ بدون نیکل با روکش مقاوم طلا یا نقره ساخته شده‌اند که برای پوست حساس ایمن است
-    و در برابر تعریق و عطر روزانه مقاومت می‌کنند. مجموعه‌های لوکسرا هدیه‌ای ایده‌آل برای تولد، نامزدی،
-    سالگرد عروسی و عید هستند چون قطعات داخل یک جعبه هدیه اختصاصی همراه با کیف پارچه‌ای آماده می‌شوند
-    و نیازی به انتخاب جداگانه ندارید. تیم لوکسرا هر مجموعه را
-    بر اساس سه معیار کیفیت روکش، ایمنی پوست، و ماندگاری طرح انتخاب می‌کند. در هر فصل مجموعه‌های جدیدی
-    با الهام از ترندهای بین‌المللی اضافه می‌شوند. انتخاب یک مجموعه‌ی آماده، در زمان شما صرفه‌جویی
-    می‌کند و خیال‌تان را از بابت هماهنگی قطعات راحت می‌کند؛ به‌جای اینکه گردنبند، گوشواره و دستبند را
-    جداگانه بسنجید، یک ست هماهنگ و حرفه‌ای دریافت می‌کنید که تیم لوکسرا آن را کنار هم چیده است.
-    هر مجموعه برای سبک و مناسبت مشخصی طراحی شده است: مجموعه‌های مینیمال برای استفاده‌ی روزمره و محیط
-    کار، مجموعه‌های درخشان و مجلسی برای مهمانی و عروسی، و مجموعه‌های کلاسیک به‌عنوان هدیه‌ای ماندگار.
-    قیمت‌گذاری مجموعه‌ها معمولاً به‌صرفه‌تر از خرید تک‌تک قطعات است و امکان مقایسه‌ی آسان میان
-    مجموعه‌های مختلف فراهم شده است. با بازگشت رایگان تا ۴ روز و ارسال سریع به تهران و سراسر ایران، خرید
-    مجموعه جواهرات از لوکسرا تجربه‌ای مطمئن و راحت است.
-  </p>
   <Fragment set:html={initialScript + footerScript} />
-  {collectionItems.length > 0 && (
-    <nav aria-hidden="true" class="sr-only">
-      {collectionItems.map(col => <a href={`/collections/${col.slug}`}>{col.name_fa}</a>)}
-    </nav>
-  )}
   <CollectionsPage client:load initialData={initialData} />
+  <AboutBlock
+    id="collections-about"
+    title="درباره‌ی کالکشن‌های لوکسرا"
+    paragraphs={[
+      'کالکشن‌های لوکسرا گزیده‌ای از جواهرات فانتزی با طراحی هماهنگ برای یک سبک یا مناسبت هستند: قطعه‌هایی که از نظر طرح، رنگ و متریال با هم ست می‌شوند، تا به‌جای سنجیدن جداگانه‌ی گردنبند، گوشواره و دستبند، ظاهری یکدست را یک‌جا انتخاب کنید. هر کالکشن برای استفاده‌ی روزمره، مهمانی یا هدیه چیده شده و قطعه‌هایش در جعبه‌ی هدیه‌ی اختصاصی ارسال می‌شوند.',
+      STORE_PROMISE_PARAGRAPH,
+    ]}
+    class="pb-[clamp(56px,7vw,96px)]"
+  />
 </BaseLayout>

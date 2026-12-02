@@ -28,7 +28,7 @@ const WishlistPage: FC = () => {
 const WishlistPlaceholder: FC = () => (
   <div className="px-[clamp(20px,4vw,56px)] pb-[88px] max-w-[1480px] mx-auto">
     <div className="-mx-[clamp(20px,4vw,56px)] mb-8 border-b border-rule">
-      <PageHeader as="h2" crumbs={[{ label: 'علاقه‌مندی‌ها' }]} title="علاقه‌مندی‌های شما" />
+      <PageHeader crumbs={[{ label: 'علاقه‌مندی‌ها' }]} title="علاقه‌مندی‌های شما" />
     </div>
     <div
       className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-[clamp(12px,1.5vw,22px)] gap-y-[clamp(28px,3vw,44px)]"
@@ -92,7 +92,6 @@ const OwnWishlist: FC = () => {
     <div className="px-[clamp(20px,4vw,56px)] pb-[88px] max-w-[1480px] mx-auto">
       <div className="-mx-[clamp(20px,4vw,56px)] mb-8 border-b border-rule">
         <PageHeader
-          as="h2"
           crumbs={[{ label: 'علاقه‌مندی‌ها' }]}
           title="علاقه‌مندی‌های شما"
           description={

@@ -8,6 +8,8 @@ import * as orderApi from '../api/order'
 interface AuthState {
   isLoggedIn: boolean
   token: string | null
+  /** When this browser last signed in (ms). The user service keeps no login history. */
+  signedInAt: number | null
   profile: UserProfile | null
   addresses: Address[]
   orders: Order[]
@@ -45,6 +47,7 @@ export const useAuthStore = create<AuthState>()(
     (set, get) => ({
       isLoggedIn: false,
       token: null,
+      signedInAt: null,
       profile: null,
       addresses: [],
       orders: [],
@@ -55,7 +58,7 @@ export const useAuthStore = create<AuthState>()(
 
       verifyOTP: async (phone, otp) => {
         const { token } = await userApi.verifyOTP(phone, otp)
-        set({ isLoggedIn: true, token })
+        set({ isLoggedIn: true, token, signedInAt: Date.now() })
         try {
           const [profile] = await Promise.all([
             userApi.getProfile(),
@@ -167,7 +170,14 @@ export const useAuthStore = create<AuthState>()(
       },
 
       clearSession: () => {
-        set({ isLoggedIn: false, token: null, profile: null, addresses: [], orders: [] })
+        set({
+          isLoggedIn: false,
+          token: null,
+          signedInAt: null,
+          profile: null,
+          addresses: [],
+          orders: [],
+        })
       },
     }),
     {
@@ -175,6 +185,7 @@ export const useAuthStore = create<AuthState>()(
       partialize: (state) => ({
         isLoggedIn: state.isLoggedIn,
         token: state.token,
+        signedInAt: state.signedInAt,
         profile: state.profile,
       }),
     },

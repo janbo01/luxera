@@ -197,14 +197,13 @@ const BlogListPage: FC<BlogListPageProps> = ({ initialData }) => {
   const isInitialLoading = isPending && !data
 
   return (
-    <div className="max-w-[var(--maxw)] mx-auto px-[var(--pad)] pb-[clamp(56px,7vw,100px)]">
+    <div className="max-w-[var(--maxw)] mx-auto px-[var(--pad)] pb-12">
       <div className="pt-2 md:pt-3 mb-8 md:mb-12">
         <PageIntro
-          as="h2"
           kicker="مجله‌ی لوکسرا"
           title={
             <>
-              مقالات <em>لوکسرا</em>
+              مجله‌ی جواهرات فانتزی <em>لوکسرا</em>
             </>
           }
           description="راهنماها، نکات مراقبتی و ترندهای جواهرات فانتزی — برای انتخاب آگاهانه‌تر."

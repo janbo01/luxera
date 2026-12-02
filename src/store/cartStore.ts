@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { STORAGE_KEYS } from '../utils/constants'
+import { hasPrice } from '../utils/stock'
 import type { CartItem, CartVariant, Product } from '../types'
 
 export const cartLineKey = (productId: string, variant?: CartVariant): string =>
@@ -45,6 +46,7 @@ export const useCartStore = create<CartState>()(
 
       addItem: (product, variant) =>
         set((state) => {
+          if (!hasPrice(product)) return state
           const key = cartLineKey(product.id, variant)
           const existing = state.items.find((x) => x.key === key)
           if (typeof navigator !== 'undefined' && navigator.vibrate) {

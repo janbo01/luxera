@@ -135,7 +135,6 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
 
       <div className="max-w-[var(--maxw)] mx-auto px-[var(--pad)]">
         <PageIntro
-          as="h2"
           kicker="کالکشن"
           title={col.name_fa}
           description={col.description}
@@ -180,7 +179,7 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
       </div>
 
       {/* ── Product grid section ── */}
-      <section className="pt-8 md:pt-12 pb-[clamp(56px,7vw,96px)] px-[var(--pad)] max-w-[var(--maxw)] mx-auto">
+      <section className="pt-8 md:pt-12 pb-2 px-[var(--pad)] max-w-[var(--maxw)] mx-auto">
         <h2 className="sr-only">محصولاتِ این کالکشن</h2>
 
         {products.length > 1 && (

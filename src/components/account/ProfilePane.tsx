@@ -1,6 +1,7 @@
 import { type FC, useState, useRef } from 'react'
 import { useAuthStore } from '../../store/authStore'
 import { toFa } from '../../utils/format'
+import type { UserProfile } from '../../types'
 import DatePickerImport from 'react-multi-date-picker'
 import type { DateObject } from 'react-multi-date-picker'
 import persian from 'react-date-object/calendars/persian'
@@ -15,13 +16,8 @@ import {
   F_LABEL,
   IC_SECT,
   INPUT_CLS,
-  IcoBell,
   IcoCheck,
-  IcoEmail,
-  IcoPhone,
-  IcoStar,
   IcoUser,
-  IcoWhatsApp,
   SECTION_B,
   SECTION_H,
   SELECT_BG,
@@ -40,12 +36,8 @@ const GENDER_OPTIONS = [
   { value: 'other', label: 'ترجیح می‌دهم نگویم' },
 ]
 
-const ProfilePane: FC = () => {
-  const profile = useAuthStore((s) => s.profile)
-  const updateProfile = useAuthStore((s) => s.updateProfile)
-  const uploadAvatar = useAuthStore((s) => s.uploadAvatar)
-  const deleteAvatar = useAuthStore((s) => s.deleteAvatar)
-  const [form, setForm] = useState({
+function formFromProfile(profile: UserProfile | null) {
+  return {
     name: profile?.name?.split(' ')[0] ?? '',
     family: profile?.name?.split(' ').slice(1).join(' ') ?? '',
     email: profile?.email ?? '',
@@ -53,17 +45,29 @@ const ProfilePane: FC = () => {
     birthdate: profile?.birthDate ?? '',
     gender: profile?.gender ?? '',
     nationalId: profile?.nationalId ?? '',
-  })
-  const [notifs, setNotifs] = useState({ email: true, sms: true, offers: false, whatsapp: true })
+  }
+}
+
+const ProfilePane: FC = () => {
+  const profile = useAuthStore((s) => s.profile)
+  const updateProfile = useAuthStore((s) => s.updateProfile)
+  const uploadAvatar = useAuthStore((s) => s.uploadAvatar)
+  const deleteAvatar = useAuthStore((s) => s.deleteAvatar)
+  const [form, setForm] = useState(() => formFromProfile(profile))
   const [saved, setSaved] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
   const [avatarLoading, setAvatarLoading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleSave = () => {
+    if (!profile) return
+    setSaveError('')
+    setSaving(true)
     updateProfile({
-      ...profile!,
+      ...profile,
       name: `${form.name} ${form.family}`.trim(),
-      email: form.email,
+      email: form.email.trim(),
       phone: form.phone,
       birthDate: form.birthdate,
       gender: form.gender,
@@ -73,7 +77,13 @@ const ProfilePane: FC = () => {
         setSaved(true)
         setTimeout(() => setSaved(false), 2000)
       })
-      .catch(() => {})
+      .catch(() => setSaveError('ذخیره انجام نشد. اتصال را بررسی کنید و دوباره تلاش کنید.'))
+      .finally(() => setSaving(false))
+  }
+
+  const handleCancel = () => {
+    setForm(formFromProfile(profile))
+    setSaveError('')
   }
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -166,9 +176,8 @@ const ProfilePane: FC = () => {
             <div className={F_FIELD}>
               <label className={F_LABEL}>
                 ایمیل{' '}
-                <span className="mr-auto inline-flex items-center gap-1 font-mono text-[12px] text-ok [&_svg]:w-[11px] [&_svg]:h-[11px]">
-                  <IcoCheck />
-                  تأیید شده
+                <span className="ms-auto font-mono text-[12px] text-muted font-normal">
+                  (اختیاری)
                 </span>
               </label>
               <input
@@ -264,80 +273,24 @@ const ProfilePane: FC = () => {
             {profile?.updatedAt ? new Date(profile.updatedAt).toLocaleDateString('fa-IR') : '—'}
           </span>
           <div className="flex gap-2">
-            <button className={`${BTN_MUTE} ${BTN_SM}`}>لغو</button>
-            <button className={`${BTN_PRIMARY} ${BTN_SM}`} onClick={handleSave}>
-              {saved ? '✓ ذخیره شد' : 'ذخیره‌ی تغییرات'}
+            <button className={`${BTN_MUTE} ${BTN_SM} min-h-11`} onClick={handleCancel}>
+              لغو
+            </button>
+            <button
+              className={`${BTN_PRIMARY} ${BTN_SM} min-h-11`}
+              onClick={handleSave}
+              disabled={saving}
+              aria-busy={saving || undefined}
+            >
+              {saving ? 'در حال ذخیره…' : saved ? 'ذخیره شد' : 'ذخیره‌ی تغییرات'}
             </button>
           </div>
         </div>
-      </div>
-
-      {/* Notifications */}
-      <div className={CARD}>
-        <div className={SECTION_H}>
-          <h2 className="font-heading text-[18px] font-semibold m-0 flex items-center gap-3">
-            <span className={IC_SECT}>
-              <IcoBell />
-            </span>{' '}
-            اعلان‌ها و ارتباطات
-          </h2>
-          <p className="m-0 mt-1.5 text-[13px] text-muted mr-11">
-            کنترل کنید چه پیام‌هایی از ما دریافت کنید.
+        {saveError && (
+          <p className="m-0 px-7 pb-[18px] bg-surface-2 text-[13px] text-sale" role="alert">
+            {saveError}
           </p>
-        </div>
-        <div className={SECTION_B}>
-          {(
-            [
-              {
-                key: 'email',
-                icon: <IcoEmail />,
-                title: 'خبرنامه‌ی ایمیلی',
-                desc: 'هر دو هفته یک ایمیل با جدیدترین قطعات و پیشنهادها',
-              },
-              {
-                key: 'sms',
-                icon: <IcoPhone />,
-                title: 'پیامکِ سفارش',
-                desc: 'وضعیتِ ارسال و تحویل از طریقِ SMS',
-              },
-              {
-                key: 'offers',
-                icon: <IcoStar />,
-                title: 'پیشنهادهای ویژه',
-                desc: 'دسترسیِ زودهنگام و تخفیف‌های اعضای طلایی',
-              },
-              {
-                key: 'whatsapp',
-                icon: <IcoWhatsApp />,
-                title: 'پیام‌رسانِ واتس‌اپ',
-                desc: 'پشتیبانی و اطلاع‌رسانی از طریقِ واتس‌اپ',
-              },
-            ] as const
-          ).map(({ key, icon, title, desc }) => (
-            <div
-              key={key}
-              className="flex items-start gap-3.5 py-3.5 border-t border-rule first:border-t-0 first:pt-0"
-            >
-              <span className="w-[34px] h-[34px] rounded-full bg-bg-2 grid place-items-center text-copper shrink-0 [&_svg]:w-[15px] [&_svg]:h-[15px]">
-                {icon}
-              </span>
-              <div className="flex-1">
-                <h3 className="font-heading text-[13px] font-semibold m-0">{title}</h3>
-                <p className="m-0 mt-0.5 text-[13px] text-muted">{desc}</p>
-              </div>
-              {/* Toggle switch using peer */}
-              <label className="relative w-9 h-5 shrink-0 cursor-pointer mt-0.5">
-                <input
-                  type="checkbox"
-                  className="sr-only peer"
-                  checked={notifs[key]}
-                  onChange={(e) => setNotifs((n) => ({ ...n, [key]: e.target.checked }))}
-                />
-                <span className="absolute inset-0 bg-bg-2 rounded-full transition-colors peer-checked:bg-ink after:content-[''] after:absolute after:top-0.5 after:right-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:-translate-x-4" />
-              </label>
-            </div>
-          ))}
-        </div>
+        )}
       </div>
     </div>
   )

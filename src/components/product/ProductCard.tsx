@@ -10,7 +10,7 @@ import Icon from '../icons/Icon'
 import Badge from '../shared/Badge'
 import Stars from './Stars'
 import { hexToSwatch } from '../../utils/colorSwatch'
-import { isSoldOut } from '../../utils/stock'
+import { hasPrice, isSoldOut } from '../../utils/stock'
 import type { Product } from '../../types'
 
 interface ProductCardProps {
@@ -87,7 +87,8 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
   // No low-stock line on cards: most of the catalogue holds 1–2 units, so a
   // "only N left" warning landed on nearly every card and stopped meaning anything.
   // The product page still states the exact stock.
-  const soldOut = isSoldOut(product)
+  const priced = hasPrice(product)
+  const soldOut = isSoldOut(product) || !priced
   // A lone swatch is not a choice, so colours only show when there are two or more.
   const swatches = (product.colors?.length ?? 0) > 1 ? product.colors!.slice(0, 4) : []
   const moreColors = (product.colors?.length ?? 0) - swatches.length
@@ -255,8 +256,8 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
             <span
               className={`font-heading text-[16px] sm:text-[17.5px] font-bold leading-none whitespace-nowrap ${hasDiscount ? 'text-sale' : 'text-ink'}`}
             >
-              {formatNumber(product.price)}
-              {Number.isFinite(product.price) && (
+              {priced ? formatNumber(product.price) : '—'}
+              {priced && (
                 <small className="text-[12.5px] font-normal text-muted ms-1 font-body">تومان</small>
               )}
             </span>

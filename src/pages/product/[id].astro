@@ -5,6 +5,8 @@ import { fetchProductData, fetchFooterData, buildFooterScript, safeJson } from '
 import { legacyProductSlug } from '../../lib/legacyRedirects'
 import { productSeoTitle, productSeoDescription, tomanToRial } from '../../lib/productSeo'
 import { CATEGORIES } from '../../data/categories'
+import { STORE_PROMISE_PARAGRAPH } from '../../data/storeCopy'
+import AboutBlock from '../../components/shared/AboutBlock.astro'
 
 const { id } = Astro.params
 
@@ -40,15 +42,14 @@ const inStock = (product?.variants as Array<{ quantity: number }> | undefined)?.
 )
 
 const productSlug = (product?.slug ?? id) as string
-const productBodyText = product
-  ? [
-      product.seo_description as string | undefined,
-      product.short_description as string | undefined,
-      product.description as string | undefined,
-    ]
-      .filter(Boolean)
-      .join(' ')
-  : ''
+// The descriptions are on the page already; the SEO one only when it says something else.
+const seoDescription = (product?.seo_description as string | undefined)?.trim() ?? ''
+const productAboutText =
+  seoDescription &&
+  seoDescription !== product?.short_description &&
+  seoDescription !== product?.long_description
+    ? seoDescription
+    : ''
 const productUrl = `https://luxera.ir/product/${productSlug}`
 
 // Reviews/rating for structured data — mirrors the client JSON-LD in ProductPage so the
@@ -154,12 +155,14 @@ const productJsonLd = product
   lcpPreload={lcpPreload}
   jsonLd={productJsonLd}
 >
-  {productBodyText && <p class="sr-only">{productBodyText}</p>}
-  <p class="sr-only">
-    خرید آنلاین از لوکسرا — فروشگاه تخصصی جواهرات فانتزی با آلیاژ بدون نیکل و روکش ماندگار.
-    بسته‌بندی هدیه با کارت دست‌نویس به انتخاب شما، ارسال در تهران همان روز یا روز بعد و در سایر شهرها ۲ تا ۵ روز کاری.
-    بازگشت رایگان تا ۴ روز پس از دریافت.
-  </p>
   <Fragment set:html={initialScript + footerScript} />
   <ProductPage client:load id={id!} initialData={initialData} />
+  {product && (
+    <AboutBlock
+      id="product-about"
+      title="درباره‌ی خرید از لوکسرا"
+      paragraphs={[productAboutText, STORE_PROMISE_PARAGRAPH]}
+      class="pt-10 pb-16"
+    />
+  )}
 </BaseLayout>

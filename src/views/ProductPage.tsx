@@ -2,6 +2,7 @@ import { usePageMeta } from '../hooks/usePageMeta'
 import { useState, useEffect, useCallback, useRef, type FC } from 'react'
 import Breadcrumb from '../components/shared/Breadcrumb'
 import { CATEGORIES } from '../data/categories'
+import { SIZE_GUIDES } from '../data/sizeGuides'
 import Gallery from '../components/product/Gallery'
 import InfoPanel from '../components/product/InfoPanel'
 import Tabs from '../components/product/Tabs'
@@ -149,7 +150,10 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
     )
   }
 
-  const category = CATEGORIES.find((c) => c.id === productCategorySlug)
+  const category =
+    CATEGORIES.find((c) => c.id === productCategorySlug) ??
+    (product.cat ? CATEGORIES.find((c) => c.fa === product.cat) : undefined)
+  const sizeGuide = category ? SIZE_GUIDES[category.id] : undefined
   // Same rule as the buy box: stock lives on variants, so none in stock means sold.
   const soldOut = !apiDetail?.variants?.some((v) => v.quantity > 0)
 
@@ -176,7 +180,7 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
             apiSizes={apiDetail?.sizes}
             apiVariants={apiDetail?.variants}
             onAdd={addItem}
-            onSizeGuide={handleSizeGuide}
+            onSizeGuide={sizeGuide ? handleSizeGuide : undefined}
           />
         </div>
       </section>
@@ -191,7 +195,12 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
       <CompleteTheLook categoryId={product.catId} excludeId={apiDetail?.id ?? id} />
       {!soldOut && <Related categoryId={product.catId} excludeId={apiDetail?.id ?? id} />}
       <RecentlyViewed excludeId={apiDetail?.id ?? id} />
-      <SizeGuideModal open={sizeGuideOpen} onClose={handleCloseSizeGuide} />
+      <SizeGuideModal
+        open={sizeGuideOpen}
+        onClose={handleCloseSizeGuide}
+        guide={sizeGuide}
+        showNeck={category?.id === 'necklaces'}
+      />
     </>
   )
 }

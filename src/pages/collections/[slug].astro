@@ -3,6 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
 import CollectionDetailPage from '../../views/CollectionDetailPage'
 import { fetchCollectionData, fetchFooterData, buildFooterScript, safeJson } from '../../lib/ssr'
 import { CLAIMS } from '../../data/claims'
+import { STORE_PROMISE_PARAGRAPH } from '../../data/storeCopy'
+import AboutBlock from '../../components/shared/AboutBlock.astro'
 
 const { slug } = Astro.params
 const BASE_TITLE = 'Luxera · لوکسرا'
@@ -56,21 +58,17 @@ const collectionJsonLd = col ? safeJson({
   lcpPreload={lcpPreload}
   jsonLd={collectionJsonLd}
 >
-  <h1 class="sr-only">{colName}</h1>
-  {description && <p class="sr-only">{description}</p>}
-  <p class="sr-only">
-    مجموعه‌ی «{colName}» گزیده‌ای از جواهرات فانتزی لوکسرا با طراحی هماهنگ است که قطعات آن از نظر
-    طرح، رنگ و متریال با یکدیگر ست می‌شوند تا ظاهری یکدست و حرفه‌ای بسازند. تمام قطعات این مجموعه
-    از آلیاژ بدون نیکل با روکش مقاوم طلا یا نقره ساخته شده‌اند که برای پوست حساس ایمن است و در برابر
-    تعریق، عطر و رطوبت روزانه مقاومت می‌کند. هر قطعه پیش از ورود به فهرست لوکسرا آزمون کیفیت می‌شود
-    تا از ماندگاری روکش و سلامت پوست اطمینان حاصل شود. این مجموعه گزینه‌ای مناسب برای هدیه‌ی تولد،
-    نامزدی، سالگرد و مناسبت‌های خاص است و قطعات آن در جعبه‌ی هدیه‌ی اختصاصی همراه با کیف پارچه‌ای
-    آماده می‌شوند. خرید مجموعه‌ی آماده در زمان شما صرفه‌جویی می‌کند و خیال‌تان را از بابت هماهنگی
-    قطعات راحت می‌گذارد. تمام محصولات لوکسرا از آلیاژ بدون نیکل با روکش مقاوم در برابر تعریق و عطر
-    ساخته می‌شوند. ارسال در تهران همان روز یا روز بعد و در سایر شهرها ۲ تا ۵ روز کاری انجام می‌شود و
-    بازگشت کالا تا ۴ روز پس از دریافت امکان‌پذیر است. برای مشاوره‌ی انتخاب مجموعه یا راهنمایی درباره‌ی
-    سایز و نگهداری، پشتیبانی لوکسرا روزانه از ساعت ۱۰ تا ۲۲ از طریق واتس‌اپ و فرم تماس پاسخگوست.
-  </p>
   <Fragment set:html={initialScript + footerScript} />
   <CollectionDetailPage client:load slug={slug!} initialData={initialData} />
+  {col && (
+    <AboutBlock
+      id="collection-about"
+      title="درباره‌ی این کالکشن"
+      paragraphs={[
+        `کالکشن «${colName}» گزیده‌ای از جواهرات فانتزی لوکسرا با طراحی هماهنگ است که قطعه‌هایش از نظر طرح، رنگ و متریال با هم ست می‌شوند. برای مشاوره در انتخاب، سایز یا نگهداری، پشتیبانی لوکسرا از طریق واتس‌اپ و فرم تماس پاسخگوست.`,
+        STORE_PROMISE_PARAGRAPH,
+      ]}
+      class="pt-10 pb-[clamp(56px,7vw,96px)]"
+    />
+  )}
 </BaseLayout>

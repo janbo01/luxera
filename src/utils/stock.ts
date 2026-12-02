@@ -8,6 +8,13 @@ export function isApiSoldOut(p: { stock_count?: number }): boolean {
   return p.stock_count === 0
 }
 
+/** A price of 0 (or a missing one) is a data-entry mistake, never a free piece: such products
+ *  stay out of lists and can't be added to the cart. Takes API rows (string) or products. */
+export function hasPrice(p: { price?: number | string }): boolean {
+  const n = typeof p.price === 'number' ? p.price : parseFloat(p.price ?? '')
+  return Number.isFinite(n) && n > 0
+}
+
 /** Stable re-order that keeps the incoming order but moves sold-out products to the end. */
 export function soldOutLast<T extends { stockCount?: number }>(list: T[]): T[] {
   if (!list.some(isSoldOut)) return list

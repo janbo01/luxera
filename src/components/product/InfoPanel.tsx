@@ -8,6 +8,7 @@ import { formatDecimal, formatToman, formatNumber, toFa } from '../../utils/form
 import { useWishlist } from '../../hooks/useWishlist'
 import { useVariantSelector } from '../../hooks/useVariantSelector'
 import { hexToSwatch } from '../../utils/colorSwatch'
+import { hasPrice } from '../../utils/stock'
 import { StockNotifyForm } from './StockNotifyForm'
 import { ShareRow } from './ShareRow'
 import { cartLineKey, useCartStore } from '../../store/cartStore'
@@ -21,7 +22,8 @@ interface InfoPanelProps {
   apiSizes?: ApiProductSize[]
   apiVariants?: ApiProductVariant[]
   onAdd: (product: Product, variant?: CartVariant) => void
-  onSizeGuide: () => void
+  /** Absent when the category has no size table. */
+  onSizeGuide?: () => void
 }
 
 const PERKS = [
@@ -63,8 +65,11 @@ const InfoPanel: FC<InfoPanelProps> = ({
     effectiveSize,
     selectedVariant,
     variantQuantity,
-    outOfStock,
+    outOfStock: stockOut,
+    colorSoldOut,
   } = useVariantSelector(apiColors, apiSizes, apiVariants)
+  const priced = hasPrice(p)
+  const outOfStock = stockOut || !priced
 
   const effectiveStock = variantQuantity ?? p.stockCount
   const lineKey = cartLineKey(p.id, selectedVariant ? { id: selectedVariant.id } : undefined)
@@ -183,15 +188,15 @@ const InfoPanel: FC<InfoPanelProps> = ({
         )}
         <div className="mt-3.5 flex items-center justify-between gap-3 flex-wrap">
           <span className="font-heading text-[clamp(30px,3vw,38px)] font-bold text-ink leading-none flex items-baseline gap-2 [font-feature-settings:'tnum']">
-            {formatNumber(p.price)}
-            {Number.isFinite(p.price) && (
+            {priced ? formatNumber(p.price) : '—'}
+            {priced && (
               <small className="font-body text-[13px] font-normal text-muted">تومان</small>
             )}
           </span>
-          {outOfStock && (
+          {priced && stockOut && (
             <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-bg-2 text-ink-2 text-[12.5px] font-medium leading-none">
               <span className="w-1.5 h-1.5 rounded-full bg-muted" aria-hidden="true" />
-              فروخته شد
+              {colorSoldOut ? 'این رنگ تمام شده' : 'فروخته شد'}
             </span>
           )}
         </div>
@@ -227,17 +232,17 @@ const InfoPanel: FC<InfoPanelProps> = ({
             </span>
           </div>
           <div className="flex gap-2.5 items-center flex-wrap">
+            {/* A sold-out colour stays selectable so its restock form can be reached. */}
             {colorOptions.map((c) => (
               <button
                 key={c.id}
-                className={`w-[48px] h-[48px] rounded-full cursor-pointer border-2 relative grid place-items-center transition-transform duration-150 hover:scale-[1.06] p-0 bg-transparent flex-shrink-0 ${c.id === color ? 'border-ink' : 'border-transparent'} ${c.disabled ? 'opacity-40 cursor-not-allowed' : ''}`}
+                className={`w-[48px] h-[48px] rounded-full cursor-pointer border-2 relative grid place-items-center transition-transform duration-150 hover:scale-[1.06] p-0 bg-transparent flex-shrink-0 ${c.id === color ? 'border-ink' : 'border-transparent'} ${c.disabled ? 'opacity-40 after:absolute after:inset-x-1 after:top-1/2 after:h-px after:bg-ink after:-rotate-45' : ''}`}
                 style={
                   c.hex ? ({ '--swatch': hexToSwatch(c.hex) } as React.CSSProperties) : undefined
                 }
-                onClick={() => !c.disabled && setColor(c.id)}
-                disabled={c.disabled}
+                onClick={() => setColor(c.id)}
                 aria-pressed={c.id === color}
-                aria-label={c.fa}
+                aria-label={c.disabled ? `${c.fa}، تمام شده` : c.fa}
               >
                 <span
                   className={`absolute inset-[3px] rounded-full ${!c.hex ? (SWATCH_BG[c.swatch] ?? '') : ''}`}
@@ -257,12 +262,15 @@ const InfoPanel: FC<InfoPanelProps> = ({
               <b className="font-heading font-semibold">سایز:</b>
               <span className="text-copper-dark font-body text-[14px]">{selectedSize?.label}</span>
             </span>
-            <button
-              className="inline-flex items-center min-h-[44px] text-[12.5px] text-muted underline underline-offset-4 font-body cursor-pointer transition-colors duration-200 hover:text-plum"
-              onClick={onSizeGuide}
-            >
-              راهنمای سایز
-            </button>
+            {onSizeGuide && (
+              <button
+                className="inline-flex items-center min-h-[44px] text-[12.5px] text-muted underline underline-offset-4 font-body cursor-pointer transition-colors duration-200 hover:text-plum"
+                onClick={onSizeGuide}
+                aria-haspopup="dialog"
+              >
+                راهنمای سایز
+              </button>
+            )}
           </div>
           <div className="flex gap-2 flex-wrap" role="group" aria-label="انتخاب سایز">
             {sizeOptions.map((s) => (
@@ -293,7 +301,11 @@ const InfoPanel: FC<InfoPanelProps> = ({
       )}
 
       {/* Cart / out-of-stock area */}
-      {outOfStock ? (
+      {!priced ? (
+        <p className="mb-3 mt-[22px] text-[14px] text-ink-2 leading-[1.8] px-4 py-3 rounded-[var(--radius)] bg-bg-2">
+          این محصول فعلاً قابل سفارش نیست.
+        </p>
+      ) : outOfStock ? (
         <div className="mb-3 mt-[22px]">
           <StockNotifyForm productId={p.id} />
         </div>

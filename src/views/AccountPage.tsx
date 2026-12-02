@@ -61,7 +61,7 @@ const NAV_ITEMS = [
   { id: 'orders', icon: <IcoBag />, label: 'سفارش‌ها', countKey: 'orders' },
   { id: 'addresses', icon: <IcoPin />, label: 'آدرس‌ها', countKey: 'addresses' },
   { id: 'wishlist', icon: <IcoHeart />, label: 'علاقه‌مندی‌ها', countKey: 'wishlist' },
-  { id: 'security', icon: <IcoLock />, label: 'امنیت و رمز', countKey: null },
+  { id: 'security', icon: <IcoLock />, label: 'ورود و دستگاه‌ها', countKey: null },
 ] as const
 
 const AccountPage: FC = () => {
@@ -129,14 +129,14 @@ const AccountPage: FC = () => {
             )}
           </div>
           <div className="min-w-0">
-            <h2 className="font-heading text-[clamp(24px,3vw,34px)] font-bold m-0 leading-[1.35] text-ink">
+            <h1 className="font-heading text-[clamp(24px,3vw,34px)] font-bold m-0 leading-[1.35] text-ink">
               خوش آمدید
               {firstName && (
                 <>
                   ، <span className="text-copper-dark">{firstName}</span>
                 </>
               )}
-            </h2>
+            </h1>
             <p className="m-0 mt-1 text-[13.5px] text-muted flex items-center gap-2 flex-wrap [font-variant-numeric:tabular-nums]">
               {memberSince && (
                 <>
@@ -234,9 +234,9 @@ function GuestAccount() {
       <span className="w-16 h-16 mx-auto rounded-full bg-copper/10 text-copper-dark grid place-items-center">
         <User size={28} strokeWidth={1.5} aria-hidden="true" />
       </span>
-      <h2 className="font-heading font-bold text-[clamp(24px,3vw,30px)] text-ink mt-5 mb-2">
+      <h1 className="font-heading font-bold text-[clamp(24px,3vw,30px)] text-ink mt-5 mb-2">
         ورود به حساب کاربری
-      </h2>
+      </h1>
       <p className="text-[15.5px] leading-[1.9] text-ink-2 m-0 mb-7">
         برای دیدن سفارش‌ها، آدرس‌ها و اطلاعات حساب، با شماره‌ی موبایل خود وارد شوید.
       </p>
