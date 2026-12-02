@@ -1,7 +1,7 @@
 import { type FC } from 'react'
 import Icon from '../icons/Icon'
 import { Calendar } from 'lucide-react'
-import { formatSlot, relativeDayLabel, toFa } from '../../utils/format'
+import { formatNumber, formatSlot, formatToman, relativeDayLabel, toFa } from '../../utils/format'
 import { GIFT_MESSAGE_MAX, GIFT_WRAP_PRICE } from '../../data/checkout'
 import { SHIPPING_LABEL, type ShippingId, type ShippingOption } from '../../data/shipping'
 import type { ApiDeliverySlot } from '../../api/order'
@@ -24,10 +24,10 @@ function deliveryHint(options: ShippingOption[], slots: ApiDeliverySlot[]): stri
   return 'ارسال به سراسر کشور: ۲ تا ۵ روز کاری'
 }
 
-const LOGO_STYLE: Record<string, string> = {
-  snap: 'bg-copper/15 text-copper',
-  tipax: 'bg-[#E0E6FF] text-[#3656C9]',
-  post: 'bg-copper/15 text-copper-2',
+const CARRIER_LOGO: Record<ShippingId, string> = {
+  snapp_box: '/shipping/snapp.webp',
+  tipax: '/shipping/tipax.webp',
+  post: '/shipping/post.webp',
 }
 
 interface ShippingStepProps {
@@ -81,7 +81,8 @@ const ShippingStep: FC<ShippingStepProps> = ({
 
     {!shipping && (
       <p className="mt-0 mb-3 text-[13px] text-ink-2">
-        یک روش را انتخاب کنید؛ هزینه‌ی ارسال پس از انتخاب به جمع سفارش اضافه می‌شود.
+        یک روش را انتخاب کنید. ارسال با همه‌ی روش‌ها پس‌کرایه است و هزینه‌اش را هنگام تحویل
+        می‌پردازید.
       </p>
     )}
 
@@ -89,7 +90,6 @@ const ShippingStep: FC<ShippingStepProps> = ({
     <div className="flex flex-col gap-3" role="radiogroup" aria-label="روش ارسال">
       {availableShipping.map((opt) => {
         const isOn = shipping === opt.id
-        const logoKey = opt.id === 'snapp_box' ? 'snap' : opt.id
         return (
           <div
             key={opt.id}
@@ -98,7 +98,7 @@ const ShippingStep: FC<ShippingStepProps> = ({
             }`}
           >
             {/* Header row */}
-            <label className="grid grid-cols-[auto_1fr_auto_auto] max-[1100px]:grid-cols-[auto_1fr_auto] gap-[18px] items-center px-[22px] py-5 cursor-pointer">
+            <label className="grid grid-cols-[auto_1fr_auto_auto] max-sm:grid-cols-[auto_1fr_auto] gap-[18px] max-sm:gap-3 items-center px-[22px] max-sm:px-4 py-5 cursor-pointer">
               <input
                 type="radio"
                 name="shipping-method"
@@ -140,16 +140,19 @@ const ShippingStep: FC<ShippingStepProps> = ({
                 </span>
               </span>
 
-              {/* Logo (hidden on ≤1100px) */}
-              <span
-                aria-hidden="true"
-                className={`w-[50px] h-[50px] rounded-sm grid place-items-center text-[20px] shrink-0 font-semibold max-[1100px]:hidden ${LOGO_STYLE[logoKey] ?? 'bg-bg-2 text-ink-2'}`}
-              >
-                {opt.id === 'snapp_box' ? 'S' : opt.id === 'tipax' ? 'T' : 'P'}
+              {/* Carrier logo; the name is already in the label, so it's decorative */}
+              <span className="w-[84px] h-11 max-sm:w-14 max-sm:h-9 shrink-0 flex items-center justify-center overflow-hidden rounded-sm bg-white border border-rule px-2">
+                <img
+                  src={CARRIER_LOGO[opt.id]}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="max-h-8 max-sm:max-h-6 max-w-full object-contain"
+                />
               </span>
 
               {/* Price: every method is paid to the courier on delivery */}
-              <span className="text-[14px] font-medium text-ink-2 whitespace-nowrap">
+              <span className="text-[14px] font-medium text-ink-2 whitespace-nowrap max-sm:hidden">
                 {SHIPPING_LABEL}
               </span>
             </label>
@@ -250,9 +253,12 @@ const ShippingStep: FC<ShippingStepProps> = ({
         <span className="flex-1 flex flex-col gap-0.5">
           <span className="font-heading text-[14px] font-semibold">بسته‌بندیِ هدیه</span>
           <span className="text-[13px] text-muted">جعبه‌ی مخمل و کارتِ دست‌نویس با متن شما</span>
+          <span className="sm:hidden text-[13px] font-semibold text-ink">
+            {formatToman(GIFT_WRAP_PRICE)}
+          </span>
         </span>
-        <span className="font-heading text-[14px] font-semibold whitespace-nowrap">
-          {toFa(GIFT_WRAP_PRICE / 1000)}٬۰۰۰
+        <span className="max-sm:hidden font-heading text-[14px] font-semibold whitespace-nowrap">
+          {formatNumber(GIFT_WRAP_PRICE)}
           <small className="text-[13px] font-normal text-muted mr-[3px]">تومان</small>
         </span>
         <span
