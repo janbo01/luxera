@@ -33,8 +33,8 @@ export async function purgeCdnPages(): Promise<void> {
         signal: AbortSignal.timeout(8000),
       },
     )
-    if (!r.ok) console.warn(`[revalidate] ArvanCloud purge returned ${r.status}`)
+    if (!r.ok) console.warn(`[revalidate] ArvanCloud purge returned ${r.status}`) // eslint-disable-line no-console
   } catch (err) {
-    console.warn('[revalidate] ArvanCloud purge failed', err)
+    console.warn('[revalidate] ArvanCloud purge failed', err) // eslint-disable-line no-console
   }
 }
