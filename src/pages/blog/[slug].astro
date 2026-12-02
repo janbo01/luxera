@@ -4,6 +4,7 @@ import BlogDetailPage from '../../views/BlogDetailPage'
 import { fetchBlogPostData, fetchFooterData, buildFooterScript, safeJson } from '../../lib/ssr'
 import type { ServerInitialData } from '../../context/initialData'
 import { legacyBlogSlug } from '../../lib/legacyRedirects'
+import { extractBlogFaq } from '../../lib/blogFaq'
 
 const { slug } = Astro.params
 const BASE_TITLE = 'Luxera · لوکسرا'
@@ -34,8 +35,9 @@ const title = post
 const description = (post?.seo_description ?? post?.excerpt ?? '') as string
 const ogImage = (post?.featured_image_url ?? '') as string
 
-const blogJsonLd = post ? safeJson({
-  '@context': 'https://schema.org',
+const faq = typeof post?.body === 'string' ? extractBlogFaq(post.body) : []
+
+const blogPosting = post && {
   '@type': 'BlogPosting',
   headline: (post.seo_title ?? post.title) as string,
   description: (post.seo_description ?? post.excerpt ?? '') as string || undefined,
@@ -48,7 +50,28 @@ const blogJsonLd = post ? safeJson({
     '@type': 'WebPage',
     '@id': `https://luxera.ir/blog/${slug}`,
   },
-}) : undefined
+}
+
+const blogJsonLd = blogPosting
+  ? safeJson({
+      '@context': 'https://schema.org',
+      '@graph': [
+        blogPosting,
+        ...(faq.length
+          ? [
+              {
+                '@type': 'FAQPage',
+                mainEntity: faq.map((f) => ({
+                  '@type': 'Question',
+                  name: f.q,
+                  acceptedAnswer: { '@type': 'Answer', text: f.a },
+                })),
+              },
+            ]
+          : []),
+      ],
+    })
+  : undefined
 ---
 
 <BaseLayout

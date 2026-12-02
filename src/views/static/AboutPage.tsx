@@ -26,8 +26,8 @@ const VALUES = [
 const STATS = [
   { value: '۳ آزمون', label: 'آب، عرق و عطر، پیش از ورود هر طرح' },
   { value: '۴ روز', label: 'بازگشت رایگان' },
-  { value: '۹۸٪', label: 'رضایت مشتری' },
-  { value: '۱۲٬۰۰۰+', label: 'خرید موفق' },
+  { value: '۱۰ تا ۲۲', label: 'پشتیبانی هر روز هفته' },
+  { value: 'سراسر ایران', label: 'ارسال با کد رهگیری' },
 ]
 
 const AboutPage: FC = () => {

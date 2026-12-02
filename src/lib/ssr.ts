@@ -5,6 +5,7 @@
 import { createHash } from 'node:crypto'
 import { deriveThemeCSS } from '../utils/themeTokens'
 import { CATEGORIES } from '../data/categories'
+import { CLAIMS } from '../data/claims'
 import { imgSet, HERO_LCP } from '../utils/cdnImage'
 import { hasPrice, isApiSoldOut, POOL_FETCH, POOL_KEY, RAIL_FETCH } from '../utils/stock'
 import type { ApiBanner } from '../api/store'
@@ -773,6 +774,80 @@ export async function fetchCategoryData(slug: string) {
 let _sitemapCache = ''
 let _sitemapExpiry = 0
 
+interface BlogPostSummary {
+  slug: string
+  title: string
+  excerpt?: string
+  updated_at?: string
+  published_at?: string | null
+}
+
+async function fetchAllBlogPosts(): Promise<BlogPostSummary[]> {
+  if (!storeApiBase) return []
+  const all: BlogPostSummary[] = []
+  try {
+    let page = 1
+    let hasMore = true
+    while (hasMore) {
+      const r = await fetch(`${storeApiBase}/store/blog?page=${page}&page_size=50`)
+      if (!r.ok) break
+      const posts = (unwrap(await r.json()) as { posts?: BlogPostSummary[] }).posts ?? []
+      all.push(...posts)
+      hasMore = posts.length === 50
+      page++
+    }
+  } catch {
+    /* non-fatal */
+  }
+  return all
+}
+
+let _llmsCache: string | null = null
+let _llmsExpiry = 0
+
+/** /llms.txt: the site map for AI tools, with every blog guide listed by title and summary. */
+export async function generateLlmsTxt(): Promise<string> {
+  if (_llmsCache && Date.now() < _llmsExpiry) return _llmsCache
+  const posts = await fetchAllBlogPosts()
+  const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim()
+  const blogLines = posts.map(
+    (p) =>
+      `- [${oneLine(p.title)}](${SITE_URL}/blog/${p.slug})${p.excerpt ? `: ${oneLine(p.excerpt)}` : ''}`,
+  )
+  _llmsCache = `# Luxera — فروشگاه جواهرات فانتزی
+
+> لوکسرا فروشگاه اینترنتی ${CLAIMS.kind} است. ${CLAIMS.curator} گردنبند، انگشتر، دستبند و گوشواره از ${CLAIMS.material}؛ ارسال پس‌کرایه به سراسر ایران (تهران همان روز یا روز بعد) و ${CLAIMS.returns}.
+
+## صفحات اصلی
+
+- [خانه](${SITE_URL}): صفحه اصلی فروشگاه
+- [گردنبند](${SITE_URL}/category/necklaces): خرید گردنبند فانتزی زنانه
+- [دستبند](${SITE_URL}/category/bracelets): خرید دستبند فانتزی زنانه
+- [انگشتر](${SITE_URL}/category/rings): خرید انگشتر فانتزی زنانه
+- [گوشواره](${SITE_URL}/category/earrings): خرید گوشواره فانتزی دخترانه
+- [ست جواهرات](${SITE_URL}/category/sets): خرید ست جواهرات فانتزی زنانه
+- [جدیدترین‌ها](${SITE_URL}/category/new): آخرین محصولات
+- [کالکشن‌ها](${SITE_URL}/collections): مجموعه‌های ویژه
+- [راهنمای انتخاب هدیه](${SITE_URL}/gift): پیدا کردن هدیه بر اساس مناسبت و بودجه
+
+## راهنماها و مقالات
+
+- [مجله‌ی لوکسرا](${SITE_URL}/blog): همه‌ی مقاله‌ها
+${blogLines.join('\n')}
+
+## اطلاعات فروشگاه
+
+- [درباره ما](${SITE_URL}/about)
+- [تماس با ما](${SITE_URL}/contact)
+- [سوالات متداول](${SITE_URL}/faq)
+- [شرایط ارسال و بازگشت](${SITE_URL}/shipping)
+- [حریم خصوصی](${SITE_URL}/privacy)
+- [شرایط استفاده](${SITE_URL}/terms)
+`
+  _llmsExpiry = Date.now() + 60 * 60 * 1000
+  return _llmsCache
+}
+
 export async function generateSitemapXml(): Promise<string> {
   if (_sitemapCache && Date.now() < _sitemapExpiry) return _sitemapCache
   const today = new Date().toISOString().split('T')[0]
@@ -789,6 +864,8 @@ export async function generateSitemapXml(): Promise<string> {
     url('/category/rings', '0.8', 'daily'),
     url('/category/earrings', '0.8', 'daily'),
     url('/category/sets', '0.8', 'daily'),
+    url('/category/new', '0.8', 'daily'),
+    url('/gift', '0.7', 'weekly'),
     url('/blog', '0.7', 'weekly'),
     url('/about', '0.6', 'monthly'),
     url('/contact', '0.6', 'monthly'),
@@ -840,27 +917,9 @@ export async function generateSitemapXml(): Promise<string> {
     }
   }
 
-  if (storeApiBase) {
-    try {
-      let page = 1
-      let hasMore = true
-      while (hasMore) {
-        const r = await fetch(`${storeApiBase}/store/blog?page=${page}&page_size=50`)
-        if (!r.ok) break
-        const data = unwrap(await r.json()) as {
-          posts?: Array<{ slug: string; updated_at?: string; published_at?: string | null }>
-        }
-        const posts = data.posts ?? []
-        for (const p of posts) {
-          const lastmod = (p.updated_at ?? p.published_at ?? today).split('T')[0]
-          parts.push(url(`/blog/${p.slug}`, '0.6', 'monthly', lastmod))
-        }
-        hasMore = posts.length === 50
-        page++
-      }
-    } catch {
-      /* non-fatal */
-    }
+  for (const p of await fetchAllBlogPosts()) {
+    const lastmod = (p.updated_at ?? p.published_at ?? today).split('T')[0]
+    parts.push(url(`/blog/${p.slug}`, '0.6', 'monthly', lastmod))
   }
 
   _sitemapCache = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${parts.join('\n')}\n</urlset>`
@@ -900,4 +959,6 @@ export function resetSsrCaches(): void {
   _colorsExpiry = 0
   _sitemapCache = ''
   _sitemapExpiry = 0
+  _llmsCache = null
+  _llmsExpiry = 0
 }

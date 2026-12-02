@@ -80,7 +80,7 @@ const SORT_OPTIONS: { key: SortKey; label: string }[] = [
   { key: 'price-desc', label: 'گران‌ترین' },
 ]
 
-const PER_PAGE = 12
+export const PER_PAGE = 12
 
 // Stable references — avoids creating new array/object literals on every render
 const EMPTY_MATERIALS: string[] = []
@@ -126,16 +126,24 @@ const CATEGORY_DESCRIPTIONS: Record<string, string> = {
 interface CategoryPageProps {
   id: string
   initialData?: ServerInitialData
+  /** From the URL (/category/x?page=n), read on the server so every batch is a crawlable link. */
+  initialPage?: number
 }
 
-const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
+const CategoryPage: FC<CategoryPageProps> = ({ id, initialData, initialPage = 1 }) => {
   const addItem = useCartStore((s) => s.addItem)
   const category = CATEGORIES.find((c) => c.id === id)
 
   usePageMeta({
-    title: (id && CATEGORY_SEO_TITLES[id]) || category?.fa || 'دسته‌بندی',
+    title:
+      ((id && CATEGORY_SEO_TITLES[id]) || category?.fa || 'دسته‌بندی') +
+      (initialPage > 1 ? `، صفحه‌ی ${toFa(initialPage)}` : ''),
     description: id ? CATEGORY_DESCRIPTIONS[id] : undefined,
-    canonical: id ? `/category/${id}` : undefined,
+    canonical: id
+      ? initialPage > 1
+        ? `/category/${id}?page=${initialPage}`
+        : `/category/${id}`
+      : undefined,
   })
 
   const { categoryProducts: serverCatProducts, categoryResolvedId: serverResolvedId } =
@@ -154,7 +162,7 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
   const [sortOpen, setSortOpen] = useState(false)
   const [filterOpen, setFilterOpen] = useState(false)
   const [viewMode, setViewMode] = useState('')
-  const [page, setPage] = useState(1)
+  const [page, setPage] = useState(initialPage)
 
   const [priceMin, setPriceMin] = useState(0)
   const [priceMax, setPriceMax] = useState(MAX_PRICE)
@@ -637,23 +645,35 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
                     style={{ width: `${Math.round((shown / Math.max(1, buyable.length)) * 100)}%` }}
                   />
                 </div>
-                <button
-                  className={BTN_GHOST_CLS}
-                  disabled={loadingMore}
-                  aria-busy={loadingMore || undefined}
-                  onClick={() => {
-                    if (hasMoreLocal) setPage((p) => p + 1)
-                    else if (!loadingMore)
-                      void fetchProducts(
-                        resolvedCatId ?? undefined,
-                        apiSort,
-                        activeColors,
-                        nextCursor,
-                      ).then(() => setPage((p) => p + 1))
-                  }}
-                >
-                  {loadingMore ? 'در حال بارگذاری…' : 'نمایش بیشتر'}
-                </button>
+                {hasMoreLocal ? (
+                  <a
+                    href={`/category/${id}?page=${page + 1}`}
+                    className={BTN_GHOST_CLS}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      setPage((p) => p + 1)
+                    }}
+                  >
+                    نمایش بیشتر
+                  </a>
+                ) : (
+                  <button
+                    className={BTN_GHOST_CLS}
+                    disabled={loadingMore}
+                    aria-busy={loadingMore || undefined}
+                    onClick={() => {
+                      if (!loadingMore)
+                        void fetchProducts(
+                          resolvedCatId ?? undefined,
+                          apiSort,
+                          activeColors,
+                          nextCursor,
+                        ).then(() => setPage((p) => p + 1))
+                    }}
+                  >
+                    {loadingMore ? 'در حال بارگذاری…' : 'نمایش بیشتر'}
+                  </button>
+                )}
                 {loadFailed && !loadingMore && allProducts.length > 0 && (
                   <p className="m-0 text-[13px] text-sale" role="alert">
                     بارگذاری نشد. دوباره «نمایش بیشتر» را بزنید.

@@ -34,15 +34,26 @@ export function productSeoTitle(p: ProductSeoSource): string {
   return price ? `${withVerb} | قیمت ${formatToman(price)}` : withVerb
 }
 
+const DESCRIPTION_MAX = 160
+
+/** Cut at the last word that fits, so Google shows the whole snippet rather than its own «…». */
+function clip(s: string): string {
+  if (s.length <= DESCRIPTION_MAX) return s
+  const cut = s.slice(0, DESCRIPTION_MAX - 1)
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[،؛,.\s]+$/, '')}…`
+}
+
 export function productSeoDescription(p: ProductSeoSource): string | undefined {
   const base = (p.seo_description || p.short_description || '').trim()
   if (!base) return undefined
-  if (isSoldOutSource(p)) return `فعلاً ناموجود؛ مشابه‌هایش را در لوکسرا ببینید. ${base}`
+  if (isSoldOutSource(p)) return clip(`فعلاً ناموجود؛ مشابه‌هایش را در لوکسرا ببینید. ${base}`)
   const price = priceOf(p)
   // Lead with price: Google cuts snippets at ~155 characters.
-  return price && !base.includes('قیمت')
-    ? `قیمت ${formatToman(price)}، بازگشت رایگان تا ۴ روز. ${base}`
-    : base
+  return clip(
+    price && !base.includes('قیمت')
+      ? `قیمت ${formatToman(price)}، بازگشت رایگان تا ۴ روز. ${base}`
+      : base,
+  )
 }
 
 /** Schema.org only accepts ISO 4217 codes, so toman prices are published as IRR (×10). */

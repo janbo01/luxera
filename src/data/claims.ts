@@ -27,4 +27,5 @@ export const SITE_DESCRIPTION = `لوکسرا — فروشگاه اینترنت�
 /** «آیا محصولات لوکسرا اصل هستند؟» — on the FAQ page and in its structured data. */
 export const FAQ_AUTHENTIC_ANSWER = `لوکسرا جواهرات فانتزی می‌فروشد، نه طلا یا نقره‌ی عیاردار، و همین را صادقانه می‌گوییم. ${CLAIMS.curator} ${CLAIMS.tested}؛ طرحی که از این آزمون سربلند بیرون نیاید، به فروشگاه نمی‌آید.`
 
-export const ABOUT_DESCRIPTION = `داستان لوکسرا — فروشگاه ${CLAIMS.kind}. ${CLAIMS.curator} ${CLAIMS.material}، با ${CLAIMS.returns}.`
+// Kept under 160 characters so search results show it whole.
+export const ABOUT_DESCRIPTION = `داستان لوکسرا — فروشگاه ${CLAIMS.kind}. خودمان نمی‌سازیم؛ هر طرح را پیش از فروش با آب، عرق و عطر آزمایش می‌کنیم. آلیاژ بدون نیکل و ${CLAIMS.returns}.`

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro'
-import CategoryPage from '../../views/CategoryPage'
+import CategoryPage, { PER_PAGE } from '../../views/CategoryPage'
+import { isApiSoldOut } from '../../utils/stock'
 import {
   fetchCategoryData,
   fetchCategories,
@@ -69,10 +70,25 @@ if (!cat) {
 const seoTitle = (id && CATEGORY_SEO_TITLES[id]) || cat?.fa || 'دسته‌بندی'
 const BASE_TITLE = 'Luxera · لوکسرا'
 
+// ?page=n is what «نمایش بیشتر» links to, so crawlers reach every product in the grid.
+const rawPage = Number(Astro.url.searchParams.get('page') ?? '1')
+const page = Number.isInteger(rawPage) && rawPage > 1 ? rawPage : 1
+const canonical = page > 1 ? `/category/${id}?page=${page}` : `/category/${id}`
+const pageSuffix = page > 1 ? `، صفحه‌ی ${page.toLocaleString('fa-IR')}` : ''
+
 const [{ initialData, initialScript }, footerData] = await Promise.all([
   fetchCategoryData(id!),
   fetchFooterData(),
 ])
+
+// A page past the last batch would repeat the full grid under another URL.
+const items =
+  (initialData as { categoryProducts?: { items?: { stock_count?: number }[] } }).categoryProducts
+    ?.items ?? []
+const lastPage = Math.max(1, Math.ceil(items.filter((p) => !isApiSoldOut(p)).length / PER_PAGE))
+if (items.length && page > lastPage) {
+  return Astro.redirect(lastPage > 1 ? `/category/${id}?page=${lastPage}` : `/category/${id}`, 301)
+}
 
 const footerScript = buildFooterScript(footerData)
 
@@ -111,13 +127,13 @@ const categoryJsonLd = safeJson({
 ---
 
 <BaseLayout
-  title={`${seoTitle} | ${BASE_TITLE}`}
+  title={`${seoTitle}${pageSuffix} | ${BASE_TITLE}`}
   description={id ? CATEGORY_DESCRIPTIONS[id] : undefined}
-  canonical={`/category/${id}`}
+  canonical={canonical}
   jsonLd={categoryJsonLd}
 >
   <Fragment set:html={initialScript + footerScript} />
-  <CategoryPage client:load id={id!} initialData={initialData} />
+  <CategoryPage client:load id={id!} initialData={initialData} initialPage={page} />
   <AboutBlock
     id="category-about"
     title="درباره‌ی این دسته"
