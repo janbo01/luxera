@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'node:crypto'
 import type { APIRoute } from 'astro'
+import { purgeCdnPages } from '../../lib/cdnPurge'
 import { resetSsrCaches } from '../../lib/ssr'
 
 // The backends call this right after an admin write (category image, banner,
@@ -19,5 +20,7 @@ export const POST: APIRoute = ({ request }) => {
     return new Response(null, { status: 401 })
   }
   resetSsrCaches()
+  // Not awaited: the caller only needs to know the caches were dropped.
+  void purgeCdnPages()
   return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } })
 }

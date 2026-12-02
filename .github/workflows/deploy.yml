@@ -45,8 +45,9 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           REVALIDATE_TOKEN: ${{ secrets.STOREFRONT_REVALIDATE_TOKEN }}
+          ARVAN_API_KEY: ${{ secrets.ARVAN_API_KEY }}
         run: |
-          printf 'REVALIDATE_TOKEN=%s\n' "$REVALIDATE_TOKEN" > luxera.env
+          printf 'REVALIDATE_TOKEN=%s\nARVAN_API_KEY=%s\n' "$REVALIDATE_TOKEN" "$ARVAN_API_KEY" > luxera.env
           scp luxera.env ${VPS_USER}@${VPS_HOST}:/tmp/luxera.env
           rm -f luxera.env
           ssh ${VPS_USER}@${VPS_HOST} bash << 'ENDSSH'
