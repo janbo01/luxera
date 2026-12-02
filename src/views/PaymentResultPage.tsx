@@ -19,6 +19,7 @@ import { ALL_PAYMENT_OPTS } from '../data/checkout'
 import { formatToman, toFa, toLocalPhone } from '../utils/format'
 import { BTN_CLS, BTN_GHOST_CLS } from '../components/ui/Button'
 import Icon from '../components/icons/Icon'
+import VpnPayAlert from '../components/shared/VpnPayAlert'
 
 type ViewStatus = 'paid' | 'pending' | 'failed' | 'canceled' | 'unknown'
 
@@ -396,6 +397,8 @@ const PaymentResultPage: FC = () => {
             ))}
           </ol>
         )}
+
+        {canRetry && <VpnPayAlert context="retry" className="mx-8 mb-4 max-sm:mx-5" />}
 
         {retryError && (
           <p

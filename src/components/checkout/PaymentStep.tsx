@@ -1,5 +1,6 @@
 import { type FC, type ReactNode } from 'react'
 import Icon from '../icons/Icon'
+import VpnPayAlert from '../shared/VpnPayAlert'
 import { CircleCheck } from 'lucide-react'
 import { formatToman } from '../../utils/format'
 import { CLAIMS } from '../../data/claims'
@@ -58,6 +59,8 @@ const PaymentStep: FC<PaymentStepProps> = ({
         تمامِ تراکنش‌ها از طریقِ درگاهِ امن انجام می‌شود
       </span>
     </div>
+
+    <VpnPayAlert className="mb-4" />
 
     {gatewaysUnavailable && (
       <p

@@ -6,6 +6,8 @@ export const STORAGE_KEYS = {
   search: 'luxera-search',
   recent: 'luxera-recent',
   pendingPayment: 'luxera-pending-payment',
+  vpnNotice: 'luxera-vpn-notice',
+  netCheck: 'luxera-net-check',
 } as const
 
 export const UI_DEFAULTS = {
