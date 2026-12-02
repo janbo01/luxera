@@ -883,3 +883,37 @@ export async function generateSitemapXml(): Promise<string> {
   _sitemapExpiry = Date.now() + 60 * 60 * 1000
   return _sitemapCache
 }
+
+// ── Revalidation ──────────────────────────────────────────────────────────────
+
+/**
+ * Drops every in-memory SSR cache so the next request refetches from the APIs.
+ * Called by /api/revalidate when an admin saves something the storefront shows.
+ * In-flight refreshes are forgotten too: a request after the reset must not be
+ * handed a fetch that started before the admin's write.
+ */
+export function resetSsrCaches(): void {
+  _rawSettingsCache = null
+  _themeCache = null
+  _themeExpiry = 0
+  _settingsRefreshInflight = null
+  _catCache = []
+  _catExpiry = 0
+  _catInflight = null
+  _colCache = []
+  _colExpiry = 0
+  _colInflight = null
+  _homeCache = null
+  _homeExpiry = 0
+  _homeRefreshInflight = null
+  _homeListsCache = undefined
+  _homeListsExpiry = 0
+  _homeListsRefreshInflight = null
+  _blogListCache = null
+  _blogListExpiry = 0
+  _blogListRefreshInflight = null
+  _colorsCache = []
+  _colorsExpiry = 0
+  _sitemapCache = ''
+  _sitemapExpiry = 0
+}

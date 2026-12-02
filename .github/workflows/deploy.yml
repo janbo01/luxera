@@ -44,8 +44,14 @@ jobs:
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
+          REVALIDATE_TOKEN: ${{ secrets.STOREFRONT_REVALIDATE_TOKEN }}
         run: |
+          printf 'REVALIDATE_TOKEN=%s\n' "$REVALIDATE_TOKEN" > luxera.env
+          scp luxera.env ${VPS_USER}@${VPS_HOST}:/tmp/luxera.env
+          rm -f luxera.env
           ssh ${VPS_USER}@${VPS_HOST} bash << 'ENDSSH'
+            mkdir -p ~/services/luxera
+            mv /tmp/luxera.env ~/services/luxera/.env
             docker stop luxera 2>/dev/null || true
             docker rm luxera 2>/dev/null || true
             docker run -d \
@@ -56,6 +62,7 @@ jobs:
               -e NODE_ENV=production \
               -e STORE_API=http://store:8084 \
               -e PRODUCT_API=http://product:8081 \
+              --env-file ~/services/luxera/.env \
               core-era/luxera:latest
           ENDSSH
 
