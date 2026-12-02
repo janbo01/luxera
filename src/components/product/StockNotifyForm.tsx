@@ -25,7 +25,7 @@ function rememberSubscribed(productId: string) {
 }
 
 const PRIMARY_BTN =
-  'inline-flex items-center justify-center gap-2.5 bg-ink text-bg border border-ink rounded-full font-medium cursor-pointer transition-colors duration-200 hover:bg-plum hover:border-plum disabled:opacity-60'
+  'inline-flex items-center justify-center gap-2.5 bg-ink text-bg border border-ink rounded-full font-medium cursor-pointer transition-colors duration-[var(--dur-fast)] hover:bg-plum hover:border-plum disabled:opacity-60'
 
 interface StockNotifyFormProps {
   productId: string
@@ -69,7 +69,7 @@ export function StockNotifyForm({ productId }: StockNotifyFormProps) {
   if (doneFor !== null || alreadySubscribed) {
     return (
       <p
-        className="flex items-center justify-center gap-2 text-center text-[14px] text-plum font-medium min-h-[56px] px-4 border border-rule rounded-full animate-[luxera-rise_300ms_cubic-bezier(.2,.7,.2,1)_both] m-0"
+        className="flex items-center justify-center gap-2 text-center text-[14px] text-plum font-medium min-h-[56px] px-4 border border-rule rounded-full animate-rise m-0"
         role="status"
       >
         <Icon name="check" size={16} />
@@ -118,7 +118,7 @@ export function StockNotifyForm({ productId }: StockNotifyFormProps) {
         {/* Phone numbers read left to right, so the +98 prefix sits on the left. */}
         <div
           dir="ltr"
-          className="flex-1 min-w-0 min-h-12 flex items-center border border-field rounded-full bg-surface overflow-hidden focus-within:border-ink transition-colors duration-200"
+          className="flex-1 min-w-0 min-h-12 flex items-center border border-field rounded-full bg-surface overflow-hidden focus-within:border-ink transition-colors duration-[var(--dur-fast)]"
         >
           <span className="ps-4 pe-2 text-[14px] text-muted [font-feature-settings:'tnum']">
             +98

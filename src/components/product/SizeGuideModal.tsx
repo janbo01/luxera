@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, type FC } from 'react'
+import { useRef, type FC } from 'react'
 import { createPortal } from 'react-dom'
 import Icon from '../icons/Icon'
-import { useBodyLock } from '../../hooks/useBodyLock'
+import { useDialog } from '../../hooks/useDialog'
 import type { SizeGuide } from '../../data/sizeGuides'
 
 interface SizeGuideModalProps {
@@ -14,60 +14,21 @@ interface SizeGuideModalProps {
 
 const SizeGuideModal: FC<SizeGuideModalProps> = ({ open, onClose, guide, showNeck }) => {
   const closeBtnRef = useRef<HTMLButtonElement>(null)
-  const triggerRef = useRef<Element | null>(null)
-
-  const trapFocus = useCallback((e: KeyboardEvent) => {
-    const modal = document.getElementById('size-guide-modal')
-    if (!modal) return
-    const focusable = modal.querySelectorAll<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-    )
-    const first = focusable[0]
-    const last = focusable[focusable.length - 1]
-    if (e.shiftKey) {
-      if (document.activeElement === first) {
-        e.preventDefault()
-        last.focus()
-      }
-    } else {
-      if (document.activeElement === last) {
-        e.preventDefault()
-        first.focus()
-      }
-    }
-  }, [])
-
-  useBodyLock(open)
-
-  useEffect(() => {
-    if (open) {
-      triggerRef.current = document.activeElement
-      setTimeout(() => closeBtnRef.current?.focus(), 50)
-
-      const handleKey = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') onClose()
-        if (e.key === 'Tab') trapFocus(e)
-      }
-      document.addEventListener('keydown', handleKey)
-      return () => {
-        document.removeEventListener('keydown', handleKey)
-        ;(triggerRef.current as HTMLElement | null)?.focus()
-      }
-    }
-  }, [open, onClose, trapFocus])
+  const rootRef = useRef<HTMLDivElement>(null)
+  useDialog(rootRef, open && !!guide, onClose, { initialFocus: closeBtnRef })
 
   if (!open || !guide) return null
 
   return createPortal(
-    <>
+    <div ref={rootRef} className="fixed inset-0 z-[var(--z-dialog)]">
       <div
-        className="fixed inset-0 bg-ink/55 backdrop-blur-[4px] z-[400] animate-[sg-fade-in_220ms_ease_both]"
+        className="absolute inset-0 scrim animate-sg-fade"
         onClick={onClose}
         aria-hidden="true"
       />
       <div
         id="size-guide-modal"
-        className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[401] bg-surface w-[min(480px,92vw)] max-h-[90dvh] overflow-y-auto flex flex-col animate-[sg-rise_300ms_cubic-bezier(.2,.7,.2,1)_both]"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface rounded-[var(--radius)] w-[min(480px,92vw)] max-h-[90dvh] overflow-y-auto flex flex-col animate-sg-rise"
         role="dialog"
         aria-modal="true"
         aria-labelledby="sg-title"
@@ -79,7 +40,7 @@ const SizeGuideModal: FC<SizeGuideModalProps> = ({ open, onClose, guide, showNec
           </h2>
           <button
             ref={closeBtnRef}
-            className="w-[48px] h-[48px] flex items-center justify-center text-muted hover:text-ink transition-colors duration-200 flex-shrink-0"
+            className="w-[48px] h-[48px] flex items-center justify-center text-muted hover:text-ink transition-colors duration-[var(--dur-fast)] flex-shrink-0"
             onClick={onClose}
             aria-label="بستن راهنمای سایز"
             type="button"
@@ -208,7 +169,7 @@ const SizeGuideModal: FC<SizeGuideModalProps> = ({ open, onClose, guide, showNec
           {guide.tip}
         </p>
       </div>
-    </>,
+    </div>,
     document.body,
   )
 }

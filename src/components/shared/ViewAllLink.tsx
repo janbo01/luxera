@@ -13,13 +13,13 @@ interface ViewAllLinkProps {
 const ViewAllLink: FC<ViewAllLinkProps> = ({ href, children }) => (
   <a
     href={href}
-    className="group inline-flex items-center gap-1.5 h-11 ps-4 pe-3 rounded-full border border-rule bg-surface text-[13.5px] font-medium text-ink whitespace-nowrap transition-colors duration-200 hover:border-ink hover:bg-ink hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
+    className="group inline-flex items-center gap-1.5 h-11 ps-4 pe-3 rounded-full border border-rule bg-surface text-[13.5px] font-medium text-ink whitespace-nowrap transition-colors duration-[var(--dur-fast)] hover:border-ink hover:bg-ink hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
   >
     {children}
     <Icon
       name="arrow-left"
       size={14}
-      className="transition-transform duration-200 group-hover:-translate-x-0.5"
+      className="transition-transform duration-[var(--dur-fast)] group-hover:-translate-x-0.5"
     />
   </a>
 )

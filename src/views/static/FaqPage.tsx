@@ -132,7 +132,7 @@ const AccordionItem = memo<{ q: string; a: string; id?: string }>(({ q, a, id })
         only on click.
       */}
       <div
-        className={`grid transition-[grid-template-rows] duration-300 ease-out ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+        className={`grid transition-[grid-template-rows] duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
       >
         <div className="overflow-hidden">
           <div className="text-sm leading-[1.9] text-ink-2 pb-5">{a}</div>

@@ -4,7 +4,7 @@ import { Illustration } from '../../illustrations'
 import { flyToCart } from '../../utils/flyToCart'
 import { startProductMorph, warmProductHero } from '../../utils/productMorph'
 import { useWishlist } from '../../hooks/useWishlist'
-import { formatNumber } from '../../utils/format'
+import { formatNumber, UNIT_SPACE } from '../../utils/format'
 import { imgSet, imgUrl } from '../../utils/cdnImage'
 import Icon from '../icons/Icon'
 import Badge from '../shared/Badge'
@@ -22,7 +22,7 @@ interface ProductCardProps {
 const IMG_SIZES = '(max-width: 720px) 50vw, (max-width: 1100px) 33vw, 370px'
 
 const QUICK_BAR_CLS =
-  'product-quick absolute z-[3] cursor-pointer inset-x-2.5 bottom-2.5 h-10 rounded-full inline-flex items-center justify-center gap-2 bg-ink text-bg text-[13.5px] font-medium shadow-[var(--shadow-soft)] transition-all duration-200 active:scale-[0.97] [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0 [@media(hover:none)]:hidden'
+  'product-quick absolute z-[3] cursor-pointer inset-x-2.5 bottom-2.5 h-10 rounded-full inline-flex items-center justify-center gap-2 bg-ink text-bg text-[13.5px] font-medium shadow-[var(--shadow-soft)] transition-all duration-[var(--dur-fast)] active:scale-[0.97] [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0 [@media(hover:none)]:hidden'
 
 const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false }) => {
   const cardRef = useRef<HTMLElement>(null)
@@ -123,14 +123,14 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
 
         {/* Wishlist — always visible on touch, revealed on hover/focus with a pointer */}
         <button
-          className="absolute top-1 start-1 z-[3] w-11 h-11 grid place-items-center cursor-pointer transition-all duration-200 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:-translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0 data-[on=true]:opacity-100 data-[on=true]:translate-y-0"
+          className="absolute top-1 start-1 z-[3] w-11 h-11 grid place-items-center cursor-pointer transition-all duration-[var(--dur-fast)] [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:-translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0 data-[on=true]:opacity-100 data-[on=true]:translate-y-0"
           aria-label={wishlisted ? 'حذف از علاقه‌مندی' : 'افزودن به علاقه‌مندی'}
           aria-pressed={wishlisted}
           data-on={wishlisted}
           onClick={handleWish}
         >
           <span
-            className={`w-[34px] h-[34px] rounded-full bg-surface/90 backdrop-blur-[8px] shadow-[var(--shadow-soft)] grid place-items-center transition-colors duration-200 ${wishlisted ? 'text-sale' : 'text-ink hover:text-sale'}`}
+            className={`w-[34px] h-[34px] rounded-full bg-surface/90 backdrop-blur-[8px] shadow-[var(--shadow-soft)] grid place-items-center transition-colors duration-[var(--dur-fast)] ${wishlisted ? 'text-sale' : 'text-ink hover:text-sale'}`}
           >
             <Icon name={wishlisted ? 'heart-filled' : 'heart'} size={15} strokeWidth={1.7} />
           </span>
@@ -138,7 +138,7 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
 
         {/* Product image(s) */}
         <div
-          className={`product-photo absolute inset-0 flex items-center justify-center text-ink-2 [&>svg]:w-[60%] [&>svg]:h-auto transition-transform duration-700 ease-[var(--ease-lux)] group-hover:scale-[1.04] ${soldOut ? 'opacity-60' : ''}`}
+          className={`product-photo absolute inset-0 flex items-center justify-center text-ink-2 [&>svg]:w-[60%] [&>svg]:h-auto transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] group-hover:scale-[1.04] ${soldOut ? 'opacity-60' : ''}`}
         >
           {product.imageUrl ? (
             <>
@@ -168,7 +168,7 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
                   width={640}
                   height={640}
                   decoding="async"
-                  className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                  className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-[var(--dur-panel)] ease-[var(--ease-lux)] group-hover:opacity-100"
                 />
               )}
             </>
@@ -203,7 +203,7 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
       <div className="pt-3 px-0.5 flex flex-col gap-2 flex-1">
         {/* Titles are body text, not headings: the body face stays legible over two lines
             at small sizes, where a heading face turns into a dense block. */}
-        <h3 className="font-body text-[14.5px] sm:text-[15.5px] font-medium leading-[1.6] text-ink m-0 line-clamp-2 transition-colors duration-200 group-hover:text-plum">
+        <h3 className="font-body text-[14.5px] sm:text-[15.5px] font-medium leading-[1.6] text-ink m-0 line-clamp-2 transition-colors duration-[var(--dur-fast)] group-hover:text-plum">
           <a
             href={href}
             onClick={handleOpen}
@@ -258,7 +258,9 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
             >
               {priced ? formatNumber(product.price) : '—'}
               {priced && (
-                <small className="text-[12.5px] font-normal text-muted ms-1 font-body">تومان</small>
+                <small className="text-[12.5px] font-normal text-muted font-body">
+                  {UNIT_SPACE}تومان
+                </small>
               )}
             </span>
             {hasDiscount && (
@@ -272,7 +274,7 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
               ::before widens the hit area to 48px without making the row taller. */}
           {!soldOut && !needsChoice && (
             <button
-              className="product-quick hidden [@media(hover:none)]:grid relative z-[2] shrink-0 w-10 h-10 rounded-full place-items-center bg-ink text-bg cursor-pointer transition-transform duration-150 active:scale-[0.92] before:absolute before:-inset-1 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
+              className="product-quick hidden [@media(hover:none)]:grid relative z-[2] shrink-0 w-10 h-10 rounded-full place-items-center bg-ink text-bg cursor-pointer transition-transform duration-[var(--dur-fast)] active:scale-[0.92] before:absolute before:-inset-1 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
               onClick={handleAdd}
               aria-label={quickLabel}
             >

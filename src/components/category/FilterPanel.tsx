@@ -1,4 +1,6 @@
-import { useState, type FC } from 'react'
+import { useEffect, useRef, useState, type FC } from 'react'
+import { useDialog } from '../../hooks/useDialog'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { formatNumber, toFa } from '../../utils/format'
 import Icon from '../icons/Icon'
 import type { ApiColor } from '../../api/product'
@@ -6,6 +8,8 @@ import { hexToSwatch, colorFamily, COLOR_FAMILIES } from '../../utils/colorSwatc
 
 export const MAX_PRICE = 3_000_000
 const COLOR_PREVIEW = 10
+/** Below this the panel is a bottom sheet (matches the max-[1100px] utilities). */
+const SHEET_QUERY = '(max-width: 1099.98px)'
 
 interface FilterPanelProps {
   isOpen: boolean
@@ -58,7 +62,7 @@ interface SectionProps {
 const Section: FC<SectionProps> = ({ id, title, meta, open, onToggle, children }) => (
   <section className="py-4 border-b border-rule last-of-type:border-b-0">
     <button
-      className="w-full min-h-[40px] flex items-center justify-between gap-3 cursor-pointer text-start"
+      className="w-full min-h-11 flex items-center justify-between gap-3 cursor-pointer text-start"
       onClick={() => onToggle(id)}
       aria-expanded={open}
     >
@@ -69,7 +73,7 @@ const Section: FC<SectionProps> = ({ id, title, meta, open, onToggle, children }
       <Icon
         name="chevron-down"
         size={15}
-        className={`text-muted transition-transform duration-200 ${open ? '' : 'rotate-90'}`}
+        className={`text-muted transition-transform duration-[var(--dur-fast)] ${open ? '' : 'rotate-90'}`}
       />
     </button>
     {open && <div className="pt-3">{children}</div>}
@@ -96,6 +100,25 @@ const FilterPanel: FC<FilterPanelProps> = ({
   onReset,
   resultCount,
 }) => {
+  // The sheet is a modal dialog only on phones and tablets; on desktop it's a sidebar. Set
+  // from an effect so the server render (which can't know the width) stays the sidebar.
+  const isSheet = useMediaQuery(SHEET_QUERY)
+  const asideRef = useRef<HTMLElement>(null)
+  const backdropRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = asideRef.current
+    if (!el) return
+    el.inert = isSheet && !isOpen
+    if (isSheet) {
+      el.setAttribute('role', 'dialog')
+      el.setAttribute('aria-modal', 'true')
+    } else {
+      el.removeAttribute('role')
+      el.removeAttribute('aria-modal')
+    }
+  }, [isSheet, isOpen])
+  useDialog(asideRef, isSheet && isOpen, onClose, { keep: [backdropRef] })
+
   const [openSections, setOpenSections] = useState(
     () => new Set(['price', 'material', 'color', 'stock']),
   )
@@ -127,7 +150,7 @@ const FilterPanel: FC<FilterPanelProps> = ({
     })
 
   const inputCls =
-    'w-full h-11 bg-bg rounded-sm ring-1 ring-inset ring-rule px-3 text-[14px] text-ink text-start outline-none transition-shadow duration-200 focus:ring-2 focus:ring-plum [font-feature-settings:"tnum"]'
+    'w-full h-11 bg-bg rounded-sm ring-1 ring-inset ring-rule px-3 text-[14px] text-ink text-start outline-none transition-shadow duration-[var(--dur-fast)] focus:ring-2 focus:ring-plum [font-feature-settings:"tnum"]'
 
   const activePreset = PRICE_PRESETS.find((p) => p.min === priceMin && p.max === priceMax)
   const priceChanged = priceMin > 0 || priceMax < MAX_PRICE
@@ -138,12 +161,14 @@ const FilterPanel: FC<FilterPanelProps> = ({
     <>
       {/* Mobile backdrop */}
       <div
-        className={`fixed inset-0 z-[115] hidden max-[1100px]:block bg-ink/40 backdrop-blur-[2px] transition-opacity duration-300 ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
+        ref={backdropRef}
+        className={`fixed inset-0 z-[var(--z-drawer)] hidden max-[1100px]:block scrim transition-opacity duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
         onClick={onClose}
         aria-hidden="true"
       />
 
       <aside
+        ref={asideRef}
         aria-label="فیلترها"
         className={[
           // Desktop: sticky open column on the page background (controls, not an object)
@@ -151,11 +176,10 @@ const FilterPanel: FC<FilterPanelProps> = ({
           'pe-1 pt-1 pb-5 max-[1100px]:bg-surface',
           // Mobile: fixed bottom-sheet
           'max-[1100px]:fixed max-[1100px]:bottom-0 max-[1100px]:inset-x-0 max-[1100px]:top-auto',
-          // Above the bottom nav (z-100) and the page's sticky filter bar (z-110)
-          'max-[1100px]:max-h-[85vh] max-[1100px]:z-[120] max-[1100px]:px-5 max-[1100px]:pt-2 max-[1100px]:pb-0',
+          'max-[1100px]:max-h-[85vh] max-[1100px]:z-[var(--z-drawer)] max-[1100px]:px-5 max-[1100px]:pt-2 max-[1100px]:pb-0',
           'max-[1100px]:rounded-t-[var(--radius-lg)] max-[1100px]:rounded-b-none max-[1100px]:ring-0',
           'max-[1100px]:shadow-[0_-16px_56px_color-mix(in_srgb,var(--color-ink)_18%,transparent)]',
-          'max-[1100px]:transition-transform max-[1100px]:duration-300 max-[1100px]:ease-[var(--ease-lux)]',
+          'max-[1100px]:transition-transform max-[1100px]:duration-[var(--dur-panel)] max-[1100px]:ease-[var(--ease-lux)]',
           !isOpen
             ? 'max-[1100px]:translate-y-[calc(100%+4px)] max-[1100px]:pointer-events-none'
             : 'max-[1100px]:translate-y-0',
@@ -184,7 +208,7 @@ const FilterPanel: FC<FilterPanelProps> = ({
             {activeCount > 0 && (
               <button
                 onClick={onReset}
-                className="min-h-[40px] px-2 text-[12.5px] text-plum hover:text-ink transition-colors cursor-pointer"
+                className="min-h-11 px-2 text-[12.5px] text-plum hover:text-ink transition-colors cursor-pointer"
               >
                 پاک کردن همه
               </button>
@@ -192,7 +216,7 @@ const FilterPanel: FC<FilterPanelProps> = ({
             <button
               onClick={onClose}
               aria-label="بستن"
-              className="hidden max-[1100px]:grid w-10 h-10 rounded-full place-items-center bg-bg-2 cursor-pointer"
+              className="hidden max-[1100px]:grid w-11 h-11 rounded-full place-items-center bg-bg-2 cursor-pointer"
             >
               <Icon name="close" size={14} />
             </button>
@@ -224,7 +248,7 @@ const FilterPanel: FC<FilterPanelProps> = ({
                     }
                   }}
                   aria-pressed={on}
-                  className={`min-h-11 px-3.5 rounded-full text-[13px] border transition-colors duration-150 cursor-pointer ${on ? 'bg-ink text-bg border-ink' : 'bg-bg border-rule text-ink-2 hover:border-ink'}`}
+                  className={`min-h-11 px-3.5 rounded-full text-[13px] border transition-colors duration-[var(--dur-fast)] cursor-pointer ${on ? 'bg-ink text-bg border-ink' : 'bg-bg border-rule text-ink-2 hover:border-ink'}`}
                 >
                   {p.label}
                 </button>
@@ -277,7 +301,7 @@ const FilterPanel: FC<FilterPanelProps> = ({
                 return (
                   <label
                     key={m}
-                    className="flex items-center gap-3 min-h-[40px] text-[13.5px] cursor-pointer text-ink-2 hover:text-ink"
+                    className="flex items-center gap-3 min-h-11 text-[13.5px] cursor-pointer text-ink-2 hover:text-ink"
                   >
                     <input
                       type="checkbox"
@@ -317,7 +341,7 @@ const FilterPanel: FC<FilterPanelProps> = ({
                           <button
                             key={id}
                             type="button"
-                            className={`inline-flex items-center gap-2 min-h-[40px] ps-2 pe-3 rounded-full text-[13px] border cursor-pointer transition-colors duration-200 ${active ? 'bg-ink text-bg border-ink' : 'bg-bg border-rule text-ink-2 hover:border-ink'}`}
+                            className={`inline-flex items-center gap-2 min-h-11 ps-2 pe-3 rounded-full text-[13px] border cursor-pointer transition-colors duration-[var(--dur-fast)] ${active ? 'bg-ink text-bg border-ink' : 'bg-bg border-rule text-ink-2 hover:border-ink'}`}
                             onClick={() => onToggleColor(id)}
                             aria-pressed={active}
                           >
@@ -342,7 +366,7 @@ const FilterPanel: FC<FilterPanelProps> = ({
               {(hiddenColorCount > 0 || allColors) && orderedColors.length > COLOR_PREVIEW && (
                 <button
                   type="button"
-                  className="self-start min-h-[40px] text-[13px] text-plum underline underline-offset-4 cursor-pointer hover:text-ink"
+                  className="self-start min-h-11 text-[13px] text-plum underline underline-offset-4 cursor-pointer hover:text-ink"
                   aria-expanded={allColors}
                   onClick={() => setAllColors((v) => !v)}
                 >
@@ -355,7 +379,7 @@ const FilterPanel: FC<FilterPanelProps> = ({
 
         {/* In-stock toggle */}
         <section className="py-4">
-          <label className="flex items-center justify-between cursor-pointer min-h-[40px] gap-4">
+          <label className="flex items-center justify-between cursor-pointer min-h-11 gap-4">
             <span className="font-heading text-[14px] font-semibold text-ink">
               فقط کالاهای موجود
             </span>
@@ -368,10 +392,10 @@ const FilterPanel: FC<FilterPanelProps> = ({
                 className="sr-only peer"
               />
               <span
-                className={`block w-11 h-6 rounded-full transition-colors duration-200 relative peer-focus-visible:outline-2 peer-focus-visible:outline-plum peer-focus-visible:[outline-style:solid] peer-focus-visible:outline-offset-2 ${inStockOnly ? 'bg-plum' : 'bg-plate'}`}
+                className={`block w-11 h-6 rounded-full transition-colors duration-[var(--dur-fast)] relative peer-focus-visible:outline-2 peer-focus-visible:outline-plum peer-focus-visible:[outline-style:solid] peer-focus-visible:outline-offset-2 ${inStockOnly ? 'bg-plum' : 'bg-plate'}`}
               >
                 <span
-                  className={`absolute top-[3px] w-[18px] h-[18px] rounded-full bg-surface shadow-[var(--shadow-soft)] transition-all duration-200 ${inStockOnly ? 'right-[3px]' : 'right-[calc(100%-21px)]'}`}
+                  className={`absolute top-[3px] w-[18px] h-[18px] rounded-full bg-surface shadow-[var(--shadow-soft)] transition-all duration-[var(--dur-fast)] ${inStockOnly ? 'start-[3px]' : 'start-[calc(100%-21px)]'}`}
                 />
               </span>
             </span>

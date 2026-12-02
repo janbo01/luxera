@@ -27,7 +27,7 @@ const STATS = [
   { value: '۳ آزمون', label: 'آب، عرق و عطر، پیش از ورود هر طرح' },
   { value: '۴ روز', label: 'بازگشت رایگان' },
   { value: '۹۸٪', label: 'رضایت مشتری' },
-  { value: '+۱۲,۰۰۰', label: 'خرید موفق' },
+  { value: '۱۲٬۰۰۰+', label: 'خرید موفق' },
 ]
 
 const AboutPage: FC = () => {
@@ -114,7 +114,7 @@ const AboutPage: FC = () => {
         {STATS.map((s, idx) => (
           <div
             key={s.label}
-            className={`py-9 px-6 text-center border-r border-rule last:border-r-0 max-[900px]:border-b max-[900px]:border-rule ${idx % 2 === 1 ? 'max-[900px]:border-r-0' : ''}`}
+            className={`py-9 px-6 text-center border-rule ${idx > 0 ? 'border-s' : ''} ${idx % 2 === 0 ? 'max-[900px]:border-s-0' : ''} ${idx < 2 ? 'max-[900px]:border-b' : ''}`}
           >
             <strong className="block font-heading text-[clamp(28px,3vw,40px)] text-ink mb-1.5 not-italic">
               {s.value}

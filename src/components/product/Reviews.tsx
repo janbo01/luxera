@@ -154,7 +154,7 @@ const Reviews: FC<ReviewsProps> = ({ productId, rating, reviewCount }) => {
     <button
       type="button"
       onClick={startWriting}
-      className="inline-flex items-center gap-2 min-h-11 px-5 rounded-full text-[14px] font-medium bg-ink text-bg border border-ink transition-colors duration-200 hover:bg-plum hover:border-plum"
+      className="inline-flex items-center gap-2 min-h-11 px-5 rounded-full text-[14px] font-medium bg-ink text-bg border border-ink transition-colors duration-[var(--dur-fast)] hover:bg-plum hover:border-plum"
     >
       <Icon name="edit" size={15} strokeWidth={1.6} />
       {isLoggedIn ? 'نوشتن نظر' : 'ورود و نوشتن نظر'}
@@ -294,7 +294,7 @@ const Reviews: FC<ReviewsProps> = ({ productId, rating, reviewCount }) => {
                         type="button"
                         aria-pressed={filter === f.key}
                         onClick={() => chooseFilter(f.key)}
-                        className={`inline-flex items-center gap-2 h-11 ps-4 pe-2 rounded-full text-[13.5px] leading-none border transition-colors duration-150 ${
+                        className={`inline-flex items-center gap-2 h-11 ps-4 pe-2 rounded-full text-[13.5px] leading-none border transition-colors duration-[var(--dur-fast)] ${
                           filter === f.key
                             ? 'bg-ink text-bg border-ink'
                             : 'bg-bg text-ink-2 border-rule hover:border-ink'
@@ -317,7 +317,7 @@ const Reviews: FC<ReviewsProps> = ({ productId, rating, reviewCount }) => {
                     </span>
                     {/* The native select sits invisibly on top, so the box hugs the chosen
                         label (a visible select is as wide as its longest option). */}
-                    <span className="relative inline-flex items-center gap-2 h-11 ps-4 pe-3 rounded-full border border-rule bg-bg text-[13.5px] leading-none text-ink transition-colors duration-150 hover:border-ink has-[:focus-visible]:border-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink">
+                    <span className="relative inline-flex items-center gap-2 h-11 ps-4 pe-3 rounded-full border border-rule bg-bg text-[13.5px] leading-none text-ink transition-colors duration-[var(--dur-fast)] hover:border-ink has-[:focus-visible]:border-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink">
                       <span aria-hidden="true">{SORTS.find((x) => x.key === sort)!.label}</span>
                       <Icon name="chevron-down" size={15} strokeWidth={1.8} />
                       <select
@@ -363,7 +363,7 @@ const Reviews: FC<ReviewsProps> = ({ productId, rating, reviewCount }) => {
                     type="button"
                     onClick={showMore}
                     disabled={loadingMore}
-                    className="min-h-11 px-6 rounded-full border border-rule text-[13.5px] text-ink-2 transition-colors duration-200 hover:bg-ink hover:text-bg hover:border-ink disabled:opacity-60"
+                    className="min-h-11 px-6 rounded-full border border-rule text-[13.5px] text-ink-2 transition-colors duration-[var(--dur-fast)] hover:bg-ink hover:text-bg hover:border-ink disabled:opacity-60"
                   >
                     {loadingMore ? 'در حال بارگذاری…' : `نمایش ${toFa(moreCount)} نظر دیگر`}
                   </button>

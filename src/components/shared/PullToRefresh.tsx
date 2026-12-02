@@ -89,7 +89,7 @@ const PullToRefresh: FC<Props> = ({ onRefresh, children }) => {
           aria-hidden="true"
           style={{
             transform: `translate(-50%, ${pullY - INDICATOR}px)`,
-            transition: isPulling ? 'none' : 'transform 250ms cubic-bezier(.2,.7,.2,1)',
+            transition: isPulling ? 'none' : 'transform var(--dur-fast) var(--ease-lux)',
           }}
         >
           {refreshing ? (

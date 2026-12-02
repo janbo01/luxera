@@ -8,6 +8,7 @@ import ViewAllLink from '../shared/ViewAllLink'
 import type { HomeInitialData } from './homeInitial'
 import { imgSet } from '../../utils/cdnImage'
 import Icon from '../icons/Icon'
+import { LABELS } from '../../data/navigation'
 
 const VISIBLE = 3
 
@@ -39,7 +40,7 @@ const BlogCard = memo(function BlogCard({ post }: { post: ApiBlogPost }) {
             height={240}
             loading="lazy"
             decoding="async"
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+            className="w-full h-full object-cover transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] group-hover:scale-[1.04]"
           />
         ) : (
           <div className="w-full h-full blog-placeholder-art" />
@@ -47,7 +48,7 @@ const BlogCard = memo(function BlogCard({ post }: { post: ApiBlogPost }) {
       </div>
       <div className="p-5 flex flex-col gap-2 flex-1">
         {date && <span className="text-[12px] text-muted">{date}</span>}
-        <h3 className="font-heading font-bold text-[clamp(14px,1.6vw,17px)] leading-[1.35] text-ink group-hover:text-plum transition-colors duration-200 flex-1 line-clamp-2">
+        <h3 className="font-heading font-bold text-[clamp(14px,1.6vw,17px)] leading-[1.35] text-ink group-hover:text-plum transition-colors duration-[var(--dur-fast)] flex-1 line-clamp-2">
           {post.title}
         </h3>
         {post.excerpt ? (
@@ -57,7 +58,7 @@ const BlogCard = memo(function BlogCard({ post }: { post: ApiBlogPost }) {
           ادامه مطلب
           <span
             aria-hidden="true"
-            className="transition-transform duration-300 group-hover:-translate-x-1"
+            className="transition-transform duration-[var(--dur-fast)] group-hover:-translate-x-1"
           >
             <Icon name="arrow-left" size={14} strokeWidth={1.8} />
           </span>
@@ -112,23 +113,21 @@ const BlogCarousel: FC<BlogCarouselProps> = ({ initial }) => {
   }, [hasInjected])
 
   const showSkeletons = loading
-  const showEmpty = !loading && posts.length === 0
+  // Failed or empty: the home page simply has no blog row.
+  if (!loading && posts.length === 0) return null
 
   return (
-    <section
-      className={`page-section page-section--compact${showEmpty ? '' : ' cv-auto'}`}
-      id="blog"
-    >
+    <section className="page-section page-section--compact cv-auto" id="blog">
       <SectionHeader
         size="sm"
         title={
           <>
-            آخرین <em>مقالات</em>
+            تازه‌های <em>{LABELS.blog}</em>
           </>
         }
         aside={
           <>
-            <ViewAllLink href="/blog">همه مقالات</ViewAllLink>
+            <ViewAllLink href="/blog">همه‌ی مطالب {LABELS.blog}</ViewAllLink>
             <CarouselArrows
               canPrev={canPrev}
               canNext={canNext}
@@ -140,22 +139,18 @@ const BlogCarousel: FC<BlogCarouselProps> = ({ initial }) => {
         }
       />
 
-      {showEmpty ? (
-        <p className="text-muted text-sm text-center py-12">هنوز مقاله‌ای منتشر نشده است.</p>
-      ) : (
-        <div
-          ref={trackRef}
-          className="flex gap-4 sm:gap-6 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-2 -mx-[var(--pad)] px-[var(--pad)] scroll-px-[var(--pad)] [direction:rtl]"
-        >
-          {showSkeletons
-            ? SKELETONS
-            : posts.map((post) => (
-                <div key={post.id} className="snap-start">
-                  <BlogCard post={post} />
-                </div>
-              ))}
-        </div>
-      )}
+      <div
+        ref={trackRef}
+        className="flex gap-4 sm:gap-6 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-2 -mx-[var(--pad)] px-[var(--pad)] scroll-px-[var(--pad)] [direction:rtl]"
+      >
+        {showSkeletons
+          ? SKELETONS
+          : posts.map((post) => (
+              <div key={post.id} className="snap-start">
+                <BlogCard post={post} />
+              </div>
+            ))}
+      </div>
     </section>
   )
 }

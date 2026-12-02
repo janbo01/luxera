@@ -14,6 +14,7 @@ import {
   toLatinDigits,
 } from '../utils/format'
 import { variantLabel } from '../utils/variant'
+import { scrollBehavior } from '../utils/motion'
 import {
   reconcilePendingPayment,
   rememberPendingPayment,
@@ -225,7 +226,7 @@ const CheckoutPage: FC = () => {
 
   const goStep = (n: CheckoutStep) => {
     setStep(n)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior: scrollBehavior() })
   }
 
   const selectSavedAddr = (adr: Address) => {
@@ -303,7 +304,7 @@ const CheckoutPage: FC = () => {
       const data = await getCoupon(code)
       const min = Number(data.min_order_amount)
       if (min > 0 && subtotal < min) {
-        setCouponError(`حداقل مبلغ سفارش برای این کد ${min.toLocaleString('fa-IR')} تومان است`)
+        setCouponError(`حداقل مبلغ سفارش برای این کد ${formatToman(min)} است`)
         setCouponState('error')
         return
       }
@@ -605,9 +606,9 @@ const CheckoutPage: FC = () => {
                   <span
                     className={`w-9 h-9 max-[640px]:w-8 max-[640px]:h-8 rounded-full border-[1.5px] grid place-items-center text-sm font-semibold shrink-0 transition-all ${
                       isActive
-                        ? 'bg-copper text-white border-copper'
+                        ? 'bg-copper text-bg border-copper'
                         : isDone
-                          ? 'bg-ok text-white border-ok'
+                          ? 'bg-ok text-bg border-ok'
                           : 'border-rule bg-bg'
                     }`}
                   >

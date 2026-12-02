@@ -3,7 +3,6 @@ import { useState, useMemo, useCallback, useEffect, useRef, useDeferredValue, ty
 import { BTN_CLS, BTN_GHOST_CLS } from '../components/ui/Button'
 import { CATEGORIES } from '../data/categories'
 import { useCartStore } from '../store/cartStore'
-import { useBodyLock } from '../hooks/useBodyLock'
 import ProductCard from '../components/product/ProductCard'
 import PullToRefresh from '../components/shared/PullToRefresh'
 import CategoryHero from '../components/category/CategoryHero'
@@ -23,6 +22,7 @@ import type { ServerInitialData } from '../context/initialData'
 import type { Product } from '../types'
 import Icon from '../components/icons/Icon'
 import SoldStrip from '../components/category/SoldStrip'
+import LoadError from '../components/shared/LoadError'
 import { LayoutGrid, Grid3x3, List, Columns4 } from 'lucide-react'
 
 declare global {
@@ -154,6 +154,8 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
 
   const [allProducts, setAllProducts] = useState<Product[]>(() => initial?.products ?? [])
   const [loading, setLoading] = useState(!initial)
+  // A failed first page reads as an error with a retry, never as "no products".
+  const [loadFailed, setLoadFailed] = useState(false)
   const [nextCursor, setNextCursor] = useState(() => initial?.nextCursor ?? '')
 
   const [sort, setSort] = useState<SortKey>('newest')
@@ -183,19 +185,15 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
   const skipResolveRef = useRef(!!initial)
   const skipFetchRef = useRef(!!initial)
 
-  useBodyLock(filterOpen)
-
-  // Escape closes the filter sheet / sort menu.
+  // Escape closes the sort menu; the filter sheet handles its own (useDialog).
   useEffect(() => {
-    if (!filterOpen && !sortOpen) return
+    if (!sortOpen) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      setFilterOpen(false)
-      setSortOpen(false)
+      if (e.key === 'Escape') setSortOpen(false)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [filterOpen, sortOpen])
+  }, [sortOpen])
 
   // "discount" has no server sort: it re-orders the loaded products on the client.
   const apiSort =
@@ -216,6 +214,7 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
     ) => {
       // Appending a page keeps the grid on screen so the scroll position doesn't jump.
       if (!afterId) setLoading(true)
+      setLoadFailed(false)
       try {
         const { items, nextCursor: nc } = await listProducts({
           categoryId: apiCategoryId,
@@ -231,7 +230,8 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
         }
         setNextCursor(nc)
       } catch {
-        setAllProducts([])
+        if (!afterId) setAllProducts([])
+        setLoadFailed(true)
       } finally {
         setLoading(false)
       }
@@ -528,7 +528,7 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
                   role="radio"
                   aria-checked={sort === opt.key}
                   onClick={() => handleSort(opt.key)}
-                  className={`min-h-11 px-3.5 rounded-full text-[13px] transition-colors duration-150 cursor-pointer ${sort === opt.key ? 'bg-ink text-bg' : 'text-ink-2 hover:bg-bg-2'}`}
+                  className={`min-h-11 px-3.5 rounded-full text-[13px] transition-colors duration-[var(--dur-fast)] cursor-pointer ${sort === opt.key ? 'bg-ink text-bg' : 'text-ink-2 hover:bg-bg-2'}`}
                 >
                   {opt.label}
                 </button>
@@ -544,7 +544,7 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
               {VIEW_MODES.map(({ mode, title, Icon: ModeIcon }) => (
                 <button
                   key={mode || 'default'}
-                  className={`w-9 h-9 rounded-full grid place-items-center cursor-pointer transition-colors duration-150 ${viewMode === mode ? 'bg-ink text-bg' : 'text-muted hover:text-ink'}`}
+                  className={`w-11 h-11 rounded-full grid place-items-center cursor-pointer transition-colors duration-[var(--dur-fast)] ${viewMode === mode ? 'bg-ink text-bg' : 'text-muted hover:text-ink'}`}
                   onClick={() => setViewMode(mode)}
                   title={title}
                   aria-label={title}
@@ -564,7 +564,7 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
                   key={i}
                   onClick={chip.remove}
                   aria-label={`حذف فیلتر ${chip.label}`}
-                  className="group inline-flex items-center gap-1.5 min-h-[34px] ps-3 pe-2 bg-surface ring-1 ring-inset ring-rule rounded-full text-[12.5px] text-ink-2 shrink-0 cursor-pointer hover:ring-ink"
+                  className="group inline-flex items-center gap-1.5 min-h-11 ps-3 pe-2 bg-surface ring-1 ring-inset ring-rule rounded-full text-[12.5px] text-ink-2 shrink-0 cursor-pointer hover:ring-ink"
                 >
                   {chip.label}
                   <span className="w-5 h-5 rounded-full grid place-items-center text-muted group-hover:bg-ink group-hover:text-bg transition-colors">
@@ -573,7 +573,7 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
                 </button>
               ))}
               <button
-                className="min-h-[34px] text-[12.5px] text-plum px-2 cursor-pointer shrink-0 hover:text-ink"
+                className="min-h-11 text-[12.5px] text-plum px-2 cursor-pointer shrink-0 hover:text-ink"
                 onClick={resetFilters}
               >
                 پاک کردن همه
@@ -608,6 +608,8 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
           <section>
             {loading ? (
               PRODUCT_SKELETON
+            ) : loadFailed && allProducts.length === 0 ? (
+              <LoadError what="محصولات" onRetry={() => void handleRefresh()} className="mt-6" />
             ) : paginated.length > 0 ? (
               <div className={`products-grid${viewMode ? ` ${viewMode}` : ''}`}>
                 {paginated.map((p, i) => (
@@ -678,12 +680,12 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
 
       {/* ── Mobile sticky action bar ─────────────────────────────── */}
       <div
-        className={`hidden max-[1100px]:flex fixed bottom-0 inset-x-0 z-[110] bg-bg/95 backdrop-blur-[10px] border-t border-rule px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom,0px))] gap-2 transition-transform duration-300 ${filterOpen ? 'translate-y-full pointer-events-none' : ''}`}
+        className={`hidden max-[1100px]:flex fixed bottom-0 inset-x-0 z-[var(--z-nav)] bg-bg/95 backdrop-blur-[10px] border-t border-rule px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom,0px))] gap-2 transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${filterOpen ? 'translate-y-full pointer-events-none' : ''}`}
       >
         {/* Filter button */}
         <button
           onClick={() => setFilterOpen(true)}
-          className="flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] bg-ink text-bg rounded-full text-[13.5px] font-body cursor-pointer transition-opacity duration-150 active:opacity-80"
+          className="flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] bg-ink text-bg rounded-full text-[13.5px] font-body cursor-pointer transition-opacity duration-[var(--dur-fast)] active:opacity-80"
         >
           <Icon name="sliders" size={14} />
           فیلترها
@@ -698,14 +700,14 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
         <div className="flex-1 relative">
           <button
             onClick={() => setSortOpen((o) => !o)}
-            className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] bg-surface border border-rule rounded-full text-[13.5px] font-body cursor-pointer transition-[border-color] duration-150 hover:border-ink active:border-ink"
+            className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] bg-surface border border-rule rounded-full text-[13.5px] font-body cursor-pointer transition-[border-color] duration-[var(--dur-fast)] hover:border-ink active:border-ink"
           >
             <span className="text-muted text-[13px]">ترتیب:</span>
             <span>{currentSortLabel}</span>
             <Icon
               name="chevron-down"
               size={12}
-              className={`transition-transform duration-200 ${sortOpen ? 'rotate-180' : ''}`}
+              className={`transition-transform duration-[var(--dur-fast)] ${sortOpen ? 'rotate-180' : ''}`}
             />
           </button>
           {sortOpen && (
@@ -713,7 +715,7 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData }) => {
               {SORT_OPTIONS.map((opt) => (
                 <button
                   key={opt.key}
-                  className={`flex items-center w-full px-4 py-3.5 text-[13px] text-right transition-colors duration-150 hover:bg-plate ${sort === opt.key ? 'text-plum font-medium' : 'text-ink-2'}`}
+                  className={`flex items-center w-full px-4 py-3.5 text-[13px] text-start transition-colors duration-[var(--dur-fast)] hover:bg-plate ${sort === opt.key ? 'text-plum font-medium' : 'text-ink-2'}`}
                   onClick={() => handleSort(opt.key)}
                 >
                   {opt.label}

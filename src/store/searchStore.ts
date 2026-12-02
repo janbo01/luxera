@@ -12,6 +12,7 @@ import type { Product, Category } from '../types'
 import { listProducts, adaptProduct } from '../api/product'
 import { normalizeQuery } from '../utils/format'
 import { soldOutLast } from '../utils/stock'
+import { useCartStore } from './cartStore'
 
 export interface SearchResult {
   products: Product[]
@@ -24,6 +25,8 @@ interface SearchState {
   results: SearchResult
   /** A product lookup for the current query is still in flight. */
   searching: boolean
+  /** The last product lookup failed (as opposed to finding nothing). */
+  failed: boolean
   recentSearches: string[]
 
   open: () => void
@@ -43,15 +46,21 @@ export const useSearchStore = create<SearchState>()(
         query: '',
         results: { products: [], categories: [] },
         searching: false,
+        failed: false,
         recentSearches: [],
 
-        open: () => set({ isOpen: true }),
+        // Drawers share one layer, so search replaces the cart rather than opening under it.
+        open: () => {
+          useCartStore.getState().closeCart()
+          set({ isOpen: true })
+        },
         close: () => {
           if (searchTimer) clearTimeout(searchTimer)
           set({
             isOpen: false,
             query: '',
             searching: false,
+            failed: false,
             results: { products: [], categories: [] },
           })
         },
@@ -61,7 +70,7 @@ export const useSearchStore = create<SearchState>()(
           const trimmed = q.trim()
           if (trimmed.length < SEARCH_MIN_QUERY_LENGTH) {
             if (searchTimer) clearTimeout(searchTimer)
-            set({ searching: false, results: { products: [], categories: [] } })
+            set({ searching: false, failed: false, results: { products: [], categories: [] } })
             return
           }
 
@@ -72,7 +81,11 @@ export const useSearchStore = create<SearchState>()(
                 c.en.toLowerCase().includes(trimmed.toLowerCase())),
           ).slice(0, SEARCH_MAX_CATEGORIES)
 
-          set({ searching: true, results: { products: get().results.products, categories } })
+          set({
+            searching: true,
+            failed: false,
+            results: { products: get().results.products, categories },
+          })
 
           if (searchTimer) clearTimeout(searchTimer)
           searchTimer = setTimeout(async () => {
@@ -96,8 +109,8 @@ export const useSearchStore = create<SearchState>()(
                 },
               }))
             } catch {
-              // keep current results on error
-              if (isCurrent()) set({ searching: false })
+              // Keep current results on error, but don't let "nothing found" stand for it.
+              if (isCurrent()) set({ searching: false, failed: true })
             }
           }, 300)
         },

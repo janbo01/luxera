@@ -39,11 +39,11 @@ const BottomNav: FC = () => {
   }
 
   const tab = (active: boolean) =>
-    `flex-1 flex flex-col items-center justify-center gap-[3px] font-body text-[13px] transition-colors duration-150 text-decoration-none cursor-pointer [-webkit-tap-highlight-color:transparent] active:scale-[0.88] ${active ? 'text-plum' : 'text-muted'}`
+    `flex-1 flex flex-col items-center justify-center gap-[3px] font-body text-[13px] transition-colors duration-[var(--dur-fast)] text-decoration-none cursor-pointer [-webkit-tap-highlight-color:transparent] active:scale-[0.88] ${active ? 'text-plum' : 'text-muted'}`
 
   return (
     <nav
-      className="vt-bottom-nav hidden max-[720px]:flex fixed bottom-0 inset-x-0 h-[calc(56px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] bg-bg border-t border-plate z-[100] shadow-[0_-2px_12px_color-mix(in_srgb,var(--color-ink)_6%,transparent)]"
+      className="vt-bottom-nav hidden max-[720px]:flex fixed bottom-0 inset-x-0 h-[calc(56px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] bg-bg border-t border-plate z-[var(--z-nav)] shadow-[0_-2px_12px_color-mix(in_srgb,var(--color-ink)_6%,transparent)]"
       role="navigation"
       aria-label="ناوبری اصلی"
     >
@@ -66,7 +66,7 @@ const BottomNav: FC = () => {
         <span className="relative flex items-center justify-center">
           <Icon name="bag" size={22} />
           {cartCount > 0 && (
-            <span className="absolute -top-[5px] -end-2 bg-copper text-white text-[12px] font-mono min-w-[18px] h-[18px] rounded-lg flex items-center justify-center px-[3px]">
+            <span className="absolute -top-[5px] -end-2 bg-copper text-bg text-[12px] font-mono min-w-[18px] h-[18px] rounded-lg flex items-center justify-center px-[3px]">
               {cartCount > 9 ? '۹+' : toFa(cartCount)}
             </span>
           )}

@@ -3,7 +3,7 @@ import { useAuthStore } from '../../store/authStore'
 import { useCartStore } from '../../store/cartStore'
 import { initiatePayment, paymentErrorMessage, preferredProvider } from '../../api/payment'
 import { rememberPendingPayment } from '../../utils/pendingPayment'
-import { formatNumber, formatToman, toFa } from '../../utils/format'
+import { formatNumber, formatToman, toFa, UNIT_SPACE } from '../../utils/format'
 import type { Order } from '../../types'
 import {
   BTN_MUTE,
@@ -228,7 +228,7 @@ const OrdersPane: FC = () => {
                 </span>
                 <span className="font-heading text-[16px] font-bold whitespace-nowrap [font-feature-settings:'tnum'] max-[1100px]:col-start-1 max-[1100px]:row-start-2 max-[1100px]:-mt-3 max-[1100px]:text-[14.5px]">
                   {formatNumber(order.total)}
-                  <small className="text-[13px] font-normal text-muted ms-1">تومان</small>
+                  <small className="text-[13px] font-normal text-muted">{UNIT_SPACE}تومان</small>
                 </span>
                 <span
                   className={`w-9 h-9 rounded-full grid place-items-center transition-[transform,background,color] shrink-0 [&_svg]:w-3.5 [&_svg]:h-3.5 ${
@@ -340,7 +340,7 @@ const OrdersPane: FC = () => {
                               <span
                                 className={`w-[22px] h-[22px] rounded-full border-[1.5px] grid place-items-center shrink-0 z-[1] [&_svg]:w-[11px] [&_svg]:h-[11px] ${
                                   isDone
-                                    ? 'bg-ok border-ok text-white'
+                                    ? 'bg-ok border-ok text-bg'
                                     : 'border-rule bg-bg text-muted'
                                 }`}
                               >
@@ -380,8 +380,8 @@ const OrdersPane: FC = () => {
                             {order.trackingCode}
                           </span>
                           <button
-                            className="w-7 h-7 rounded-xs bg-bg-2 grid place-items-center text-ink-2 transition-colors hover:bg-ink hover:text-bg [&_svg]:w-3 [&_svg]:h-3"
-                            title="کپی"
+                            className="relative w-8 h-8 rounded-xs bg-bg-2 grid place-items-center text-ink-2 transition-colors hover:bg-ink hover:text-bg [&_svg]:w-3 [&_svg]:h-3 before:absolute before:-inset-1.5 before:content-['']"
+                            aria-label="کپی کد رهگیری"
                             onClick={() => navigator.clipboard?.writeText(order.trackingCode ?? '')}
                           >
                             <IcoCopy />

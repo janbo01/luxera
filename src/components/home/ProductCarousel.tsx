@@ -70,6 +70,7 @@ const ProductCarousel: FC<ProductCarouselProps> = ({
   // Client-fetched fallback, used only when SSR didn't provide this carousel's products.
   const [fetchedProducts, setFetchedProducts] = useState<Product[] | null>(null)
   const [fetching, setFetching] = useState(true)
+  const [failed, setFailed] = useState(false)
 
   // Server-fetched products (props → context), so SSR already renders the real cards.
   const injected = useHomeLists()?.carousels?.[select ? POOL_KEY : sectionId]
@@ -100,7 +101,10 @@ const ProductCarousel: FC<ProductCarouselProps> = ({
         if (!cancelled)
           setFetchedProducts(items.map((p) => adaptProduct(p)).filter((p) => !isSoldOut(p)))
       } catch {
-        if (!cancelled) setFetchedProducts([])
+        if (!cancelled) {
+          setFetchedProducts([])
+          setFailed(true)
+        }
       } finally {
         if (!cancelled) setFetching(false)
       }
@@ -114,7 +118,9 @@ const ProductCarousel: FC<ProductCarouselProps> = ({
   }, [sectionId, catSlug, hasInjected])
 
   const showEmpty = !loading && products.length === 0
-  if (select && showEmpty) return null
+  // A rail that failed, or has nothing to sell, leaves the page; a tabbed rail keeps its
+  // tabs so another category can still be picked.
+  if (failed || (showEmpty && (select || !subHeader))) return null
   const kickerText = typeof kicker === 'function' ? kicker(products) : kicker
   const titleNode = typeof title === 'function' ? title(products) : title
 
@@ -173,7 +179,7 @@ const ProductCarousel: FC<ProductCarouselProps> = ({
             aria-hidden="true"
           >
             <div
-              className="h-full rounded-full bg-ink-2 transition-[margin] duration-150"
+              className="h-full rounded-full bg-ink-2 transition-[margin] duration-[var(--dur-fast)]"
               style={{
                 width: `${ratio * 100}%`,
                 marginInlineStart: `${progress * (1 - ratio) * 100}%`,

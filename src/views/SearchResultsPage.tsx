@@ -8,6 +8,7 @@ import PageHeader from '../components/shared/PageHeader'
 import { BTN_GHOST_CLS } from '../components/ui/Button'
 import PullToRefresh from '../components/shared/PullToRefresh'
 import Icon from '../components/icons/Icon'
+import LoadError from '../components/shared/LoadError'
 import { Illustration } from '../illustrations'
 import { normalizeQuery, toFa } from '../utils/format'
 import { SEARCH_MIN_QUERY_LENGTH } from '../utils/constants'
@@ -44,6 +45,7 @@ const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp }) => {
   // Start in the loading state when there's a query to run: starting at false painted the
   // "no results" block for a frame, then the skeleton, then the results — each swap a jump.
   const [loading, setLoading] = useState(() => normalizeQuery(q).length >= SEARCH_MIN_QUERY_LENGTH)
+  const [failed, setFailed] = useState(false)
   const [sort, setSort] = useState<SortKey>('relevance')
   const [draft, setDraft] = useState(q)
 
@@ -54,11 +56,13 @@ const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp }) => {
       return
     }
     setLoading(true)
+    setFailed(false)
     try {
       const { items } = await listProducts({ q: trimmed, limit: RESULT_LIMIT })
       setProducts(items.map((p) => adaptProduct(p)))
     } catch {
       setProducts([])
+      setFailed(true)
     } finally {
       setLoading(false)
     }
@@ -112,7 +116,7 @@ const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp }) => {
         meta={
           loading ? (
             <span>در حال جستجو…</span>
-          ) : q ? (
+          ) : q && !failed ? (
             <span role="status">{toFa(products.length)} نتیجه</span>
           ) : null
         }
@@ -155,6 +159,8 @@ const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp }) => {
               />
             ))}
           </div>
+        ) : failed ? (
+          <LoadError what="نتایج جستجو" onRetry={() => void load(q)} className="min-h-[40vh]" />
         ) : sorted.length > 0 ? (
           <div className="products grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[18px]">
             {sorted.map((p) => (

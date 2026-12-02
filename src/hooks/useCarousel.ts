@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { scrollBehavior } from '../utils/motion'
 
 /**
  * Shared logic for RTL horizontal snap carousels: tracks whether the
@@ -47,7 +48,7 @@ export function useCarousel(itemCount: number) {
     const cardW = card?.getBoundingClientRect().width ?? 280
     const gap = parseFloat(getComputedStyle(el).columnGap) || 20
     const step = (cardW + gap) * Math.max(1, Math.floor(el.clientWidth / (cardW + gap)))
-    el.scrollBy({ left: dir === 'prev' ? step : -step, behavior: 'smooth' })
+    el.scrollBy({ left: dir === 'prev' ? step : -step, behavior: scrollBehavior() })
   }, [])
 
   return { trackRef, canPrev, canNext, scroll, ratio, progress }

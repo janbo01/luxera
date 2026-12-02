@@ -3,6 +3,8 @@ import { usePageMeta } from '../hooks/usePageMeta'
 import type { ServerInitialData } from '../context/initialData'
 import { getBlogPosts, type ApiBlogPost, type ApiBlogPostList } from '../api/blog'
 import PageIntro from '../components/shared/PageIntro'
+import { scrollBehavior } from '../utils/motion'
+import { formatNumber } from '../utils/format'
 import { imgSet } from '../utils/cdnImage'
 import Icon from '../components/icons/Icon'
 
@@ -34,7 +36,7 @@ const FeaturedPostCard = memo(function FeaturedPostCard({ post }: { post: ApiBlo
   return (
     <a
       href={`/blog/${post.slug}`}
-      className="group flex flex-col-reverse md:grid md:grid-cols-[1fr_1.15fr] rounded-[var(--radius-lg)] ring-1 ring-inset ring-rule bg-surface overflow-hidden transition-shadow duration-300 hover:shadow-[var(--shadow-lift)] animate-rise mb-12 max-[640px]:mb-10"
+      className="group flex flex-col-reverse md:grid md:grid-cols-[1fr_1.15fr] rounded-[var(--radius-lg)] ring-1 ring-inset ring-rule bg-surface overflow-hidden transition-shadow duration-[var(--dur-fast)] hover:shadow-[var(--shadow-lift)] animate-rise mb-12 max-[640px]:mb-10"
     >
       {/* Text side — first in DOM = right side in RTL grid */}
       <div className="p-6 sm:p-10 lg:p-14 flex flex-col justify-center gap-8">
@@ -45,7 +47,7 @@ const FeaturedPostCard = memo(function FeaturedPostCard({ post }: { post: ApiBlo
             </span>
             {date && <span className="label-fa">{date}</span>}
           </div>
-          <h2 className="font-heading font-bold text-[clamp(22px,3vw,40px)] leading-[1.25] m-0 text-ink group-hover:text-plum transition-colors duration-300 max-w-[22ch]">
+          <h2 className="font-heading font-bold text-[clamp(22px,3vw,40px)] leading-[1.25] m-0 text-ink group-hover:text-plum transition-colors duration-[var(--dur-fast)] max-w-[22ch]">
             {post.title}
           </h2>
           {post.excerpt && (
@@ -56,11 +58,11 @@ const FeaturedPostCard = memo(function FeaturedPostCard({ post }: { post: ApiBlo
           ادامه مطلب
           <span
             aria-hidden="true"
-            className="transition-transform duration-300 group-hover:-translate-x-1.5"
+            className="transition-transform duration-[var(--dur-fast)] group-hover:-translate-x-1.5"
           >
             <Icon name="arrow-left" size={14} strokeWidth={1.8} />
           </span>
-          <span className="block h-px bg-current opacity-40 transition-all duration-500 w-5 group-hover:w-10" />
+          <span className="block h-px bg-current opacity-40 transition-all duration-[var(--dur-panel)] ease-[var(--ease-lux)] w-5 group-hover:w-10" />
         </span>
       </div>
 
@@ -78,7 +80,7 @@ const FeaturedPostCard = memo(function FeaturedPostCard({ post }: { post: ApiBlo
             height={720}
             fetchPriority="high"
             decoding="async"
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-[var(--ease-lux)] group-hover:scale-[1.04]"
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] group-hover:scale-[1.04]"
           />
         ) : (
           <div className="absolute inset-0 blog-placeholder-art" />
@@ -105,7 +107,7 @@ const PostCard = memo(function PostCard({ post, index }: { post: ApiBlogPost; in
       className="group flex flex-col animate-rise"
       style={{ animationDelay: `${index * 65}ms` }}
     >
-      <div className="aspect-[3/2] overflow-hidden bg-plate flex-shrink-0 rounded-[var(--radius)] ring-1 ring-inset ring-rule transition-shadow duration-300 group-hover:shadow-[var(--shadow-lift)]">
+      <div className="aspect-[3/2] overflow-hidden bg-plate flex-shrink-0 rounded-[var(--radius)] ring-1 ring-inset ring-rule transition-shadow duration-[var(--dur-fast)] group-hover:shadow-[var(--shadow-lift)]">
         {post.featured_image_url ? (
           <img
             {...imgSet(post.featured_image_url, {
@@ -118,7 +120,7 @@ const PostCard = memo(function PostCard({ post, index }: { post: ApiBlogPost; in
             height={427}
             loading="lazy"
             decoding="async"
-            className="w-full h-full object-cover transition-transform duration-700 ease-[var(--ease-lux)] group-hover:scale-[1.04]"
+            className="w-full h-full object-cover transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] group-hover:scale-[1.04]"
           />
         ) : (
           <div className="w-full h-full blog-placeholder-art" />
@@ -127,7 +129,7 @@ const PostCard = memo(function PostCard({ post, index }: { post: ApiBlogPost; in
 
       <div className="pt-4 px-0.5 flex flex-col gap-2 flex-1">
         {date && <span className="label-fa">{date}</span>}
-        <h3 className="font-heading font-bold text-[clamp(16px,1.8vw,19px)] leading-[1.45] m-0 text-ink group-hover:text-plum transition-colors duration-200">
+        <h3 className="font-heading font-bold text-[clamp(16px,1.8vw,19px)] leading-[1.45] m-0 text-ink group-hover:text-plum transition-colors duration-[var(--dur-fast)]">
           {post.title}
         </h3>
         {post.excerpt && (
@@ -137,7 +139,7 @@ const PostCard = memo(function PostCard({ post, index }: { post: ApiBlogPost; in
           ادامه مطلب
           <span
             aria-hidden="true"
-            className="transition-transform duration-300 group-hover:-translate-x-1"
+            className="transition-transform duration-[var(--dur-fast)] group-hover:-translate-x-1"
           >
             <Icon name="arrow-left" size={14} strokeWidth={1.8} />
           </span>
@@ -186,7 +188,7 @@ const BlogListPage: FC<BlogListPageProps> = ({ initialData }) => {
         const list = await getBlogPosts(next)
         setData(list)
         setPage(next)
-        window.scrollTo({ top: 0, behavior: 'smooth' })
+        window.scrollTo({ top: 0, behavior: scrollBehavior() })
       } catch {
         setError(true)
       }
@@ -207,7 +209,7 @@ const BlogListPage: FC<BlogListPageProps> = ({ initialData }) => {
             </>
           }
           description="راهنماها، نکات مراقبتی و ترندهای جواهرات فانتزی — برای انتخاب آگاهانه‌تر."
-          meta={data ? <span>{data.total.toLocaleString('fa-IR')} مقاله</span> : undefined}
+          meta={data ? <span>{formatNumber(data.total)} مطلب</span> : undefined}
         />
       </div>
 
@@ -256,7 +258,9 @@ const BlogListPage: FC<BlogListPageProps> = ({ initialData }) => {
       ) : data ? (
         <div
           className={
-            isPending ? 'opacity-50 pointer-events-none transition-opacity duration-200' : undefined
+            isPending
+              ? 'opacity-50 pointer-events-none transition-opacity duration-[var(--dur-fast)]'
+              : undefined
           }
         >
           {/* Featured card */}

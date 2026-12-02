@@ -170,7 +170,7 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
           className="inline-flex items-center gap-2.5 text-sm text-plum border-b border-plum/25 hover:border-plum transition-colors pb-0.5"
         >
           <Icon name="arrow-right" size={14} strokeWidth={1.8} />
-          بازگشت به بلاگ
+          بازگشت به مجله
         </a>
       </div>
     )
@@ -203,7 +203,7 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
             href="/blog"
             className="inline-flex items-center min-h-10 hover:text-ink transition-colors"
           >
-            بلاگ
+            مجله
           </a>
           <Icon name="chevron-left" size={13} className="opacity-50 shrink-0" />
           <span className="text-ink-2 line-clamp-1 max-w-[28ch]" aria-current="page">
@@ -290,9 +290,9 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
             <Icon
               name="arrow-right"
               size={15}
-              className="transition-transform duration-300 group-hover:translate-x-1"
+              className="transition-transform duration-[var(--dur-fast)] group-hover:translate-x-1"
             />
-            بازگشت به بلاگ
+            بازگشت به مجله
           </a>
         </div>
       </div>
@@ -305,15 +305,15 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
               <div>
                 <span className="kicker mb-3">ادامه‌ی مطالعه</span>
                 <h2 className="font-heading font-bold text-[clamp(24px,3vw,36px)] leading-tight m-0 text-ink">
-                  مقالات بیشتر
+                  مطالب بیشتر از مجله
                 </h2>
               </div>
-              <ViewAllLink href="/blog">همه مقالات</ViewAllLink>
+              <ViewAllLink href="/blog">همه‌ی مطالب مجله</ViewAllLink>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
               {morePosts.map((p) => (
                 <a key={p.id} href={`/blog/${p.slug}`} className="group flex flex-col">
-                  <div className="aspect-[3/2] overflow-hidden bg-plate rounded-[var(--radius)] ring-1 ring-inset ring-rule transition-shadow duration-300 group-hover:shadow-[var(--shadow-lift)]">
+                  <div className="aspect-[3/2] overflow-hidden bg-plate rounded-[var(--radius)] ring-1 ring-inset ring-rule transition-shadow duration-[var(--dur-fast)] group-hover:shadow-[var(--shadow-lift)]">
                     {p.featured_image_url ? (
                       <img
                         {...imgSet(p.featured_image_url, {
@@ -324,7 +324,7 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
                         alt={p.title}
                         loading="lazy"
                         decoding="async"
-                        className="w-full h-full object-cover transition-transform duration-700 ease-[var(--ease-lux)] group-hover:scale-[1.04]"
+                        className="w-full h-full object-cover transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] group-hover:scale-[1.04]"
                       />
                     ) : (
                       <div className="w-full h-full blog-placeholder-art" />

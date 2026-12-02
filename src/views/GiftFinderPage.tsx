@@ -3,6 +3,7 @@ import { usePageMeta } from '../hooks/usePageMeta'
 import PageHeader from '../components/shared/PageHeader'
 import ProductCard from '../components/product/ProductCard'
 import Icon from '../components/icons/Icon'
+import LoadError from '../components/shared/LoadError'
 import { useCartStore } from '../store/cartStore'
 import { CATEGORIES } from '../data/categories'
 import { listCategories, listProducts, adaptProduct } from '../api/product'
@@ -83,7 +84,7 @@ const Group: FC<{
           role="radio"
           aria-checked={value === o.id}
           onClick={() => onChange(value === o.id ? '' : o.id)}
-          className={`min-h-11 px-5 rounded-full text-[14px] cursor-pointer transition-colors duration-150 ${value === o.id ? 'bg-plum text-bg' : 'bg-surface ring-1 ring-inset ring-rule text-ink-2 hover:ring-ink'}`}
+          className={`min-h-11 px-5 rounded-full text-[14px] cursor-pointer transition-colors duration-[var(--dur-fast)] ${value === o.id ? 'bg-plum text-bg' : 'bg-surface ring-1 ring-inset ring-rule text-ink-2 hover:ring-ink'}`}
         >
           {o.label}
         </button>
@@ -108,6 +109,8 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
   const [pool, setPool] = useState<Product[]>([])
   const [catIdBySlug, setCatIdBySlug] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
@@ -123,13 +126,20 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
           if (id) map[c.id] = id
         }
         setCatIdBySlug(map)
+        setFailed(false)
       })
-      .catch(() => {})
+      .catch(() => !cancelled && setFailed(true))
       .finally(() => !cancelled && setLoading(false))
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [reloadKey])
+
+  const retry = () => {
+    setLoading(true)
+    setFailed(false)
+    setReloadKey((k) => k + 1)
+  }
 
   const set = useCallback((key: Key, value: string) => {
     setAnswers((prev) => {
@@ -298,6 +308,8 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
                 </div>
               ))}
             </div>
+          ) : failed ? (
+            <LoadError what="پیشنهادها" onRetry={retry} />
           ) : results.length > 0 ? (
             <div className="products-grid">
               {results.map((p, i) => (

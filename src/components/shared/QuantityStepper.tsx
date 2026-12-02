@@ -16,7 +16,7 @@ const QuantityStepper: FC<QuantityStepperProps> = ({
   max = Infinity,
   onDecrement,
   onIncrement,
-  className = 'inline-flex items-center gap-1 border border-rule rounded-full p-0.5 text-[14px] [&>button]:w-10 [&>button]:h-10 [&>button]:rounded-full [&>button]:flex [&>button]:items-center [&>button]:justify-center [&>button]:text-muted hover:[&>button]:text-ink',
+  className = 'inline-flex items-center gap-1 border border-rule rounded-full p-0.5 text-[14px] [&>button]:w-11 [&>button]:h-11 [&>button]:rounded-full [&>button]:flex [&>button]:items-center [&>button]:justify-center [&>button]:text-muted hover:[&>button]:text-ink',
 }) => (
   <div className={className} role="group" aria-label="تعداد">
     <button

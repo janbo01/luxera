@@ -23,7 +23,7 @@ const CategoryTabs: FC = () => {
       headerSize="sm"
       title={
         <>
-          کلکسیون <em>{tab.label}</em>
+          محصولات <em>{tab.label}</em>
         </>
       }
       link={`/category/${tab.id}`}
@@ -42,7 +42,7 @@ const CategoryTabs: FC = () => {
               aria-selected={t.id === active}
               aria-controls={t.id}
               onClick={() => setActive(t.id)}
-              className={`shrink-0 min-h-11 px-5 rounded-full text-[14px] cursor-pointer transition-colors duration-150 ${t.id === active ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-rule text-ink-2 hover:ring-ink'}`}
+              className={`shrink-0 min-h-11 px-5 rounded-full text-[14px] cursor-pointer transition-colors duration-[var(--dur-fast)] ${t.id === active ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-rule text-ink-2 hover:ring-ink'}`}
             >
               {t.label}
             </button>

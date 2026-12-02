@@ -5,6 +5,7 @@ import Wordmark from '../shared/Wordmark'
 import { useSettingsStore } from '../../store/settingsStore'
 import { useHydrated } from '../../hooks/useHydrated'
 import { CATEGORIES } from '../../data/categories'
+import { LABELS } from '../../data/navigation'
 import { jalaliYear } from '../../utils/format'
 interface SocialSettings {
   instagram_url: string
@@ -50,7 +51,7 @@ const STATIC_COLS = [
     title: 'درباره‌ی ما',
     links: [
       { label: 'داستان لوکسرا', to: '/about' },
-      { label: 'بلاگ', to: '/blog' },
+      { label: LABELS.blog, to: '/blog' },
       { label: 'تماس با ما', to: '/contact' },
       { label: 'حریم خصوصی', to: '/privacy' },
       { label: 'شرایط استفاده', to: '/terms' },
@@ -109,7 +110,7 @@ const Footer: FC<FooterProps> = ({ initialSettings }) => {
   // Every link is a full-height row (40px desktop / 44px touch) so they're easy to hit,
   // while the rows themselves provide the vertical rhythm instead of a gap.
   const colLink =
-    'inline-flex items-center min-h-10 max-md:min-h-11 text-[14.5px] text-ink-2 transition-colors duration-200 hover:text-plum'
+    'inline-flex items-center min-h-10 max-md:min-h-11 text-[14.5px] text-ink-2 transition-colors duration-[var(--dur-fast)] hover:text-plum'
 
   return (
     <footer className="mt-[clamp(32px,5vw,72px)] pt-[clamp(44px,5vw,72px)] pb-6 max-[720px]:pb-[calc(56px+env(safe-area-inset-bottom)+16px)] px-[var(--pad)] text-ink-2 bg-bg-2/60 border-t border-rule">
@@ -130,7 +131,7 @@ const Footer: FC<FooterProps> = ({ initialSettings }) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="w-11 h-11 rounded-full border border-rule bg-surface grid place-items-center text-ink-2 transition-colors duration-200 hover:bg-ink hover:text-bg hover:border-ink [&>svg]:w-4 [&>svg]:h-4"
+                  className="w-11 h-11 rounded-full border border-rule bg-surface grid place-items-center text-ink-2 transition-colors duration-[var(--dur-fast)] hover:bg-ink hover:text-bg hover:border-ink [&>svg]:w-4 [&>svg]:h-4"
                 >
                   {icon}
                 </a>

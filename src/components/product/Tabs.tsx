@@ -35,7 +35,7 @@ const Tabs: FC<TabsProps> = ({ product }) => {
         {TAB_LABELS.map(({ id, label }) => (
           <button
             key={id}
-            className={`px-1 md:px-[22px] py-4 md:py-[18px] font-body text-[13.5px] md:text-[14px] font-medium border-b-2 -mb-px transition-colors duration-200 relative whitespace-nowrap text-center ${activeTab === id ? 'border-b-ink text-ink' : 'border-b-transparent text-muted hover:text-ink-2'}`}
+            className={`px-1 md:px-[22px] py-4 md:py-[18px] font-body text-[13.5px] md:text-[14px] font-medium border-b-2 -mb-px transition-colors duration-[var(--dur-fast)] relative whitespace-nowrap text-center ${activeTab === id ? 'border-b-ink text-ink' : 'border-b-transparent text-muted hover:text-ink-2'}`}
             onClick={() => setActiveTab(id)}
           >
             {label}
@@ -94,7 +94,7 @@ const Tabs: FC<TabsProps> = ({ product }) => {
             <div className="grid [grid-template-columns:auto_1fr] border-t border-rule text-[14px]">
               {specs.map(([k, v], i) => (
                 <Fragment key={i}>
-                  <span className="py-3.5 border-b border-rule text-muted font-body text-[13px] tracking-[0.06em] pe-6">
+                  <span className="py-3.5 border-b border-rule text-muted font-body text-[13px] pe-6">
                     {k}
                   </span>
                   <span

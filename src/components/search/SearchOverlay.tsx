@@ -1,9 +1,10 @@
 import { useEffect, useRef, useMemo, type FC } from 'react'
 import { useNavigate } from '../../hooks/useNavigate'
 import Icon from '../icons/Icon'
+import LoadError from '../shared/LoadError'
 import { Illustration } from '../../illustrations'
 import { useSearchStore } from '../../store/searchStore'
-import { useBodyLock } from '../../hooks/useBodyLock'
+import { useDialog } from '../../hooks/useDialog'
 import { formatToman } from '../../utils/format'
 import { imgUrl } from '../../utils/cdnImage'
 import { NAV_LINKS } from '../../data/navigation'
@@ -25,6 +26,7 @@ const SearchOverlay: FC = () => {
     query,
     results,
     searching,
+    failed,
     recentSearches,
     close,
     setQuery,
@@ -33,17 +35,11 @@ const SearchOverlay: FC = () => {
     clearRecent,
   } = useSearchStore()
 
-  useBodyLock(isOpen)
-
-  useEffect(() => {
-    if (!isOpen) return
-    const id = setTimeout(() => inputRef.current?.focus(), 50)
-    return () => clearTimeout(id)
-  }, [isOpen])
+  const rootRef = useRef<HTMLDivElement>(null)
+  useDialog(rootRef, isOpen, close, { initialFocus: inputRef })
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close()
       // ⌘K / Ctrl+K — the shortcut advertised on the header search pill.
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
@@ -54,7 +50,7 @@ const SearchOverlay: FC = () => {
     }
     document.addEventListener('keydown', handler)
     return () => document.removeEventListener('keydown', handler)
-  }, [close])
+  }, [])
 
   const handleSubmit = (q: string) => {
     if (!q.trim()) return
@@ -91,16 +87,17 @@ const SearchOverlay: FC = () => {
   const rowHover = 'hover:bg-[var(--color-bg-2)]'
   return (
     <div
-      className="fixed inset-0 z-[110] flex flex-col items-center sm:px-4 animate-[overlay-in_200ms_ease_both]"
+      ref={rootRef}
+      className="fixed inset-0 z-[var(--z-drawer)] flex flex-col items-center sm:px-4 animate-overlay-in"
       role="dialog"
       aria-label="جستجو"
       aria-modal
     >
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-ink/60 backdrop-blur-[8px]" onClick={close} aria-hidden />
+      <div className="absolute inset-0 scrim" onClick={close} aria-hidden />
 
       {/* Panel */}
-      <div className="relative w-full max-w-[720px] bg-surface rounded-b-[var(--radius-lg)] sm:rounded-[var(--radius-lg)] sm:mt-[8vh] overflow-hidden shadow-[0_24px_64px_color-mix(in_srgb,var(--color-ink)_26%,transparent)] animate-[panel-drop_280ms_cubic-bezier(.2,.7,.2,1)_both] max-h-[90dvh] flex flex-col">
+      <div className="relative w-full max-w-[720px] bg-surface rounded-b-[var(--radius-lg)] sm:rounded-[var(--radius-lg)] sm:mt-[8vh] overflow-hidden shadow-[0_24px_64px_color-mix(in_srgb,var(--color-ink)_26%,transparent)] animate-panel-drop max-h-[90dvh] flex flex-col">
         {/* Input row */}
         <div className="flex items-center gap-3 px-6 py-5 border-b border-rule">
           <Icon name="search" size={18} className="text-muted flex-shrink-0" />
@@ -120,7 +117,7 @@ const SearchOverlay: FC = () => {
           {/* Text label, so it can't be mistaken for the close button beside it */}
           {query && (
             <button
-              className="shrink-0 min-h-11 px-2 text-[13.5px] text-muted transition-colors duration-200 hover:text-plum"
+              className="shrink-0 min-h-11 px-2 text-[13.5px] text-muted transition-colors duration-[var(--dur-fast)] hover:text-plum"
               onClick={() => {
                 setQuery('')
                 inputRef.current?.focus()
@@ -130,7 +127,7 @@ const SearchOverlay: FC = () => {
             </button>
           )}
           <button
-            className="flex items-center justify-center w-11 h-11 -me-2 text-ink-2 rounded-full transition-colors duration-200 hover:text-ink hover:bg-bg-2 flex-shrink-0"
+            className="flex items-center justify-center w-11 h-11 -me-2 text-ink-2 rounded-full transition-colors duration-[var(--dur-fast)] hover:text-ink hover:bg-bg-2 flex-shrink-0"
             onClick={close}
             aria-label="بستن جستجو"
           >
@@ -151,7 +148,7 @@ const SearchOverlay: FC = () => {
                   <div className="flex items-center justify-between px-6 py-3.5 pt-[14px] label-fa">
                     <span>جستجوهای اخیر</span>
                     <button
-                      className="inline-flex items-center min-h-10 px-1 -me-1 font-body text-[13px] text-muted transition-colors duration-200 hover:text-plum"
+                      className="inline-flex items-center min-h-11 px-1 -me-1 font-body text-[13px] text-muted transition-colors duration-[var(--dur-fast)] hover:text-plum"
                       onClick={clearRecent}
                     >
                       پاک کردن همه
@@ -160,7 +157,7 @@ const SearchOverlay: FC = () => {
                   {recentSearches.map((r) => (
                     <div
                       key={r}
-                      className={`flex items-center gap-2 ps-6 pe-4 border-b border-rule h-[52px] transition-colors duration-150 ${rowHover} last:border-b-0`}
+                      className={`flex items-center gap-2 ps-6 pe-4 border-b border-rule h-[52px] transition-colors duration-[var(--dur-fast)] ${rowHover} last:border-b-0`}
                       role="option"
                       aria-selected="false"
                     >
@@ -179,7 +176,7 @@ const SearchOverlay: FC = () => {
                         <span>{r}</span>
                       </button>
                       <button
-                        className="w-10 h-10 rounded-full flex items-center justify-center text-muted hover:text-ink hover:bg-plate transition-colors duration-200 flex-shrink-0"
+                        className="w-11 h-11 rounded-full flex items-center justify-center text-muted hover:text-ink hover:bg-plate transition-colors duration-[var(--dur-fast)] flex-shrink-0"
                         onClick={() => removeRecent(r)}
                         aria-label="حذف از جستجوهای اخیر"
                       >
@@ -196,7 +193,7 @@ const SearchOverlay: FC = () => {
                     <button
                       key={l.to}
                       type="button"
-                      className="inline-flex items-center min-h-11 px-4 rounded-full border border-rule bg-bg text-[14.5px] text-ink-2 transition-colors duration-200 hover:border-ink hover:text-ink"
+                      className="inline-flex items-center min-h-11 px-4 rounded-full border border-rule bg-bg text-[14.5px] text-ink-2 transition-colors duration-[var(--dur-fast)] hover:border-ink hover:text-ink"
                       onClick={() => {
                         close()
                         navigate(l.to)
@@ -216,7 +213,7 @@ const SearchOverlay: FC = () => {
                   {results.categories.map((c) => (
                     <button
                       key={c.id}
-                      className={`flex items-center gap-3 w-full px-6 h-[48px] text-start text-[15px] text-ink-2 border-b border-rule transition-colors duration-150 ${rowHover} hover:text-ink last:border-b-0`}
+                      className={`flex items-center gap-3 w-full px-6 h-[48px] text-start text-[15px] text-ink-2 border-b border-rule transition-colors duration-[var(--dur-fast)] ${rowHover} hover:text-ink last:border-b-0`}
                       role="option"
                       aria-selected="false"
                       onClick={() => {
@@ -239,7 +236,7 @@ const SearchOverlay: FC = () => {
                   {results.products.map((p) => (
                     <button
                       key={p.id}
-                      className={`flex items-center gap-3.5 w-full px-6 py-2 h-[58px] text-end border-b border-rule transition-colors duration-150 ${rowHover} last:border-b-0`}
+                      className={`flex items-center gap-3.5 w-full px-6 py-2 h-[58px] text-end border-b border-rule transition-colors duration-[var(--dur-fast)] ${rowHover} last:border-b-0`}
                       role="option"
                       aria-selected="false"
                       onClick={() => {
@@ -281,7 +278,7 @@ const SearchOverlay: FC = () => {
               )}
 
               <button
-                className={`flex items-center justify-between w-full px-6 py-4 min-h-[52px] text-[14.5px] font-medium text-plum border-t border-rule transition-colors duration-200 font-body ${rowHover}`}
+                className={`flex items-center justify-between w-full px-6 py-4 min-h-[52px] text-[14.5px] font-medium text-plum border-t border-rule transition-colors duration-[var(--dur-fast)] font-body ${rowHover}`}
                 onClick={() => handleSubmit(query)}
               >
                 <span>مشاهده همه نتایج برای «{query}»</span>
@@ -292,6 +289,8 @@ const SearchOverlay: FC = () => {
             <p className="py-12 px-6 text-center text-[15px] text-muted m-0" role="status">
               در حال جستجو…
             </p>
+          ) : failed ? (
+            <LoadError what="نتایج جستجو" onRetry={() => setQuery(query)} />
           ) : (
             <div className="py-12 px-6 text-center flex flex-col items-center gap-3">
               <div className="w-[100px] h-[100px] text-muted opacity-50 [&>svg]:w-full [&>svg]:h-auto">

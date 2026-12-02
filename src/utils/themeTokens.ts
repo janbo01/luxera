@@ -118,6 +118,9 @@ export function deriveThemeCSS(
   const gold = ensureContrast(light, [ink], MIN_TEXT, !lightBg)
   // Success green: deep emerald on light themes, bright teal on dark ones, both ≥4.5:1.
   const ok = ensureContrast(lightBg ? '#16744a' : '#00B896', surfaces, MIN_TEXT, lightBg)
+  // Status hues for "on its way" (info) and "waiting" (warn) pills, same contrast rule.
+  const info = ensureContrast(lightBg ? '#3656C9' : '#8FA9FF', surfaces, MIN_TEXT, lightBg)
+  const warn = ensureContrast(lightBg ? '#8A5A12' : '#E8B04A', surfaces, MIN_TEXT, lightBg)
 
   const [ar, ag, ab] = hexToRgb(plum)
 
@@ -146,6 +149,8 @@ export function deriveThemeCSS(
     ['--lx-overlay', `rgba(${ar},${ag},${ab},0.50)`],
     ['--lx-sale', sale],
     ['--lx-ok', ok],
+    ['--lx-info', info],
+    ['--lx-warn', warn],
   ]
 
   const body = tokens.map(([k, v]) => `${k}:${v}`).join(';')

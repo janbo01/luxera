@@ -10,7 +10,7 @@ interface CarouselArrowsProps {
 }
 
 const ARROW_CLS =
-  'w-11 h-11 rounded-full flex items-center justify-center border border-rule bg-surface text-ink-2 transition-colors duration-200 hover:border-ink hover:bg-ink hover:text-bg disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-surface disabled:hover:text-ink-2 disabled:hover:border-rule'
+  'w-11 h-11 rounded-full flex items-center justify-center border border-rule bg-surface text-ink-2 transition-colors duration-[var(--dur-fast)] hover:border-ink hover:bg-ink hover:text-bg disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-surface disabled:hover:text-ink-2 disabled:hover:border-rule'
 
 const CarouselArrows: FC<CarouselArrowsProps> = ({
   canPrev,

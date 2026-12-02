@@ -38,13 +38,12 @@ const CategoryHero: FC<CategoryHeroProps> = ({ category, catId, catProductCounts
   return (
     <>
       {/* Breadcrumb */}
-      <nav aria-label="مسیر صفحه" className="flex items-center gap-2 text-[13px] text-muted pt-5">
-        <a href="/" className="hover:text-plum transition-colors">
+      <nav aria-label="مسیر صفحه" className="flex items-center gap-2 text-[13px] text-muted pt-3">
+        <a
+          href="/"
+          className="inline-flex items-center min-h-11 px-1.5 -mx-1.5 hover:text-plum transition-colors"
+        >
           خانه
-        </a>
-        <Icon name="chevron-left" size={11} className="opacity-50" />
-        <a href="/collections" className="hover:text-plum transition-colors">
-          فروشگاه
         </a>
         <Icon name="chevron-left" size={11} className="opacity-50" />
         <span className="text-ink" aria-current="page">
@@ -66,7 +65,7 @@ const CategoryHero: FC<CategoryHeroProps> = ({ category, catId, catProductCounts
             </p>
             <button
               type="button"
-              className="shrink-0 min-h-[30px] text-[13px] text-muted underline underline-offset-4 cursor-pointer hover:text-ink md:hidden"
+              className="shrink-0 min-h-11 -my-2.5 px-1 text-[13px] text-muted underline underline-offset-4 cursor-pointer hover:text-ink md:hidden"
               aria-expanded={expanded}
               aria-controls="cat-desc"
               onClick={() => setExpanded((v) => !v)}
@@ -90,7 +89,7 @@ const CategoryHero: FC<CategoryHeroProps> = ({ category, catId, catProductCounts
               key={cat.id}
               href={`/category/${cat.id}`}
               aria-current={active ? 'page' : undefined}
-              className={`inline-flex items-center gap-2 min-h-[40px] px-4 rounded-full text-[13px] border transition-all duration-200 shrink-0 ${active ? 'bg-ink text-bg border-ink' : 'border-rule bg-surface hover:border-ink'}`}
+              className={`inline-flex items-center gap-2 min-h-11 px-4 rounded-full text-[13px] border transition-all duration-[var(--dur-fast)] shrink-0 ${active ? 'bg-ink text-bg border-ink' : 'border-rule bg-surface hover:border-ink'}`}
             >
               {cat.fa}
               {count > 0 && <span className="font-mono text-[12px] opacity-60">{toFa(count)}</span>}

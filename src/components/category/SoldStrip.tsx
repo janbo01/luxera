@@ -23,7 +23,7 @@ const SoldStrip: FC<{ products: Product[] }> = ({ products }) => (
       <Icon
         name="chevron-down"
         size={16}
-        className="text-muted transition-transform duration-200 group-open:rotate-180"
+        className="text-muted transition-transform duration-[var(--dur-fast)] group-open:rotate-180"
       />
     </summary>
     <ul className="mt-4 m-0 p-0 list-none flex gap-3 overflow-x-auto scrollbar-none pb-2 -mx-[var(--pad)] px-[var(--pad)]">

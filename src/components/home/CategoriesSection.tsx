@@ -84,7 +84,7 @@ const CategoriesSection: FC = () => {
                   alt={cat.fa}
                   loading="lazy"
                   decoding="async"
-                  className="absolute inset-0 w-full h-full object-cover pointer-events-none transition-transform duration-500 ease-in-out group-hover:scale-[1.06]"
+                  className="absolute inset-0 w-full h-full object-cover pointer-events-none transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] group-hover:scale-[1.06]"
                   width={isFeatured ? 680 : 336}
                   height={isFeatured ? 680 : 336}
                 />
@@ -101,7 +101,7 @@ const CategoriesSection: FC = () => {
                 </span>
 
                 {/* Arrow */}
-                <span className="max-md:hidden flex-shrink-0 w-9 h-9 rounded-full bg-surface/90 backdrop-blur-[8px] shadow-[var(--shadow-soft)] grid place-items-center text-ink transition-all duration-300 group-hover:bg-ink group-hover:text-bg group-hover:-translate-x-0.5">
+                <span className="max-md:hidden flex-shrink-0 w-9 h-9 rounded-full bg-surface/90 backdrop-blur-[8px] shadow-[var(--shadow-soft)] grid place-items-center text-ink transition-all duration-[var(--dur-fast)] group-hover:bg-ink group-hover:text-bg group-hover:-translate-x-0.5">
                   <Icon name="arrow-left" size={13} />
                 </span>
               </div>

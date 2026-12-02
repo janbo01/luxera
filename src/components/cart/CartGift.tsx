@@ -45,7 +45,7 @@ const CartGift: FC = () => {
           aria-hidden="true"
           className={`w-[22px] h-[22px] rounded-xs border-[1.5px] grid place-items-center shrink-0 transition-colors ${
             gift.wrap
-              ? 'bg-copper border-copper text-white'
+              ? 'bg-copper border-copper text-bg'
               : 'bg-surface border-rule text-transparent'
           }`}
         >

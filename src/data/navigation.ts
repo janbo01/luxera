@@ -4,16 +4,24 @@ export interface NavLink {
   accent?: boolean
 }
 
+/** One name per destination, read by the header, menu, footer, home and breadcrumbs. */
+export const LABELS = {
+  newArrivals: 'تازه‌ترین‌ها',
+  collections: 'کالکشن‌ها',
+  blog: 'مجله',
+  gift: 'راهنمای هدیه',
+} as const
+
 export const NAV_LINKS: NavLink[] = [
-  { to: '/category/new', label: 'تازه‌ترین‌ها', accent: true },
-  { to: '/collections', label: 'کالکشن‌ها' },
+  { to: '/category/new', label: LABELS.newArrivals, accent: true },
+  { to: '/collections', label: LABELS.collections },
   { to: '/category/necklaces', label: 'گردنبند' },
   { to: '/category/bracelets', label: 'دستبند' },
   { to: '/category/rings', label: 'انگشتر' },
   { to: '/category/earrings', label: 'گوشواره' },
   { to: '/category/sets', label: 'ست' },
-  { to: '/gift', label: 'راهنمای هدیه' },
-  { to: '/blog', label: 'مجله' },
+  { to: '/gift', label: LABELS.gift },
+  { to: '/blog', label: LABELS.blog },
 ]
 
 /** Second group in the mobile menu: help pages that otherwise live only in the footer. */

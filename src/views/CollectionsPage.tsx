@@ -62,7 +62,7 @@ const CollectionsPage: FC<CollectionsPageProps> = ({ initialData }) => {
               کالکشن‌های <em>منتخب</em> جواهرات لوکسرا
             </>
           }
-          description="مجموعه‌های دستچین‌شده برای هر مناسبت و سلیقه‌ای — هر کالکشن، یک داستان."
+          description="قطعه‌های دستچین‌شده و هماهنگ برای هر مناسبت و سلیقه‌ای — هر کالکشن، یک داستان."
           meta={
             !loading && collections.length > 0 ? (
               <span>{toFa(collections.length)} کالکشن</span>
@@ -70,7 +70,7 @@ const CollectionsPage: FC<CollectionsPageProps> = ({ initialData }) => {
           }
         />
 
-        <h2 className="sr-only">مجموعه‌های لوکسرا</h2>
+        <h2 className="sr-only">کالکشن‌های لوکسرا</h2>
         <div className="mt-8 md:mt-12">
           {loading ? (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-10">
@@ -139,7 +139,7 @@ const CollectionCard: FC<CollectionCardProps> = ({ col, index }) => {
     >
       <div
         className={[
-          'relative aspect-[4/3] rounded-[var(--radius)] overflow-hidden ring-1 ring-inset ring-rule transition-shadow duration-300 group-hover:shadow-[var(--shadow-lift)]',
+          'relative aspect-[4/3] rounded-[var(--radius)] overflow-hidden ring-1 ring-inset ring-rule transition-shadow duration-[var(--dur-fast)] group-hover:shadow-[var(--shadow-lift)]',
           toneClass(col.tone, 'coll-card'),
         ].join(' ')}
         style={toneStyle(col.tone)}
@@ -154,7 +154,7 @@ const CollectionCard: FC<CollectionCardProps> = ({ col, index }) => {
             alt=""
             loading={eager ? 'eager' : 'lazy'}
             decoding="async"
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-[var(--ease-lux)] group-hover:scale-[1.04]"
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] group-hover:scale-[1.04]"
           />
         ) : previews.length > 0 ? (
           <div
@@ -174,7 +174,7 @@ const CollectionCard: FC<CollectionCardProps> = ({ col, index }) => {
                   alt=""
                   loading={eager ? 'eager' : 'lazy'}
                   decoding="async"
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-[var(--ease-lux)] group-hover:scale-[1.05]"
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] group-hover:scale-[1.05]"
                 />
               </div>
             ))}
@@ -197,7 +197,7 @@ const CollectionCard: FC<CollectionCardProps> = ({ col, index }) => {
 
       <div className="flex items-start justify-between gap-3 pt-4">
         <div className="min-w-0">
-          <h3 className="font-heading text-[19px] md:text-[21px] font-bold leading-snug m-0 text-ink transition-colors duration-200 group-hover:text-plum">
+          <h3 className="font-heading text-[19px] md:text-[21px] font-bold leading-snug m-0 text-ink transition-colors duration-[var(--dur-fast)] group-hover:text-plum">
             {col.name_fa}
           </h3>
           <p className="text-[12.5px] text-muted m-0 mt-1">
@@ -206,7 +206,7 @@ const CollectionCard: FC<CollectionCardProps> = ({ col, index }) => {
           </p>
         </div>
         <span
-          className="shrink-0 mt-1 w-11 h-11 rounded-full border border-rule bg-surface grid place-items-center text-ink transition-all duration-300 group-hover:bg-ink group-hover:text-bg group-hover:border-ink group-hover:-translate-x-1"
+          className="shrink-0 mt-1 w-11 h-11 rounded-full border border-rule bg-surface grid place-items-center text-ink transition-all duration-[var(--dur-fast)] group-hover:bg-ink group-hover:text-bg group-hover:border-ink group-hover:-translate-x-1"
           aria-hidden
         >
           <Icon name="arrow-left" size={16} />

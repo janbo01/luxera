@@ -128,7 +128,7 @@ const AddressStep: FC<AddressStepProps> = ({
                     className={`absolute top-3 left-3 w-5 h-5 rounded-full border-[1.5px] grid place-items-center transition-all [&_svg]:w-2.5 [&_svg]:h-2.5 [&_svg]:stroke-[2.5] ${
                       isOn
                         ? 'bg-ink border-ink text-bg [&_svg]:opacity-100'
-                        : 'bg-white border-rule text-white [&_svg]:opacity-0'
+                        : 'bg-surface border-field text-surface [&_svg]:opacity-0'
                     }`}
                   >
                     <Icon name="check" size={16} strokeWidth={2.5} />
@@ -147,7 +147,7 @@ const AddressStep: FC<AddressStepProps> = ({
                 <button
                   type="button"
                   onClick={() => onEditSaved(adr)}
-                  className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 min-h-9 px-3 rounded-full text-[12.5px] text-ink-2 bg-surface border border-rule cursor-pointer transition-colors duration-200 hover:text-ink hover:border-ink"
+                  className="absolute bottom-1 end-1 inline-flex items-center gap-1.5 min-h-11 px-3 rounded-full text-[12.5px] text-ink-2 bg-surface border border-rule cursor-pointer transition-colors duration-[var(--dur-fast)] hover:text-ink hover:border-ink"
                   aria-label={`ویرایش آدرس ${adr.label || adr.street}`}
                 >
                   <Icon name="edit" size={13} />
@@ -240,7 +240,7 @@ const AddressStep: FC<AddressStepProps> = ({
               <label htmlFor="addr-phone" className={labelCls}>
                 شماره‌ی موبایل {reqSpan}
               </label>
-              <div className="flex items-stretch [direction:ltr] border border-field rounded-sm overflow-hidden bg-bg transition-[border-color] duration-150 focus-within:border-ink">
+              <div className="flex items-stretch [direction:ltr] border border-field rounded-sm overflow-hidden bg-bg transition-[border-color] duration-[var(--dur-fast)] focus-within:border-ink">
                 <span className="flex items-center px-[11px] text-[13px] font-mono text-muted bg-surface border-r border-rule whitespace-nowrap select-none shrink-0">
                   +98
                 </span>
@@ -381,7 +381,7 @@ const AddressStep: FC<AddressStepProps> = ({
         {mode === 'new' && hasSaved ? (
           <label className="flex items-center gap-2.5 min-h-11 text-[13px] text-muted cursor-pointer select-none group">
             <span
-              className={`w-[18px] h-[18px] rounded-xs border flex-shrink-0 grid place-items-center transition-all duration-150 [&_svg]:w-[10px] [&_svg]:h-[10px] ${saveDefault ? 'bg-ink border-ink text-bg' : 'bg-bg border-rule group-hover:border-ink-2'}`}
+              className={`w-[18px] h-[18px] rounded-xs border flex-shrink-0 grid place-items-center transition-all duration-[var(--dur-fast)] [&_svg]:w-[10px] [&_svg]:h-[10px] ${saveDefault ? 'bg-ink border-ink text-bg' : 'bg-bg border-rule group-hover:border-ink-2'}`}
             >
               {saveDefault && <Icon name="check" size={12} strokeWidth={2.5} />}
             </span>
@@ -397,7 +397,7 @@ const AddressStep: FC<AddressStepProps> = ({
           <span />
         )}
         <button
-          className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full font-medium text-sm tracking-[0.01em] bg-ink text-bg border-none cursor-pointer transition-[transform,background,color,border-color,opacity] duration-200 hover:enabled:-translate-y-px hover:enabled:bg-plum disabled:opacity-50 disabled:cursor-not-allowed max-[640px]:justify-center"
+          className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full font-medium text-sm bg-ink text-bg border-none cursor-pointer transition-[transform,background,color,border-color,opacity] duration-[var(--dur-fast)] hover:enabled:-translate-y-px hover:enabled:bg-plum disabled:opacity-50 disabled:cursor-not-allowed max-[640px]:justify-center"
           disabled={addrMissing.length > 0 || savingEdit}
           aria-busy={savingEdit || undefined}
           aria-describedby={addrMissing.length > 0 ? 'addr-missing' : undefined}

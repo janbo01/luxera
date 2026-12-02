@@ -57,7 +57,7 @@ const WishlistPane: FC = () => {
               {items.map((product) => (
                 <article
                   key={product.id}
-                  className="bg-surface border border-rule rounded-[var(--radius)] overflow-hidden flex flex-col relative transition-[transform,box-shadow] duration-[250ms] group hover:-translate-y-[3px] hover:shadow-[0_16px_40px_-28px_color-mix(in_srgb,var(--color-ink)_30%,transparent)]"
+                  className="bg-surface border border-rule rounded-[var(--radius)] overflow-hidden flex flex-col relative transition-[transform,box-shadow] duration-[var(--dur-fast)] group hover:-translate-y-[3px] hover:shadow-[0_16px_40px_-28px_color-mix(in_srgb,var(--color-ink)_30%,transparent)]"
                 >
                   <div className="aspect-square bg-gradient-to-bl from-bg-2 to-plate grid place-items-center text-ink-2 relative overflow-hidden">
                     <svg
@@ -76,7 +76,7 @@ const WishlistPane: FC = () => {
                       <IcoHeartFill />
                     </button>
                     <button
-                      className="absolute bottom-2.5 left-2.5 right-2.5 bg-ink/95 text-bg py-2 rounded-lg text-[13px] font-medium flex justify-center gap-1.5 items-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 cursor-pointer font-body [&_svg]:w-3 [&_svg]:h-3"
+                      className="absolute bottom-2.5 left-2.5 right-2.5 bg-ink/95 text-bg py-2 rounded-lg text-[13px] font-medium flex justify-center gap-1.5 items-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-[var(--dur-fast)] cursor-pointer font-body [&_svg]:w-3 [&_svg]:h-3"
                       onClick={() => addToCart(product)}
                     >
                       <IcoBag /> افزودن به سبد

@@ -4,7 +4,7 @@ import Icon from '../icons/Icon'
 import { Illustration } from '../../illustrations'
 import { BTN_GHOST_CLS } from '../ui/Button'
 import { formatToman, toFa } from '../../utils/format'
-import { useBodyLock } from '../../hooks/useBodyLock'
+import { useDialog } from '../../hooks/useDialog'
 import { useCart } from '../../hooks/useCart'
 import QuantityStepper from '../shared/QuantityStepper'
 import CartGift from './CartGift'
@@ -33,21 +33,11 @@ const CartDrawer: FC = () => {
   const dragX = useRef(0)
   const drawerW = useRef(0)
 
-  useBodyLock(isOpen)
-
   // `inert` keeps the off-screen drawer out of the tab order and the a11y tree.
   useEffect(() => {
     if (drawerRef.current) drawerRef.current.inert = !isOpen
   }, [isOpen])
-
-  useEffect(() => {
-    if (!isOpen) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeCart()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [isOpen, closeCart])
+  useDialog(drawerRef, isOpen, closeCart, { keep: [overlayRef] })
 
   useEffect(() => {
     if (!isOpen && drawerRef.current) {
@@ -65,7 +55,7 @@ const CartDrawer: FC = () => {
     touchStartMs.current = e.timeStamp
     dragX.current = 0
     // Cache drawer width once — avoids reading window.innerWidth after style writes (forced reflow)
-    drawerW.current = Math.min(320, window.innerWidth * 0.88)
+    drawerW.current = Math.min(440, window.innerWidth)
   }
 
   const onTouchMove = (e: React.TouchEvent) => {
@@ -78,7 +68,7 @@ const CartDrawer: FC = () => {
     el.style.transition = 'none'
     el.style.transform = `translateX(${dx}px)`
     if (ov) {
-      const opacity = Math.max(0, (1 - dx / drawerW.current) * 0.45)
+      const opacity = Math.max(0, 1 - dx / drawerW.current)
       ov.style.transition = 'none'
       ov.style.opacity = String(opacity)
     }
@@ -94,15 +84,15 @@ const CartDrawer: FC = () => {
     if (!el) return
 
     if (dx > w * 0.4 || velocity > 0.5) {
-      el.style.transition = 'transform 220ms ease-in'
+      el.style.transition = 'transform var(--dur-fast) var(--ease-lux)'
       el.style.transform = 'translateX(100%)'
       if (ov) {
-        ov.style.transition = 'opacity 220ms ease-in'
+        ov.style.transition = 'opacity var(--dur-fast) var(--ease-lux)'
         ov.style.opacity = '0'
       }
-      setTimeout(closeCart, 220)
+      setTimeout(closeCart, 180)
     } else {
-      el.style.transition = 'transform 280ms cubic-bezier(.25,.7,.25,1)'
+      el.style.transition = 'transform var(--dur-fast) var(--ease-lux)'
       el.style.transform = 'translateX(0)'
       if (ov) {
         ov.style.transition = ''
@@ -117,7 +107,7 @@ const CartDrawer: FC = () => {
       {/* Overlay */}
       <div
         ref={overlayRef}
-        className={`fixed inset-0 bg-ink/40 backdrop-blur-[2px] z-[120] transition-opacity duration-[350ms] ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
+        className={`fixed inset-0 scrim z-[var(--z-drawer)] transition-opacity duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
         onClick={closeCart}
         aria-hidden="true"
       />
@@ -125,7 +115,7 @@ const CartDrawer: FC = () => {
       {/* Drawer */}
       <div
         ref={drawerRef}
-        className={`fixed top-0 bottom-0 right-0 w-[min(440px,100vw)] bg-surface z-[130] flex flex-col transition-[transform,box-shadow] duration-500 [transition-timing-function:cubic-bezier(0.2,0.7,0.2,1)] ${isOpen ? 'translate-x-0 shadow-[-6px_0_40px_color-mix(in_srgb,var(--color-ink)_10%,transparent)]' : 'translate-x-full shadow-none'}`}
+        className={`fixed top-0 bottom-0 start-0 w-[min(440px,100vw)] bg-surface z-[var(--z-drawer)] flex flex-col transition-[transform,box-shadow] duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${isOpen ? 'translate-x-0 shadow-[-6px_0_40px_color-mix(in_srgb,var(--color-ink)_10%,transparent)]' : 'translate-x-full shadow-none'}`}
         role="dialog"
         aria-modal="true"
         aria-label="سبد خرید"
@@ -143,7 +133,7 @@ const CartDrawer: FC = () => {
             </small>
           </h2>
           <button
-            className="w-[48px] h-[48px] flex items-center justify-center border border-rule rounded-full transition-colors duration-200 hover:bg-plate"
+            className="w-[48px] h-[48px] flex items-center justify-center border border-rule rounded-full transition-colors duration-[var(--dur-fast)] hover:bg-plate"
             onClick={closeCart}
             aria-label="بستن"
           >
@@ -221,14 +211,14 @@ const CartDrawer: FC = () => {
                     max={item.stockCount}
                     onDecrement={() => decrement(item.key)}
                     onIncrement={() => increment(item.key)}
-                    className="inline-flex items-center gap-1 mt-2.5 border border-rule rounded-full p-0.5 text-[14px] [font-feature-settings:'tnum'] [&>button]:w-10 [&>button]:h-10 [&>button]:rounded-full [&>button]:flex [&>button]:items-center [&>button]:justify-center [&>button]:text-muted hover:[&>button]:text-ink"
+                    className="inline-flex items-center gap-1 mt-2.5 border border-rule rounded-full p-0.5 text-[14px] [font-feature-settings:'tnum'] [&>button]:w-11 [&>button]:h-11 [&>button]:rounded-full [&>button]:flex [&>button]:items-center [&>button]:justify-center [&>button]:text-muted hover:[&>button]:text-ink"
                   />
                 </div>
                 <div className="text-end text-[13px] [font-feature-settings:'tnum'] flex flex-col items-end gap-2">
                   <span>{formatToman(item.price * item.qty)}</span>
                   <button
                     type="button"
-                    className="w-11 h-11 -me-2.5 grid place-items-center rounded-full text-muted transition-colors duration-200 hover:text-sale hover:bg-bg-2"
+                    className="w-11 h-11 -me-2.5 grid place-items-center rounded-full text-muted transition-colors duration-[var(--dur-fast)] hover:text-sale hover:bg-bg-2"
                     onClick={() => removeLine(item)}
                     aria-label={`حذف ${item.fa} از سبد`}
                   >
@@ -271,13 +261,13 @@ const CartDrawer: FC = () => {
             </div>
             <a
               href="/checkout"
-              className="block w-full text-center bg-plum text-bg py-4 text-sm font-medium border border-plum rounded-full transition-colors duration-200 hover:bg-plum-dark hover:border-plum-dark"
+              className="block w-full text-center bg-plum text-bg py-4 text-sm font-medium border border-plum rounded-full transition-colors duration-[var(--dur-fast)] hover:bg-plum-dark hover:border-plum-dark"
               onClick={closeCart}
             >
               ادامه و ثبت سفارش
             </a>
             <button
-              className="block text-center w-full mt-2 min-h-11 text-[13px] text-muted underline underline-offset-4 transition-colors duration-200 hover:text-ink"
+              className="block text-center w-full mt-2 min-h-11 text-[13px] text-muted underline underline-offset-4 transition-colors duration-[var(--dur-fast)] hover:text-ink"
               onClick={closeCart}
             >
               ادامه‌ی خرید

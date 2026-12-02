@@ -393,7 +393,7 @@ const AddressesPane: FC = () => {
                       ویرایش
                     </button>
                     <button
-                      className="inline-flex items-center gap-1.5 px-3 py-[7px] rounded-lg text-[13px] bg-bg text-ink-2 border border-rule transition-all cursor-pointer font-body hover:bg-sale hover:text-white hover:border-sale [&_svg]:w-3 [&_svg]:h-3"
+                      className="inline-flex items-center gap-1.5 px-3 py-[7px] rounded-lg text-[13px] bg-bg text-ink-2 border border-rule transition-all cursor-pointer font-body hover:bg-sale hover:text-bg hover:border-sale [&_svg]:w-3 [&_svg]:h-3"
                       onClick={() => removeAddress(addr.id)}
                     >
                       <IcoTrash />

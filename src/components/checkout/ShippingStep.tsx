@@ -1,7 +1,14 @@
 import { type FC } from 'react'
 import Icon from '../icons/Icon'
 import { Calendar } from 'lucide-react'
-import { formatNumber, formatSlot, formatToman, relativeDayLabel, toFa } from '../../utils/format'
+import {
+  formatNumber,
+  formatSlot,
+  formatToman,
+  relativeDayLabel,
+  toFa,
+  UNIT_SPACE,
+} from '../../utils/format'
 import { GIFT_MESSAGE_MAX, GIFT_WRAP_PRICE } from '../../data/checkout'
 import { SHIPPING_LABEL, type ShippingId, type ShippingOption } from '../../data/shipping'
 import type { ApiDeliverySlot } from '../../api/order'
@@ -110,10 +117,10 @@ const ShippingStep: FC<ShippingStepProps> = ({
               {/* Radio */}
               <span
                 aria-hidden="true"
-                className={`w-[22px] h-[22px] rounded-full border-[1.5px] bg-white grid place-items-center shrink-0 transition-colors ${isOn ? 'border-ink' : 'border-rule'}`}
+                className={`w-[22px] h-[22px] rounded-full border-[1.5px] bg-surface grid place-items-center shrink-0 transition-colors ${isOn ? 'border-ink' : 'border-rule'}`}
               >
                 <span
-                  className={`w-[10px] h-[10px] rounded-full bg-ink transition-transform duration-150 ${isOn ? 'scale-100' : 'scale-0'}`}
+                  className={`w-[10px] h-[10px] rounded-full bg-ink transition-transform duration-[var(--dur-fast)] ${isOn ? 'scale-100' : 'scale-0'}`}
                 />
               </span>
 
@@ -245,7 +252,7 @@ const ShippingStep: FC<ShippingStepProps> = ({
         <span
           aria-hidden="true"
           className={`w-[38px] h-[38px] rounded-full grid place-items-center shrink-0 transition-colors ${
-            giftWrap ? 'bg-copper text-white' : 'bg-surface-2 text-copper'
+            giftWrap ? 'bg-copper text-bg' : 'bg-surface-2 text-copper'
           }`}
         >
           <Icon name="gift" size={18} strokeWidth={1.8} />
@@ -259,14 +266,12 @@ const ShippingStep: FC<ShippingStepProps> = ({
         </span>
         <span className="max-sm:hidden font-heading text-[14px] font-semibold whitespace-nowrap">
           {formatNumber(GIFT_WRAP_PRICE)}
-          <small className="text-[13px] font-normal text-muted mr-[3px]">تومان</small>
+          <small className="text-[13px] font-normal text-muted">{UNIT_SPACE}تومان</small>
         </span>
         <span
           aria-hidden="true"
           className={`w-[22px] h-[22px] rounded-xs border-[1.5px] grid place-items-center transition-all peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-ink ${
-            giftWrap
-              ? 'bg-copper border-copper text-white'
-              : 'bg-surface border-rule text-transparent'
+            giftWrap ? 'bg-copper border-copper text-bg' : 'bg-surface border-rule text-transparent'
           }`}
         >
           <Icon name="check" size={12} strokeWidth={2.5} />
@@ -296,14 +301,14 @@ const ShippingStep: FC<ShippingStepProps> = ({
     {/* Actions */}
     <div className="flex justify-between items-center gap-3.5 mt-7 pt-6 border-t border-rule max-[640px]:flex-col-reverse max-[640px]:items-stretch">
       <button
-        className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full font-medium text-sm tracking-[0.01em] bg-bg-2 text-ink-2 border border-rule cursor-pointer transition-[transform,background,color,border-color,opacity] duration-200 hover:enabled:-translate-y-px hover:enabled:bg-bg hover:enabled:text-ink hover:enabled:border-ink disabled:opacity-50 disabled:cursor-not-allowed max-[640px]:justify-center"
+        className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full font-medium text-sm bg-bg-2 text-ink-2 border border-rule cursor-pointer transition-[transform,background,color,border-color,opacity] duration-[var(--dur-fast)] hover:enabled:-translate-y-px hover:enabled:bg-bg hover:enabled:text-ink hover:enabled:border-ink disabled:opacity-50 disabled:cursor-not-allowed max-[640px]:justify-center"
         onClick={onBack}
       >
         <Icon name="arrow-right" size={16} strokeWidth={1.8} />
         ویرایش آدرس
       </button>
       <button
-        className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full font-medium text-sm tracking-[0.01em] bg-ink text-bg border-none cursor-pointer transition-[transform,background,color,border-color,opacity] duration-200 hover:enabled:-translate-y-px hover:enabled:bg-plum disabled:opacity-50 disabled:cursor-not-allowed max-[640px]:justify-center"
+        className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full font-medium text-sm bg-ink text-bg border-none cursor-pointer transition-[transform,background,color,border-color,opacity] duration-[var(--dur-fast)] hover:enabled:-translate-y-px hover:enabled:bg-plum disabled:opacity-50 disabled:cursor-not-allowed max-[640px]:justify-center"
         disabled={!shippingValid}
         onClick={onNext}
       >

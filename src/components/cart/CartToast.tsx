@@ -40,7 +40,7 @@ const CartToast: FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className={`fixed inset-x-0 z-[150] flex justify-center px-4 pointer-events-none bottom-6 ${
+      className={`fixed inset-x-0 z-[var(--z-toast)] flex justify-center px-4 pointer-events-none bottom-6 ${
         ownBar
           ? 'max-[1100px]:bottom-[calc(80px+env(safe-area-inset-bottom))]'
           : 'max-[720px]:bottom-[calc(56px+env(safe-area-inset-bottom)+12px)]'
@@ -52,7 +52,7 @@ const CartToast: FC = () => {
           className="pointer-events-auto flex items-center gap-3 w-full max-w-[420px] ps-4 pe-2 py-2 rounded-full bg-ink text-bg shadow-[var(--shadow-lift)] animate-sg-fade"
         >
           <span
-            className={`w-7 h-7 shrink-0 rounded-full grid place-items-center text-white ${shown.full ? 'bg-copper' : 'bg-ok'}`}
+            className={`w-7 h-7 shrink-0 rounded-full grid place-items-center text-bg ${shown.full ? 'bg-copper' : 'bg-ok'}`}
           >
             <Icon name={shown.full ? 'bag' : 'check'} size={15} strokeWidth={2.4} />
           </span>
@@ -68,7 +68,7 @@ const CartToast: FC = () => {
               setShown(null)
               openCart()
             }}
-            className="shrink-0 h-11 px-4 rounded-full bg-bg text-ink text-[13.5px] font-medium transition-colors duration-200 hover:bg-bg-2"
+            className="shrink-0 h-11 px-4 rounded-full bg-bg text-ink text-[13.5px] font-medium transition-colors duration-[var(--dur-fast)] hover:bg-bg-2"
           >
             مشاهده‌ی سبد
           </button>

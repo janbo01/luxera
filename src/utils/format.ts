@@ -47,12 +47,16 @@ export const toFa = (n: string | number): string =>
 /** One-decimal figure (ratings) with Farsi digits and the Persian decimal sign: «۴٫۵». */
 export const formatDecimal = (n: number): string => toFa(n.toFixed(1)).replace('.', '٫')
 
-/** Number with Farsi digits and thousands separators, no currency suffix. */
-export const formatNumber = (n: number): string =>
-  Number.isFinite(n) ? toFa(n.toLocaleString('en-US')) : '—'
+const FA_NUMBER = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 })
 
-/** Number with Farsi digits, thousands separators, and " تومان" suffix. */
-export const formatToman = (n: number): string => formatNumber(n) + ' تومان'
+/** Number with Farsi digits and the Persian thousands separator («۵۱۹٬۹۰۰»), no unit. */
+export const formatNumber = (n: number): string => (Number.isFinite(n) ? FA_NUMBER.format(n) : '—')
+
+/** Narrow no-break space between an amount and its unit: reads as two words, never wraps apart. */
+export const UNIT_SPACE = '\u202f'
+
+/** Number with Farsi digits, thousands separators, and the «تومان» unit. */
+export const formatToman = (n: number): string => `${formatNumber(n)}${UNIT_SPACE}تومان`
 
 export const formatPaddedIndex = (n: number): string => toFa(String(n).padStart(2, '0'))
 

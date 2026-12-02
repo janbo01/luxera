@@ -8,7 +8,7 @@ interface ShareRowProps {
 }
 
 const SHARE_BTN =
-  'w-[48px] h-[48px] rounded-full border border-rule grid place-items-center text-ink-2 transition-all duration-200 hover:bg-ink hover:text-bg hover:border-ink'
+  'w-[48px] h-[48px] rounded-full border border-rule grid place-items-center text-ink-2 transition-all duration-[var(--dur-fast)] hover:bg-ink hover:text-bg hover:border-ink'
 
 export function ShareRow({ productName }: ShareRowProps) {
   // navigator.share only exists in the browser; gate on hydration so the first
@@ -90,7 +90,7 @@ export function ShareRow({ productName }: ShareRowProps) {
 
       {toastVisible && (
         <div
-          className="fixed bottom-7 left-1/2 -translate-x-1/2 bg-ink text-bg font-body text-[13px] px-[22px] py-2.5 z-[300] pointer-events-none animate-[luxera-rise_220ms_cubic-bezier(.2,.7,.2,1)_both] rounded-full shadow-[var(--shadow-lift)] max-[720px]:bottom-[calc(72px+env(safe-area-inset-bottom))]"
+          className="fixed bottom-7 left-1/2 -translate-x-1/2 bg-ink text-bg font-body text-[13px] px-[22px] py-2.5 z-[var(--z-toast)] pointer-events-none animate-sg-fade rounded-full shadow-[var(--shadow-lift)] max-[720px]:bottom-[calc(72px+env(safe-area-inset-bottom))]"
           role="status"
           aria-live="polite"
         >

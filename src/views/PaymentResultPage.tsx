@@ -330,7 +330,7 @@ const PaymentResultPage: FC = () => {
                     <button
                       type="button"
                       onClick={copyRef}
-                      className="inline-flex items-center gap-1 min-h-9 px-2.5 rounded-full text-[12px] text-ink-2 bg-bg-2 border border-rule cursor-pointer transition-colors duration-200 hover:text-ink hover:border-ink"
+                      className="inline-flex items-center gap-1 min-h-9 px-2.5 rounded-full text-[12px] text-ink-2 bg-bg-2 border border-rule cursor-pointer transition-colors duration-[var(--dur-fast)] hover:text-ink hover:border-ink"
                       aria-label="کپی کد پیگیری"
                     >
                       <Icon name={copied ? 'check' : 'copy'} size={13} />
@@ -381,7 +381,7 @@ const PaymentResultPage: FC = () => {
                 <span
                   aria-hidden="true"
                   className={`w-6 h-6 rounded-full grid place-items-center text-[12px] font-semibold shrink-0 ${
-                    i === 0 ? 'bg-ok text-white' : 'bg-surface border border-rule text-ink-2'
+                    i === 0 ? 'bg-ok text-bg' : 'bg-surface border border-rule text-ink-2'
                   }`}
                 >
                   {i === 0 ? <Icon name="check" size={13} strokeWidth={2.4} /> : toFa(i + 1)}

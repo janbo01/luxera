@@ -11,10 +11,10 @@ import { useAuthStore } from '../../store/authStore'
 import { useSearchStore } from '../../store/searchStore'
 import { useUIStore } from '../../store/uiStore'
 import { useSettingsStore } from '../../store/settingsStore'
-import { useBodyLock } from '../../hooks/useBodyLock'
+import { useDialog } from '../../hooks/useDialog'
 import { useHydrated } from '../../hooks/useHydrated'
 import { usePathname } from '../../hooks/usePathname'
-import { HELP_LINKS, NAV_LINKS, isCategoryLink, type NavLink } from '../../data/navigation'
+import { HELP_LINKS, LABELS, NAV_LINKS, isCategoryLink, type NavLink } from '../../data/navigation'
 import { CATEGORIES } from '../../data/categories'
 import { CLAIMS } from '../../data/claims'
 import { Illustration } from '../../illustrations'
@@ -60,7 +60,7 @@ function NavLinkItem({
   active,
 }: NavLink & { onClick?: () => void; mobile?: boolean; active?: boolean }) {
   const cls = mobile
-    ? `flex items-center justify-between gap-3 px-6 h-14 text-[16px] border-b border-rule transition-colors duration-150 hover:bg-bg-2 active:bg-bg-2 ${
+    ? `flex items-center justify-between gap-3 px-6 h-14 text-[16px] border-b border-rule transition-colors duration-[var(--dur-fast)] hover:bg-bg-2 active:bg-bg-2 ${
         active
           ? 'text-plum font-medium bg-bg-2 shadow-[inset_-3px_0_0_var(--color-plum)]'
           : accent
@@ -68,7 +68,7 @@ function NavLinkItem({
             : 'text-ink'
       }`
     : // h-11 gives every desktop link a 44px hit area; the underline sits inside it.
-      `relative inline-flex items-center h-11 transition-colors duration-200 hover:text-plum after:absolute after:inset-x-0 after:bottom-2 after:h-px after:bg-plum after:origin-right after:transition-transform after:duration-300 hover:after:scale-x-100 ${
+      `relative inline-flex items-center h-11 transition-colors duration-[var(--dur-fast)] hover:text-plum after:absolute after:inset-x-0 after:bottom-2 after:h-px after:bg-plum after:origin-right after:transition-transform after:duration-[var(--dur-panel)] hover:after:scale-x-100 ${
         active
           ? 'text-plum font-medium after:scale-x-100'
           : accent
@@ -162,13 +162,13 @@ function MegaMenu({
         onClick={() => (open ? setOpen(false) : show())}
         onMouseEnter={() => window.matchMedia('(hover:hover)').matches && show()}
         onMouseLeave={hideSoon}
-        className={`inline-flex items-center gap-1.5 h-11 cursor-pointer transition-colors duration-200 hover:text-plum ${active || open ? 'text-plum font-medium' : 'text-ink'}`}
+        className={`inline-flex items-center gap-1.5 h-11 cursor-pointer transition-colors duration-[var(--dur-fast)] hover:text-plum ${active || open ? 'text-plum font-medium' : 'text-ink'}`}
       >
         دسته‌بندی‌ها
         <Icon
           name="chevron-down"
           size={14}
-          className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          className={`transition-transform duration-[var(--dur-fast)] ${open ? 'rotate-180' : ''}`}
         />
       </button>
       {open &&
@@ -180,7 +180,7 @@ function MegaMenu({
             onMouseEnter={show}
             onMouseLeave={hideSoon}
             style={{ top }}
-            className="fixed inset-x-0 z-[49] bg-bg border-b border-rule shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-ink)_30%,transparent)] animate-panel-drop"
+            className="fixed inset-x-0 z-[calc(var(--z-header)-1)] bg-bg border-b border-rule shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-ink)_30%,transparent)] animate-panel-drop"
           >
             <div className="max-w-[1480px] mx-auto px-[var(--pad)] py-6 grid grid-cols-[1fr_240px] gap-10">
               <ul className="m-0 p-0 list-none grid grid-cols-3 gap-x-6 gap-y-1 content-start">
@@ -188,12 +188,12 @@ function MegaMenu({
                   <li key={c.id}>
                     <a
                       href={`/category/${c.id}`}
-                      className="group flex items-center gap-3.5 rounded-[var(--radius)] p-2 min-h-14 transition-colors duration-150 hover:bg-bg-2"
+                      className="group flex items-center gap-3.5 rounded-[var(--radius)] p-2 min-h-14 transition-colors duration-[var(--dur-fast)] hover:bg-bg-2"
                     >
                       <span className="w-12 h-12 shrink-0 rounded-full bg-plate grid place-items-center text-ink [&>svg]:w-[58%] [&>svg]:h-auto">
                         <Illustration name={c.illus} />
                       </span>
-                      <span className="text-[15px] text-ink transition-colors duration-150 group-hover:text-plum">
+                      <span className="text-[15px] text-ink transition-colors duration-[var(--dur-fast)] group-hover:text-plum">
                         {c.fa}
                       </span>
                     </a>
@@ -203,9 +203,9 @@ function MegaMenu({
               <div className="border-s border-rule ps-8 flex flex-col gap-1 text-[14.5px]">
                 <span className="label-fa mb-2">میانبرها</span>
                 {[
-                  ['/category/new', 'تازه‌ترین‌ها'],
-                  ['/collections', 'کالکشن‌های ویژه'],
-                  ['/gift', 'راهنمای انتخاب هدیه'],
+                  ['/category/new', LABELS.newArrivals],
+                  ['/collections', LABELS.collections],
+                  ['/gift', LABELS.gift],
                   ['/wishlist', 'علاقه‌مندی‌های من'],
                 ].map(([to, label]) => (
                   <a
@@ -226,7 +226,7 @@ function MegaMenu({
 }
 
 const ICON_BTN =
-  'w-[48px] h-[48px] rounded-full grid place-items-center text-ink transition-colors duration-200 hover:bg-bg-2 relative border-none bg-transparent cursor-pointer [&>svg]:w-[18px] [&>svg]:h-[18px]'
+  'w-[48px] h-[48px] rounded-full grid place-items-center text-ink transition-colors duration-[var(--dur-fast)] hover:bg-bg-2 relative border-none bg-transparent cursor-pointer [&>svg]:w-[18px] [&>svg]:h-[18px]'
 
 const Header: FC = () => {
   const hydrated = useHydrated()
@@ -273,16 +273,17 @@ const Header: FC = () => {
       ? 'Ctrl K'
       : '⌘K'
 
-  useBodyLock(menuOpen)
   const closeMenu = useCallback(() => setMenuOpen(false), [])
 
   // `inert` makes the closed drawer invisible to keyboard and assistive tech,
   // fixing the aria-hidden + focusable-descendants accessibility violation.
   const drawerRef = useRef<HTMLDivElement>(null)
+  const overlayRef = useRef<HTMLDivElement>(null)
   const headerRef = useRef<HTMLElement>(null)
   useEffect(() => {
     if (drawerRef.current) drawerRef.current.inert = !menuOpen
   }, [menuOpen])
+  useDialog(drawerRef, menuOpen, closeMenu, { keep: [overlayRef] })
 
   return (
     <>
@@ -295,11 +296,11 @@ const Header: FC = () => {
           as layout shifts. overflow-x-clip (not hidden) so the shifted row isn't scrollable. */}
       <header
         ref={headerRef}
-        className={`vt-site-header sticky top-0 z-50 bg-bg/86 backdrop-saturate-[160%] backdrop-blur-[14px] border-b border-rule overflow-x-clip transition-transform duration-300 ease-[var(--ease-lux)] ${scrolled ? '-translate-y-[18px] max-[720px]:-translate-y-[8px]' : ''}`}
+        className={`vt-site-header sticky top-0 z-[var(--z-header)] bg-bg/86 backdrop-saturate-[160%] backdrop-blur-[14px] border-b border-rule overflow-x-clip transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${scrolled ? '-translate-y-[18px] max-[720px]:-translate-y-[8px]' : ''}`}
       >
         {/* dir="ltr" keeps logo physically left, actions physically right regardless of page RTL */}
         <div
-          className={`relative flex items-center justify-between px-[var(--pad)] gap-3 max-w-[1480px] mx-auto h-[78px] max-[720px]:h-[64px] transition-transform duration-300 ease-[var(--ease-lux)] ${scrolled ? 'translate-y-[9px] max-[720px]:translate-y-[4px]' : ''}`}
+          className={`relative flex items-center justify-between px-[var(--pad)] gap-3 max-w-[1480px] mx-auto h-[78px] max-[720px]:h-[64px] transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${scrolled ? 'translate-y-[9px] max-[720px]:translate-y-[4px]' : ''}`}
           dir="ltr"
         >
           {/* Logo — left */}
@@ -310,7 +311,7 @@ const Header: FC = () => {
             aria-label="Luxera"
           >
             <LogoMark
-              className={`h-[38px] w-auto text-gold origin-right transition-transform duration-300 ease-[var(--ease-lux)] ${scrolled ? 'scale-[0.842]' : ''}`}
+              className={`h-[38px] w-auto text-gold origin-right transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${scrolled ? 'scale-[0.842]' : ''}`}
             />
             <div className="flex flex-col leading-none gap-[3px]">
               <Wordmark weight={500} tracking={0.02} className="text-[27px] text-ink" />
@@ -357,7 +358,7 @@ const Header: FC = () => {
             <div className="focus-hide contents">
               {/* Search bar — desktop */}
               <button
-                className="flex items-center gap-2 h-11 ps-4 pe-2.5 me-1 bg-bg-2 rounded-full cursor-pointer text-sm text-ink-2 min-w-[210px] border border-rule font-[inherit] transition-colors duration-200 hover:bg-plate max-[720px]:hidden [&>svg]:w-3.5 [&>svg]:h-3.5 [&>svg]:shrink-0"
+                className="flex items-center gap-2 h-11 ps-4 pe-2.5 me-1 bg-bg-2 rounded-full cursor-pointer text-sm text-ink-2 min-w-[210px] border border-rule font-[inherit] transition-colors duration-[var(--dur-fast)] hover:bg-plate max-[720px]:hidden [&>svg]:w-3.5 [&>svg]:h-3.5 [&>svg]:shrink-0"
                 onClick={openSearch}
                 aria-label="جستجو"
                 dir="rtl"
@@ -400,7 +401,7 @@ const Header: FC = () => {
               >
                 <Icon name="heart" size={18} strokeWidth={1.6} />
                 {hydrated && wishCount > 0 && (
-                  <span className="absolute top-1.5 end-1.5 min-w-[18px] h-[18px] px-1 bg-copper text-white rounded-full text-[12px] font-semibold grid place-items-center font-mono">
+                  <span className="absolute top-1.5 end-1.5 min-w-[18px] h-[18px] px-1 bg-copper text-bg rounded-full text-[12px] font-semibold grid place-items-center font-mono">
                     {toFa(wishCount)}
                   </span>
                 )}
@@ -409,7 +410,7 @@ const Header: FC = () => {
               <button className={ICON_BTN} onClick={openCart} aria-label="سبد خرید">
                 <Icon name="bag" size={18} strokeWidth={1.6} />
                 {hydrated && cartCount > 0 && (
-                  <span className="absolute top-1.5 end-1.5 min-w-[18px] h-[18px] px-1 bg-copper text-white rounded-full text-[12px] font-semibold grid place-items-center font-mono">
+                  <span className="absolute top-1.5 end-1.5 min-w-[18px] h-[18px] px-1 bg-copper text-bg rounded-full text-[12px] font-semibold grid place-items-center font-mono">
                     {toFa(cartCount)}
                   </span>
                 )}
@@ -431,7 +432,8 @@ const Header: FC = () => {
 
       {/* Mobile overlay — outside header so backdrop-filter doesn't create a containing block */}
       <div
-        className={`fixed inset-0 bg-ink/45 backdrop-blur-[2px] z-[200] transition-opacity duration-300 ${menuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none hidden'}`}
+        ref={overlayRef}
+        className={`fixed inset-0 scrim z-[var(--z-drawer)] transition-opacity duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${menuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none hidden'}`}
         onClick={closeMenu}
         aria-hidden="true"
       />
@@ -440,7 +442,7 @@ const Header: FC = () => {
       <div
         ref={drawerRef}
         id="mobile-drawer"
-        className={`fixed top-0 start-0 w-[min(320px,88vw)] h-dvh bg-bg z-[201] flex flex-col shadow-[-6px_0_32px_color-mix(in_srgb,var(--color-plum)_12%,transparent)] transition-[transform,visibility] duration-[350ms] ease-[cubic-bezier(0.25,0.7,0.25,1)] ${menuOpen ? 'translate-x-0 visible' : 'translate-x-full invisible [transition-delay:0ms,350ms]'}`}
+        className={`fixed top-0 start-0 w-[min(320px,88vw)] h-dvh bg-bg z-[var(--z-drawer)] flex flex-col shadow-[-6px_0_32px_color-mix(in_srgb,var(--color-ink)_12%,transparent)] transition-[transform,visibility] duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${menuOpen ? 'translate-x-0 visible' : 'translate-x-full invisible [transition-delay:0ms,var(--dur-panel)]'}`}
         role="dialog"
         aria-label="منوی ناوبری"
         aria-modal="true"
@@ -454,7 +456,7 @@ const Header: FC = () => {
             <Wordmark tracking={0.14} className="text-2xl text-ink" />
           </a>
           <button
-            className="flex items-center justify-center w-11 h-11 -me-2 rounded-full text-ink-2 transition-colors duration-200 hover:bg-bg-2 hover:text-ink"
+            className="flex items-center justify-center w-11 h-11 -me-2 rounded-full text-ink-2 transition-colors duration-[var(--dur-fast)] hover:bg-bg-2 hover:text-ink"
             onClick={closeMenu}
             aria-label="بستن منو"
           >

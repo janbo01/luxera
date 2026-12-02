@@ -171,7 +171,7 @@ const AccountPage: FC = () => {
                   >
                     <span
                       className={`w-8 h-8 rounded-lg grid place-items-center shrink-0 transition-[color,background] [&_svg]:w-[15px] [&_svg]:h-[15px] ${
-                        tab === id ? 'bg-white/[.12] text-copper' : 'bg-bg-2 text-ink-2'
+                        tab === id ? 'bg-bg/[.12] text-copper' : 'bg-bg-2 text-ink-2'
                       }`}
                     >
                       {icon}
@@ -180,7 +180,7 @@ const AccountPage: FC = () => {
                     {countKey && counts[countKey] > 0 && (
                       <span
                         className={`font-mono text-[12px] px-[7px] py-[2px] rounded-full ${
-                          tab === id ? 'bg-white/[.18] text-bg' : 'bg-bg-2 text-ink-2'
+                          tab === id ? 'bg-bg/[.18] text-bg' : 'bg-bg-2 text-ink-2'
                         }`}
                       >
                         {toFa(counts[countKey])}

@@ -4,7 +4,7 @@ import { CLAIMS } from '../../data/claims'
 import Icon from '../icons/Icon'
 import QuantityStepper from '../shared/QuantityStepper'
 import Stars from './Stars'
-import { formatDecimal, formatToman, formatNumber, toFa } from '../../utils/format'
+import { formatDecimal, formatToman, formatNumber, toFa, UNIT_SPACE } from '../../utils/format'
 import { useWishlist } from '../../hooks/useWishlist'
 import { useVariantSelector } from '../../hooks/useVariantSelector'
 import { hexToSwatch } from '../../utils/colorSwatch'
@@ -41,9 +41,9 @@ const PERKS = [
 ]
 
 const SWATCH_BG: Record<string, string> = {
-  gold: 'bg-[linear-gradient(135deg,#E6C384,#B58A47)]',
-  rose: 'bg-[linear-gradient(135deg,#EDC9B6,#C18876)]',
-  white: 'bg-[linear-gradient(135deg,#DCDCDC,#A8A8AA)]',
+  gold: 'bg-[linear-gradient(135deg,var(--color-gold),var(--color-copper))]',
+  rose: 'bg-[linear-gradient(135deg,var(--color-dust-rose-light),var(--color-dust-rose))]',
+  white: 'bg-[linear-gradient(135deg,var(--color-surface-2),var(--color-plate))]',
 }
 
 const InfoPanel: FC<InfoPanelProps> = ({
@@ -137,7 +137,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
           </p>
           <a
             href="#details"
-            className="inline-flex items-center min-h-[44px] text-[13px] text-muted underline underline-offset-4 hover:text-ink transition-colors duration-200"
+            className="inline-flex items-center min-h-[44px] text-[13px] text-muted underline underline-offset-4 hover:text-ink transition-colors duration-[var(--dur-fast)]"
           >
             توضیحات کامل
           </a>
@@ -155,7 +155,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
             <span className="w-[3px] h-[3px] rounded-full bg-muted/50 flex-shrink-0" />
             <a
               href="#reviews"
-              className="inline-flex items-center gap-1 min-h-[44px] text-muted underline-offset-4 hover:text-ink hover:underline transition-colors duration-200"
+              className="inline-flex items-center gap-1 min-h-[44px] text-muted underline-offset-4 hover:text-ink hover:underline transition-colors duration-[var(--dur-fast)]"
             >
               <b className="text-ink font-semibold">{toFa(p.reviewCount)}</b> نظر
             </a>
@@ -164,7 +164,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
           // An empty five-star row with ۰.۰ reads as a bad rating, not as "no reviews yet".
           <a
             href="#reviews"
-            className="inline-flex items-center gap-2 min-h-[44px] text-muted underline-offset-4 hover:text-ink hover:underline transition-colors duration-200"
+            className="inline-flex items-center gap-2 min-h-[44px] text-muted underline-offset-4 hover:text-ink hover:underline transition-colors duration-[var(--dur-fast)]"
           >
             <Stars value={0} size={14} />
             اولین نظر را شما بنویسید
@@ -180,7 +180,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
               {formatToman(p.oldPrice)}
             </span>
             {discountPct > 0 && (
-              <span className="px-2.5 py-1 bg-sale text-white rounded-full text-[12.5px] font-medium leading-none">
+              <span className="px-2.5 py-1 bg-sale text-bg rounded-full text-[12.5px] font-medium leading-none">
                 {toFa(discountPct)}٪ تخفیف
               </span>
             )}
@@ -190,7 +190,9 @@ const InfoPanel: FC<InfoPanelProps> = ({
           <span className="font-heading text-[clamp(30px,3vw,38px)] font-bold text-ink leading-none flex items-baseline gap-2 [font-feature-settings:'tnum']">
             {priced ? formatNumber(p.price) : '—'}
             {priced && (
-              <small className="font-body text-[13px] font-normal text-muted">تومان</small>
+              <small className="font-body text-[13px] font-normal text-muted">
+                {UNIT_SPACE}تومان
+              </small>
             )}
           </span>
           {priced && stockOut && (
@@ -236,7 +238,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
             {colorOptions.map((c) => (
               <button
                 key={c.id}
-                className={`w-[48px] h-[48px] rounded-full cursor-pointer border-2 relative grid place-items-center transition-transform duration-150 hover:scale-[1.06] p-0 bg-transparent flex-shrink-0 ${c.id === color ? 'border-ink' : 'border-transparent'} ${c.disabled ? 'opacity-40 after:absolute after:inset-x-1 after:top-1/2 after:h-px after:bg-ink after:-rotate-45' : ''}`}
+                className={`w-[48px] h-[48px] rounded-full cursor-pointer border-2 relative grid place-items-center transition-transform duration-[var(--dur-fast)] hover:scale-[1.06] p-0 bg-transparent flex-shrink-0 ${c.id === color ? 'border-ink' : 'border-transparent'} ${c.disabled ? 'opacity-40 after:absolute after:inset-x-1 after:top-1/2 after:h-px after:bg-ink after:-rotate-45' : ''}`}
                 style={
                   c.hex ? ({ '--swatch': hexToSwatch(c.hex) } as React.CSSProperties) : undefined
                 }
@@ -264,7 +266,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
             </span>
             {onSizeGuide && (
               <button
-                className="inline-flex items-center min-h-[44px] text-[12.5px] text-muted underline underline-offset-4 font-body cursor-pointer transition-colors duration-200 hover:text-plum"
+                className="inline-flex items-center min-h-[44px] text-[12.5px] text-muted underline underline-offset-4 font-body cursor-pointer transition-colors duration-[var(--dur-fast)] hover:text-plum"
                 onClick={onSizeGuide}
                 aria-haspopup="dialog"
               >
@@ -276,7 +278,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
             {sizeOptions.map((s) => (
               <button
                 key={s.id}
-                className={`min-w-[54px] min-h-[48px] px-3.5 inline-flex items-center justify-center border rounded-sm font-body text-[13.5px] transition-colors duration-150 text-center ${s.id === effectiveSize ? 'bg-ink text-bg border-ink' : 'bg-surface border-rule hover:border-ink-2'} ${s.disabled ? 'opacity-[0.4] cursor-not-allowed line-through' : 'cursor-pointer'}`}
+                className={`min-w-[54px] min-h-[48px] px-3.5 inline-flex items-center justify-center border rounded-sm font-body text-[13.5px] transition-colors duration-[var(--dur-fast)] text-center ${s.id === effectiveSize ? 'bg-ink text-bg border-ink' : 'bg-surface border-rule hover:border-ink-2'} ${s.disabled ? 'opacity-[0.4] cursor-not-allowed line-through' : 'cursor-pointer'}`}
                 disabled={s.disabled}
                 aria-pressed={s.id === effectiveSize}
                 onClick={() => !s.disabled && setSize(s.id)}
@@ -314,7 +316,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
           {allInCart ? (
             <a
               href="/checkout"
-              className="flex-1 min-w-0 bg-ink text-bg px-5 sm:px-[26px] flex items-center justify-center sm:justify-between gap-3 rounded-full transition-colors duration-200 hover:bg-plum min-h-[56px]"
+              className="flex-1 min-w-0 bg-ink text-bg px-5 sm:px-[26px] flex items-center justify-center sm:justify-between gap-3 rounded-full transition-colors duration-[var(--dur-fast)] hover:bg-plum min-h-[56px]"
             >
               <span className="font-medium text-[14.5px] inline-flex items-center gap-2.5 whitespace-nowrap">
                 <Icon name="check" size={16} strokeWidth={2.2} />
@@ -337,7 +339,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
                 />
               )}
               <button
-                className="flex-1 min-w-0 bg-plum text-bg px-5 sm:px-[26px] flex items-center justify-center sm:justify-between gap-3 rounded-full transition-all duration-200 hover:bg-plum-2 active:scale-[0.99] min-h-[56px] shadow-[0_10px_24px_-12px_var(--color-plum)]"
+                className="flex-1 min-w-0 bg-plum text-bg px-5 sm:px-[26px] flex items-center justify-center sm:justify-between gap-3 rounded-full transition-all duration-[var(--dur-fast)] hover:bg-plum-2 active:scale-[0.99] min-h-[56px] shadow-[0_10px_24px_-12px_var(--color-plum)]"
                 onClick={handleAdd}
               >
                 <span className="font-medium text-[14.5px] inline-flex items-center gap-2.5 whitespace-nowrap">
@@ -345,7 +347,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
                   افزودن به سبد
                 </span>
                 <span className="font-body text-[13px] opacity-90 whitespace-nowrap max-sm:hidden">
-                  {formatNumber(p.price * qty)} تومان
+                  {formatToman(p.price * qty)}
                 </span>
               </button>
             </>
@@ -372,7 +374,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
 
       {/* Wishlist */}
       <button
-        className={`mt-2.5 flex items-center gap-2 py-[13px] px-[18px] bg-surface border rounded-full text-[13px] w-full justify-center transition-all duration-200 font-body ${wishlisted ? 'border-plum text-plum' : 'border-rule text-ink-2 hover:border-ink hover:bg-bg'}`}
+        className={`mt-2.5 flex items-center gap-2 py-[13px] px-[18px] bg-surface border rounded-full text-[13px] w-full justify-center transition-all duration-[var(--dur-fast)] font-body ${wishlisted ? 'border-plum text-plum' : 'border-rule text-ink-2 hover:border-ink hover:bg-bg'}`}
         onClick={toggle}
       >
         <Icon name={wishlisted ? 'heart-filled' : 'heart'} size={15} />
@@ -384,7 +386,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
       {/* Sticky buy bar — single-column layouts only; replaces the mobile bottom nav on product pages */}
       {!outOfStock && (
         <div
-          className={`lg:hidden fixed inset-x-0 bottom-0 z-[90] bg-bg/95 backdrop-blur-[10px] border-t border-rule px-[var(--pad)] pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] flex items-center gap-3 transition-transform duration-300 ease-[var(--ease-lux)] ${ctaOffscreen ? 'translate-y-0' : 'translate-y-[calc(100%+80px)]'}`}
+          className={`lg:hidden fixed inset-x-0 bottom-0 z-[var(--z-nav)] bg-bg/95 backdrop-blur-[10px] border-t border-rule px-[var(--pad)] pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] flex items-center gap-3 transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${ctaOffscreen ? 'translate-y-0' : 'translate-y-[calc(100%+80px)]'}`}
           aria-hidden={!ctaOffscreen}
           inert={!ctaOffscreen}
         >
@@ -396,7 +398,9 @@ const InfoPanel: FC<InfoPanelProps> = ({
             </div>
             <div className="font-heading font-bold text-[17px] text-ink leading-tight whitespace-nowrap">
               {formatNumber(p.price * qty)}
-              <small className="font-body font-normal text-[13px] text-muted ms-1">تومان</small>
+              <small className="font-body font-normal text-[13px] text-muted">
+                {UNIT_SPACE}تومان
+              </small>
             </div>
           </div>
           {allInCart ? (

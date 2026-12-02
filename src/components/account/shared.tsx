@@ -59,8 +59,8 @@ export const TIMELINE_STEPS: Record<OrderStatus, string[]> = {
 // ── Reusable style constants ───────────────────────────────────────────────────
 export const PILL_COLORS: Record<string, string> = {
   deliv: 'bg-ok/[.12] text-ok',
-  shipped: 'bg-[rgba(54,86,201,.12)] text-[#3656C9]',
-  proc: 'bg-[rgba(185,130,35,.14)] text-[#B98223]',
+  shipped: 'bg-info/[.12] text-info',
+  proc: 'bg-warn/[.14] text-warn',
   cancel: 'bg-sale/[.10] text-sale',
 }
 export const PILL_BASE =
@@ -74,11 +74,11 @@ export const IC_SECT =
   'w-8 h-8 rounded-full bg-bg-2 grid place-items-center text-copper shrink-0 [&_svg]:w-4 [&_svg]:h-4'
 
 export const AVA_SM =
-  'w-[38px] h-[38px] rounded-full bg-gradient-to-br from-plum to-copper grid place-items-center text-white font-body font-bold text-sm shrink-0 overflow-hidden'
+  'w-[38px] h-[38px] rounded-full bg-gradient-to-br from-plum to-copper grid place-items-center text-bg font-body font-bold text-sm shrink-0 overflow-hidden'
 export const AVA_MD =
-  'w-16 h-16 rounded-full bg-gradient-to-br from-plum to-copper grid place-items-center text-white font-body font-bold text-2xl shrink-0 shadow-[0_0_0_4px_var(--color-bg),0_0_0_5px_var(--color-rule)] overflow-hidden'
+  'w-16 h-16 rounded-full bg-gradient-to-br from-plum to-copper grid place-items-center text-bg font-body font-bold text-2xl shrink-0 shadow-[0_0_0_4px_var(--color-bg),0_0_0_5px_var(--color-rule)] overflow-hidden'
 export const AVA_LG =
-  'w-[72px] h-[72px] rounded-full bg-gradient-to-br from-plum to-copper grid place-items-center text-white font-body font-bold text-[28px] shrink-0'
+  'w-[72px] h-[72px] rounded-full bg-gradient-to-br from-plum to-copper grid place-items-center text-bg font-body font-bold text-[28px] shrink-0'
 
 export const INPUT_CLS =
   'bg-bg border border-field rounded-sm px-4 py-3 text-[15px] text-ink outline-none w-full transition-[border-color] focus:border-ink placeholder:text-muted placeholder:font-light disabled:opacity-50 disabled:cursor-not-allowed'

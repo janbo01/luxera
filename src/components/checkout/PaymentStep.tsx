@@ -8,7 +8,7 @@ import type { PaymentGateway } from '../../types'
 
 const PAY_LOGO_STYLE: Record<string, string> = {
   zp: 'bg-ok/15 text-ok',
-  sep: 'bg-[#DCE7F8] text-[#3656C9]',
+  sep: 'bg-info/15 text-info',
   cod: 'bg-bg-2 text-ink-2',
   inst: 'bg-copper/15 text-copper',
   mock: 'bg-bg-2 text-ink-2',
@@ -96,10 +96,10 @@ const PaymentStep: FC<PaymentStepProps> = ({
             {/* Radio */}
             <span
               aria-hidden="true"
-              className={`w-[20px] h-[20px] rounded-full border-[1.5px] bg-white grid place-items-center shrink-0 transition-colors ${isOn ? 'border-ink' : 'border-rule'}`}
+              className={`w-[20px] h-[20px] rounded-full border-[1.5px] bg-surface grid place-items-center shrink-0 transition-colors ${isOn ? 'border-ink' : 'border-rule'}`}
             >
               <span
-                className={`w-[9px] h-[9px] rounded-full bg-ink transition-transform duration-150 ${isOn ? 'scale-100' : 'scale-0'}`}
+                className={`w-[9px] h-[9px] rounded-full bg-ink transition-transform duration-[var(--dur-fast)] ${isOn ? 'scale-100' : 'scale-0'}`}
               />
             </span>
             {/* Logo */}
@@ -179,7 +179,7 @@ const PaymentStep: FC<PaymentStepProps> = ({
     {/* Actions */}
     <div className="flex justify-between items-center gap-3.5 mt-7 pt-6 border-t border-rule max-[640px]:flex-col-reverse max-[640px]:items-stretch">
       <button
-        className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full font-medium text-sm tracking-[0.01em] bg-bg-2 text-ink-2 border border-rule cursor-pointer transition-[transform,background,color,border-color,opacity] duration-200 hover:enabled:-translate-y-px hover:enabled:bg-bg hover:enabled:text-ink hover:enabled:border-ink disabled:opacity-50 disabled:cursor-not-allowed max-[640px]:justify-center"
+        className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full font-medium text-sm bg-bg-2 text-ink-2 border border-rule cursor-pointer transition-[transform,background,color,border-color,opacity] duration-[var(--dur-fast)] hover:enabled:-translate-y-px hover:enabled:bg-bg hover:enabled:text-ink hover:enabled:border-ink disabled:opacity-50 disabled:cursor-not-allowed max-[640px]:justify-center"
         onClick={onBack}
         disabled={paying}
       >
@@ -187,7 +187,7 @@ const PaymentStep: FC<PaymentStepProps> = ({
         ویرایش ارسال
       </button>
       <button
-        className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full font-medium text-sm tracking-[0.01em] bg-plum text-bg border-none cursor-pointer transition-[transform,background,opacity] duration-200 hover:enabled:-translate-y-px hover:enabled:bg-plum-2 disabled:opacity-60 disabled:cursor-not-allowed max-[640px]:justify-center"
+        className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full font-medium text-sm bg-plum text-bg border-none cursor-pointer transition-[transform,background,opacity] duration-[var(--dur-fast)] hover:enabled:-translate-y-px hover:enabled:bg-plum-2 disabled:opacity-60 disabled:cursor-not-allowed max-[640px]:justify-center"
         onClick={onPay}
         disabled={paying || gatewaysUnavailable}
         aria-busy={paying || undefined}
