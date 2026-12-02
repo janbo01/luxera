@@ -3,7 +3,6 @@ import { useEffect, useState, useMemo, memo, type FC } from 'react'
 import { CATEGORIES } from '../../data/categories'
 import SectionHeader from '../shared/SectionHeader'
 import { listCategories, type ApiCategory } from '../../api/product'
-import ViewAllLink from '../shared/ViewAllLink'
 import Icon from '../icons/Icon'
 import { useHomeLists } from './homeInitial'
 import { imgSet } from '../../utils/cdnImage'
@@ -51,7 +50,6 @@ const CategoriesSection: FC = () => {
             دسته‌بندی <em>محصولات</em>
           </>
         }
-        aside={<ViewAllLink href="/collections">مشاهده‌ی همه</ViewAllLink>}
       />
 
       {/* Phones: one swipeable row of portrait tiles (a bento there cost ~800px of scroll).

@@ -1,4 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, type FC } from 'react'
+import { Pause, Play } from 'lucide-react'
 import Icon from '../icons/Icon'
 import { Illustration } from '../../illustrations'
 import { formatPaddedIndex } from '../../utils/format'
@@ -89,9 +90,11 @@ interface HeroSliderProps {
   onSlide?: (info: SlideInfo) => void
   /** Banners from the server render. When absent, they are fetched after mount. */
   banners?: ApiBanner[]
+  /** The pointer or keyboard focus is on the banner: hold the current slide. */
+  held?: boolean
 }
 
-const HeroSlider: FC<HeroSliderProps> = ({ onSlide, banners }) => {
+const HeroSlider: FC<HeroSliderProps> = ({ onSlide, banners, held = false }) => {
   // Banners fetched on the client when the server render had none.
   const [fetchedSlides, setFetchedSlides] = useState<Slide[] | null>(null)
   const [idx, setIdx] = useState(0)
@@ -113,13 +116,24 @@ const HeroSlider: FC<HeroSliderProps> = ({ onSlide, banners }) => {
   }, [banners])
 
   const total = slides.length
+  // Autoplay stops for good once the visitor presses pause, and while the tab is hidden.
+  const [stopped, setStopped] = useState(false)
+  const [tabHidden, setTabHidden] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(false)
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    const onVis = () => setTabHidden(document.hidden)
+    document.addEventListener('visibilitychange', onVis)
+    return () => document.removeEventListener('visibilitychange', onVis)
+  }, [])
+  const autoplay = total > 1 && !reducedMotion
 
   useEffect(() => {
-    // No autoplay for a single slide or when the user prefers reduced motion.
-    if (total <= 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!autoplay || stopped || held || tabHidden) return
     const t = setInterval(() => setIdx((i) => (i + 1) % total), 5500)
     return () => clearInterval(t)
-  }, [total])
+  }, [autoplay, stopped, held, tabHidden, total])
 
   useLayoutEffect(() => {
     const s = slides[idx]
@@ -140,6 +154,8 @@ const HeroSlider: FC<HeroSliderProps> = ({ onSlide, banners }) => {
         <div
           key={slide.key}
           className={`hero-slide hero-slide--${slide.tone} ${i === idx ? 'is-active' : ''}`}
+          aria-hidden={i !== idx || undefined}
+          inert={i !== idx}
         >
           <span className="hero-slide__tag">{slide.tag}</span>
           <div className="hero-slide__art">
@@ -190,6 +206,20 @@ const HeroSlider: FC<HeroSliderProps> = ({ onSlide, banners }) => {
 
       {total > 1 && (
         <div className="hero-slider__arrows">
+          {autoplay && (
+            <button
+              className="hero-slider__arrow"
+              onClick={() => setStopped((v) => !v)}
+              aria-label={stopped ? 'پخش خودکار اسلایدها' : 'توقف پخش خودکار اسلایدها'}
+              aria-pressed={stopped}
+            >
+              {stopped ? (
+                <Play size={15} strokeWidth={1.8} />
+              ) : (
+                <Pause size={15} strokeWidth={1.8} />
+              )}
+            </button>
+          )}
           <button
             className="hero-slider__arrow"
             onClick={() => go(idx - 1)}

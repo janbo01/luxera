@@ -56,7 +56,6 @@ const Related: FC<RelatedProps> = ({ categoryId, excludeId, soldOut = false }) =
   return (
     <section className="page-section" aria-label={soldOut ? 'مشابه‌های این قطعه' : undefined}>
       <SectionHeader
-        size="sm"
         title={
           soldOut ? (
             <>

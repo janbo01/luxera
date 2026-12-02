@@ -4,7 +4,7 @@ import type { ApiBanner } from '../../api/store'
 import HeroSlider, { type SlideInfo, getFirstSlideInfo } from './HeroSlider'
 import Icon from '../icons/Icon'
 import { BTN_CLS } from '../ui/Button'
-import { formatNumber, jalaliSeason } from '../../utils/format'
+import { formatNumber, jalaliSeason, UNIT_SPACE } from '../../utils/format'
 import { CLAIMS } from '../../data/claims'
 
 function fmtPrice(raw?: string): string {
@@ -16,6 +16,8 @@ const Hero: FC<{ banners?: ApiBanner[] }> = ({ banners }) => {
   // Pre-populate the overlay with the first slide's info so SSR already shows the
   // banner's name and price — no repaint when useLayoutEffect reports the slide.
   const [slide, setSlide] = useState<SlideInfo>(() => getFirstSlideInfo(banners))
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
 
   return (
     <section className="pt-4 md:pt-7">
@@ -23,12 +25,32 @@ const Hero: FC<{ banners?: ApiBanner[] }> = ({ banners }) => {
         {/* ── Dark stage (left). On phones its height is explicit (4:3 of the content
             width): every child is absolutely positioned, and iOS Safari collapsed the
             stretched grid item to 0px when the height came from aspect-ratio alone. ── */}
-        <div className="relative overflow-hidden rounded-[var(--radius)] bg-[radial-gradient(120%_80%_at_80%_20%,var(--color-plum-dark)_0%,var(--color-plum)_50%,var(--color-plum-2)_100%)] text-bg isolate before:absolute before:inset-x-[-20%] before:bottom-[-40%] before:h-[60%] before:bg-[radial-gradient(50%_60%_at_50%_50%,color-mix(in_srgb,var(--color-copper)_25%,transparent),transparent_70%)] before:blur-[20px] before:-z-0 before:pointer-events-none min-h-[340px] max-md:min-h-0 max-md:self-start max-md:h-[calc((100vw-2*var(--pad))*0.75)]">
+        <div
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          onFocus={() => setFocused(true)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false)
+          }}
+          className="relative overflow-hidden rounded-[var(--radius)] bg-[radial-gradient(120%_80%_at_80%_20%,var(--color-plum-dark)_0%,var(--color-plum)_50%,var(--color-plum-2)_100%)] text-bg isolate before:absolute before:inset-x-[-20%] before:bottom-[-40%] before:h-[60%] before:bg-[radial-gradient(50%_60%_at_50%_50%,color-mix(in_srgb,var(--color-copper)_25%,transparent),transparent_70%)] before:blur-[20px] before:-z-0 before:pointer-events-none min-h-[340px] max-md:min-h-0 max-md:self-start max-md:h-[calc((100vw-2*var(--pad))*0.75)]"
+        >
           {/* No z-index on this wrapper: it must not form a stacking context, or the
               scrim below (z-3) would paint over the slider's arrows and counter (z-10). */}
           <div className="absolute inset-0">
-            <HeroSlider onSlide={setSlide} banners={banners} />
+            <HeroSlider onSlide={setSlide} banners={banners} held={hovered || focused} />
           </div>
+
+          {/* The whole photo opens the piece. Keyboard and screen-reader users get the same
+              link through the name below, so this copy stays out of their way. Arrows sit
+              above it (z-10). */}
+          {slide.href && (
+            <a
+              href={slide.href}
+              className="absolute inset-0 z-[2]"
+              tabIndex={-1}
+              aria-hidden="true"
+            />
+          )}
 
           {/* Overlay meta at bottom */}
           <div className="absolute bottom-0 inset-x-0 z-[3] flex justify-between items-end gap-5 px-5 md:px-8 pt-24 pb-5 md:pb-7 bg-[linear-gradient(to_top,rgb(0_0_0/0.72)_0%,rgb(0_0_0/0.38)_45%,transparent_100%)] pointer-events-none">
@@ -56,8 +78,8 @@ const Hero: FC<{ banners?: ApiBanner[] }> = ({ banners }) => {
                 ) : null}
                 <span className="font-heading text-xl md:text-[26px] font-bold text-white whitespace-nowrap leading-none">
                   {fmtPrice(slide.price)}
-                  <small className="font-body text-[12.5px] font-normal text-white/80 ms-1.5">
-                    تومان
+                  <small className="font-body text-[12.5px] font-normal text-white/80">
+                    {UNIT_SPACE}تومان
                   </small>
                 </span>
               </div>
@@ -74,7 +96,7 @@ const Hero: FC<{ banners?: ApiBanner[] }> = ({ banners }) => {
             className="absolute -top-1/4 -start-1/4 w-[80%] aspect-square rounded-full max-md:hidden bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-copper)_12%,transparent),transparent)] -z-10 pointer-events-none"
           />
 
-          <span className="inline-flex items-center gap-2 mb-4 md:mb-6 animate-rise [animation-delay:80ms] max-md:hidden">
+          <span className="inline-flex items-center gap-2 mb-4 md:mb-6 animate-rise max-md:hidden">
             <span className="w-5 h-px bg-copper-dark opacity-70" />
             <span className="text-[13px] font-medium text-copper-dark">تازه‌ها</span>
             <span className="text-copper-dark/50" aria-hidden="true">
@@ -85,7 +107,7 @@ const Hero: FC<{ banners?: ApiBanner[] }> = ({ banners }) => {
 
           {/* The page's only H1. On phones it is one short line so the first products stay
               close to the top; the banner above only names a product, not the shop. */}
-          <h1 className="font-heading font-bold text-[22px] md:text-[clamp(28px,4.2vw,56px)] leading-[1.3] md:leading-[1.08] tracking-[-0.01em] m-0 mb-3 md:mb-6 text-ink animate-rise [animation-delay:160ms]">
+          <h1 className="font-heading font-bold text-[22px] md:text-[clamp(28px,4.2vw,56px)] leading-[1.3] md:leading-[1.08] tracking-[-0.01em] m-0 mb-3 md:mb-6 text-ink">
             <span className="sr-only">فروشگاه جواهرات فانتزی لوکسرا: </span>
             استایلِ امروز، <br className="max-md:hidden" />
             <span className="text-copper-dark relative inline-block after:absolute after:-inset-x-1 after:bottom-[0.16em] after:h-[0.3em] after:bg-copper/[0.16] after:-z-10 after:rounded-sm">
@@ -94,11 +116,12 @@ const Hero: FC<{ banners?: ApiBanner[] }> = ({ banners }) => {
             .
           </h1>
 
-          <p className="text-ink-2 text-[15px] md:text-[16px] leading-[1.9] max-w-[40ch] m-0 mb-7 md:mb-9 animate-rise [animation-delay:260ms] max-md:hidden">
+          <p className="text-ink-2 text-[15px] md:text-[16px] leading-[1.9] max-w-[40ch] m-0 mb-7 md:mb-9 animate-rise max-md:hidden">
             {CLAIMS.kind} — گردنبند، دستبند، انگشتر و گوشواره از {CLAIMS.material}. {CLAIMS.tested}.
           </p>
 
-          <div className="flex items-center gap-5 flex-wrap animate-rise [animation-delay:380ms]">
+          {/* The headline and this button are the LCP: they paint at once, never animated. */}
+          <div className="flex items-center gap-5 flex-wrap">
             <a href="/category/new" className={`${BTN_CLS} max-sm:flex-1 max-sm:justify-center`}>
               مشاهده‌ی محصولات
               <span className="arr">

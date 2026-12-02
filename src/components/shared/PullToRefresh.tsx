@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback, type FC, type ReactNode } from 'react'
+import { isDialogOpen } from '../../hooks/useDialog'
 
 interface Props {
   onRefresh: () => Promise<void> | void
@@ -35,8 +36,16 @@ const PullToRefresh: FC<Props> = ({ onRefresh, children }) => {
   }, [onRefresh])
 
   useEffect(() => {
+    // Otherwise Android Chrome's own pull-to-reload fires on the same gesture.
+    const root = document.documentElement
+    const prevOverscroll = root.style.overscrollBehaviorY
+    root.style.overscrollBehaviorY = 'contain'
+
     const onStart = (e: TouchEvent) => {
       if (window.scrollY !== 0 || busy.current) return
+      // A pull inside an open drawer or dialog scrolls that panel, not the page.
+      if (isDialogOpen() || root.style.overflow === 'hidden') return
+      if ((e.target as Element | null)?.closest?.('[role="dialog"]')) return
       startY.current = e.touches[0].clientY
       rawDy.current = 0
       pulling.current = true
@@ -71,6 +80,7 @@ const PullToRefresh: FC<Props> = ({ onRefresh, children }) => {
     document.addEventListener('touchmove', onMove, { passive: true })
     document.addEventListener('touchend', onEnd, { passive: true })
     return () => {
+      root.style.overscrollBehaviorY = prevOverscroll
       document.removeEventListener('touchstart', onStart)
       document.removeEventListener('touchmove', onMove)
       document.removeEventListener('touchend', onEnd)

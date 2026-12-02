@@ -63,7 +63,6 @@ const RecentlyViewed: FC<RecentlyViewedProps> = ({ excludeId, min = 2 }) => {
   return (
     <section className="page-section page-section--compact cv-auto" aria-label="بازدیدهای اخیر">
       <SectionHeader
-        size="sm"
         title={
           <>
             بازدیدهای <em>اخیر</em>

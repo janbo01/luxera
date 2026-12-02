@@ -62,7 +62,6 @@ const CompleteTheLook: FC<CompleteTheLookProps> = ({ categoryId, excludeId }) =>
       aria-label="ست کردن با این قطعه"
     >
       <SectionHeader
-        size="sm"
         title={
           <>
             با این قطعه <em>ست کنید</em>

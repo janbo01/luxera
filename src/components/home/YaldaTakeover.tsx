@@ -55,7 +55,7 @@ const YaldaTakeover: FC = () => {
       <ProductCarousel
         sectionId="yalda"
         select={yaldaEdit}
-        headerSize="sm"
+        kicker="یلدا"
         title={
           <>
             گزیده‌ی <em>یلدا</em>

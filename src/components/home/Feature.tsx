@@ -15,12 +15,12 @@ const Feature: FC = () => (
     <div className="bg-surface ring-1 ring-inset ring-rule rounded-[var(--radius-lg)] overflow-hidden grid grid-cols-[1.05fr_1fr] max-md:grid-cols-1">
       <div className="py-[clamp(32px,4.5vw,64px)] px-[clamp(24px,4.5vw,64px)] flex flex-col gap-6 justify-center">
         <span className="kicker">چرا لوکسرا</span>
-        <h2 className="font-heading font-bold text-[clamp(30px,2.8vw,40px)] leading-[1.2] m-0 [&_em]:font-body [&_em]:italic [&_em]:font-normal [&_em]:text-copper-dark">
-          جواهراتِ فانتزی، <em>قیمتِ واقعی.</em>
+        <h2 className="font-heading font-bold text-[clamp(30px,2.8vw,40px)] leading-[1.2] m-0 [&_em]:not-italic [&_em]:font-normal [&_em]:text-copper-dark">
+          انتخاب می‌کنیم، <em>آزمایش می‌کنیم.</em>
         </h2>
         <p className="text-ink-2 text-[15px] leading-[1.85] m-0 max-w-[48ch]">
-          در لوکسرا، بهترین جواهرات فانتزی و اکسسوری مد را برایتان انتخاب می‌کنیم. فلزات بی‌آلرژی،
-          روکش‌های با کیفیت، و طرح‌های روز — چون معتقدیم سبک خوب نباید گران باشد.
+          {CLAIMS.curator} همه‌ی قطعه‌ها از {CLAIMS.material} هستند و {CLAIMS.skin}؛ {CLAIMS.tested}
+          .
         </p>
         <div className="grid grid-cols-2 gap-px bg-rule rounded-[var(--radius)] overflow-hidden ring-1 ring-rule">
           {PILLARS.map((p) => (

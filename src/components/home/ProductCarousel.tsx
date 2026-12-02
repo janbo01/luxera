@@ -7,6 +7,7 @@ import { useCartStore } from '../../store/cartStore'
 import { listProducts, listCategories, adaptProduct, type ApiProduct } from '../../api/product'
 import { useCarousel } from '../../hooks/useCarousel'
 import ViewAllLink from '../shared/ViewAllLink'
+import LoadError from '../shared/LoadError'
 import { CATEGORIES } from '../../data/categories'
 import { useHomeLists } from './homeInitial'
 import { isSoldOut, POOL_FETCH, POOL_KEY, RAIL_FETCH, RAIL_SIZE } from '../../utils/stock'
@@ -26,8 +27,10 @@ interface ProductCarouselProps {
   band?: boolean
   /** Rendered between the section header and the product row (e.g. category tabs). */
   subHeader?: ReactNode
-  /** Header weight; see SectionHeader. */
-  headerSize?: 'lg' | 'sm'
+  /** Pieces already shown higher on the page; the rail skips them. */
+  exclude?: ReadonlySet<string>
+  /** Marks the product row as the tab panel of the tabs in `subHeader`. */
+  panel?: { id: string; labelledBy: string }
 }
 
 // ~2.2 cards visible on phones (the peek signals the row scrolls), ~4.5 on desktop.
@@ -64,13 +67,18 @@ const ProductCarousel: FC<ProductCarouselProps> = ({
   select,
   band = false,
   subHeader,
-  headerSize = 'lg',
+  exclude,
+  panel,
 }) => {
   const addItem = useCartStore((s) => s.addItem)
-  // Client-fetched fallback, used only when SSR didn't provide this carousel's products.
-  const [fetchedProducts, setFetchedProducts] = useState<Product[] | null>(null)
-  const [fetching, setFetching] = useState(true)
-  const [failed, setFailed] = useState(false)
+  // Client-fetched fallback, used only when SSR didn't provide this carousel's products. Keyed by
+  // sectionId, so a tabbed rail never shows the previous tab's pieces while the next loads.
+  const [fetched, setFetched] = useState<{ key: string; products: Product[] } | null>(null)
+  const [failedKey, setFailedKey] = useState<string | null>(null)
+  const [reload, setReload] = useState(0)
+  const fetchedProducts = fetched?.key === sectionId ? fetched.products : null
+  const failed = failedKey === sectionId
+  const fetching = fetchedProducts === null && !failed
 
   // Server-fetched products (props → context), so SSR already renders the real cards.
   const injected = useHomeLists()?.carousels?.[select ? POOL_KEY : sectionId]
@@ -82,8 +90,9 @@ const ProductCarousel: FC<ProductCarouselProps> = ({
     const base = fetchedProducts
       ? fetchedProducts
       : (injected ?? []).map((p) => adaptProduct(p as ApiProduct)).filter((p) => !isSoldOut(p))
-    return select ? select(base) : base.slice(0, RAIL_SIZE)
-  }, [fetchedProducts, injected, select])
+    const fresh = exclude?.size ? base.filter((p) => !exclude.has(p.id)) : base
+    return select ? select(fresh) : fresh.slice(0, RAIL_SIZE)
+  }, [fetchedProducts, injected, select, exclude])
 
   const loading = !hasInjected && fetching
 
@@ -99,14 +108,12 @@ const ProductCarousel: FC<ProductCarouselProps> = ({
           select ? { sort: 'newest', limit: POOL_FETCH } : { categoryId, limit: RAIL_FETCH },
         )
         if (!cancelled)
-          setFetchedProducts(items.map((p) => adaptProduct(p)).filter((p) => !isSoldOut(p)))
+          setFetched({
+            key: sectionId,
+            products: items.map((p) => adaptProduct(p)).filter((p) => !isSoldOut(p)),
+          })
       } catch {
-        if (!cancelled) {
-          setFetchedProducts([])
-          setFailed(true)
-        }
-      } finally {
-        if (!cancelled) setFetching(false)
+        if (!cancelled) setFailedKey(sectionId)
       }
     }
     void load()
@@ -115,12 +122,12 @@ const ProductCarousel: FC<ProductCarouselProps> = ({
     }
     // `select` only changes which products are picked, not what to fetch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sectionId, catSlug, hasInjected])
+  }, [sectionId, catSlug, hasInjected, reload])
 
   const showEmpty = !loading && products.length === 0
   // A rail that failed, or has nothing to sell, leaves the page; a tabbed rail keeps its
   // tabs so another category can still be picked.
-  if (failed || (showEmpty && (select || !subHeader))) return null
+  if ((failed && !subHeader) || (showEmpty && !failed && (select || !subHeader))) return null
   const kickerText = typeof kicker === 'function' ? kicker(products) : kicker
   const titleNode = typeof title === 'function' ? title(products) : title
 
@@ -131,7 +138,6 @@ const ProductCarousel: FC<ProductCarouselProps> = ({
     >
       <div className="page-section">
         <SectionHeader
-          size={headerSize}
           kicker={kickerText}
           title={titleNode}
           aside={
@@ -148,13 +154,27 @@ const ProductCarousel: FC<ProductCarouselProps> = ({
           }
         />
         {subHeader}
-        {showEmpty ? (
+        {failed ? (
+          <LoadError
+            what="محصولات"
+            onRetry={() => {
+              setFailedKey(null)
+              setReload((n) => n + 1)
+            }}
+          />
+        ) : showEmpty ? (
           <p className="text-muted text-sm text-center py-12">
             هنوز محصولی در این بخش ثبت نشده است.
           </p>
         ) : (
           <div
             ref={trackRef}
+            {...(panel && {
+              role: 'tabpanel',
+              id: panel.id,
+              'aria-labelledby': panel.labelledBy,
+              tabIndex: 0,
+            })}
             className="flex gap-3.5 sm:gap-5 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-2 -mx-[var(--pad)] px-[var(--pad)] scroll-px-[var(--pad)] [direction:rtl]"
           >
             {loading

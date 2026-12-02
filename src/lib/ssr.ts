@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 import { deriveThemeCSS } from '../utils/themeTokens'
 import { CATEGORIES } from '../data/categories'
 import { imgSet, HERO_LCP } from '../utils/cdnImage'
-import { hasPrice, isApiSoldOut, POOL_FETCH, POOL_KEY, RAIL_FETCH, RAIL_SIZE } from '../utils/stock'
+import { hasPrice, isApiSoldOut, POOL_FETCH, POOL_KEY, RAIL_FETCH } from '../utils/stock'
 import type { ApiBanner } from '../api/store'
 import type { HomeInitialData } from '../components/home/homeInitial'
 import type { CspHash } from 'astro'
@@ -411,8 +411,8 @@ async function loadHomeLists(): Promise<HomeInitialData | null> {
 
   const carouselFetches = productApiBase
     ? HOME_CAROUSEL_SLUGS.filter((slug) => slugToId.has(slug)).map(async (slug) => {
-        // Over-fetch, then keep the first RAIL_SIZE in-stock items: a rail of sold-out
-        // products sells nothing (the API has no in-stock filter).
+        // Over-fetch and keep every in-stock row: a rail of sold-out products sells nothing
+        // (the API has no in-stock filter), and the home page skips pieces shown higher up.
         const qs = new URLSearchParams({ limit: String(RAIL_FETCH) })
         qs.set('category_id', slugToId.get(slug)!)
         const r = await fetch(`${productApiBase}/products?${qs}`, {
@@ -423,7 +423,6 @@ async function loadHomeLists(): Promise<HomeInitialData | null> {
         const items = (data.items ?? [])
           .map(slimProduct)
           .filter((p) => !isApiSoldOut(p) && hasPrice(p))
-          .slice(0, RAIL_SIZE)
         return [slug, items] as const
       })
     : []
@@ -476,30 +475,9 @@ async function loadHomeLists(): Promise<HomeInitialData | null> {
         .catch(() => null)
     : Promise.resolve(null)
 
-  // The collection the home spotlight features: the first with a cover and products.
-  const spotlightFetch: Promise<HomeInitialData['spotlight']> = productApiBase
-    ? fetch(`${productApiBase}/collections`, { signal: AbortSignal.timeout(5000) })
-        .then(async (r) => {
-          if (!r.ok) return undefined
-          const raw = unwrap(await r.json()) as { items?: Array<Record<string, unknown>> }
-          const c = (raw?.items ?? []).find((c) => c.cover_image_url && Number(c.product_count) > 0)
-          if (!c) return null
-          return {
-            id: c.id as string,
-            slug: c.slug as string,
-            name_fa: c.name_fa as string,
-            description: (c.description as string | undefined) || undefined,
-            cover_image_url: c.cover_image_url as string,
-            product_count: Number(c.product_count),
-          }
-        })
-        .catch(() => undefined)
-    : Promise.resolve(undefined)
-
-  const [carouselResults, blog, spotlight] = await Promise.all([
+  const [carouselResults, blog] = await Promise.all([
     Promise.allSettled(carouselFetches),
     blogFetch,
-    spotlightFetch,
   ])
 
   const carousels: Record<string, SlimProduct[]> = {}
@@ -514,14 +492,13 @@ async function loadHomeLists(): Promise<HomeInitialData | null> {
     ? cats.map((c) => ({ id: c.id, name: c.name, image_url: c.image_url }))
     : undefined
 
-  const hasAny = Object.keys(carousels).length > 0 || !!blog || !!categories || !!spotlight
+  const hasAny = Object.keys(carousels).length > 0 || !!blog || !!categories
   if (!hasAny) return null
 
   return {
     categories,
     carousels: Object.keys(carousels).length ? carousels : undefined,
     blog: (blog ?? undefined) as HomeInitialData['blog'],
-    spotlight,
   }
 }
 

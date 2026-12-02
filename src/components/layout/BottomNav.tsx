@@ -2,6 +2,7 @@ import { type FC } from 'react'
 import { usePathname } from '../../hooks/usePathname'
 import { useNavigate } from '../../hooks/useNavigate'
 import Icon from '../icons/Icon'
+import CountBadge from '../shared/CountBadge'
 import { toFa } from '../../utils/format'
 import { useWishlistStore, selectWishlistCount } from '../../store/wishlistStore'
 import { useAuthStore } from '../../store/authStore'
@@ -62,14 +63,14 @@ const BottomNav: FC = () => {
         <span>جستجو</span>
       </button>
 
-      <button className={tab(false)} onClick={openCart} aria-label="سبد خرید">
+      <button
+        className={tab(false)}
+        onClick={openCart}
+        aria-label={cartCount > 0 ? `سبد خرید، ${toFa(cartCount)} قطعه` : 'سبد خرید'}
+      >
         <span className="relative flex items-center justify-center">
           <Icon name="bag" size={22} />
-          {cartCount > 0 && (
-            <span className="absolute -top-[5px] -end-2 bg-copper text-bg text-[12px] font-mono min-w-[18px] h-[18px] rounded-lg flex items-center justify-center px-[3px]">
-              {cartCount > 9 ? '۹+' : toFa(cartCount)}
-            </span>
-          )}
+          <CountBadge count={cartCount} className="-top-[5px] -end-2" />
         </span>
         <span>سبد</span>
       </button>
@@ -78,15 +79,11 @@ const BottomNav: FC = () => {
         href="/wishlist"
         className={tab(wishActive)}
         aria-current={wishActive ? 'page' : undefined}
-        aria-label="علاقه‌مندی‌ها"
+        aria-label={wishCount > 0 ? `علاقه‌مندی‌ها، ${toFa(wishCount)} قطعه` : 'علاقه‌مندی‌ها'}
       >
         <span className="relative flex items-center justify-center">
           <Icon name={wishActive ? 'heart-filled' : 'heart'} size={22} />
-          {wishCount > 0 && (
-            <span className="absolute -top-[5px] -end-2 bg-plum text-bg text-[12px] font-mono min-w-[18px] h-[18px] rounded-lg flex items-center justify-center px-[3px]">
-              {wishCount > 9 ? '۹+' : toFa(wishCount)}
-            </span>
-          )}
+          <CountBadge count={wishCount} className="-top-[5px] -end-2" />
         </span>
         <span>علاقه‌مندی</span>
       </a>

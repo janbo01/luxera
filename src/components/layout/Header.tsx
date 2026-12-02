@@ -4,6 +4,7 @@ import { useNavigate } from '../../hooks/useNavigate'
 import Icon from '../icons/Icon'
 import Wordmark from '../shared/Wordmark'
 import LogoMark from '../shared/LogoMark'
+import CountBadge from '../shared/CountBadge'
 import { toFa, toLatinDigits } from '../../utils/format'
 import { useCartStore, selectTotalQty } from '../../store/cartStore'
 import { useWishlistStore, selectWishlistCount } from '../../store/wishlistStore'
@@ -112,15 +113,19 @@ const MENU_GROUPS = [
 function MegaMenu({
   headerRef,
   active,
+  activePath,
 }: {
   headerRef: React.RefObject<HTMLElement | null>
   active: boolean
+  activePath: string
 }) {
   const [open, setOpen] = useState(false)
   const [top, setTop] = useState(78)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const timer = useRef<number | undefined>(undefined)
+  // Opened from the keyboard: focus moves into the panel, which is portalled after the footer.
+  const focusOnOpen = useRef(false)
 
   const show = useCallback(() => {
     window.clearTimeout(timer.current)
@@ -134,6 +139,10 @@ function MegaMenu({
 
   useEffect(() => {
     if (!open) return
+    if (focusOnOpen.current) {
+      focusOnOpen.current = false
+      panelRef.current?.querySelector<HTMLElement>('a')?.focus()
+    }
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node
       if (!panelRef.current?.contains(t) && !triggerRef.current?.contains(t)) setOpen(false)
@@ -152,6 +161,27 @@ function MegaMenu({
     }
   }, [open])
 
+  // The panel sits at the end of <body>, so Tab out of it would land after the footer:
+  // send it back to the header, before or after the trigger.
+  const onPanelKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key !== 'Tab' || !panelRef.current) return
+    const links = Array.from(panelRef.current.querySelectorAll<HTMLElement>('a'))
+    const first = links[0]
+    const last = links[links.length - 1]
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault()
+      setOpen(false)
+      triggerRef.current?.focus()
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault()
+      setOpen(false)
+      const nav = triggerRef.current?.closest('nav')
+      const items = nav ? Array.from(nav.querySelectorAll<HTMLElement>('a, button')) : []
+      const next = items[items.indexOf(triggerRef.current!) + 1]
+      ;(next ?? triggerRef.current)?.focus()
+    }
+  }
+
   return (
     <>
       <button
@@ -159,7 +189,11 @@ function MegaMenu({
         type="button"
         aria-expanded={open}
         aria-controls="mega-panel"
-        onClick={() => (open ? setOpen(false) : show())}
+        onClick={(e) => {
+          if (open) return setOpen(false)
+          focusOnOpen.current = e.detail === 0
+          show()
+        }}
         onMouseEnter={() => window.matchMedia('(hover:hover)').matches && show()}
         onMouseLeave={hideSoon}
         className={`inline-flex items-center gap-1.5 h-11 cursor-pointer transition-colors duration-[var(--dur-fast)] hover:text-plum ${active || open ? 'text-plum font-medium' : 'text-ink'}`}
@@ -179,6 +213,7 @@ function MegaMenu({
             dir="rtl"
             onMouseEnter={show}
             onMouseLeave={hideSoon}
+            onKeyDown={onPanelKeyDown}
             style={{ top }}
             className="fixed inset-x-0 z-[calc(var(--z-header)-1)] bg-bg border-b border-rule shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-ink)_30%,transparent)] animate-panel-drop"
           >
@@ -188,7 +223,8 @@ function MegaMenu({
                   <li key={c.id}>
                     <a
                       href={`/category/${c.id}`}
-                      className="group flex items-center gap-3.5 rounded-[var(--radius)] p-2 min-h-14 transition-colors duration-[var(--dur-fast)] hover:bg-bg-2"
+                      aria-current={activePath === `/category/${c.id}` ? 'page' : undefined}
+                      className="group flex items-center gap-3.5 rounded-[var(--radius)] p-2 min-h-14 aria-[current=page]:bg-bg-2 transition-colors duration-[var(--dur-fast)] hover:bg-bg-2"
                     >
                       <span className="w-12 h-12 shrink-0 rounded-full bg-plate grid place-items-center text-ink [&>svg]:w-[58%] [&>svg]:h-auto">
                         <Illustration name={c.illus} />
@@ -308,7 +344,7 @@ const Header: FC = () => {
             href="/"
             className="flex items-center gap-2.5 shrink-0 min-h-[48px]"
             onClick={closeMenu}
-            aria-label="Luxera"
+            aria-label="لوکسرا، صفحه‌ی اصلی"
           >
             <LogoMark
               className={`h-[38px] w-auto text-gold origin-right transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${scrolled ? 'scale-[0.842]' : ''}`}
@@ -332,6 +368,7 @@ const Header: FC = () => {
                   <MegaMenu
                     headerRef={headerRef}
                     active={activePath.startsWith('/category/') && activePath !== '/category/new'}
+                    activePath={activePath}
                   />
                 )}
               </Fragment>
@@ -397,23 +434,25 @@ const Header: FC = () => {
               <a
                 href="/wishlist"
                 className={`${ICON_BTN} max-[720px]:hidden`}
-                aria-label="علاقه‌مندی‌ها"
+                aria-label={
+                  hydrated && wishCount > 0
+                    ? `علاقه‌مندی‌ها، ${toFa(wishCount)} قطعه`
+                    : 'علاقه‌مندی‌ها'
+                }
               >
                 <Icon name="heart" size={18} strokeWidth={1.6} />
-                {hydrated && wishCount > 0 && (
-                  <span className="absolute top-1.5 end-1.5 min-w-[18px] h-[18px] px-1 bg-copper text-bg rounded-full text-[12px] font-semibold grid place-items-center font-mono">
-                    {toFa(wishCount)}
-                  </span>
-                )}
+                <CountBadge count={hydrated ? wishCount : 0} className="top-1.5 end-1.5" />
               </a>
 
-              <button className={ICON_BTN} onClick={openCart} aria-label="سبد خرید">
+              <button
+                className={ICON_BTN}
+                onClick={openCart}
+                aria-label={
+                  hydrated && cartCount > 0 ? `سبد خرید، ${toFa(cartCount)} قطعه` : 'سبد خرید'
+                }
+              >
                 <Icon name="bag" size={18} strokeWidth={1.6} />
-                {hydrated && cartCount > 0 && (
-                  <span className="absolute top-1.5 end-1.5 min-w-[18px] h-[18px] px-1 bg-copper text-bg rounded-full text-[12px] font-semibold grid place-items-center font-mono">
-                    {toFa(cartCount)}
-                  </span>
-                )}
+                <CountBadge count={hydrated ? cartCount : 0} className="top-1.5 end-1.5" />
               </button>
             </div>
             {/* Hamburger — mobile only, right side */}
@@ -451,7 +490,12 @@ const Header: FC = () => {
           className="flex items-center justify-between px-6 pt-[22px] pb-[18px] border-b border-rule"
           dir="ltr"
         >
-          <a href="/" className="flex items-center gap-2" onClick={closeMenu} aria-label="Luxera">
+          <a
+            href="/"
+            className="flex items-center gap-2"
+            onClick={closeMenu}
+            aria-label="لوکسرا، صفحه‌ی اصلی"
+          >
             <LogoMark className="h-8 w-auto text-gold" />
             <Wordmark tracking={0.14} className="text-2xl text-ink" />
           </a>

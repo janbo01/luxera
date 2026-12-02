@@ -119,7 +119,6 @@ const BlogCarousel: FC<BlogCarouselProps> = ({ initial }) => {
   return (
     <section className="page-section page-section--compact cv-auto" id="blog">
       <SectionHeader
-        size="sm"
         title={
           <>
             تازه‌های <em>{LABELS.blog}</em>
