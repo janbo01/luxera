@@ -116,6 +116,9 @@ const Hero: FC<{ banners?: ApiBanner[] }> = ({ banners }) => {
             .
           </h1>
 
+          <p className="md:hidden text-ink-2 text-[14px] leading-[1.7] max-w-[36ch] m-0 mb-5">
+            {CLAIMS.testedShort}
+          </p>
           <p className="text-ink-2 text-[15px] md:text-[16px] leading-[1.9] max-w-[40ch] m-0 mb-7 md:mb-9 animate-rise max-md:hidden">
             {CLAIMS.kind} — گردنبند، دستبند، انگشتر و گوشواره از {CLAIMS.material}. {CLAIMS.tested}.
           </p>

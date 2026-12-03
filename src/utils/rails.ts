@@ -46,6 +46,19 @@ export interface WeeklyDrop {
 }
 
 /**
+ * Lifts one photographed piece out of the weekly drop so the home page can show it large
+ * between the rails. `skip` is whatever a rail above already claimed (the seasonal edit).
+ */
+export function featureSplit(pool: Product[], skip: ReadonlySet<string>, now: Date = new Date()) {
+  const drop = weeklyDrop(
+    pool.filter((p) => !skip.has(p.id)),
+    now,
+  ).items
+  const lead = drop.find((p) => p.imageUrl) ?? null
+  return { lead, rest: lead ? drop.filter((p) => p.id !== lead.id) : drop }
+}
+
+/**
  * The latest week that listed at least DROP_MIN pieces, if it began within the last two
  * weeks. Otherwise the newest pieces, undated, so the rail never claims a drop that isn't there.
  */

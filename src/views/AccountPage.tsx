@@ -5,7 +5,6 @@ import { useWishlistStore } from '../store/wishlistStore'
 import { useUIStore } from '../store/uiStore'
 import { BTN_CLS } from '../components/ui/Button'
 import { toFa } from '../utils/format'
-import purplePickerCSS from 'react-multi-date-picker/styles/colors/purple.css?inline'
 import { User, MapPin, Heart, Truck } from 'lucide-react'
 import {
   type Tab,
@@ -90,15 +89,6 @@ const AccountPage: FC = () => {
     if (!createdAt) return null
     return new Date(createdAt).toLocaleDateString('fa-IR', { year: 'numeric', month: 'long' })
   }, [createdAt])
-
-  useEffect(() => {
-    const style = document.createElement('style')
-    style.textContent = purplePickerCSS
-    document.head.appendChild(style)
-    return () => {
-      document.head.removeChild(style)
-    }
-  }, [])
 
   const [ordersState, setOrdersState] = useState<'loading' | 'ready' | 'error'>('loading')
   const loadOrders = useCallback(

@@ -4,16 +4,17 @@ import { useCartStore } from '../../store/cartStore'
 import { GIFT_MESSAGE_MAX, GIFT_WRAP_PRICE } from '../../data/checkout'
 import { formatToman, toFa } from '../../utils/format'
 
-/** Drawn, not photographed: a plum "velvet" box tied with a copper ribbon. */
+/** A gift box: lid, body, a copper ribbon, and a bow. The old cross read as a plus. */
 export const GiftBoxMark: FC<{ size?: number }> = ({ size = 48 }) => (
-  <span
-    aria-hidden="true"
-    className="relative block shrink-0 rounded-sm overflow-hidden bg-[radial-gradient(circle_at_30%_25%,var(--color-plum-2),var(--color-plum-dark))] shadow-[inset_0_-6px_12px_color-mix(in_srgb,var(--color-ink)_25%,transparent)]"
-    style={{ width: size, height: size }}
-  >
-    <span className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[14%] bg-copper" />
-    <span className="absolute inset-x-0 top-[38%] h-[14%] bg-copper" />
-  </span>
+  <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className="block shrink-0">
+    <ellipse cx="16" cy="11" rx="8" ry="5.5" fill="var(--color-copper)" />
+    <ellipse cx="32" cy="11" rx="8" ry="5.5" fill="var(--color-copper)" />
+    <circle cx="24" cy="12.5" r="3.2" fill="var(--color-copper-dark)" />
+    <rect x="8" y="24" width="32" height="18" rx="1.5" fill="var(--color-plum-dark)" />
+    <rect x="6" y="16" width="36" height="8" rx="1.5" fill="var(--color-plum)" />
+    <rect x="21.5" y="16" width="5" height="26" fill="var(--color-copper)" />
+    <rect x="6" y="18.5" width="36" height="4" fill="var(--color-copper)" />
+  </svg>
 )
 
 /** Gift wrap toggle for the cart drawer; checkout opens with the same choice and card text. */

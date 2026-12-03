@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom'
 import { type FC, Fragment, useState, useEffect, useRef, useCallback } from 'react'
+import { Pause, Play } from 'lucide-react'
 import { useNavigate } from '../../hooks/useNavigate'
 import Icon from '../icons/Icon'
 import Wordmark from '../shared/Wordmark'
@@ -23,30 +24,59 @@ import { Illustration } from '../../illustrations'
 const ANNOUNCEMENTS = ['ارسال پس‌کرایه به سراسر ایران', CLAIMS.returns, CLAIMS.material]
 
 /** One quiet line on every screen size. It rotates the store promises (once each, here only);
- *  the support phone sits at the start edge on wider screens. */
+ *  the support phone sits at the start edge on wider screens. Rotation pauses while the
+ *  pointer or keyboard is on the bar, and the pause control stops it for good. */
 function AnnouncementBar() {
   const supportPhone = useSettingsStore((s) => s.support_phone || s.support_landline)
   const [i, setI] = useState(0)
+  const [stopped, setStopped] = useState(false)
+  const [held, setHeld] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(false)
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const apply = () => setReducedMotion(mq.matches)
+    apply()
+    mq.addEventListener('change', apply)
+    return () => mq.removeEventListener('change', apply)
+  }, [])
+  const autoplay = !reducedMotion && !stopped && !held
+  useEffect(() => {
+    if (!autoplay) return
     const t = window.setInterval(() => setI((n) => (n + 1) % ANNOUNCEMENTS.length), 4000)
     return () => window.clearInterval(t)
-  }, [])
+  }, [autoplay])
   return (
     <div
       className="focus-hide bg-plum-2 text-[var(--color-petal)] text-[13px]"
       role="status"
       aria-live="off"
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld(false)
+      }}
     >
-      <div className="relative flex items-center justify-center h-8 md:h-9 px-4 max-w-[1480px] mx-auto md:px-[var(--pad)]">
+      <div className="relative flex items-center justify-center h-11 px-14 max-w-[1480px] mx-auto md:px-[var(--pad)]">
         {supportPhone ? (
           <span className="absolute start-4 md:start-[var(--pad)] max-md:hidden">
             تماس: <span dir="ltr">{toFa(supportPhone)}</span>
           </span>
         ) : null}
-        <span key={i} className="animate-overlay-in">
+        <span key={i} className="animate-overlay-in text-center">
           {ANNOUNCEMENTS[i]}
         </span>
+        {!reducedMotion && (
+          <button
+            type="button"
+            className="absolute end-1 top-1/2 -translate-y-1/2 w-11 h-11 grid place-items-center rounded-full text-petal/80 transition-colors duration-[var(--dur-fast)] hover:text-petal hover:bg-white/10"
+            onClick={() => setStopped((v) => !v)}
+            aria-pressed={stopped}
+            aria-label={stopped ? 'پخش اعلان‌ها' : 'توقف اعلان‌ها'}
+          >
+            {stopped ? <Play size={14} strokeWidth={1.8} /> : <Pause size={14} strokeWidth={1.8} />}
+          </button>
+        )}
       </div>
     </div>
   )

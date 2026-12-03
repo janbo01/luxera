@@ -1,5 +1,5 @@
 import { usePageMeta } from '../../hooks/usePageMeta'
-import { useState, type FC, type SyntheticEvent } from 'react'
+import { useRef, useState, type FC, type SyntheticEvent } from 'react'
 import { BTN_CLS } from '../../components/ui/Button'
 import { useSettingsStore } from '../../store/settingsStore'
 import type { SocialSettings } from '../../lib/ssr'
@@ -35,7 +35,10 @@ const SUBJECTS = [
 const FIELD = 'flex flex-col gap-[7px]'
 const LABEL = 'text-[14px] font-medium text-ink'
 const INPUT =
-  'font-body text-[15px] text-ink bg-surface border border-field rounded-sm px-3.5 py-[11px] outline-none transition-[border-color] focus:border-ink resize-y appearance-none'
+  'font-body text-[15px] text-ink bg-surface border rounded-sm px-3.5 py-[11px] outline-none transition-[border-color] focus:border-ink resize-y appearance-none'
+const fieldEdge = (bad: boolean) => (bad ? 'border-sale' : 'border-field')
+
+type ContactErrors = { name?: string; phone?: string; message?: string }
 
 interface ContactPageProps {
   /** Store settings from SSR. The settings store only fills on the client, so without
@@ -72,18 +75,26 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<ContactErrors>({})
+  const nameRef = useRef<HTMLInputElement>(null)
+  const phoneRef = useRef<HTMLInputElement>(null)
+  const messageRef = useRef<HTMLTextAreaElement>(null)
 
   const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault()
     const contact = toLatinDigits(form.phone.trim())
     const isEmail = EMAIL_RE.test(contact)
     const digits = contact.replace(/\D/g, '')
-    if (!form.name.trim() || !form.message.trim()) {
-      setError('نام و متن پیام را بنویسید.')
-      return
-    }
+    const next: ContactErrors = {}
+    if (!form.name.trim()) next.name = 'نام را بنویسید.'
     if (!isEmail && digits.length < 10) {
-      setError('یک شماره‌ی تلفن یا ایمیل معتبر بنویسید تا بتوانیم پاسخ بدهیم.')
+      next.phone = 'یک شماره‌ی تلفن یا ایمیل معتبر بنویسید تا بتوانیم پاسخ بدهیم.'
+    }
+    if (!form.message.trim()) next.message = 'متن پیام را بنویسید.'
+    setFieldErrors(next)
+    const first = next.name ? nameRef : next.phone ? phoneRef : next.message ? messageRef : null
+    if (first) {
+      first.current?.focus()
       return
     }
     setError('')
@@ -110,8 +121,12 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
 
   const set =
     (field: keyof typeof form) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
       setForm((f) => ({ ...f, [field]: e.target.value }))
+      if (field === 'name' || field === 'phone' || field === 'message') {
+        setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev))
+      }
+    }
 
   return (
     <div className="max-w-[1480px] mx-auto px-[clamp(20px,4vw,56px)] pb-12">
@@ -244,20 +259,29 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
                     نام و نام خانوادگی
                   </label>
                   <input
+                    ref={nameRef}
                     id="cf-name"
                     type="text"
                     value={form.name}
                     onChange={set('name')}
                     autoComplete="name"
                     required
-                    className={INPUT}
+                    aria-invalid={fieldErrors.name ? true : undefined}
+                    aria-describedby={fieldErrors.name ? 'cf-name-err' : undefined}
+                    className={`${INPUT} ${fieldEdge(!!fieldErrors.name)}`}
                   />
+                  {fieldErrors.name ? (
+                    <span id="cf-name-err" className="text-[13px] text-sale leading-[1.6]">
+                      {fieldErrors.name}
+                    </span>
+                  ) : null}
                 </div>
                 <div className={FIELD}>
                   <label htmlFor="cf-phone" className={LABEL}>
                     تلفن یا ایمیل
                   </label>
                   <input
+                    ref={phoneRef}
                     id="cf-phone"
                     type="text"
                     dir="auto"
@@ -266,8 +290,15 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
                     placeholder="برای پاسخ‌دادن به شما"
                     autoComplete="tel"
                     required
-                    className={INPUT}
+                    aria-invalid={fieldErrors.phone ? true : undefined}
+                    aria-describedby={fieldErrors.phone ? 'cf-phone-err' : undefined}
+                    className={`${INPUT} ${fieldEdge(!!fieldErrors.phone)}`}
                   />
+                  {fieldErrors.phone ? (
+                    <span id="cf-phone-err" className="text-[13px] text-sale leading-[1.6]">
+                      {fieldErrors.phone}
+                    </span>
+                  ) : null}
                 </div>
               </div>
 
@@ -279,7 +310,7 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
                   id="cf-subject"
                   value={form.subject}
                   onChange={set('subject')}
-                  className={`${INPUT} cursor-pointer bg-[url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238E667E' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")] bg-no-repeat bg-[left_14px_center] pe-9`}
+                  className={`${INPUT} border-field cursor-pointer bg-[url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238E667E' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")] bg-no-repeat bg-[left_14px_center] pe-9`}
                 >
                   {SUBJECTS.map((s) => (
                     <option key={s} value={s}>
@@ -294,6 +325,7 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
                   پیام
                 </label>
                 <textarea
+                  ref={messageRef}
                   id="cf-message"
                   value={form.message}
                   onChange={set('message')}
@@ -301,8 +333,15 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
                   rows={6}
                   maxLength={3000}
                   required
-                  className={INPUT}
+                  aria-invalid={fieldErrors.message ? true : undefined}
+                  aria-describedby={fieldErrors.message ? 'cf-message-err' : undefined}
+                  className={`${INPUT} ${fieldEdge(!!fieldErrors.message)}`}
                 />
+                {fieldErrors.message ? (
+                  <span id="cf-message-err" className="text-[13px] text-sale leading-[1.6]">
+                    {fieldErrors.message}
+                  </span>
+                ) : null}
               </div>
 
               {error && (

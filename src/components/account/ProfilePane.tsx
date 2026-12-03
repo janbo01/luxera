@@ -244,6 +244,7 @@ const ProfilePane: FC = () => {
                   }))
                 }
                 inputClass={INPUT_CLS}
+                className="lx-picker"
                 id="pf-birth"
                 containerStyle={{ width: '100%' }}
                 maxDate={new Date()}

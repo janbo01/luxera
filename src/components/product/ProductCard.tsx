@@ -119,12 +119,11 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
           </div>
         )}
 
-        {/* Wishlist — always visible on touch, revealed on hover/focus with a pointer */}
+        {/* Wishlist — visible at rest. A heart that only appears on hover is easy to miss. */}
         <button
-          className="absolute top-1 start-1 z-[3] w-11 h-11 grid place-items-center cursor-pointer transition-all duration-[var(--dur-fast)] [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:-translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0 data-[on=true]:opacity-100 data-[on=true]:translate-y-0"
+          className="absolute top-1 start-1 z-[3] w-11 h-11 grid place-items-center cursor-pointer"
           aria-label={wishlisted ? 'حذف از علاقه‌مندی' : 'افزودن به علاقه‌مندی'}
           aria-pressed={wishlisted}
-          data-on={wishlisted}
           onClick={handleWish}
         >
           <span
@@ -211,9 +210,10 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
           </a>
         </h3>
 
-        {/* Always present (empty when there's nothing to show), so prices line up across a row. */}
+        {/* Always present (empty when there's nothing to show), so prices line up across a row.
+            A star score needs a few reviews; one or two is a count, not a rating. */}
         <div className="flex items-center justify-between gap-2 min-h-5">
-          {product.rating != null ? (
+          {(product.reviewCount ?? 0) >= 3 && product.rating != null ? (
             <span className="inline-flex items-center gap-1.5 text-[13px] text-muted">
               <span className="text-copper">
                 <Stars value={product.rating} size={12} />
@@ -221,6 +221,10 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
               <span className="[font-feature-settings:'tnum']">
                 ({formatNumber(product.reviewCount ?? 0)})
               </span>
+            </span>
+          ) : (product.reviewCount ?? 0) > 0 ? (
+            <span className="text-[13px] text-muted [font-feature-settings:'tnum']">
+              {formatNumber(product.reviewCount ?? 0)} نظر
             </span>
           ) : (
             <span />

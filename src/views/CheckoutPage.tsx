@@ -593,15 +593,19 @@ const CheckoutPage: FC = () => {
               return (
                 <button
                   key={i}
+                  type="button"
+                  disabled={!isActive && !isDone}
                   aria-current={isActive ? 'step' : undefined}
-                  aria-disabled={!isActive && !isDone ? true : undefined}
-                  className={`flex items-center gap-3.5 px-[18px] py-3.5 rounded-sm transition-colors relative max-[640px]:flex-col max-[640px]:gap-1.5 max-[640px]:px-1 max-[640px]:py-2.5 max-[640px]:text-center ${
-                    isActive ? 'bg-ink text-bg' : isDone ? 'hover:bg-bg-2' : 'opacity-60'
+                  className={`flex items-center gap-3.5 px-[18px] py-3.5 rounded-sm transition-colors relative max-[640px]:flex-col max-[640px]:gap-1.5 max-[640px]:px-1 max-[640px]:py-2.5 max-[640px]:text-center disabled:cursor-not-allowed ${
+                    isActive
+                      ? 'bg-ink text-bg cursor-default'
+                      : isDone
+                        ? 'hover:bg-bg-2 cursor-pointer'
+                        : 'opacity-60'
                   }`}
                   onClick={() => {
                     if (isDone) goStep(i as CheckoutStep)
                   }}
-                  style={{ cursor: isDone ? 'pointer' : isActive ? 'default' : 'not-allowed' }}
                 >
                   <span
                     className={`w-9 h-9 max-[640px]:w-8 max-[640px]:h-8 rounded-full border-[1.5px] grid place-items-center text-sm font-semibold shrink-0 transition-all ${

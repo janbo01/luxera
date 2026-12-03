@@ -13,7 +13,8 @@ import GiftBanner from '../components/home/GiftBanner'
 import RecentlyViewed from '../components/product/RecentlyViewed'
 import { HomeListsContext, type HomeInitialData } from '../components/home/homeInitial'
 import YaldaTakeover from '../components/home/YaldaTakeover'
-import { dropHeading, weeklyDrop, yaldaEdit } from '../utils/rails'
+import EditorialFeature from '../components/home/EditorialFeature'
+import { dropHeading, featureSplit, yaldaEdit } from '../utils/rails'
 import { isSoldOut, POOL_KEY } from '../utils/stock'
 import type { Product } from '../types'
 
@@ -37,22 +38,33 @@ const HomePage: FC<HomePageProps> = ({ banners, lists }) => {
   usePageMeta({ title: SITE_TITLE_TAG })
   const seasonal = useMemo(() => yaldaOn(), [])
 
+  const homePool = useMemo(
+    () =>
+      (lists?.carousels?.[POOL_KEY] ?? [])
+        .map((p) => adaptProduct(p as ApiProduct))
+        .filter((p) => !isSoldOut(p)),
+    [lists],
+  )
+
   const selectNew = useCallback(
     (pool: Product[]) => {
       const taken = new Set(seasonal ? yaldaEdit(pool).map((p) => p.id) : [])
-      return weeklyDrop(pool.filter((p) => !taken.has(p.id))).items
+      return featureSplit(pool, taken).rest
     },
     [seasonal],
   )
 
+  const featured = useMemo(() => {
+    const taken = new Set(seasonal ? yaldaEdit(homePool).map((p) => p.id) : [])
+    return featureSplit(homePool, taken).lead
+  }, [homePool, seasonal])
+
   // Same picks as the rails above, from the server's pool; the category rail skips them.
   const shownAbove = useMemo(() => {
-    const pool = (lists?.carousels?.[POOL_KEY] ?? [])
-      .map((p) => adaptProduct(p as ApiProduct))
-      .filter((p) => !isSoldOut(p))
-    const ids = [...(seasonal ? yaldaEdit(pool) : []), ...selectNew(pool)].map((p) => p.id)
-    return new Set(ids)
-  }, [lists, seasonal, selectNew])
+    const taken = new Set(seasonal ? yaldaEdit(homePool).map((p) => p.id) : [])
+    const { lead, rest } = featureSplit(homePool, taken)
+    return new Set([...taken, ...rest.map((p) => p.id), ...(lead ? [lead.id] : [])])
+  }, [homePool, seasonal])
 
   return (
     <HomeListsContext.Provider value={lists}>
@@ -61,6 +73,7 @@ const HomePage: FC<HomePageProps> = ({ banners, lists }) => {
       {/* First paint waits for this (BaseLayout foldId): hero and trust strip land whole. */}
       <div id="lx-fold" hidden />
       <YaldaTakeover />
+      {featured ? <EditorialFeature product={featured} /> : null}
       {/* Products first: this week's drop sits right under the hero, then the categories. */}
       <ProductCarousel
         sectionId="new"

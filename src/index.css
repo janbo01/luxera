@@ -1019,6 +1019,56 @@ html[data-vt='product'] [data-vt-chrome] {
   color: var(--color-bg);
 }
 
+/* ── Account birthday picker ─────────────────────────────── */
+/* The library's own sheet is blue, and the old purple theme fought the store.
+   Scoped to the calendar wrapper (className="lx-picker" on the DatePicker). */
+.lx-picker.rmdp-wrapper {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius);
+  box-shadow: none;
+  font-family: var(--font-body);
+}
+.lx-picker .rmdp-header-values,
+.lx-picker .rmdp-day {
+  color: var(--color-ink);
+}
+.lx-picker .rmdp-week-day,
+.lx-picker .rmdp-arrow {
+  color: var(--color-copper-dark);
+  border-color: var(--color-copper-dark);
+}
+.lx-picker .rmdp-day.rmdp-deactive,
+.lx-picker .rmdp-day.rmdp-disabled {
+  color: var(--color-muted);
+}
+.lx-picker .rmdp-day.rmdp-today span {
+  background-color: var(--color-copper);
+  color: var(--color-bg);
+}
+.lx-picker .rmdp-day.rmdp-selected span:not(.highlight) {
+  background-color: var(--color-ink);
+  box-shadow: none;
+  color: var(--color-bg);
+}
+.lx-picker .rmdp-arrow-container:hover {
+  background-color: var(--color-ink);
+  box-shadow: none;
+}
+.lx-picker .rmdp-arrow-container:hover .rmdp-arrow {
+  border-color: var(--color-bg);
+}
+@media (hover: hover) {
+  .lx-picker .rmdp-day:not(.rmdp-disabled, .rmdp-day-hidden) span:hover {
+    background-color: var(--color-bg-2);
+    color: var(--color-ink);
+  }
+  .lx-picker .rmdp-day.rmdp-selected span:not(.highlight):hover {
+    background-color: var(--color-ink);
+    color: var(--color-bg);
+  }
+}
+
 /* ── Checkout focus mode ─────────────────────────────────── */
 /* BaseLayout sets data-focus on <html> for checkout. The server already renders
    the right header, and ClientRouter swaps the attribute on navigation. */
