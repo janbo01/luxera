@@ -103,7 +103,24 @@ export function deriveThemeCSS(
   const surface = lightBg ? lighten(bg, 0.4) : lighten(bg, 0.06)
   const surface2 = lightBg ? darken(bg, 0.08) : lighten(bg, 0.09)
   const plate = lightBg ? darken(bg, 0.12) : lighten(bg, 0.13)
-  const surfaces = [bg, bg2, surface]
+
+  // Atmosphere (body::before in index.css): three soft glows in the admin's own colours.
+  // Light themes lead with the warm highlight, dark ones with the brand metal, which reads
+  // as candlelight on a dark page (the highlight is usually too dim there).
+  const glows: [string, number][] = lightBg
+    ? [
+        [light, 0.2],
+        [brand, 0.08],
+        [accent, 0.06],
+      ]
+    : [
+        [brand, 0.12],
+        [accent, 0.09],
+        [light, 0.08],
+      ]
+  const rgba = (hex: string, a: number) => `rgba(${hexToRgb(hex).join(',')},${a})`
+  // Each glow's centre is part of the page text sits on, so text roles are checked there too.
+  const surfaces = [bg, bg2, surface, ...glows.map(([c, a]) => mix(bg, c, a))]
 
   const ink = ensureContrast(text, surfaces, MIN_INK, lightBg)
   const [tr, tg, tb] = hexToRgb(ink)
@@ -151,6 +168,10 @@ export function deriveThemeCSS(
     ['--lx-ok', ok],
     ['--lx-info', info],
     ['--lx-warn', warn],
+    ['--lx-glow-1', rgba(...glows[0])],
+    ['--lx-glow-2', rgba(...glows[1])],
+    ['--lx-glow-3', rgba(...glows[2])],
+    ['--lx-grain', lightBg ? '0.05' : '0.07'],
   ]
 
   const body = tokens.map(([k, v]) => `${k}:${v}`).join(';')

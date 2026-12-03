@@ -151,6 +151,12 @@
   }
 }
 
+@keyframes lx-atmos-drift {
+  to {
+    transform: translate3d(-3%, 2.5%, 0) scale(1.06);
+  }
+}
+
 @keyframes pdp-pulse {
   0% {
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--lx-copper) 50%, transparent);
@@ -284,7 +290,7 @@
     --lx-plate: #dcd8d4;
     --lx-ink: #1a0e06;
     --lx-ink-2: #3c3129;
-    --lx-muted: #6e6661;
+    --lx-muted: #6a625c;
     --lx-rule: rgba(26, 14, 6, 0.1);
     --lx-plum: #1b6b8a;
     --lx-plum-2: #185e79;
@@ -298,9 +304,13 @@
     --lx-petal: #efe5dd;
     --lx-overlay: rgba(27, 107, 138, 0.5);
     --lx-sale: #72390d;
-    --lx-ok: #16744a;
+    --lx-ok: #167249;
     --lx-info: #3656c9;
-    --lx-warn: #8a5a12;
+    --lx-warn: #875812;
+    --lx-glow-1: rgba(217, 119, 6, 0.2);
+    --lx-glow-2: rgba(124, 62, 14, 0.08);
+    --lx-glow-3: rgba(27, 107, 138, 0.06);
+    --lx-grain: 0.05;
     color-scheme: light;
   }
 }
@@ -329,6 +339,38 @@
 
   body {
     direction: rtl;
+    /* html paints the page colour; an opaque body would cover the atmosphere layer below. */
+    background-color: transparent;
+  }
+
+  /* ── Atmosphere ──
+     A fixed layer behind all content: three soft glows in the theme's own colours
+     (--lx-glow-*, from deriveThemeCSS) and a fine grain in the ink colour. Its glows fade
+     to transparent before the edges, so the slow drift never uncovers a hard edge. */
+  body::before,
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  body::before {
+    background:
+      radial-gradient(60% 50% at 92% -6%, var(--lx-glow-1), transparent 70%),
+      radial-gradient(50% 55% at 4% 30%, var(--lx-glow-2), transparent 70%),
+      radial-gradient(70% 55% at 55% 110%, var(--lx-glow-3), transparent 70%);
+    animation: lx-atmos-drift 60s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  body::after {
+    background-color: var(--lx-ink);
+    mask: url('/textures/grain.svg') repeat 0 0 / 180px;
+    opacity: var(--lx-grain);
+  }
+  /* Checkout keeps its page plain: nothing should compete with the form. */
+  html[data-focus] body::before {
+    animation: none;
   }
 
   a {
