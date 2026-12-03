@@ -327,7 +327,11 @@ const InfoPanel: FC<InfoPanelProps> = ({
         </p>
       ) : outOfStock ? (
         <div className="mb-3 mt-[22px]">
-          <StockNotifyForm productId={p.id} />
+          <StockNotifyForm
+            productId={p.id}
+            colorId={selectedVariant?.color_id ?? undefined}
+            sizeId={hasRealSizes ? (selectedVariant?.size_id ?? undefined) : undefined}
+          />
         </div>
       ) : (
         <div ref={ctaRef} className="flex gap-2.5 mt-[22px] items-stretch">

@@ -89,6 +89,7 @@ export interface ApiCoupon {
   discount_type: 'percentage' | 'fixed'
   discount_value: string
   min_order_amount: string
+  max_discount?: string | null
   expires_at: string | null
 }
 

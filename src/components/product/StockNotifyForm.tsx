@@ -1,5 +1,5 @@
 import { useId, useState, useRef } from 'react'
-import { subscribeStockNotification } from '../../api/product'
+import { subscribeStockNotification, type StockNotifyOption } from '../../api/product'
 import { toE164 } from '../../api/user'
 import { useAuthStore } from '../../store/authStore'
 import { useHydrated } from '../../hooks/useHydrated'
@@ -8,7 +8,8 @@ import Icon from '../icons/Icon'
 
 const STORAGE_KEY = 'luxera-stock-alerts'
 
-/** Products this browser already asked about, so a return visit shows the confirmation. */
+/** Products (and colour / size of them) this browser already asked about, so a
+ *  return visit shows the confirmation. */
 function readSubscribed(): string[] {
   try {
     const v = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
@@ -18,20 +19,28 @@ function readSubscribed(): string[] {
   }
 }
 
-function rememberSubscribed(productId: string) {
+function rememberSubscribed(key: string) {
   const ids = readSubscribed()
-  if (!ids.includes(productId))
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...ids, productId].slice(-50)))
+  if (!ids.includes(key))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...ids, key].slice(-50)))
 }
+
+/** A bare product id for whole-product requests, so older stored entries still match. */
+const subscriptionKey = (productId: string, o: StockNotifyOption) =>
+  [productId, o.colorId, o.sizeId].filter(Boolean).join(':')
 
 const PRIMARY_BTN =
   'inline-flex items-center justify-center gap-2.5 bg-ink text-bg border border-ink rounded-full font-medium cursor-pointer transition-colors duration-[var(--dur-fast)] hover:bg-plum hover:border-plum disabled:opacity-60'
 
 interface StockNotifyFormProps {
   productId: string
+  /** The colour / size selected on the product page, when it has options. */
+  colorId?: string
+  sizeId?: string
 }
 
-export function StockNotifyForm({ productId }: StockNotifyFormProps) {
+export function StockNotifyForm({ productId, colorId, sizeId }: StockNotifyFormProps) {
+  const key = subscriptionKey(productId, { colorId, sizeId })
   const hydrated = useHydrated()
   // Signed-in shoppers are notified on their account number, without typing it.
   const accountPhone = useAuthStore((s) => (s.isLoggedIn ? s.profile?.phone : undefined))
@@ -39,7 +48,8 @@ export function StockNotifyForm({ productId }: StockNotifyFormProps) {
   const [phone, setPhone] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [doneFor, setDoneFor] = useState<string | null>(null)
+  // The option (key) just subscribed to, and the number it went to.
+  const [done, setDone] = useState<{ key: string; phone: string } | null>(null)
   const phoneRef = useRef<HTMLInputElement>(null)
   // The form can appear several times on a page (a wishlist of sold pieces).
   const uid = useId()
@@ -50,9 +60,9 @@ export function StockNotifyForm({ productId }: StockNotifyFormProps) {
     setError('')
     setSubmitting(true)
     try {
-      await subscribeStockNotification(productId, toE164(local))
-      rememberSubscribed(productId)
-      setDoneFor(local)
+      await subscribeStockNotification(productId, toE164(local), { colorId, sizeId })
+      rememberSubscribed(key)
+      setDone({ key, phone: local })
     } catch {
       setError('ثبت نشد. دوباره تلاش کنید.')
     } finally {
@@ -69,7 +79,8 @@ export function StockNotifyForm({ productId }: StockNotifyFormProps) {
     void subscribe(phone)
   }
 
-  const alreadySubscribed = hydrated && readSubscribed().includes(productId)
+  const alreadySubscribed = hydrated && readSubscribed().includes(key)
+  const doneFor = done?.key === key ? done.phone : null
   if (doneFor !== null || alreadySubscribed) {
     return (
       <p

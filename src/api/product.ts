@@ -332,9 +332,19 @@ export async function createComment(
   })
 }
 
-export async function subscribeStockNotification(productId: string, phone: string): Promise<void> {
+/** The colour / size the shopper picked, so the shop knows which option to restock. */
+export interface StockNotifyOption {
+  colorId?: string
+  sizeId?: string
+}
+
+export async function subscribeStockNotification(
+  productId: string,
+  phone: string,
+  option: StockNotifyOption = {},
+): Promise<void> {
   await apiFetch(`${BASE}/products/${productId}/notify`, {
     method: 'POST',
-    body: JSON.stringify({ phone }),
+    body: JSON.stringify({ phone, color_id: option.colorId, size_id: option.sizeId }),
   })
 }

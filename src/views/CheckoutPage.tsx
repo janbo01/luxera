@@ -306,10 +306,12 @@ const CheckoutPage: FC = () => {
         setCouponState('error')
         return
       }
-      const discount =
+      const cap = Number(data.max_discount) || Infinity
+      const raw =
         data.discount_type === 'percentage'
-          ? Math.round((subtotal * Number(data.discount_value)) / 100)
+          ? Math.min(Math.round((subtotal * Number(data.discount_value)) / 100), cap)
           : Number(data.discount_value)
+      const discount = Math.min(raw, subtotal)
       setAppliedCoupon(data)
       setCouponDiscount(discount)
       setAppliedCode(code)

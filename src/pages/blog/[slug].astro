@@ -28,20 +28,28 @@ if (notFound) {
 const footerScript = buildFooterScript(footerData)
 
 const post = (initialData as { blogPost?: Record<string, unknown> }).blogPost
-const h1Title = (post?.title ?? 'مقاله') as string
-const title = post
-  ? `${(post.seo_title ?? h1Title) as string} | ${BASE_TITLE}`
-  : `مقاله | ${BASE_TITLE}`
-const description = (post?.seo_description ?? post?.excerpt ?? '') as string
-const ogImage = (post?.featured_image_url ?? '') as string
+
+/** First non-blank string: the API sends '' (not null) for unset SEO fields. */
+function firstText(...values: unknown[]): string {
+  for (const v of values) {
+    if (typeof v === 'string' && v.trim()) return v.trim()
+  }
+  return ''
+}
+
+const h1Title = firstText(post?.title) || 'مقاله'
+const seoTitle = firstText(post?.seo_title, post?.title) || h1Title
+const title = post ? `${seoTitle} | ${BASE_TITLE}` : `مقاله | ${BASE_TITLE}`
+const description = firstText(post?.seo_description, post?.excerpt)
+const ogImage = firstText(post?.featured_image_url)
 
 const faq = typeof post?.body === 'string' ? extractBlogFaq(post.body) : []
 
 const blogPosting = post && {
   '@type': 'BlogPosting',
-  headline: (post.seo_title ?? post.title) as string,
-  description: (post.seo_description ?? post.excerpt ?? '') as string || undefined,
-  image: post.featured_image_url ?? undefined,
+  headline: seoTitle,
+  description: description || undefined,
+  image: ogImage || undefined,
   datePublished: post.published_at ?? post.created_at,
   dateModified: post.updated_at,
   author: { '@type': 'Organization', name: 'لوکسرا', url: 'https://luxera.ir/about' },
