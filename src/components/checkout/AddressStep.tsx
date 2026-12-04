@@ -151,11 +151,13 @@ const AddressStep: FC<AddressStepProps> = ({
                   <span className="text-[13px] text-ink-2 leading-[1.5] line-clamp-2">
                     {adr.province}، {adr.city}، {adr.street}
                   </span>
+                  {/* Footer divider — the edit action sits below it */}
+                  <span aria-hidden className="mt-auto pt-2.5 border-b border-rule" />
                 </label>
                 <button
                   type="button"
                   onClick={() => onEditSaved(adr)}
-                  className="absolute bottom-1 end-1 inline-flex items-center gap-1.5 min-h-11 px-3 rounded-full text-[12.5px] text-ink-2 bg-surface border border-rule cursor-pointer transition-colors duration-[var(--dur-fast)] hover:text-ink hover:border-ink"
+                  className="absolute bottom-0.5 start-2.5 inline-flex items-center gap-1.5 min-h-11 px-1.5 rounded-sm text-[13px] font-medium text-ink-2 bg-transparent cursor-pointer transition-colors duration-[var(--dur-fast)] hover:text-copper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink [&_svg]:w-3.5 [&_svg]:h-3.5"
                   aria-label={`ویرایش آدرس ${adr.label || adr.street}`}
                 >
                   <Icon name="edit" size={13} />
