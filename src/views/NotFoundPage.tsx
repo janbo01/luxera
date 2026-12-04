@@ -8,13 +8,12 @@ const NotFoundPage: FC = () => {
   usePageMeta({ title: 'صفحه یافت نشد', noIndex: true })
   return (
     <div className="flex flex-col items-center justify-center gap-4 px-[clamp(20px,4vw,56px)] py-[100px] text-center min-h-[60vh]">
-      {/* Decorative numeral; the real heading is the message below */}
+      {/* Decorative numeral; the real heading is the message below. Drawn as CSS
+          generated content so contrast checkers don't treat it as text to read. */}
       <div
-        className="font-heading font-bold text-[clamp(88px,16vw,160px)] text-copper/20 leading-none select-none"
+        className="font-heading font-bold text-[clamp(88px,16vw,160px)] text-copper/20 leading-none select-none before:content-['۴۰۴']"
         aria-hidden="true"
-      >
-        ۴۰۴
-      </div>
+      />
       <h1 className="font-heading font-bold text-[clamp(22px,3vw,30px)] text-ink m-0">
         صفحه پیدا نشد
       </h1>

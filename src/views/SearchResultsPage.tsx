@@ -159,11 +159,15 @@ const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp }) => {
         ) : failed ? (
           <LoadError what="نتایج جستجو" onRetry={() => void load(q)} className="min-h-[40vh]" />
         ) : sorted.length > 0 ? (
-          <div className={`products ${RESULTS_GRID_CLS}`}>
-            {sorted.map((p) => (
-              <ProductCard key={p.id} product={p} onAdd={addItem} />
-            ))}
-          </div>
+          <>
+            {/* Product cards use h3 titles; this keeps the heading outline h1 → h2 → h3. */}
+            <h2 className="sr-only">نتایج جستجو</h2>
+            <div className={`products ${RESULTS_GRID_CLS}`}>
+              {sorted.map((p) => (
+                <ProductCard key={p.id} product={p} onAdd={addItem} />
+              ))}
+            </div>
+          </>
         ) : (
           <div className="flex flex-col items-center gap-4 py-16 text-center min-h-[40vh]">
             <div className="w-36 h-36 text-muted opacity-[0.55]">

@@ -198,7 +198,8 @@ const ShippingPage: FC = () => {
         <p className="font-heading font-bold text-[clamp(28px,3vw,44px)] m-0 mb-3 text-ink">
           سوال دارید؟
         </p>
-        <p className="text-muted text-sm m-0 mb-7">تیم پشتیبانی لوکسرا پاسخگوست.</p>
+        {/* ink-2, not muted: muted is only 4.0:1 on the plate band. */}
+        <p className="text-ink-2 text-sm m-0 mb-7">تیم پشتیبانی لوکسرا پاسخگوست.</p>
         <div className="flex gap-3 justify-center flex-wrap">
           <a href="/contact" className={BTN_CLS}>
             تماس با ما{' '}
