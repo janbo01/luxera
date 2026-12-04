@@ -122,6 +122,9 @@ export interface ApiCollection {
   badge?: string
   product_count: number
   created_at: string
+  /** Up to three product photos for a card without a cover. Added server-side
+   * (lib/ssr.ts) so the card's images are in the first HTML, not fetched later. */
+  preview_images?: string[]
 }
 
 export interface ApiCollectionsResponse {

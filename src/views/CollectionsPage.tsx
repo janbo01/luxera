@@ -128,10 +128,12 @@ interface CollectionCardProps {
 // Without a cover image, the card previews the collection's own products as a
 // 1 + 2 mosaic — fetched lazily per card, so the list itself stays one request.
 const CollectionCard: FC<CollectionCardProps> = ({ col, index }) => {
-  const [previews, setPreviews] = useState<string[]>([])
+  // The server sends preview_images for the first page load, so the mosaic (often the
+  // page's largest image) is in the initial HTML and can be fetched at high priority.
+  const [previews, setPreviews] = useState<string[]>(() => col.preview_images ?? [])
 
   useEffect(() => {
-    if (col.cover_image_url) return
+    if (col.cover_image_url || col.preview_images) return
     let cancelled = false
     getCollectionBySlug(col.slug)
       .then((d) => {
@@ -147,7 +149,7 @@ const CollectionCard: FC<CollectionCardProps> = ({ col, index }) => {
     return () => {
       cancelled = true
     }
-  }, [col.slug, col.cover_image_url])
+  }, [col.slug, col.cover_image_url, col.preview_images])
 
   const eager = index < 3
 

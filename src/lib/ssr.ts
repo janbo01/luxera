@@ -620,13 +620,46 @@ export async function fetchCollectionData(slug: string) {
   }
 }
 
+/**
+ * Adds preview_images (up to three product photos) to the first few collections that
+ * have no cover, so their card mosaic renders in the server HTML instead of after a
+ * client fetch. Best effort: a failed detail request just leaves the card to fetch.
+ */
+async function withPreviewImages(list: unknown[]): Promise<unknown[]> {
+  const PREVIEW_CARDS = 6
+  return Promise.all(
+    list.map(async (item, i) => {
+      const col = item as { slug?: string; cover_image_url?: string }
+      if (i >= PREVIEW_CARDS || col.cover_image_url || !col.slug) return item
+      try {
+        const r = await fetch(`${productApiBase}/collections/${encodeURIComponent(col.slug)}`, {
+          signal: AbortSignal.timeout(1500),
+        })
+        if (!r.ok) return item
+        const detail = unwrap(await r.json()) as {
+          products?: Array<{ price?: string; image_url?: string }>
+        }
+        const preview_images = (detail?.products ?? [])
+          .filter(hasPrice)
+          .map((p) => p.image_url)
+          .filter((u): u is string => !!u)
+          .slice(0, 3)
+        return { ...col, preview_images }
+      } catch {
+        return item
+      }
+    }),
+  )
+}
+
 export async function fetchCollectionsListData() {
   if (!productApiBase) return { initialData: {}, initialScript: '' }
   try {
     const r = await fetch(`${productApiBase}/collections`)
     if (!r.ok) return { initialData: {}, initialScript: '' }
     const raw = unwrap(await r.json())
-    const items = (raw as { items?: unknown[] })?.items ?? (Array.isArray(raw) ? raw : [])
+    const list = (raw as { items?: unknown[] })?.items ?? (Array.isArray(raw) ? raw : [])
+    const items = await withPreviewImages(list)
     return {
       initialData: { collections: items },
       initialScript: jsonIsland('__COLLECTIONS_INITIAL__', items),
