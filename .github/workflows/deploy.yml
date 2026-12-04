@@ -80,6 +80,47 @@ jobs:
           ssh ${VPS_USER}@${VPS_HOST} "docker logs luxera --tail=50"
           exit 1
 
+      # ArvanCloud keeps storefront HTML for 1 hour (the Basic plan's minimum), so
+      # without this a deploy can stay hidden behind cached pages. Clear the VPS's
+      # nginx page cache first, or Arvan would refetch the old copy from it, then
+      # purge every page in the sitemap. Images (img./image. subdomains) are untouched.
+      - name: Purge cached pages
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          ARVAN_API_KEY: ${{ secrets.ARVAN_API_KEY }}
+        run: |
+          if [ -z "$ARVAN_API_KEY" ]; then
+            echo "ARVAN_API_KEY is not set; skipping CDN purge."
+            exit 0
+          fi
+          ssh ${VPS_USER}@${VPS_HOST} "sudo -n find /var/cache/nginx/storefront -type f -delete" \
+            || { echo "Could not clear the nginx cache; waiting for it to expire."; sleep 65; }
+          ssh ${VPS_USER}@${VPS_HOST} "curl -sf http://localhost:8090/sitemap.xml" > sitemap.xml
+          AUTH="$ARVAN_API_KEY"
+          case "$AUTH" in Apikey\ *) ;; *) AUTH="Apikey $AUTH" ;; esac
+          AUTH="$AUTH" python3 - <<'PY'
+          import json, os, re, urllib.request
+          urls = re.findall(r"<loc>([^<]+)</loc>", open("sitemap.xml").read())
+          urls = sorted(set(urls) | {"https://luxera.ir/"})
+          failed = 0
+          for i in range(0, len(urls), 50):
+              body = json.dumps({"purge": "individual", "purge_urls": urls[i:i + 50]}).encode()
+              req = urllib.request.Request(
+                  "https://napi.arvancloud.ir/cdn/4.0/domains/luxera.ir/caching/purge",
+                  data=body, method="POST",
+                  headers={"Authorization": os.environ["AUTH"], "Content-Type": "application/json"},
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as r:
+                      print(f"Purged {len(urls[i:i + 50])} URLs: HTTP {r.status}")
+              except Exception as e:
+                  failed += 1
+                  print(f"Purge batch failed: {e}")
+          print(f"{len(urls)} URLs, {failed} failed batches")
+          PY
+          rm -f sitemap.xml
+
       - name: Prune old images
         if: always()
         env:
