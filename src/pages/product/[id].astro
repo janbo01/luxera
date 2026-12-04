@@ -10,7 +10,7 @@ import AboutBlock from '../../components/shared/AboutBlock.astro'
 
 const { id } = Astro.params
 
-const [{ initialData, lcpPreload, initialScript, notFound }, footerData] = await Promise.all([
+const [{ initialData, lcpPreload, notFound }, footerData] = await Promise.all([
   fetchProductData(id!),
   fetchFooterData(),
 ])
@@ -155,7 +155,9 @@ const productJsonLd = product
   lcpPreload={lcpPreload}
   jsonLd={productJsonLd}
 >
-  <Fragment set:html={initialScript + footerScript} />
+  {/* Page data reaches the island as props (serialized by Astro), so it isn't
+      written a second time as a JSON script; only the footer data is. */}
+  <Fragment set:html={footerScript} />
   <ProductPage client:load id={id!} initialData={initialData} />
   {product && (
     <AboutBlock

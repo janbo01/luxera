@@ -80,7 +80,7 @@ const pageSuffix = page > 1 ? `، صفحه‌ی ${page.toLocaleString('fa-IR')}`
 // shopper asked for; the island keeps them in the query string from then on.
 const initialQuery = parseCategoryQuery(Astro.url.searchParams)
 
-const [{ initialData, initialScript }, footerData] = await Promise.all([
+const [{ initialData }, footerData] = await Promise.all([
   fetchCategoryData(id!),
   fetchFooterData(),
 ])
@@ -136,7 +136,9 @@ const categoryJsonLd = safeJson({
   canonical={canonical}
   jsonLd={categoryJsonLd}
 >
-  <Fragment set:html={initialScript + footerScript} />
+  {/* Page data reaches the island as props (serialized by Astro), so it isn't
+      written a second time as a JSON script; only the footer data is. */}
+  <Fragment set:html={footerScript} />
   <CategoryPage
     client:load
     id={id!}

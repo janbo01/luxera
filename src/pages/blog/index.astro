@@ -13,7 +13,7 @@ const page = Number.isInteger(rawPage) && rawPage > 1 ? rawPage : 1
 const canonical = page > 1 ? `/blog?page=${page}` : '/blog'
 const pageSuffix = page > 1 ? `، صفحه‌ی ${page.toLocaleString('fa-IR')}` : ''
 
-const [{ initialData, initialScript }, footerData] = await Promise.all([
+const [{ initialData }, footerData] = await Promise.all([
   fetchBlogListData(page),
   fetchFooterData(),
 ])
@@ -36,7 +36,9 @@ const blogJsonLd = JSON.stringify({
   canonical={canonical}
   jsonLd={blogJsonLd}
 >
-  <Fragment set:html={initialScript + footerScript} />
+  {/* Page data reaches the island as props (serialized by Astro), so it isn't
+      written a second time as a JSON script; only the footer data is. */}
+  <Fragment set:html={footerScript} />
   <BlogListPage client:load initialData={initialData as ServerInitialData} page={page} />
   <AboutBlock
     id="blog-about"

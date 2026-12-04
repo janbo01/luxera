@@ -8,7 +8,7 @@ import { PAGE_TITLES } from '../../data/navigation'
 
 const BASE_TITLE = 'Luxera · لوکسرا'
 
-const [{ initialData, initialScript }, footerData] = await Promise.all([
+const [{ initialData }, footerData] = await Promise.all([
   fetchCollectionsListData(),
   fetchFooterData(),
 ])
@@ -35,7 +35,9 @@ const collectionsJsonLd = JSON.stringify({
   canonical="/collections"
   jsonLd={collectionsJsonLd}
 >
-  <Fragment set:html={initialScript + footerScript} />
+  {/* Page data reaches the island as props (serialized by Astro), so it isn't
+      written a second time as a JSON script; only the footer data is. */}
+  <Fragment set:html={footerScript} />
   <CollectionsPage client:load initialData={initialData} />
   <AboutBlock
     id="collections-about"

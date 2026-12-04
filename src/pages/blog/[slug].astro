@@ -9,7 +9,7 @@ import { extractBlogFaq } from '../../lib/blogFaq'
 const { slug } = Astro.params
 const BASE_TITLE = 'Luxera · لوکسرا'
 
-const [{ initialData, lcpPreload, initialScript, notFound }, footerData] = await Promise.all([
+const [{ initialData, lcpPreload, notFound }, footerData] = await Promise.all([
   fetchBlogPostData(slug!),
   fetchFooterData(),
 ])
@@ -90,6 +90,8 @@ const blogJsonLd = blogPosting
   lcpPreload={lcpPreload}
   jsonLd={blogJsonLd}
 >
-  <Fragment set:html={initialScript + footerScript} />
+  {/* Page data reaches the island as props (serialized by Astro), so it isn't
+      written a second time as a JSON script; only the footer data is. */}
+  <Fragment set:html={footerScript} />
   <BlogDetailPage client:load slug={slug!} initialData={initialData as ServerInitialData} />
 </BaseLayout>

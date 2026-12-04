@@ -14,7 +14,7 @@ import {
 import { organizationNode } from '../lib/organization'
 import { SITE_DESCRIPTION, SITE_TITLE_TAG } from '../data/claims'
 
-const [{ lcpPreload, initialScript, banners }, homeLists, footerData, socialSettings] =
+const [{ lcpPreload, banners }, homeLists, footerData, socialSettings] =
   await Promise.all([
     fetchHomeData(),
     fetchHomeListsData(),
@@ -50,7 +50,9 @@ const homeJsonLd = safeJson([
   jsonLd={homeJsonLd}
   foldId="lx-fold"
 >
-  <Fragment set:html={initialScript + footerScript} />
+  {/* Page data reaches the island as props (serialized by Astro), so it isn't
+      written a second time as a JSON script; only the footer data is. */}
+  <Fragment set:html={footerScript} />
   <HomePage client:load banners={banners} lists={homeLists.data} />
   <Feature />
   <BlogCarousel client:visible initial={homeLists.data?.blog} />
