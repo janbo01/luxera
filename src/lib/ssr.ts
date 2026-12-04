@@ -584,16 +584,13 @@ export async function fetchProductData(idOrSlug: string) {
       : undefined
     const productCategorySlug =
       (apiCategory && CATEGORIES.find((c) => c.fa === apiCategory.name)?.id) ?? null
-    const imgs = product?.images as Array<{ url: string }> | undefined
-    // The gallery renders images[0] as the main image (loading=eager, fetchpriority=high),
-    // so that's the LCP element — preload exactly that URL, not images[1].
-    const lcpUrl = imgs?.[0]?.url
     return {
       initialData: { product, productComments, productCategorySlug },
       initialScript: jsonIsland('__PRODUCT_INITIAL__', product),
-      lcpPreload: lcpUrl
-        ? `<link rel="preload" as="image" href="${lcpUrl}" fetchpriority="high">`
-        : '',
+      // React already emits a preload for the gallery's first <img> (fetchPriority="high")
+      // with the exact imgproxy srcset it will use. A plain href here would download the
+      // full-size original as well, competing with the real LCP request.
+      lcpPreload: '',
     }
   } catch {
     return { initialData: {}, lcpPreload: '', initialScript: '' }
@@ -612,13 +609,11 @@ export async function fetchCollectionData(slug: string) {
       products?: Array<{ price?: string }>
     }
     const data = { ...raw, products: (raw?.products ?? []).filter(hasPrice) }
-    const cover = data.cover_image_url
     return {
       initialData: { collection: data },
       initialScript: jsonIsland('__COLLECTION_INITIAL__', data),
-      lcpPreload: cover
-        ? `<link rel="preload" as="image" href="${cover}" fetchpriority="high">`
-        : '',
+      // The cover <img> has fetchPriority="high", so React preloads its resized srcset.
+      lcpPreload: '',
     }
   } catch {
     return { initialData: {}, lcpPreload: '', initialScript: '' }
@@ -649,11 +644,12 @@ export async function fetchBlogPostData(slug: string) {
       return { initialData: {}, lcpPreload: '', initialScript: '', notFound: r.status === 404 }
     }
     const data = unwrap(await r.json())
-    const img = (data as { featured_image_url?: string })?.featured_image_url
     return {
       initialData: { blogPost: data },
       initialScript: jsonIsland('__BLOG_POST_INITIAL__', data),
-      lcpPreload: img ? `<link rel="preload" as="image" href="${img}" fetchpriority="high">` : '',
+      // The featured <img> has fetchPriority="high", so React preloads its resized srcset;
+      // preloading the original here downloaded a second, full-size copy.
+      lcpPreload: '',
     }
   } catch {
     return { initialData: {}, lcpPreload: '', initialScript: '' }

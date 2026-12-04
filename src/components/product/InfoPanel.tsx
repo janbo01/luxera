@@ -129,7 +129,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
   }
 
   return (
-    <aside className="flex flex-col px-1.5 pt-2">
+    <div className="flex flex-col px-1.5 pt-2">
       {/* Category. The SKU and Latin name live in the specs tab: nothing to decide here. */}
       <div className="flex items-center gap-3.5 mb-[18px]">
         {categoryHref ? (
@@ -456,7 +456,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
           )}
         </div>
       )}
-    </aside>
+    </div>
   )
 }
 

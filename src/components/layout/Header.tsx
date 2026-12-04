@@ -418,7 +418,7 @@ const Header: FC = () => {
             href="/"
             className="flex items-center gap-2.5 shrink-0 min-h-[48px]"
             onClick={closeMenu}
-            aria-label="لوکسرا، صفحه‌ی اصلی"
+            aria-label="Luxera لوکسرا، صفحه‌ی اصلی"
           >
             <LogoMark
               className={`h-[38px] w-auto text-gold origin-right transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${scrolled ? 'scale-[0.842]' : ''}`}
@@ -568,7 +568,7 @@ const Header: FC = () => {
             href="/"
             className="flex items-center gap-2"
             onClick={closeMenu}
-            aria-label="لوکسرا، صفحه‌ی اصلی"
+            aria-label="Luxera لوکسرا، صفحه‌ی اصلی"
           >
             <LogoMark className="h-8 w-auto text-gold" />
             <Wordmark tracking={0.14} className="text-2xl text-ink" />

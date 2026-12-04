@@ -154,18 +154,30 @@ const ProductCarousel: FC<ProductCarouselProps> = ({
           }
         />
         {subHeader}
-        {failed ? (
-          <LoadError
-            what="محصولات"
-            onRetry={() => {
-              setFailedKey(null)
-              setReload((n) => n + 1)
-            }}
-          />
-        ) : showEmpty ? (
-          <p className="text-muted text-sm text-center py-12">
-            هنوز محصولی در این بخش ثبت نشده است.
-          </p>
+        {failed || showEmpty ? (
+          // Keep the tab panel in the DOM in every state, so the tabs' aria-controls
+          // always point at an element.
+          <div
+            {...(panel && {
+              role: 'tabpanel',
+              id: panel.id,
+              'aria-labelledby': panel.labelledBy,
+            })}
+          >
+            {failed ? (
+              <LoadError
+                what="محصولات"
+                onRetry={() => {
+                  setFailedKey(null)
+                  setReload((n) => n + 1)
+                }}
+              />
+            ) : (
+              <p className="text-muted text-sm text-center py-12">
+                هنوز محصولی در این بخش ثبت نشده است.
+              </p>
+            )}
+          </div>
         ) : (
           <div
             ref={trackRef}

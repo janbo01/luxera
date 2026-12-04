@@ -256,7 +256,8 @@ const Reviews: FC<ReviewsProps> = ({ productId, rating, reviewCount }) => {
         {hasReviews && (
           <div className="grid md:grid-cols-[280px_minmax(0,1fr)] gap-8 md:gap-12 items-start">
             {/* Summary */}
-            <aside
+            <div
+              role="group"
               className="md:sticky md:top-24 bg-bg rounded-[var(--radius)] border border-rule p-5"
               aria-label="خلاصه‌ی امتیازها"
             >
@@ -294,7 +295,7 @@ const Reviews: FC<ReviewsProps> = ({ productId, rating, reviewCount }) => {
                   ))}
                 </ul>
               )}
-            </aside>
+            </div>
 
             {/* List */}
             <div className="min-w-0">

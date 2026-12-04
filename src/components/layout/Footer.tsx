@@ -156,7 +156,7 @@ const Footer: FC<FooterProps> = ({ initialSettings }) => {
         </div>
 
         <div>
-          <h3 className="font-heading text-[16px] font-bold mb-2 text-ink m-0">فروشگاه</h3>
+          <h2 className="font-heading text-[16px] font-bold mb-2 text-ink m-0">فروشگاه</h2>
           <ul className={`list-none p-0 m-0 ${col}`}>
             {categoryLinks.map(({ label, to }) => (
               <li key={to}>
@@ -170,7 +170,7 @@ const Footer: FC<FooterProps> = ({ initialSettings }) => {
 
         {STATIC_COLS.map(({ title, links }) => (
           <div key={title}>
-            <h3 className="font-heading text-[16px] font-bold mb-2 text-ink m-0">{title}</h3>
+            <h2 className="font-heading text-[16px] font-bold mb-2 text-ink m-0">{title}</h2>
             <ul className={`list-none p-0 m-0 ${col}`}>
               {links.map(({ label, to }) => (
                 <li key={label}>

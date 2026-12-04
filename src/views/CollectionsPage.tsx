@@ -173,6 +173,7 @@ const CollectionCard: FC<CollectionCardProps> = ({ col, index }) => {
             })}
             alt=""
             loading={eager ? 'eager' : 'lazy'}
+            fetchPriority={index === 0 ? 'high' : 'auto'}
             decoding="async"
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] group-hover:scale-[1.04]"
           />
@@ -193,6 +194,7 @@ const CollectionCard: FC<CollectionCardProps> = ({ col, index }) => {
                   })}
                   alt=""
                   loading={eager ? 'eager' : 'lazy'}
+                  fetchPriority={index === 0 && i === 0 ? 'high' : 'auto'}
                   decoding="async"
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] group-hover:scale-[1.05]"
                 />
