@@ -23,7 +23,12 @@ jobs:
           PUBLIC_PAYMENT_API: ${{ vars.PUBLIC_PAYMENT_API }}
           PUBLIC_IMAGE_CDN: ${{ vars.PUBLIC_IMAGE_CDN }}
         run: |
-          docker build \
+          # The runtime-dependencies image is tagged by a hash of what it's built
+          # from, so the VPS can tell whether it already has it.
+          DEPS_TAG=$(cat Dockerfile package.json package-lock.json | shasum -a 256 | cut -c1-16)
+          echo "DEPS_TAG=$DEPS_TAG" >> "$GITHUB_ENV"
+          docker build --platform linux/amd64 --target deps -t core-era/luxera-deps:$DEPS_TAG .
+          docker build --platform linux/amd64 \
             --build-arg PUBLIC_STORE_API="$PUBLIC_STORE_API" \
             --build-arg PUBLIC_PRODUCT_API="$PUBLIC_PRODUCT_API" \
             --build-arg PUBLIC_USER_API="$PUBLIC_USER_API" \
@@ -31,14 +36,32 @@ jobs:
             --build-arg PUBLIC_PAYMENT_API="$PUBLIC_PAYMENT_API" \
             --build-arg PUBLIC_IMAGE_CDN="$PUBLIC_IMAGE_CDN" \
             -t core-era/luxera:latest .
+          rm -rf dist-out
+          CID=$(docker create --platform linux/amd64 core-era/luxera:latest)
+          docker cp "$CID:/app/dist" dist-out
+          docker rm "$CID" >/dev/null
 
+      # Sends the ~350 MB dependencies image only when it changed, then just the
+      # built site (a few MB). The VPS assembles the final image from the two,
+      # with no network access needed there (Docker Hub is blocked on the VPS).
       - name: Transfer image to VPS
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
         run: |
           ssh-keyscan -H $VPS_HOST >> ~/.ssh/known_hosts
-          docker save core-era/luxera:latest | gzip | ssh ${VPS_USER}@${VPS_HOST} "docker load"
+          if ssh ${VPS_USER}@${VPS_HOST} "docker image inspect core-era/luxera-deps:$DEPS_TAG >/dev/null 2>&1"; then
+            echo "Dependencies image $DEPS_TAG is already on the VPS."
+          else
+            echo "Uploading dependencies image $DEPS_TAG..."
+            docker save core-era/luxera-deps:$DEPS_TAG | gzip | ssh ${VPS_USER}@${VPS_HOST} "docker load"
+          fi
+          tar czf - -C dist-out . | ssh ${VPS_USER}@${VPS_HOST} \
+            "rm -rf ~/services/luxera/build && mkdir -p ~/services/luxera/build/dist && tar xzf - -C ~/services/luxera/build/dist"
+          rm -rf dist-out
+          ssh ${VPS_USER}@${VPS_HOST} "cd ~/services/luxera/build \
+            && printf 'FROM core-era/luxera-deps:%s\nCOPY dist ./dist\n' '$DEPS_TAG' > Dockerfile \
+            && docker build -q -t core-era/luxera:latest ."
 
       - name: Deploy on VPS
         env:
@@ -129,3 +152,8 @@ jobs:
         run: |
           docker image prune -f
           ssh ${VPS_USER}@${VPS_HOST} "docker image prune -f"
+          # Keep only the current dependencies image on both machines.
+          for host in local remote; do
+            CMD="docker images core-era/luxera-deps --format '{{.Tag}}' | grep -v '^${DEPS_TAG:-none}\$' | xargs -r -I{} docker rmi core-era/luxera-deps:{} || true"
+            if [ "$host" = local ]; then sh -c "$CMD"; else ssh ${VPS_USER}@${VPS_HOST} "$CMD"; fi
+          done

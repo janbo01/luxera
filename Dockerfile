@@ -1,4 +1,8 @@
-FROM node:22-alpine AS builder
+# The builder runs natively on the CI machine (Apple Silicon): the built site is
+# plain JS, so its architecture doesn't matter. Only the runtime stages are
+# linux/amd64 (set with --platform in CI), to match the x86_64 VPS. Before this,
+# the VPS ran an arm64 image under QEMU emulation.
+FROM --platform=$BUILDPLATFORM node:22-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --legacy-peer-deps
@@ -21,12 +25,18 @@ ENV PUBLIC_IMAGE_CDN=$PUBLIC_IMAGE_CDN
 
 RUN npm run build
 
-FROM node:22-alpine AS runner
+# Runtime dependencies (~350 MB). Depends only on package*.json, so CI uploads it
+# to the VPS only when those change; normal deploys send just the built site and
+# the VPS adds it on top of this image (see .github/workflows/deploy.yml). Keep
+# everything the container needs at runtime (ENV, CMD...) in this stage.
+FROM node:22-alpine AS deps
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 WORKDIR /app
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/package*.json ./
+COPY package*.json ./
 RUN npm ci --omit=dev --legacy-peer-deps
 EXPOSE 3000
 CMD ["node", "dist/server/entry.mjs"]
+
+FROM deps AS runner
+COPY --from=builder /app/dist ./dist
