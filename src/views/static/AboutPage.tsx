@@ -4,6 +4,7 @@ import { BTN_CLS, BTN_GHOST_CLS } from '../../components/ui/Button'
 import PageHeader from '../../components/shared/PageHeader'
 import Icon from '../../components/icons/Icon'
 import { ABOUT_DESCRIPTION, CLAIMS } from '../../data/claims'
+import { RETURN_DAYS } from '../../data/claims'
 
 const VALUES = [
   {
@@ -19,13 +20,13 @@ const VALUES = [
   {
     num: '۰۳',
     title: 'خرید مطمئن',
-    body: 'تا ۴ روز پس از دریافت، اگر نظرتان عوض شد قطعه را بدون هزینه بازمی‌گردانیم. همه‌ی قطعات از آلیاژ بدون نیکل با روکش ماندگار ساخته می‌شوند — همین تعهد به کیفیت ما را از بازار پر از جنس بی‌کیفیت متمایز می‌کند.',
+    body: `تا ${RETURN_DAYS} پس از دریافت، اگر نظرتان عوض شد قطعه را بدون هزینه بازمی‌گردانیم. همه‌ی قطعات از آلیاژ بدون نیکل با روکش ماندگار ساخته می‌شوند — همین تعهد به کیفیت ما را از بازار پر از جنس بی‌کیفیت متمایز می‌کند.`,
   },
 ]
 
 const STATS = [
   { value: '۳ آزمون', label: 'آب، عرق و عطر، پیش از ورود هر طرح' },
-  { value: '۴ روز', label: 'بازگشت رایگان' },
+  { value: RETURN_DAYS, label: 'بازگشت رایگان' },
   { value: '۱۰ تا ۲۲', label: 'پشتیبانی هر روز هفته' },
   { value: 'سراسر ایران', label: 'ارسال با کد رهگیری' },
 ]

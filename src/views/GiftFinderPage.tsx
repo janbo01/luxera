@@ -74,13 +74,14 @@ const Group: FC<{
       </span>
       {title}
     </legend>
-    <div role="radiogroup" aria-label={title} className="flex flex-wrap gap-2">
+    {/* Toggle buttons, not radios: every answer is optional and a second tap clears it,
+        which a radio group can't do. The fieldset's legend names the group. */}
+    <div className="flex flex-wrap gap-2">
       {options.map((o) => (
         <button
           key={o.id}
           type="button"
-          role="radio"
-          aria-checked={value === o.id}
+          aria-pressed={value === o.id}
           onClick={() => onChange(value === o.id ? '' : o.id)}
           className={`min-h-11 px-5 rounded-full text-[14px] cursor-pointer transition-colors duration-[var(--dur-fast)] ${value === o.id ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-rule text-ink-2 hover:ring-ink'}`}
         >
@@ -103,6 +104,8 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
     canonical: '/gift',
   })
   const addItem = useCartStore((s) => s.addItem)
+  const giftWrapOn = useCartStore((s) => s.gift.wrap)
+  const setGift = useCartStore((s) => s.setGift)
   const [answers, setAnswers] = useState<Answers>(() => readAnswers(search))
   const [pool, setPool] = useState<Product[]>([])
   const [catIdBySlug, setCatIdBySlug] = useState<Record<string, string>>({})
@@ -208,18 +211,22 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
     return d ? deadlineLine(d) : null
   }, [occasion])
 
-  // Bought here for someone else: the order arrives gift-wrapped, with the occasion's greeting
-  // as a starting card. Both stay editable in the cart and at checkout.
+  // Bought here for someone else: after an add, offer gift wrap (a paid extra, so never switched
+  // on by itself). Choosing it seeds the card with the occasion's greeting; both stay editable
+  // in the cart and at checkout.
   const giftReady = answers.for !== '' && answers.for !== 'self'
+  const [lastAddedName, setLastAddedName] = useState('')
   const handleAdd = useCallback(
     (p: Product) => {
       addItem(p)
-      if (!giftReady) return
-      const { gift, setGift } = useCartStore.getState()
-      setGift({ wrap: true, message: gift.message || occasion?.greeting || '' })
+      if (giftReady) setLastAddedName(p.fa)
     },
-    [addItem, giftReady, occasion],
+    [addItem, giftReady],
   )
+  const addWrap = () => {
+    const { gift } = useCartStore.getState()
+    setGift({ wrap: true, message: gift.message || occasion?.greeting || '' })
+  }
 
   const headline = useMemo(() => {
     const r = RECIPIENTS.find((x) => x.id === answers.for)
@@ -309,12 +316,48 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
                   {deadline}
                 </p>
               )}
-              {giftReady && (
-                <p className="m-0 mt-2 text-[13.5px] text-ink-2 flex items-center gap-1.5">
-                  <Icon name="gift" size={14} className="text-copper-dark" />
-                  {`قطعه‌هایی که از اینجا به سبد اضافه کنید، با بسته‌بندی هدیه (${formatToman(GIFT_WRAP_PRICE)}) آماده می‌شوند؛ در سبد قابل تغییر است.`}
-                </p>
-              )}
+              {/* Opt-in gift wrap, offered once something for someone else is in the cart. */}
+              <div role="status" className="empty:hidden">
+                {giftReady && lastAddedName && (
+                  <div className="mt-3 flex items-center gap-x-3 gap-y-2 flex-wrap p-3 ps-4 rounded-[var(--radius)] bg-surface ring-1 ring-inset ring-rule text-[13.5px] text-ink-2">
+                    <Icon name="gift" size={15} className="text-copper-dark shrink-0" />
+                    {giftWrapOn ? (
+                      <>
+                        <span className="min-w-0 flex-1">
+                          بسته‌بندی هدیه روی سفارش است؛ متن کارت را در سبد می‌توانید تغییر دهید.
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setGift({ wrap: false })}
+                          className="min-h-11 px-3 rounded-full text-[13px] text-plum cursor-pointer hover:text-ink"
+                        >
+                          برداشتن
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <span className="min-w-0 flex-1">
+                          {`«${lastAddedName}» به سبد اضافه شد. بسته‌بندی هدیه اضافه شود؟ (${formatToman(GIFT_WRAP_PRICE)})`}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={addWrap}
+                          className="min-h-11 px-4 rounded-full bg-ink text-bg text-[13px] font-medium cursor-pointer"
+                        >
+                          افزودن بسته‌بندی
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setLastAddedName('')}
+                          className="min-h-11 px-3 rounded-full text-[13px] text-muted cursor-pointer hover:text-ink"
+                        >
+                          نه، ممنون
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
             {touched && !loading && results.length > 0 && (
               <button

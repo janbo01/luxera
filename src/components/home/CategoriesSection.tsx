@@ -79,7 +79,7 @@ const CategoriesSection: FC = () => {
                       ? '(max-width: 767px) 38vw, (max-width: 1480px) 46vw, 680px'
                       : '(max-width: 767px) 38vw, (max-width: 1480px) 23vw, 336px',
                   })}
-                  alt={cat.fa}
+                  alt=""
                   loading="lazy"
                   decoding="async"
                   className="absolute inset-0 w-full h-full object-cover pointer-events-none transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] group-hover:scale-[1.06]"

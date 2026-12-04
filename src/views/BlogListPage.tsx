@@ -7,7 +7,7 @@ import LoadError from '../components/shared/LoadError'
 import { formatNumber, toFa } from '../utils/format'
 import { imgSet } from '../utils/cdnImage'
 import Icon from '../components/icons/Icon'
-import { LABELS } from '../data/navigation'
+import { LABELS, PAGE_TITLES } from '../data/navigation'
 
 declare global {
   interface Window {
@@ -92,7 +92,8 @@ const FeaturedPostCard = memo(function FeaturedPostCard({ post }: { post: ApiBlo
               ratio: 4 / 3,
               sizes: '(max-width: 768px) 100vw, 50vw',
             })}
-            alt={post.title}
+            // The link already reads the title; repeating it as alt says it twice.
+            alt=""
             width={960}
             height={720}
             fetchPriority="high"
@@ -132,7 +133,8 @@ const PostCard = memo(function PostCard({ post, index }: { post: ApiBlogPost; in
               ratio: 3 / 2,
               sizes: '(max-width: 720px) 100vw, 33vw',
             })}
-            alt={post.title}
+            // The link already reads the title; repeating it as alt says it twice.
+            alt=""
             width={640}
             height={427}
             loading="lazy"
@@ -213,10 +215,7 @@ const BlogListPage: FC<BlogListPageProps> = ({ initialData, page = 1 }) => {
   const hadInitialData = useRef(!!getInitialList(serverList))
 
   usePageMeta({
-    title:
-      page > 1
-        ? `بلاگ جواهرات فانتزی و راهنمای مد، صفحه‌ی ${toFa(page)}`
-        : 'بلاگ جواهرات فانتزی و راهنمای مد',
+    title: page > 1 ? `${PAGE_TITLES.blog}، صفحه‌ی ${toFa(page)}` : PAGE_TITLES.blog,
     description: 'مقالات و راهنماهای لوکسرا درباره جواهرات فانتزی، مراقبت از زیورآلات و ترندهای مد',
     canonical: blogPageHref(page),
   })
@@ -263,8 +262,11 @@ const BlogListPage: FC<BlogListPageProps> = ({ initialData, page = 1 }) => {
       {isInitialLoading ? (
         <>
           {/* Featured skeleton */}
-          <div className="animate-pulse grid grid-cols-1 md:grid-cols-2 border border-rule overflow-hidden mb-14">
-            <div className="p-10 flex flex-col gap-5 bg-surface">
+          <div
+            className="animate-pulse flex flex-col-reverse md:grid md:grid-cols-[1fr_1.15fr] rounded-[var(--radius-lg)] ring-1 ring-inset ring-rule bg-surface overflow-hidden mb-12 max-[640px]:mb-10"
+            aria-hidden="true"
+          >
+            <div className="p-6 sm:p-10 lg:p-14 flex flex-col justify-center gap-5">
               <div className="flex gap-3 items-center">
                 <div className="h-5 w-14 bg-plate" />
                 <div className="h-3 w-24 bg-plate rounded" />
@@ -273,7 +275,7 @@ const BlogListPage: FC<BlogListPageProps> = ({ initialData, page = 1 }) => {
               <div className="h-4 bg-plate w-full rounded" />
               <div className="h-4 bg-plate w-5/6 rounded" />
             </div>
-            <div className="aspect-[4/3] bg-plate" />
+            <div className="aspect-[4/3] md:aspect-auto md:min-h-[420px] bg-plate" />
           </div>
           {/* Grid skeletons */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8">

@@ -126,7 +126,7 @@ const ShippingStep: FC<ShippingStepProps> = ({
               {/* Radio */}
               <span
                 aria-hidden="true"
-                className={`w-[22px] h-[22px] rounded-full border-[1.5px] bg-surface grid place-items-center shrink-0 transition-colors ${isOn ? 'border-ink' : 'border-rule'}`}
+                className={`w-[22px] h-[22px] rounded-full border-[1.5px] bg-surface grid place-items-center shrink-0 transition-colors ${isOn ? 'border-ink' : 'border-field'}`}
               >
                 <span
                   className={`w-[10px] h-[10px] rounded-full bg-ink transition-transform duration-[var(--dur-fast)] ${isOn ? 'scale-100' : 'scale-0'}`}
@@ -143,8 +143,8 @@ const ShippingStep: FC<ShippingStepProps> = ({
                     </span>
                   )}
                 </span>
+                {/* Carrier + ETA only: "countrywide" is said once, in the step header. */}
                 <span className="text-[13px] text-muted leading-[1.55] flex items-center gap-2 flex-wrap">
-                  {opt.desc}
                   <span className="inline-flex items-center gap-[5px] px-[9px] py-[3px] bg-surface-2 border border-rule rounded-full text-[12px] text-ink-2 [&_svg]:w-[11px] [&_svg]:h-[11px] [&_svg]:text-ink-2">
                     {opt.id === 'snapp_box' ? (
                       <Icon name="clock" size={12} strokeWidth={1.8} />
@@ -218,13 +218,18 @@ const ShippingStep: FC<ShippingStepProps> = ({
                       پیک ۱۵ دقیقه قبل تماس می‌گیرد
                     </span>
                   </div>
+                  {(deliveryOptions[snappDayIdx]?.slots ?? []).length === 0 && (
+                    <p className="m-0 text-[13px] text-ink-2 leading-[1.8]" role="status">
+                      برای این روز بازه‌ی آزادی نمانده؛ روز دیگری را انتخاب کنید.
+                    </p>
+                  )}
                   <div className="flex gap-2 flex-wrap max-[640px]:flex-col">
                     {(deliveryOptions[snappDayIdx]?.slots ?? []).map((t, i) => (
                       <button
                         type="button"
                         aria-pressed={snappTimeIdx === i}
                         key={t.label}
-                        className={`px-3.5 py-2.5 border rounded-sm text-[13px] font-mono transition-all cursor-pointer ${
+                        className={`min-h-11 px-3.5 py-2.5 border rounded-sm text-[13px] font-mono transition-all cursor-pointer ${
                           snappTimeIdx === i
                             ? 'bg-ink text-bg border-ink'
                             : 'bg-bg border-rule hover:border-ink-2'
@@ -280,7 +285,9 @@ const ShippingStep: FC<ShippingStepProps> = ({
         <span
           aria-hidden="true"
           className={`w-[22px] h-[22px] rounded-xs border-[1.5px] grid place-items-center transition-all peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-ink ${
-            giftWrap ? 'bg-copper border-copper text-bg' : 'bg-surface border-rule text-transparent'
+            giftWrap
+              ? 'bg-copper border-copper text-bg'
+              : 'bg-surface border-field text-transparent'
           }`}
         >
           <Icon name="check" size={12} strokeWidth={2.5} />

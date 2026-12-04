@@ -1,5 +1,5 @@
 import { usePageMeta } from '../../hooks/usePageMeta'
-import { useRef, useState, type FC, type SyntheticEvent } from 'react'
+import { useEffect, useRef, useState, type FC, type SyntheticEvent } from 'react'
 import { BTN_CLS } from '../../components/ui/Button'
 import { useSettingsStore } from '../../store/settingsStore'
 import type { SocialSettings } from '../../lib/ssr'
@@ -79,6 +79,12 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
   const nameRef = useRef<HTMLInputElement>(null)
   const phoneRef = useRef<HTMLInputElement>(null)
   const messageRef = useRef<HTMLTextAreaElement>(null)
+  // The form is swapped for the confirmation; move focus there so it isn't dropped on <body>
+  // and the result is read out.
+  const successRef = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (submitted) successRef.current?.focus()
+  }, [submitted])
 
   const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault()
@@ -235,7 +241,13 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
               >
                 ✓
               </div>
-              <h2 className="font-heading font-bold text-[21px] m-0 text-ink">پیام شما ارسال شد</h2>
+              <h2
+                ref={successRef}
+                tabIndex={-1}
+                className="font-heading font-bold text-[21px] m-0 text-ink focus:outline-none"
+              >
+                پیام شما ارسال شد
+              </h2>
               <p className="text-sm text-muted m-0">
                 پیام به دست تیم لوکسرا رسید. با همان تلفن یا ایمیلی که نوشتید پاسخ می‌دهیم.
               </p>
@@ -244,6 +256,7 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
                 onClick={() => {
                   setSubmitted(false)
                   setForm({ name: '', phone: '', subject: SUBJECTS[0], message: '' })
+                  requestAnimationFrame(() => nameRef.current?.focus())
                 }}
               >
                 ارسال پیام جدید

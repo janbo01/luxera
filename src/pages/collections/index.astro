@@ -4,6 +4,7 @@ import CollectionsPage from '../../views/CollectionsPage'
 import { fetchCollectionsListData, fetchFooterData, buildFooterScript } from '../../lib/ssr'
 import { STORE_PROMISE_PARAGRAPH } from '../../data/storeCopy'
 import AboutBlock from '../../components/shared/AboutBlock.astro'
+import { PAGE_TITLES } from '../../data/navigation'
 
 const BASE_TITLE = 'Luxera · لوکسرا'
 
@@ -14,19 +15,23 @@ const [{ initialData, initialScript }, footerData] = await Promise.all([
 
 const footerScript = buildFooterScript(footerData)
 
+// We pick and pair pieces; we don't design them (CLAIMS.curator), so the copy says «دستچین‌شده», not «طراحی‌شده».
+const DESCRIPTION =
+  'کالکشن‌های لوکسرا — جواهرات فانتزی دستچین‌شده که برای هر سبک و مناسبت کنار هم گذاشته‌ایم؛ از رمانتیک تا مدرن، طرح‌هایی که پیش از فروش آزمایش شده‌اند، با آلیاژ بدون نیکل.'
+
 const collectionsJsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
-  name: 'مجموعه‌های اختصاصی جواهرات لوکسرا',
-  description: 'مجموعه‌های اختصاصی جواهرات فانتزی لوکسرا — ست‌های طراحی‌شده برای هر سبک و مناسبت. از مجموعه‌های رمانتیک تا مدرن، با روکش ماندگار و بدون نیکل.',
+  name: PAGE_TITLES.collections,
+  description: DESCRIPTION,
   url: 'https://luxera.ir/collections',
   isPartOf: { '@type': 'WebSite', name: 'لوکسرا', url: 'https://luxera.ir' },
 })
 ---
 
 <BaseLayout
-  title={`مجموعه‌های اختصاصی جواهرات لوکسرا | ${BASE_TITLE}`}
-  description="مجموعه‌های اختصاصی جواهرات فانتزی لوکسرا — ست‌های طراحی‌شده برای هر سبک و مناسبت. از مجموعه‌های رمانتیک تا مدرن، با روکش ماندگار و بدون نیکل."
+  title={`${PAGE_TITLES.collections} | ${BASE_TITLE}`}
+  description={DESCRIPTION}
   canonical="/collections"
   jsonLd={collectionsJsonLd}
 >
@@ -36,7 +41,7 @@ const collectionsJsonLd = JSON.stringify({
     id="collections-about"
     title="درباره‌ی کالکشن‌های لوکسرا"
     paragraphs={[
-      'کالکشن‌های لوکسرا گزیده‌ای از جواهرات فانتزی با طراحی هماهنگ برای یک سبک یا مناسبت هستند: قطعه‌هایی که از نظر طرح، رنگ و متریال با هم ست می‌شوند، تا به‌جای سنجیدن جداگانه‌ی گردنبند، گوشواره و دستبند، ظاهری یکدست را یک‌جا انتخاب کنید. هر کالکشن برای استفاده‌ی روزمره، مهمانی یا هدیه چیده شده و قطعه‌هایش در جعبه‌ی هدیه‌ی اختصاصی ارسال می‌شوند.',
+      'کالکشن‌های لوکسرا گزیده‌ای از جواهرات فانتزی با طرح‌های هماهنگ برای یک سبک یا مناسبت هستند: قطعه‌هایی که از نظر طرح، رنگ و متریال با هم ست می‌شوند، تا به‌جای سنجیدن جداگانه‌ی گردنبند، گوشواره و دستبند، ظاهری یکدست را یک‌جا انتخاب کنید. هر کالکشن برای استفاده‌ی روزمره، مهمانی یا هدیه چیده شده و قطعه‌هایش در جعبه‌ی هدیه‌ی اختصاصی ارسال می‌شوند.',
       STORE_PROMISE_PARAGRAPH,
     ]}
     class="pb-[clamp(56px,7vw,96px)]"

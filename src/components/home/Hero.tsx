@@ -1,4 +1,4 @@
-import { useState, memo, type FC } from 'react'
+import { useState, useRef, memo, type FC } from 'react'
 import type { ApiBanner } from '../../api/store'
 
 import HeroSlider, { type SlideInfo, getFirstSlideInfo } from './HeroSlider'
@@ -18,6 +18,8 @@ const Hero: FC<{ banners?: ApiBanner[] }> = ({ banners }) => {
   const [slide, setSlide] = useState<SlideInfo>(() => getFirstSlideInfo(banners))
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
+  // The slider listens for swipes on the whole stage: the photo link covers the slides.
+  const stageRef = useRef<HTMLDivElement>(null)
 
   return (
     <section className="pt-4 md:pt-7">
@@ -26,18 +28,24 @@ const Hero: FC<{ banners?: ApiBanner[] }> = ({ banners }) => {
             width): every child is absolutely positioned, and iOS Safari collapsed the
             stretched grid item to 0px when the height came from aspect-ratio alone. ── */}
         <div
+          ref={stageRef}
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
           onFocus={() => setFocused(true)}
           onBlur={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false)
           }}
-          className="relative overflow-hidden rounded-[var(--radius)] bg-[radial-gradient(120%_80%_at_80%_20%,var(--color-plum-dark)_0%,var(--color-plum)_50%,var(--color-plum-2)_100%)] text-bg isolate before:absolute before:inset-x-[-20%] before:bottom-[-40%] before:h-[60%] before:bg-[radial-gradient(50%_60%_at_50%_50%,color-mix(in_srgb,var(--color-copper)_25%,transparent),transparent_70%)] before:blur-[20px] before:-z-0 before:pointer-events-none min-h-[340px] max-md:min-h-0 max-md:self-start max-md:h-[calc((100vw-2*var(--pad))*0.75)]"
+          className="relative overflow-hidden touch-pan-y rounded-[var(--radius)] bg-[radial-gradient(120%_80%_at_80%_20%,var(--color-plum-dark)_0%,var(--color-plum)_50%,var(--color-plum-2)_100%)] text-bg isolate before:absolute before:inset-x-[-20%] before:bottom-[-40%] before:h-[60%] before:bg-[radial-gradient(50%_60%_at_50%_50%,color-mix(in_srgb,var(--color-copper)_25%,transparent),transparent_70%)] before:blur-[20px] before:-z-0 before:pointer-events-none min-h-[340px] max-md:min-h-0 max-md:self-start max-md:h-[calc((100vw-2*var(--pad))*0.75)]"
         >
           {/* No z-index on this wrapper: it must not form a stacking context, or the
               scrim below (z-3) would paint over the slider's arrows and counter (z-10). */}
           <div className="absolute inset-0">
-            <HeroSlider onSlide={setSlide} banners={banners} held={hovered || focused} />
+            <HeroSlider
+              onSlide={setSlide}
+              banners={banners}
+              held={hovered || focused}
+              swipeRef={stageRef}
+            />
           </div>
 
           {/* The whole photo opens the piece. Keyboard and screen-reader users get the same
@@ -49,6 +57,7 @@ const Hero: FC<{ banners?: ApiBanner[] }> = ({ banners }) => {
               className="absolute inset-0 z-[2]"
               tabIndex={-1}
               aria-hidden="true"
+              draggable={false}
             />
           )}
 

@@ -1,5 +1,5 @@
 import { usePageMeta } from '../hooks/usePageMeta'
-import { useState, useEffect, useRef, type FC, type ChangeEvent } from 'react'
+import { useState, useEffect, useMemo, useRef, type FC, type ChangeEvent } from 'react'
 import { BTN_CLS } from '../components/ui/Button'
 import { useCartStore } from '../store/cartStore'
 import { useAuthStore } from '../store/authStore'
@@ -33,6 +33,7 @@ import {
 import { initiatePayment, getPaymentProviders, paymentErrorMessage } from '../api/payment'
 import { createAddress, getLoyaltyBalance } from '../api/user'
 import { getStoreSettings } from '../api/store'
+import { batchProducts } from '../api/product'
 import type { Address, CheckoutStep, CouponState, PaymentGateway, AddressForm } from '../types'
 import Icon from '../components/icons/Icon'
 import OrderSummary from '../components/checkout/OrderSummary'
@@ -52,9 +53,19 @@ const formFromAddress = (adr: Address): AddressForm => ({
   postal: adr.postalCode,
 })
 
+/** Each step past the first gets its own history entry (#step-2, #step-3), so the browser's
+ *  Back button goes back a step. A same-page hash is what Astro's router leaves alone. */
+const stepHash = (n: number) => (n > 0 ? `#step-${n + 1}` : '')
+const stepFromHash = (hash: string): number => {
+  const m = /^#step-([23])$/.exec(hash)
+  return m ? Number(m[1]) - 1 : 0
+}
+
 const CheckoutPage: FC = () => {
   usePageMeta({ title: 'پرداخت و تکمیل سفارش' })
   const items = useCartStore((s) => s.items)
+  const lineNotes = useCartStore((s) => s.lineNotes)
+  const refreshLive = useCartStore((s) => s.refreshLive)
   const addresses = useAuthStore((s) => s.addresses)
   const fetchAddresses = useAuthStore((s) => s.fetchAddresses)
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
@@ -82,6 +93,8 @@ const CheckoutPage: FC = () => {
 
   const [deliveryOptions, setDeliveryOptions] = useState<ApiDeliverySlot[]>([])
   const [slotsLoaded, setSlotsLoaded] = useState(false)
+  const [snappDayIdx, setSnappDayIdx] = useState(0)
+  const [snappTimeIdx, setSnappTimeIdx] = useState(0)
   const [paymentOptions, setPaymentOptions] = useState<PaymentOption[]>([])
   const [gatewaysUnavailable, setGatewaysUnavailable] = useState(false)
   const [gateway, setGateway] = useState<PaymentGateway>('zarinpal')
@@ -92,9 +105,35 @@ const CheckoutPage: FC = () => {
   const [loyaltyPointValue, setLoyaltyPointValue] = useState(0)
   const [loyaltyPointsToUse, setLoyaltyPointsToUse] = useState(0)
 
+  // Prices and stock were copied into the cart when each piece was added: check them again
+  // now, so what is shown here is what the order will charge.
+  useEffect(() => {
+    const ids = [...new Set(useCartStore.getState().items.map((it) => it.id))]
+    if (!ids.length) return
+    batchProducts(ids)
+      .then((rows) =>
+        refreshLive(
+          Object.fromEntries(
+            rows.map((r) => [r.id, { price: parseFloat(r.price), stockCount: r.stock_count }]),
+          ),
+        ),
+      )
+      .catch(() => {})
+  }, [refreshLive])
+
   useEffect(() => {
     getDeliverySlots()
-      .then(setDeliveryOptions)
+      .then((days) => {
+        setDeliveryOptions(days)
+        // Start on the first day that still has a free slot (today's may all have passed).
+        setSnappDayIdx(
+          Math.max(
+            0,
+            days.findIndex((d) => d.slots.length > 0),
+          ),
+        )
+        setSnappTimeIdx(0)
+      })
       .catch(() => {})
       .finally(() => setSlotsLoaded(true))
     getPaymentProviders()
@@ -172,13 +211,10 @@ const CheckoutPage: FC = () => {
   // Until the shopper picks one, the fastest method the address can use is selected
   // (SHIPPING is ordered fastest first); every method is پس‌کرایه, so it adds nothing to pay.
   const [shipping, setShipping] = useState<ShippingId | null>(null)
-  const [snappDayIdx, setSnappDayIdx] = useState(0)
-  const [snappTimeIdx, setSnappTimeIdx] = useState(0)
 
   const [coupon, setCoupon] = useState('')
   const [couponState, setCouponState] = useState<CouponState>('idle')
   const [couponError, setCouponError] = useState('')
-  const [couponDiscount, setCouponDiscount] = useState(0)
   const [appliedCode, setAppliedCode] = useState('')
   const [appliedCoupon, setAppliedCoupon] = useState<ApiCoupon | null>(null)
   const giftWrap = useCartStore((s) => s.gift.wrap)
@@ -200,6 +236,33 @@ const CheckoutPage: FC = () => {
   const selectedShipping = SHIPPING.find((o) => o.id === shippingId)
 
   const subtotal = items.reduce((s, it) => s + it.price * it.qty, 0)
+  // Recomputed from the current basket, so editing the cart (or a live re-price) moves the
+  // discount with it instead of keeping the amount from when the code was applied.
+  const couponDiscount = useMemo(() => {
+    if (!appliedCoupon) return 0
+    const value = Number(appliedCoupon.discount_value) || 0
+    const cap = Number(appliedCoupon.max_discount) || Infinity
+    const raw =
+      appliedCoupon.discount_type === 'percentage'
+        ? Math.min(Math.round((subtotal * value) / 100), cap)
+        : value
+    return Math.max(0, Math.min(raw, subtotal))
+  }, [appliedCoupon, subtotal])
+
+  // The basket fell below the code's minimum: drop it and say why (the code stays typed in,
+  // ready to apply again).
+  useEffect(() => {
+    if (!appliedCoupon) return
+    const min = Number(appliedCoupon.min_order_amount)
+    if (!(min > 0) || subtotal >= min) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setAppliedCoupon(null)
+    setAppliedCode('')
+    setCouponError(`جمع سبد به حداقلِ ${formatToman(min)} برای این کد نمی‌رسد؛ کد تخفیف برداشته شد.`)
+    setCouponState('error')
+  }, [appliedCoupon, subtotal])
+
+  const soldOutLines = items.filter((it) => lineNotes[it.key]?.soldOut)
   // Shipping is پس‌کرایه (paid to the courier), so it is not part of what's paid here.
   const beforePoints = Math.max(0, subtotal + (giftWrap ? GIFT_WRAP_PRICE : 0) - couponDiscount)
   // Points can cover what is left to pay, never more; derived so a later coupon re-clamps them.
@@ -213,15 +276,64 @@ const CheckoutPage: FC = () => {
 
   const addrIssues = addressIssues(addr)
   const addrValid = addrIssues.length === 0
-  const shippingValid = shippingId !== null
+  // Snapp Box needs a real slot on the picked day to be sent with the order.
+  const snappSlot = deliveryOptions[snappDayIdx]?.slots[snappTimeIdx]
+  const shippingValid = shippingId !== null && (shippingId !== 'snapp_box' || Boolean(snappSlot))
 
   const snappDate = relativeDayLabel(deliveryOptions[snappDayIdx]?.date ?? '')
-  const snappTime = formatSlot(deliveryOptions[snappDayIdx]?.slots[snappTimeIdx]?.label ?? '')
+  const snappTime = formatSlot(snappSlot?.label ?? '')
+
+  const selectSnappDay = (i: number) => {
+    setSnappDayIdx(i)
+    // The slot list belongs to the day: a kept index could point at another or no slot.
+    setSnappTimeIdx(0)
+  }
+
+  // The furthest step the current answers allow (a Back/Forward entry may point past it).
+  const reachableStep = (n: number): CheckoutStep =>
+    (n >= 2 && addrValid && shippingValid ? 2 : n >= 1 && addrValid ? 1 : 0) as CheckoutStep
 
   const goStep = (n: CheckoutStep) => {
+    if (n === step) return
+    // Going back over entries this page pushed: let the browser walk back, so Back/Forward
+    // stay in step with the buttons. popstate below sets the step.
+    if (n < step && window.location.hash === stepHash(step)) {
+      window.history.go(n - step)
+      return
+    }
     setStep(n)
     window.scrollTo({ top: 0, behavior: scrollBehavior() })
+    if (n > step) {
+      void import('astro:transitions/client')
+        .then(({ navigate }) => navigate(stepHash(n)))
+        .catch(() => {})
+    }
   }
+
+  // A reload (or a return from another page) starts at the first step: drop a stale marker.
+  useEffect(() => {
+    if (stepFromHash(window.location.hash) > 0) {
+      window.history.replaceState(
+        window.history.state,
+        '',
+        window.location.pathname + window.location.search,
+      )
+    }
+  }, [])
+
+  const reachableRef = useRef(reachableStep)
+  useEffect(() => {
+    reachableRef.current = reachableStep
+  })
+  useEffect(() => {
+    const onPop = () => {
+      setStep(reachableRef.current(stepFromHash(window.location.hash)))
+      // After the router has restored its saved scroll position.
+      requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
 
   // A new step announces itself: focus moves to its heading instead of staying on a button
   // that no longer exists.
@@ -306,14 +418,8 @@ const CheckoutPage: FC = () => {
         setCouponState('error')
         return
       }
-      const cap = Number(data.max_discount) || Infinity
-      const raw =
-        data.discount_type === 'percentage'
-          ? Math.min(Math.round((subtotal * Number(data.discount_value)) / 100), cap)
-          : Number(data.discount_value)
-      const discount = Math.min(raw, subtotal)
+      // The amount is derived from the basket (couponDiscount), not frozen here.
       setAppliedCoupon(data)
-      setCouponDiscount(discount)
       setAppliedCode(code)
       setCouponState('applied')
     } catch {
@@ -326,7 +432,6 @@ const CheckoutPage: FC = () => {
     setCoupon('')
     setAppliedCode('')
     setAppliedCoupon(null)
-    setCouponDiscount(0)
     setCouponError('')
     setCouponState('idle')
   }
@@ -410,7 +515,7 @@ const CheckoutPage: FC = () => {
   }
 
   const handlePay = async () => {
-    if (!shippingId || gatewaysUnavailable) return
+    if (!shippingId || !shippingValid || gatewaysUnavailable || soldOutLines.length > 0) return
     if (!isLoggedIn) {
       // The address typed here is the one to use, not the account's default.
       autoPicked.current = true
@@ -702,7 +807,7 @@ const CheckoutPage: FC = () => {
                 deliveryOptions={deliveryOptions}
                 snappUnavailable={snappUnavailable}
                 onSelectShipping={setShipping}
-                onSnappDayChange={setSnappDayIdx}
+                onSnappDayChange={selectSnappDay}
                 onSnappTimeChange={setSnappTimeIdx}
                 onGiftWrapToggle={() => setGift({ wrap: !giftWrap })}
                 onGiftMessageChange={(message) => setGift({ message })}
@@ -716,6 +821,13 @@ const CheckoutPage: FC = () => {
                 gateway={gateway}
                 availableOptions={paymentOptions}
                 gatewaysUnavailable={gatewaysUnavailable}
+                blockedReason={
+                  soldOutLines.length > 0
+                    ? `${soldOutLines.map((it) => `«${it.fa}»`).join('، ')} ناموجود شده است. برای ادامه، آن را از سبد حذف کنید.`
+                    : !shippingValid
+                      ? 'یک بازه‌ی زمانیِ تحویل برای اسنپ‌باکس انتخاب کنید.'
+                      : undefined
+                }
                 needsLogin={!isLoggedIn}
                 total={total}
                 paying={paying}

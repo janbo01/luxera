@@ -19,10 +19,15 @@ function readSubscribed(): string[] {
   }
 }
 
+/** Best effort: private mode or a full quota must not turn a saved request into an error. */
 function rememberSubscribed(key: string) {
-  const ids = readSubscribed()
-  if (!ids.includes(key))
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...ids, key].slice(-50)))
+  try {
+    const ids = readSubscribed()
+    if (!ids.includes(key))
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...ids, key].slice(-50)))
+  } catch {
+    // The server has the request; only the return-visit confirmation is lost.
+  }
 }
 
 /** A bare product id for whole-product requests, so older stored entries still match. */
@@ -61,13 +66,14 @@ export function StockNotifyForm({ productId, colorId, sizeId }: StockNotifyFormP
     setSubmitting(true)
     try {
       await subscribeStockNotification(productId, toE164(local), { colorId, sizeId })
-      rememberSubscribed(key)
-      setDone({ key, phone: local })
     } catch {
       setError('ثبت نشد. دوباره تلاش کنید.')
-    } finally {
       setSubmitting(false)
+      return
     }
+    rememberSubscribed(key)
+    setDone({ key, phone: local })
+    setSubmitting(false)
   }
 
   const handleSubmit = (e: React.SyntheticEvent) => {

@@ -4,6 +4,9 @@
  * handmade, brand or stock counts, certificates of authenticity, insurance of our own
  * (only the carriers insure parcels).
  */
+/** The return window, in one place. Pages and data read this instead of typing it. */
+export const RETURN_DAYS = '۴ روز'
+
 export const CLAIMS = {
   /** What the store sells, in a phrase. */
   kind: 'جواهرات فانتزی منتخب',
@@ -11,8 +14,8 @@ export const CLAIMS = {
   skin: 'مناسب پوست حساس',
   tested: 'نمونه‌ی هر طرح پیش از ورود به فروشگاه با آب، عرق و عطر آزمایش می‌شود',
   testedShort: 'آزمایش‌شده با آب، عرق و عطر',
-  returns: '۴ روز بازگشت رایگان',
-  returnsDetail: 'تا ۴ روز پس از دریافت، بدون هزینه، در بسته‌بندی اصلی',
+  returns: `${RETURN_DAYS} بازگشت رایگان`,
+  returnsDetail: `تا ${RETURN_DAYS} پس از دریافت، بدون هزینه، در بسته‌بندی اصلی`,
   tracking: 'ارسال با کد رهگیری',
   carrierInsurance: 'مرسوله‌های تیپاکس و پست با بیمه‌ی شرکتِ حمل ارسال می‌شوند',
   securePay: 'پرداخت از درگاه امن بانکی',

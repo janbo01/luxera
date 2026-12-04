@@ -1,4 +1,5 @@
 import { formatToman } from '../utils/format'
+import { RETURN_DAYS } from '../data/claims'
 
 interface ProductSeoSource {
   seo_title?: string | null
@@ -51,7 +52,7 @@ export function productSeoDescription(p: ProductSeoSource): string | undefined {
   // Lead with price: Google cuts snippets at ~155 characters.
   return clip(
     price && !base.includes('قیمت')
-      ? `قیمت ${formatToman(price)}، بازگشت رایگان تا ۴ روز. ${base}`
+      ? `قیمت ${formatToman(price)}، بازگشت رایگان تا ${RETURN_DAYS}. ${base}`
       : base,
   )
 }

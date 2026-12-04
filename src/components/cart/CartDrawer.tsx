@@ -8,6 +8,7 @@ import { useDialog } from '../../hooks/useDialog'
 import { useCart } from '../../hooks/useCart'
 import QuantityStepper from '../shared/QuantityStepper'
 import CartGift from './CartGift'
+import CartLineNotice from './CartLineNotice'
 import { SHIPPING_LABEL, SHIPPING_NOTE } from '../../data/shipping'
 import { GIFT_WRAP_PRICE } from '../../data/checkout'
 import { useCartStore } from '../../store/cartStore'
@@ -20,6 +21,7 @@ const CartDrawer: FC = () => {
 
   const restore = useCartStore((s) => s.restore)
   const giftWrap = useCartStore((s) => s.gift.wrap)
+  const lineNotes = useCartStore((s) => s.lineNotes)
   const [removed, setRemoved] = useState<{ item: CartItem; index: number } | null>(null)
   const removeLine = (item: CartItem) => {
     setRemoved({ item, index: items.findIndex((x) => x.key === item.key) })
@@ -182,11 +184,17 @@ const CartDrawer: FC = () => {
                 key={item.key}
                 className="grid grid-cols-[80px_1fr_auto] gap-4 py-5 border-b border-rule items-start"
               >
-                <div className="bg-plate aspect-square flex items-center justify-center text-ink rounded-[var(--radius)] overflow-hidden [&>svg]:w-[70%] [&>svg]:h-auto">
+                <a
+                  href={`/product/${item.slug ?? item.id}`}
+                  onClick={closeCart}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className="bg-plate aspect-square flex items-center justify-center text-ink rounded-[var(--radius)] overflow-hidden [&>svg]:w-[70%] [&>svg]:h-auto"
+                >
                   {item.imageUrl ? (
                     <img
                       src={imgUrl(item.imageUrl, 160, 160)}
-                      alt={item.fa}
+                      alt=""
                       width={80}
                       height={80}
                       loading="lazy"
@@ -196,16 +204,25 @@ const CartDrawer: FC = () => {
                   ) : (
                     <Illustration name={item.illus} />
                   )}
-                </div>
+                </a>
                 <div>
-                  <div className="text-[13.5px] font-medium text-ink mb-1 leading-[1.5]">
+                  <a
+                    href={`/product/${item.slug ?? item.id}`}
+                    onClick={closeCart}
+                    className="block text-[13.5px] font-medium text-ink mb-1 leading-[1.5] hover:underline underline-offset-4"
+                  >
                     {item.fa}
-                  </div>
+                  </a>
                   {variantLabel(item.variant) && (
                     <div className="text-[13px] text-muted mt-1.5">
                       {variantLabel(item.variant)}
                     </div>
                   )}
+                  <CartLineNotice
+                    note={lineNotes[item.key]}
+                    price={item.price}
+                    className="mt-1.5"
+                  />
                   <QuantityStepper
                     value={item.qty}
                     max={item.stockCount}

@@ -1,10 +1,13 @@
-import { type FC, useState, useMemo } from 'react'
+import { type FC, useState, useMemo, useRef, useEffect } from 'react'
 import { useAuthStore } from '../../store/authStore'
 import { useCartStore } from '../../store/cartStore'
 import { initiatePayment, paymentErrorMessage, preferredProvider } from '../../api/payment'
+import { adaptProduct, getProduct, type ApiProductDetail } from '../../api/product'
 import { rememberPendingPayment } from '../../utils/pendingPayment'
-import { formatNumber, formatToman, toFa, UNIT_SPACE } from '../../utils/format'
-import type { Order } from '../../types'
+import { hasPrice } from '../../utils/stock'
+import { imgUrl } from '../../utils/cdnImage'
+import { formatNumber, formatToman, toFa, toLatinDigits, UNIT_SPACE } from '../../utils/format'
+import type { CartVariant, Order, Product } from '../../types'
 import LoadError from '../shared/LoadError'
 import {
   BTN_MUTE,
@@ -32,22 +35,58 @@ import {
   orderLabel,
 } from './shared'
 
-function reorderItems(order: Order, addItem: (p: import('../../types').Product) => void) {
-  order.items.forEach((item) => {
-    addItem({
-      id: item.productId,
-      fa: item.name,
-      en: item.name,
-      cat: '',
-      catId: '',
-      price: item.price,
-      oldPrice: null,
-      badge: null,
-      illus: item.illus || 'NecklaceB',
-      illusAlt: 'NecklaceC',
-      meta: [],
-    })
-  })
+/** Puts an old order back in the cart at today's price and stock, with the same colour/size.
+ *  Lines that are gone, sold out or whose option can't be told apart are left out. */
+async function reorderItems(
+  order: Order,
+  addItem: (p: Product, variant?: CartVariant) => void,
+): Promise<{ added: number; skipped: number }> {
+  let added = 0
+  let skipped = 0
+  const fetched = await Promise.all(
+    order.items.map((it) => getProduct(it.productId).catch((): ApiProductDetail | null => null)),
+  )
+  for (const [i, item] of order.items.entries()) {
+    const api = fetched[i]
+    if (!api) {
+      skipped++
+      continue
+    }
+    const product = adaptProduct(api)
+    if (!hasPrice(product)) {
+      skipped++
+      continue
+    }
+    const variants = api.variants ?? []
+    // Older orders didn't keep the variant: only a single-variant piece is unambiguous.
+    const v = item.variantId
+      ? variants.find((x) => x.id === item.variantId)
+      : variants.length === 1
+        ? variants[0]
+        : undefined
+    if (!v && variants.length > 0) {
+      skipped++
+      continue
+    }
+    const stock = v ? v.quantity : (product.stockCount ?? 1)
+    if (stock < 1) {
+      skipped++
+      continue
+    }
+    const sizeLabel = v?.size_id ? api.sizes?.find((s) => s.id === v.size_id)?.value : undefined
+    const variant: CartVariant | undefined = v
+      ? {
+          id: v.id,
+          color: v.color_id ? api.colors?.find((c) => c.id === v.color_id)?.name : undefined,
+          // One-size pieces store a placeholder size («-»); it isn't worth showing.
+          size: sizeLabel && /[\p{L}\p{N}]/u.test(sizeLabel) ? sizeLabel : undefined,
+        }
+      : undefined
+    const qty = Math.min(item.qty, stock)
+    for (let n = 0; n < qty; n++) addItem({ ...product, stockCount: stock }, variant)
+    added++
+  }
+  return { added, skipped }
 }
 
 const ORDER_SKELETON = (
@@ -81,6 +120,36 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry }) => {
   const [payingId, setPayingId] = useState<string | null>(null)
   const [payError, setPayError] = useState('')
   const [payErrorFor, setPayErrorFor] = useState<string | null>(null)
+  const [reorderingId, setReorderingId] = useState<string | null>(null)
+  const [reorderNote, setReorderNote] = useState<{ id: string; text: string } | null>(null)
+  const [copiedId, setCopiedId] = useState<string | null>(null)
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(copyTimer.current), [])
+
+  const copyTracking = (order: Order) => {
+    navigator.clipboard
+      ?.writeText(order.trackingCode ?? '')
+      .then(() => {
+        setCopiedId(order.id)
+        clearTimeout(copyTimer.current)
+        copyTimer.current = setTimeout(() => setCopiedId(null), 2000)
+      })
+      .catch(() => {})
+  }
+
+  const reorder = async (order: Order) => {
+    setReorderingId(order.id)
+    setReorderNote(null)
+    const { added, skipped } = await reorderItems(order, addItem)
+    setReorderingId(null)
+    if (added === 0) {
+      setReorderNote({ id: order.id, text: 'قطعه‌های این سفارش الان موجود نیست.' })
+      return
+    }
+    if (skipped > 0)
+      setReorderNote({ id: order.id, text: `${toFa(skipped)} مورد دیگر موجود نیست.` })
+    openCart()
+  }
 
   // An unpaid order is paid as it stands; checkout would place a second one.
   const payOrder = async (order: Order) => {
@@ -114,11 +183,14 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry }) => {
     else if (filter === 'delivered') result = result.filter((o) => o.status === 'delivered')
     else if (filter === 'cancelled') result = result.filter((o) => o.status === 'cancelled')
     if (search.trim()) {
-      const q = search.trim().toLowerCase()
+      // Cards show «سفارش ۱۰۴۸»: Persian digits typed by the shopper must match the number.
+      const raw = search.trim().toLowerCase()
+      const q = toLatinDigits(raw)
       result = result.filter(
         (o) =>
+          (o.number != null && String(o.number).includes(q)) ||
           o.id.toLowerCase().includes(q) ||
-          o.items.some((it) => it.name.toLowerCase().includes(q)) ||
+          o.items.some((it) => it.name.toLowerCase().includes(raw)) ||
           (o.trackingCode ?? '').toLowerCase().includes(q),
       )
     }
@@ -126,7 +198,7 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry }) => {
       const now = new Date()
       const months = dateRange === '6m' ? 6 : 12
       const cutoff = new Date(now.getFullYear(), now.getMonth() - months, now.getDate())
-      result = result.filter((o) => new Date(o.date) >= cutoff)
+      result = result.filter((o) => new Date(o.createdAt) >= cutoff)
     }
     return result
   }, [orders, filter, search, dateRange])
@@ -231,17 +303,29 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry }) => {
                   {order.items.slice(0, 2).map((item, i) => (
                     <span
                       key={i}
-                      className="w-[42px] h-[42px] rounded-sm bg-bg-2 grid place-items-center text-ink-2 border-2 border-surface -ms-3 first:ms-0"
+                      className="w-[42px] h-[42px] rounded-sm bg-bg-2 grid place-items-center text-ink-2 border-2 border-surface -ms-3 first:ms-0 overflow-hidden"
                     >
-                      <svg
-                        viewBox="0 0 100 100"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.4"
-                        className="w-[34px] h-[34px]"
-                      >
-                        {illusSvg(item.illus)}
-                      </svg>
+                      {item.image ? (
+                        <img
+                          src={imgUrl(item.image, 84, 84)}
+                          alt=""
+                          width={38}
+                          height={38}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <svg
+                          viewBox="0 0 100 100"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.4"
+                          className="w-[34px] h-[34px]"
+                        >
+                          {illusSvg(item.illus)}
+                        </svg>
+                      )}
                     </span>
                   ))}
                   {order.items.length > 2 && (
@@ -294,15 +378,27 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry }) => {
                               <span className="absolute -top-1.5 -end-1.5 min-w-5 h-5 rounded-sm bg-ink text-bg font-mono text-[12px] grid place-items-center px-[5px] border-2 border-surface">
                                 {toFa(item.qty)}
                               </span>
-                              <svg
-                                viewBox="0 0 100 100"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.1"
-                                className="w-[38px] h-[38px]"
-                              >
-                                {illusSvg(item.illus)}
-                              </svg>
+                              {item.image ? (
+                                <img
+                                  src={imgUrl(item.image, 108, 108)}
+                                  alt=""
+                                  width={54}
+                                  height={54}
+                                  loading="lazy"
+                                  decoding="async"
+                                  className="w-[54px] h-[54px] rounded-sm object-cover"
+                                />
+                              ) : (
+                                <svg
+                                  viewBox="0 0 100 100"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="1.1"
+                                  className="w-[38px] h-[38px]"
+                                >
+                                  {illusSvg(item.illus)}
+                                </svg>
+                              )}
                             </div>
                             <div className="flex flex-col gap-0.5 min-w-0">
                               <span className="font-heading text-[13px] font-semibold leading-[1.3]">
@@ -339,13 +435,13 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry }) => {
                           </button>
                         )}
                         <button
-                          className={`${order.status === 'pending' ? BTN_MUTE : BTN_PRIMARY} ${BTN_SM} min-h-11 [&_svg]:w-[13px] [&_svg]:h-[13px]`}
-                          onClick={() => {
-                            reorderItems(order, addItem)
-                            openCart()
-                          }}
+                          className={`${order.status === 'pending' ? BTN_MUTE : BTN_PRIMARY} ${BTN_SM} min-h-11 [&_svg]:w-[13px] [&_svg]:h-[13px] disabled:opacity-60 disabled:cursor-wait`}
+                          onClick={() => void reorder(order)}
+                          disabled={reorderingId !== null}
+                          aria-busy={reorderingId === order.id || undefined}
                         >
-                          <IcoReorder /> سفارشِ مجدد
+                          <IcoReorder />
+                          {reorderingId === order.id ? 'در حال افزودن به سبد…' : 'سفارشِ مجدد'}
                         </button>
                         {order.status === 'delivered' && (
                           <a href="/shipping#returns" className={`${BTN_MUTE} ${BTN_SM} min-h-11`}>
@@ -353,6 +449,11 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry }) => {
                           </a>
                         )}
                       </div>
+                      {reorderNote?.id === order.id && (
+                        <p className="mt-2.5 mb-0 text-[13px] text-muted" role="status">
+                          {reorderNote.text}
+                        </p>
+                      )}
                       {payError && payErrorFor === order.id && (
                         <p className="mt-2.5 mb-0 text-[13px] text-sale" role="alert">
                           {payError}
@@ -415,10 +516,13 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry }) => {
                           <button
                             className="relative w-8 h-8 rounded-xs bg-bg-2 grid place-items-center text-ink-2 transition-colors hover:bg-ink hover:text-bg [&_svg]:w-3 [&_svg]:h-3 before:absolute before:-inset-1.5 before:content-['']"
                             aria-label="کپی کد رهگیری"
-                            onClick={() => navigator.clipboard?.writeText(order.trackingCode ?? '')}
+                            onClick={() => copyTracking(order)}
                           >
-                            <IcoCopy />
+                            {copiedId === order.id ? <IcoCheck /> : <IcoCopy />}
                           </button>
+                          <span role="status" className="text-[12px] text-ok whitespace-nowrap">
+                            {copiedId === order.id ? 'کپی شد' : ''}
+                          </span>
                         </div>
                       )}
                     </div>

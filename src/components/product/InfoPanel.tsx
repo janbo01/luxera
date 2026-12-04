@@ -16,6 +16,7 @@ import { useHydrated } from '../../hooks/useHydrated'
 import { useUIStore } from '../../store/uiStore'
 import type { CartVariant, Product, ProductDetail } from '../../types'
 import type { ApiProductColor, ApiProductSize, ApiProductVariant } from '../../api/product'
+import { RETURN_DAYS } from '../../data/claims'
 
 interface InfoPanelProps {
   product: ProductDetail
@@ -40,7 +41,11 @@ const PERKS = [
     heading: 'ارسال پس‌کرایه به سراسر ایران',
     body: DELIVERY_PROMISE.short,
   },
-  { icon: 'refresh', heading: CLAIMS.returns, body: 'تا ۴ روز پس از دریافت، با بسته‌بندی اصلی' },
+  {
+    icon: 'refresh',
+    heading: CLAIMS.returns,
+    body: `تا ${RETURN_DAYS} پس از دریافت، با بسته‌بندی اصلی`,
+  },
 ]
 
 const SWATCH_BG: Record<string, string> = {
@@ -155,6 +160,11 @@ const InfoPanel: FC<InfoPanelProps> = ({
           </p>
           <a
             href="#details"
+            onClick={(e) => {
+              // Tabs selects the description tab and scrolls; a bare jump could land on another tab.
+              e.preventDefault()
+              window.dispatchEvent(new CustomEvent('product:show-description'))
+            }}
             className="inline-flex items-center min-h-[44px] text-[13px] text-muted underline underline-offset-4 hover:text-ink transition-colors duration-[var(--dur-fast)]"
           >
             توضیحات کامل

@@ -1,10 +1,13 @@
 import { memo, type FC } from 'react'
 import Icon from '../icons/Icon'
+import { CLAIMS } from '../../data/claims'
+import { SHIPPING_LABEL } from '../../data/shipping'
 
 const ITEMS = [
-  { icon: 'truck', title: 'ارسال پس‌کرایه', desc: 'هزینه‌ی ارسال هنگام تحویل' },
-  { icon: 'refresh', title: '۴ روز بازگشت', desc: 'بدون هزینه، در بسته‌بندی اصلی' },
-  { icon: 'shield', title: 'روکش ماندگار', desc: 'بدون نیکل، مناسب پوست حساس' },
+  { icon: 'truck', title: `ارسال ${SHIPPING_LABEL}`, desc: 'هزینه‌ی ارسال هنگام تحویل' },
+  // The window lives in CLAIMS, so this band can't drift from the returns policy.
+  { icon: 'refresh', title: CLAIMS.returns, desc: 'در بسته‌بندی اصلی' },
+  { icon: 'shield', title: 'روکش ماندگار', desc: `بدون نیکل، ${CLAIMS.skin}` },
   { icon: 'gift', title: 'مناسب هدیه', desc: 'بسته‌بندی شیک برای هر مناسبت' },
 ]
 

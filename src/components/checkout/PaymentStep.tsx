@@ -20,6 +20,8 @@ interface PaymentStepProps {
   availableOptions: PaymentOption[]
   /** No gateway could be loaded: paying is impossible right now. */
   gatewaysUnavailable?: boolean
+  /** Something in the basket or delivery choice must be fixed first; Pay stays off. */
+  blockedReason?: string
   /** Guest: Pay first confirms the phone number by SMS code, then goes to the gateway. */
   needsLogin?: boolean
   total: number
@@ -36,6 +38,7 @@ const PaymentStep: FC<PaymentStepProps> = ({
   gateway,
   availableOptions,
   gatewaysUnavailable = false,
+  blockedReason,
   needsLogin = false,
   total,
   paying = false,
@@ -99,18 +102,18 @@ const PaymentStep: FC<PaymentStepProps> = ({
             {/* Radio */}
             <span
               aria-hidden="true"
-              className={`w-[20px] h-[20px] rounded-full border-[1.5px] bg-surface grid place-items-center shrink-0 transition-colors ${isOn ? 'border-ink' : 'border-rule'}`}
+              className={`w-[20px] h-[20px] rounded-full border-[1.5px] bg-surface grid place-items-center shrink-0 transition-colors ${isOn ? 'border-ink' : 'border-field'}`}
             >
               <span
                 className={`w-[9px] h-[9px] rounded-full bg-ink transition-transform duration-[var(--dur-fast)] ${isOn ? 'scale-100' : 'scale-0'}`}
               />
             </span>
-            {/* Logo */}
+            {/* Wordmark tile; decorative, the name is in the label. */}
             <span
               aria-hidden="true"
-              className={`w-[42px] h-[42px] rounded-sm grid place-items-center text-[18px] font-semibold shrink-0 ${PAY_LOGO_STYLE[p.logoClass] ?? 'bg-bg-2 text-ink-2'}`}
+              className={`w-[76px] h-[42px] px-1.5 rounded-sm grid place-items-center font-heading text-[13px] font-bold leading-none tracking-[-0.01em] whitespace-nowrap shrink-0 border border-current/15 ${PAY_LOGO_STYLE[p.logoClass] ?? 'bg-bg-2 text-ink-2'}`}
             >
-              {p.logoChar}
+              {p.logoText}
             </span>
             {/* Info */}
             <span className="flex-1 flex flex-col gap-0.5 min-w-0">
@@ -165,6 +168,16 @@ const PaymentStep: FC<PaymentStepProps> = ({
       ))}
     </div>
 
+    {blockedReason && (
+      <p
+        className="mt-4 mb-0 flex items-start gap-2 text-[13px] leading-[1.8] text-sale"
+        role="alert"
+      >
+        <Icon name="info" size={15} className="shrink-0 mt-1" />
+        {blockedReason}
+      </p>
+    )}
+
     {payError && (
       <p className="mt-4 text-[13px] text-sale" role="alert">
         {payError}
@@ -192,7 +205,7 @@ const PaymentStep: FC<PaymentStepProps> = ({
       <button
         className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full font-medium text-sm bg-plum text-bg border-none cursor-pointer transition-[transform,background,opacity] duration-[var(--dur-fast)] hover:enabled:-translate-y-px hover:enabled:bg-plum-2 disabled:opacity-60 disabled:cursor-not-allowed max-[640px]:justify-center"
         onClick={onPay}
-        disabled={paying || gatewaysUnavailable}
+        disabled={paying || gatewaysUnavailable || Boolean(blockedReason)}
         aria-busy={paying || undefined}
       >
         {paying ? 'در حال انتقال به درگاه…' : `پرداخت — ${formatToman(total)}`}

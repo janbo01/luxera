@@ -30,8 +30,8 @@ const YaldaTakeover: FC = () => {
               هدیه‌ی بلندترین شبِ سال
             </h2>
             <p className="m-0 text-[14.5px] leading-[1.85] opacity-90 max-w-[48ch]">
-              از بیشترِ قطعه‌ها فقط یکی دو عدد داریم. با بسته‌بندی هدیه، در جعبه‌ی مخمل و با کارتِ
-              دست‌نویسِ شما می‌رسند.
+              موجودیِ بعضی قطعه‌ها محدود است. با بسته‌بندی هدیه، در جعبه‌ی مخمل و با کارتِ دست‌نویسِ
+              شما می‌رسند.
             </p>
             <p className="m-0 text-[14px] leading-[1.8] flex items-start gap-2">
               <Icon name="truck" size={16} className="shrink-0 mt-1" />

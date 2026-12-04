@@ -5,6 +5,7 @@ import { imgUrl } from '../../utils/cdnImage'
 import { variantLabel } from '../../utils/variant'
 import Icon from '../icons/Icon'
 import { useCartStore } from '../../store/cartStore'
+import CartLineNotice from '../cart/CartLineNotice'
 import { GIFT_WRAP_PRICE } from '../../data/checkout'
 import { CLAIMS } from '../../data/claims'
 import { SHIPPING_LABEL, SHIPPING_NOTE, type ShippingOption } from '../../data/shipping'
@@ -50,6 +51,7 @@ const OrderSummary: FC<OrderSummaryProps> = ({
   promo,
   onGoStep,
 }) => {
+  const lineNotes = useCartStore((s) => s.lineNotes)
   return (
     <aside className="sticky top-[98px] self-start flex flex-col gap-3.5 max-[1100px]:static max-[1100px]:top-0">
       <div className="bg-surface rounded-[var(--radius)] border border-rule overflow-hidden">
@@ -78,7 +80,12 @@ const OrderSummary: FC<OrderSummaryProps> = ({
           <ul className="flex flex-col gap-3.5 m-0 p-0 list-none">
             {items.map((item) => (
               <li key={item.key} className="grid grid-cols-[56px_1fr_auto] gap-3 items-center">
-                <div className="w-14 h-14 rounded-sm bg-plate grid place-items-center text-ink-2 relative shrink-0 [&_svg]:w-[30px] [&_svg]:h-[30px] [&_svg]:stroke-[1]">
+                <a
+                  href={`/product/${item.slug ?? item.id}`}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className="w-14 h-14 rounded-sm bg-plate grid place-items-center text-ink-2 relative shrink-0 [&_svg]:w-[30px] [&_svg]:h-[30px] [&_svg]:stroke-[1]"
+                >
                   <span className="absolute -top-1.5 -left-1.5 z-[1] min-w-5 h-5 rounded-sm bg-ink text-bg text-[12px] font-semibold grid place-items-center px-[5px] border-2 border-surface">
                     {toFa(item.qty)}
                   </span>
@@ -95,11 +102,14 @@ const OrderSummary: FC<OrderSummaryProps> = ({
                   ) : (
                     <Illustration name={item.illus} />
                   )}
-                </div>
+                </a>
                 <div className="min-w-0">
-                  <div className="font-heading text-[13px] font-semibold leading-[1.4] line-clamp-2">
+                  <a
+                    href={`/product/${item.slug ?? item.id}`}
+                    className="font-heading text-[13px] font-semibold leading-[1.4] line-clamp-2 text-ink hover:underline underline-offset-4"
+                  >
                     {item.fa}
-                  </div>
+                  </a>
                   {variantLabel(item.variant) && (
                     <div className="text-[12px] text-muted mt-0.5">
                       {variantLabel(item.variant)}
@@ -110,6 +120,11 @@ const OrderSummary: FC<OrderSummaryProps> = ({
                       {toFa(item.qty)} × {formatToman(item.price)}
                     </div>
                   )}
+                  <CartLineNotice
+                    note={lineNotes[item.key]}
+                    price={item.price}
+                    className="mt-0.5"
+                  />
                 </div>
                 <div className="font-heading text-[13px] font-semibold text-left whitespace-nowrap [font-variant-numeric:tabular-nums]">
                   {formatToman(item.price * item.qty)}

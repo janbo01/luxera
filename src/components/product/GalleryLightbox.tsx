@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FC } from 'react'
 import { createPortal } from 'react-dom'
 import Icon from '../icons/Icon'
 import { useDialog } from '../../hooks/useDialog'
+import { usePhotoSwipe } from '../../hooks/useGallery'
 import { imgUrl } from '../../utils/cdnImage'
 import { toFa } from '../../utils/format'
 import type { ApiProductImage } from '../../api/product'
@@ -40,6 +41,15 @@ const GalleryLightbox: FC<GalleryLightboxProps> = ({
     },
     [onIndexChange],
   )
+
+  const toggleZoom = () => setZoomed((z) => !z)
+  // Swipe between photos as in the gallery; once zoomed, a drag pans the photo instead.
+  const swipeHandlers = usePhotoSwipe({
+    onSwipe: zoomed
+      ? undefined
+      : (step) => go(Math.max(0, Math.min(images.length - 1, index + step))),
+    onTap: toggleZoom,
+  })
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -83,7 +93,8 @@ const GalleryLightbox: FC<GalleryLightboxProps> = ({
         <div
           ref={scrollerRef}
           className={`absolute inset-0 overflow-auto ${zoomed ? 'cursor-zoom-out' : 'cursor-zoom-in grid place-items-center'}`}
-          onClick={() => setZoomed((z) => !z)}
+          onClick={toggleZoom}
+          {...swipeHandlers}
         >
           <img
             src={imgUrl(img.url, 1600, 1600)}

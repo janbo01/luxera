@@ -124,7 +124,7 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
               onChange={(e) => setIsDefault(e.target.checked)}
             />
             <span
-              className={`w-[18px] h-[18px] rounded-xs border-[1.5px] shrink-0 grid place-items-center transition-all ${isDefault ? 'border-ink bg-ink' : 'border-rule bg-bg'}`}
+              className={`w-[18px] h-[18px] rounded-xs border-[1.5px] shrink-0 grid place-items-center transition-all ${isDefault ? 'border-ink bg-ink' : 'border-field bg-bg'}`}
             >
               <span
                 className={`w-[9px] h-[9px] rounded-xs transition-colors ${isDefault ? 'bg-bg' : 'bg-transparent'}`}

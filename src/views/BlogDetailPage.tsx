@@ -4,6 +4,7 @@ import type { ServerInitialData } from '../context/initialData'
 import { getBlogPostBySlug, getBlogPosts, type ApiBlogPost } from '../api/blog'
 import Icon from '../components/icons/Icon'
 import ViewAllLink from '../components/shared/ViewAllLink'
+import Breadcrumb from '../components/shared/Breadcrumb'
 import { BTN_CLS } from '../components/ui/Button'
 import { imgSet } from '../utils/cdnImage'
 import { toFa } from '../utils/format'
@@ -229,29 +230,14 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
       />
 
       <div className="max-w-[780px] mx-auto px-[clamp(20px,4vw,56px)] pb-[100px]">
-        {/* Breadcrumb */}
-        <nav
-          className="py-3 flex items-center gap-2 text-[13px] text-muted"
-          aria-label="مسیر ناوبری"
-        >
-          <a
-            href="/"
-            className="inline-flex items-center min-h-10 hover:text-ink transition-colors"
-          >
-            خانه
-          </a>
-          <Icon name="chevron-left" size={13} className="opacity-50 shrink-0" />
-          <a
-            href="/blog"
-            className="inline-flex items-center min-h-10 hover:text-ink transition-colors"
-          >
-            مجله
-          </a>
-          <Icon name="chevron-left" size={13} className="opacity-50 shrink-0" />
-          <span className="text-ink-2 line-clamp-1 max-w-[28ch]" aria-current="page">
-            {post.title}
-          </span>
-        </nav>
+        <Breadcrumb
+          className="py-3"
+          items={[
+            { label: 'خانه', to: '/' },
+            { label: 'مجله', to: '/blog' },
+            { label: post.title },
+          ]}
+        />
 
         {/* Article header */}
         <header className="mb-10 pb-10 border-b border-rule">
@@ -395,7 +381,7 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
                           ratio: 3 / 2,
                           sizes: '(max-width: 720px) 100vw, 33vw',
                         })}
-                        alt={p.title}
+                        alt=""
                         loading="lazy"
                         decoding="async"
                         className="w-full h-full object-cover transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] group-hover:scale-[1.04]"

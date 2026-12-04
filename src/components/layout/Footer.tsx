@@ -7,6 +7,8 @@ import { useHydrated } from '../../hooks/useHydrated'
 import { CATEGORIES } from '../../data/categories'
 import { LABELS } from '../../data/navigation'
 import { jalaliYear } from '../../utils/format'
+import { CLAIMS } from '../../data/claims'
+import { SHIPPING_LABEL } from '../../data/shipping'
 interface SocialSettings {
   instagram_url: string
   whatsapp_number: string
@@ -119,8 +121,8 @@ const Footer: FC<FooterProps> = ({ initialSettings }) => {
         <div className="flex flex-col gap-[18px] max-w-[34ch] max-md:col-span-2">
           <Wordmark className="self-start text-[42px] text-ink" />
           <p className="text-ink-2 text-[14.5px] leading-[1.9] m-0">
-            جواهرات فانتزی و اکسسوری مد با روکش ماندگار و بدون نیکل — با ارسال سریع و ۴ روز ضمانت
-            بازگشت.
+            {CLAIMS.kind} از {CLAIMS.material} — با ارسال {SHIPPING_LABEL} به سراسر ایران و{' '}
+            {CLAIMS.returns}.
           </p>
           {socialLinks.length > 0 && (
             <div className="flex gap-2 mt-1">

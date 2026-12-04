@@ -17,14 +17,23 @@ interface ProductCardProps {
   product: Product
   onAdd: (product: Product) => void
   priority?: boolean
+  /** "list": a horizontal row (thumbnail · title, swatches, price · actions) for the «لیست» view. */
+  layout?: 'grid' | 'list'
 }
 
 const IMG_SIZES = '(max-width: 720px) 50vw, (max-width: 1100px) 33vw, 370px'
+const LIST_IMG_SIZES = '160px'
 
 const QUICK_BAR_CLS =
   'product-quick absolute z-[3] cursor-pointer inset-x-2.5 bottom-2.5 h-10 rounded-full inline-flex items-center justify-center gap-2 bg-ink text-bg text-[13.5px] font-medium shadow-[var(--shadow-soft)] transition-all duration-[var(--dur-fast)] active:scale-[0.97] [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0 [@media(hover:none)]:hidden'
 
-const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false }) => {
+const ProductCard: FC<ProductCardProps> = ({
+  product,
+  onAdd,
+  priority = false,
+  layout = 'grid',
+}) => {
+  const isList = layout === 'list'
   const cardRef = useRef<HTMLElement>(null)
   const { wishlisted, toggle } = useWishlist(product)
   // The second photo is only mounted after the first hover, so it never costs
@@ -103,14 +112,16 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
   // an <a> (invalid HTML that screen readers announce as one confusing control).
   return (
     <article
-      className="flex flex-col relative min-w-0 group"
+      className={`relative min-w-0 group flex ${isList ? 'product-card-list flex-row items-stretch gap-[clamp(12px,2.5vw,24px)] pb-[clamp(16px,2.5vw,24px)] border-b border-rule' : 'flex-col'}`}
       ref={cardRef}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onPointerDown={handlePointerDown}
     >
       {/* Media */}
-      <div className="product-media relative bg-bg-2 aspect-square overflow-hidden rounded-[var(--radius)] group-has-[a:focus-visible]:ring-2 group-has-[a:focus-visible]:ring-plum">
+      <div
+        className={`product-media relative bg-bg-2 aspect-square overflow-hidden rounded-[var(--radius)] group-has-[a:focus-visible]:ring-2 group-has-[a:focus-visible]:ring-plum ${isList ? 'w-[clamp(112px,22vw,160px)] shrink-0 self-start' : ''}`}
+      >
         {/* Badges */}
         {(badgeLabel || hasDiscount) && (
           <div className="product-badge absolute top-2.5 end-2.5 flex flex-col gap-1.5 items-end z-[3] pointer-events-none">
@@ -143,7 +154,7 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
                 {...imgSet(product.imageUrl, {
                   widths: [320, 480, 640],
                   ratio: 1,
-                  sizes: IMG_SIZES,
+                  sizes: isList ? LIST_IMG_SIZES : IMG_SIZES,
                 })}
                 alt={product.fa}
                 width={640}
@@ -158,7 +169,7 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
                   {...imgSet(product.imageUrlAlt, {
                     widths: [320, 480, 640],
                     ratio: 1,
-                    sizes: IMG_SIZES,
+                    sizes: isList ? LIST_IMG_SIZES : IMG_SIZES,
                   })}
                   alt=""
                   aria-hidden="true"
@@ -177,13 +188,13 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
         {/* Quick add (pointer devices): a full-width bar that slides up on hover/focus. Touch
             screens have no hover, so there it lives in the price row instead of covering
             the photo. */}
-        {!soldOut && needsChoice && (
+        {!isList && !soldOut && needsChoice && (
           <a href={href} onClick={handleOpen} className={QUICK_BAR_CLS} aria-label={quickLabel}>
             <Icon name="bag" size={16} strokeWidth={1.7} />
             انتخاب رنگ
           </a>
         )}
-        {!soldOut && !needsChoice && (
+        {!isList && !soldOut && !needsChoice && (
           <button className={QUICK_BAR_CLS} onClick={handleAdd} aria-label={quickLabel}>
             <Icon name="bag" size={16} strokeWidth={1.7} />
             افزودن
@@ -197,7 +208,7 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
       </div>
 
       {/* Body */}
-      <div className="pt-3 px-0.5 flex flex-col gap-2 flex-1">
+      <div className={`px-0.5 flex flex-col gap-2 flex-1 min-w-0 ${isList ? 'py-1' : 'pt-3'}`}>
         {/* Titles are body text, not headings: the body face stays legible over two lines
             at small sizes, where a heading face turns into a dense block. */}
         <h3 className="font-body text-[14.5px] sm:text-[15.5px] font-medium leading-[1.6] text-ink m-0 line-clamp-2 transition-colors duration-[var(--dur-fast)] group-hover:text-plum">
@@ -269,7 +280,17 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
           </div>
           {/* Touch quick add: a round bag button beside the price, off the photo. The
               ::before widens the hit area to 48px without making the row taller. */}
-          {!soldOut && !needsChoice && (
+          {/* List rows have room beside the price, so the action is always shown there. */}
+          {isList && !soldOut && (
+            <ListAction
+              needsChoice={needsChoice}
+              href={href}
+              label={quickLabel}
+              onOpen={handleOpen}
+              onAdd={handleAdd}
+            />
+          )}
+          {!isList && !soldOut && !needsChoice && (
             <button
               className="product-quick hidden [@media(hover:none)]:grid relative z-[2] shrink-0 w-10 h-10 rounded-full place-items-center bg-ink text-bg cursor-pointer transition-transform duration-[var(--dur-fast)] active:scale-[0.92] before:absolute before:-inset-1 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
               onClick={handleAdd}
@@ -283,5 +304,28 @@ const ProductCard: FC<ProductCardProps> = ({ product, onAdd, priority = false })
     </article>
   )
 }
+
+const LIST_ACTION_CLS =
+  'relative z-[2] shrink-0 inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-full bg-ink text-bg text-[13px] font-medium cursor-pointer transition-transform duration-[var(--dur-fast)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum'
+
+/** The list row's action: «افزودن» for a single-colour piece, «انتخاب رنگ» (to its page) otherwise. */
+const ListAction: FC<{
+  needsChoice: boolean
+  href: string
+  label: string
+  onOpen: (e: React.MouseEvent) => void
+  onAdd: (e: React.MouseEvent) => void
+}> = ({ needsChoice, href, label, onOpen, onAdd }) =>
+  needsChoice ? (
+    <a href={href} onClick={onOpen} className={LIST_ACTION_CLS} aria-label={label}>
+      <Icon name="bag" size={15} strokeWidth={1.7} />
+      <span className="max-[480px]:sr-only">انتخاب رنگ</span>
+    </a>
+  ) : (
+    <button type="button" onClick={onAdd} className={LIST_ACTION_CLS} aria-label={label}>
+      <Icon name="bag" size={15} strokeWidth={1.7} />
+      <span className="max-[480px]:sr-only">افزودن</span>
+    </button>
+  )
 
 export default memo(ProductCard)

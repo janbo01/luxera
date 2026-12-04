@@ -12,6 +12,15 @@ export const LABELS = {
   gift: 'راهنمای هدیه',
 } as const
 
+/**
+ * Page titles (the part before «| Luxera · لوکسرا») for pages the nav links to. They start with
+ * the nav label, so the tab, the search result and the menu all call the page the same thing.
+ */
+export const PAGE_TITLES = {
+  collections: `${LABELS.collections}؛ جواهرات فانتزی منتخب لوکسرا`,
+  blog: `${LABELS.blog}؛ راهنمای جواهرات فانتزی و مد لوکسرا`,
+} as const
+
 export const NAV_LINKS: NavLink[] = [
   { to: '/category/new', label: LABELS.newArrivals, accent: true },
   { to: '/collections', label: LABELS.collections },

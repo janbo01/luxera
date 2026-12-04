@@ -19,9 +19,10 @@ import { usePathname } from '../../hooks/usePathname'
 import { HELP_LINKS, LABELS, NAV_LINKS, isCategoryLink, type NavLink } from '../../data/navigation'
 import { CATEGORIES } from '../../data/categories'
 import { CLAIMS } from '../../data/claims'
+import { SHIPPING_LABEL } from '../../data/shipping'
 import { Illustration } from '../../illustrations'
 
-const ANNOUNCEMENTS = ['ارسال پس‌کرایه به سراسر ایران', CLAIMS.returns, CLAIMS.material]
+const ANNOUNCEMENTS = [`ارسال ${SHIPPING_LABEL} به سراسر ایران`, CLAIMS.returns, CLAIMS.material]
 
 /** One quiet line on every screen size. It rotates the store promises (once each, here only);
  *  the support phone sits at the start edge on wider screens. Rotation pauses while the
@@ -57,15 +58,58 @@ function AnnouncementBar() {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld(false)
       }}
     >
-      <div className="relative flex items-center justify-center h-11 px-14 max-w-[1480px] mx-auto md:px-[var(--pad)]">
+      <div
+        className={`relative flex items-center justify-center h-11 px-14 max-w-[1480px] mx-auto md:px-[var(--pad)] ${reducedMotion ? 'max-lg:pe-24 max-lg:ps-4' : ''}`}
+      >
         {supportPhone ? (
           <span className="absolute start-4 md:start-[var(--pad)] max-md:hidden">
             تماس: <span dir="ltr">{toFa(supportPhone)}</span>
           </span>
         ) : null}
-        <span key={i} className="animate-overlay-in text-center">
-          {ANNOUNCEMENTS[i]}
-        </span>
+        {reducedMotion ? (
+          // No rotation: wide screens show every promise at once; narrower ones step
+          // through them with the buttons at the end edge.
+          <>
+            <span className="text-center max-lg:hidden">
+              {ANNOUNCEMENTS.map((a, n) => (
+                <Fragment key={a}>
+                  {n > 0 && (
+                    <span aria-hidden="true" className="mx-3 opacity-60">
+                      ·
+                    </span>
+                  )}
+                  {a}
+                </Fragment>
+              ))}
+            </span>
+            {/* Changes only when the visitor steps, so it may speak. */}
+            <span className="text-center lg:hidden truncate min-w-0" aria-live="polite">
+              {ANNOUNCEMENTS[i]}
+            </span>
+            <span className="lg:hidden absolute end-1 top-1/2 -translate-y-1/2 flex">
+              <button
+                type="button"
+                className="w-11 h-11 grid place-items-center rounded-full text-petal/80 transition-colors duration-[var(--dur-fast)] hover:text-petal hover:bg-white/10"
+                onClick={() => setI((n) => (n - 1 + ANNOUNCEMENTS.length) % ANNOUNCEMENTS.length)}
+                aria-label="اعلان قبلی"
+              >
+                <Icon name="chevron-right" size={14} />
+              </button>
+              <button
+                type="button"
+                className="w-11 h-11 grid place-items-center rounded-full text-petal/80 transition-colors duration-[var(--dur-fast)] hover:text-petal hover:bg-white/10"
+                onClick={() => setI((n) => (n + 1) % ANNOUNCEMENTS.length)}
+                aria-label="اعلان بعدی"
+              >
+                <Icon name="chevron-left" size={14} />
+              </button>
+            </span>
+          </>
+        ) : (
+          <span key={i} className="animate-overlay-in text-center">
+            {ANNOUNCEMENTS[i]}
+          </span>
+        )}
         {!reducedMotion && (
           <button
             type="button"
@@ -389,7 +433,7 @@ const Header: FC = () => {
           <nav
             className="focus-hide flex-1 flex justify-center max-[1100px]:hidden gap-[22px] items-center text-[14.5px] font-normal min-w-0"
             dir="rtl"
-            aria-label="دسته‌بندی‌ها"
+            aria-label="منوی اصلی"
           >
             {DESKTOP_LINKS.map((link) => (
               <Fragment key={link.to}>

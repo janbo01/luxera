@@ -10,7 +10,6 @@ export interface ShippingOption {
   /** etaLabel in days, for structured data. */
   transitDays: { min: number; max: number }
   teheranOnly: boolean
-  desc: string
 }
 
 export const SHIPPING: ShippingOption[] = [
@@ -21,7 +20,6 @@ export const SHIPPING: ShippingOption[] = [
     etaLabel: 'زمان دلخواه شما',
     transitDays: { min: 0, max: 1 },
     teheranOnly: true,
-    desc: 'تحویل درِ منزل، فقط تهران',
   },
   {
     id: 'tipax',
@@ -30,7 +28,6 @@ export const SHIPPING: ShippingOption[] = [
     etaLabel: '۲ تا ۳ روز کاری',
     transitDays: { min: 2, max: 3 },
     teheranOnly: false,
-    desc: 'ارسال به سراسر کشور',
   },
   {
     id: 'post',
@@ -39,7 +36,6 @@ export const SHIPPING: ShippingOption[] = [
     etaLabel: '۳ تا ۵ روز کاری',
     transitDays: { min: 3, max: 5 },
     teheranOnly: false,
-    desc: 'ارسال به سراسر کشور',
   },
 ]
 

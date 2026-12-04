@@ -12,7 +12,9 @@ const EditorialFeature: FC<{ product: Product }> = ({ product }) => {
   return (
     <section className="page-section page-section--compact" aria-labelledby="editorial-title">
       <div className="grid grid-cols-[1.05fr_0.95fr] max-md:grid-cols-1 gap-6 md:gap-12 items-center">
-        <a href={href} className="block min-w-0">
+        {/* The photo repeats the title link beside it, so it stays out of the tab order and
+            the accessibility tree; pointer users can still click it. */}
+        <a href={href} className="block min-w-0" tabIndex={-1} aria-hidden="true">
           <span className="block aspect-square overflow-hidden rounded-[var(--radius-lg)] bg-bg-2">
             {product.imageUrl ? (
               <img
@@ -21,7 +23,7 @@ const EditorialFeature: FC<{ product: Product }> = ({ product }) => {
                   ratio: 1,
                   sizes: '(max-width: 767px) calc(100vw - 40px), 42vw',
                 })}
-                alt={product.fa}
+                alt=""
                 width={960}
                 height={960}
                 loading="lazy"

@@ -1,8 +1,17 @@
-import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, type FC } from 'react'
+import {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useCallback,
+  useMemo,
+  useRef,
+  type FC,
+  type RefObject,
+} from 'react'
 import { Pause, Play } from 'lucide-react'
 import Icon from '../icons/Icon'
 import { Illustration } from '../../illustrations'
-import { formatPaddedIndex } from '../../utils/format'
+import { formatPaddedIndex, toFa } from '../../utils/format'
 import { imgSet, HERO_LCP } from '../../utils/cdnImage'
 import type { HeroTone } from '../../types'
 import { listBanners, type ApiBanner } from '../../api/store'
@@ -92,9 +101,17 @@ interface HeroSliderProps {
   banners?: ApiBanner[]
   /** The pointer or keyboard focus is on the banner: hold the current slide. */
   held?: boolean
+  /** Element that listens for swipes. Hero passes its stage, since the photo link it lays
+   *  over the slider would otherwise catch every touch. Defaults to the slider itself. */
+  swipeRef?: RefObject<HTMLElement | null>
 }
 
-const HeroSlider: FC<HeroSliderProps> = ({ onSlide, banners, held = false }) => {
+// A horizontal drag past this many pixels changes slide; a mostly-vertical one is a page scroll.
+const SWIPE_MIN = 40
+// Up to this many slides get dots; more would crowd the corner, so the counter shows instead.
+const MAX_DOTS = 5
+
+const HeroSlider: FC<HeroSliderProps> = ({ onSlide, banners, held = false, swipeRef }) => {
   // Banners fetched on the client when the server render had none.
   const [fetchedSlides, setFetchedSlides] = useState<Slide[] | null>(null)
   const [idx, setIdx] = useState(0)
@@ -148,12 +165,79 @@ const HeroSlider: FC<HeroSliderProps> = ({ onSlide, banners, held = false }) => 
 
   const go = useCallback((n: number) => setIdx((n + total) % total), [total])
 
+  // Swipe: pointer events on the stage (touch-action: pan-y in CSS leaves vertical scrolling
+  // to the browser). In RTL the next slide sits to the left, so a drag to the right brings
+  // it in; in LTR it is the other way round. A swipe swallows the click that follows it, so
+  // releasing over the photo link does not also open the product.
+  const rootRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = swipeRef?.current ?? rootRef.current
+    if (!el || total < 2) return
+    let start: { x: number; y: number; id: number } | null = null
+    let swiped = false
+    const onDown = (e: PointerEvent) => {
+      if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return
+      start = { x: e.clientX, y: e.clientY, id: e.pointerId }
+      swiped = false
+    }
+    const onMove = (e: PointerEvent) => {
+      if (!start || e.pointerId !== start.id) return
+      const dx = e.clientX - start.x
+      const dy = e.clientY - start.y
+      // The gesture turned into a vertical scroll: let it go.
+      if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 10) start = null
+    }
+    const onUp = (e: PointerEvent) => {
+      if (!start || e.pointerId !== start.id) return
+      const dx = e.clientX - start.x
+      const dy = e.clientY - start.y
+      start = null
+      if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy) * 1.5) return
+      const rtl = getComputedStyle(el).direction === 'rtl'
+      const forward = rtl ? dx > 0 : dx < 0
+      swiped = true
+      setIdx((i) => (i + (forward ? 1 : -1) + total) % total)
+    }
+    const onCancel = () => {
+      start = null
+    }
+    const onClick = (e: MouseEvent) => {
+      if (!swiped) return
+      swiped = false
+      e.preventDefault()
+      e.stopPropagation()
+    }
+    el.addEventListener('pointerdown', onDown)
+    el.addEventListener('pointermove', onMove)
+    el.addEventListener('pointerup', onUp)
+    el.addEventListener('pointercancel', onCancel)
+    el.addEventListener('click', onClick, true)
+    return () => {
+      el.removeEventListener('pointerdown', onDown)
+      el.removeEventListener('pointermove', onMove)
+      el.removeEventListener('pointerup', onUp)
+      el.removeEventListener('pointercancel', onCancel)
+      el.removeEventListener('click', onClick, true)
+    }
+  }, [swipeRef, total])
+
+  const showDots = total > 1 && total <= MAX_DOTS
+
   return (
-    <div className="hero-slider">
+    <div
+      ref={rootRef}
+      className="hero-slider"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="منتخب‌ها"
+    >
       {slides.map((slide, i) => (
         <div
           key={slide.key}
           className={`hero-slide hero-slide--${slide.tone} ${i === idx ? 'is-active' : ''}`}
+          role="group"
+          aria-roledescription="slide"
+          aria-label={`اسلاید ${toFa(i + 1)} از ${toFa(total)}`}
           aria-hidden={i !== idx || undefined}
           inert={i !== idx}
         >
@@ -168,6 +252,7 @@ const HeroSlider: FC<HeroSliderProps> = ({ onSlide, banners, held = false }) => 
                   })}
                   alt={slide.caption}
                   className="w-full h-full object-cover"
+                  draggable={false}
                   loading={i === 0 ? 'eager' : 'lazy'}
                   fetchPriority={i === 0 ? 'high' : 'low'}
                   decoding="async"
@@ -187,22 +272,26 @@ const HeroSlider: FC<HeroSliderProps> = ({ onSlide, banners, held = false }) => 
         </div>
       ))}
 
-      {total > 1 && (
+      {total > MAX_DOTS && (
         <span className="hero-slider__count" aria-hidden="true">
           {formatPaddedIndex(idx + 1)} / {formatPaddedIndex(total)}
         </span>
       )}
 
-      <div className="hero-slider__nav">
-        {slides.map((slide, i) => (
-          <button
-            key={slide.key}
-            className={`hero-slider__dot ${i === idx ? 'is-active' : ''}`}
-            onClick={() => go(i)}
-            aria-label={`اسلاید ${i + 1}`}
-          />
-        ))}
-      </div>
+      {showDots && (
+        <div className="hero-slider__nav">
+          {slides.map((slide, i) => (
+            <button
+              key={slide.key}
+              type="button"
+              className={`hero-slider__dot ${i === idx ? 'is-active' : ''}`}
+              onClick={() => go(i)}
+              aria-label={`نمایش اسلاید ${toFa(i + 1)} از ${toFa(total)}`}
+              aria-current={i === idx || undefined}
+            />
+          ))}
+        </div>
+      )}
 
       {total > 1 && (
         <div className="hero-slider__arrows">

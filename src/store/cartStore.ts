@@ -12,8 +12,24 @@ export interface CartGift {
   message: string
 }
 
+/** What the last live check changed on a line, so the cart and summary can say so. */
+export interface CartLineNote {
+  /** The price the line had before the live check (it now carries the current one). */
+  prevPrice?: number
+  /** Nothing left in stock: the line stays, flagged, until the shopper removes it. */
+  soldOut?: boolean
+  /** The quantity was lowered to what is left in stock. */
+  clampedTo?: number
+}
+
+export type CartLive = Record<string, { price: number; stockCount?: number }>
+
 interface CartState {
   items: CartItem[]
+  /** Per line key; from the last refreshLive. Not persisted. */
+  lineNotes: Record<string, CartLineNote>
+  /** Re-prices lines and clamps quantities to current stock (keyed by product id). */
+  refreshLive: (live: CartLive) => void
   isOpen: boolean
   /** Gift wrap and card text: set in the drawer or by the gift finder, read by checkout. */
   gift: CartGift
@@ -38,9 +54,41 @@ export const useCartStore = create<CartState>()(
   persist(
     (set) => ({
       items: [],
+      lineNotes: {},
       isOpen: false,
       lastAdded: null,
       gift: { wrap: false, message: '' },
+
+      refreshLive: (live) =>
+        set((state) => {
+          const lineNotes: Record<string, CartLineNote> = {}
+          const items = state.items.map((x) => {
+            const row = live[x.id]
+            if (!row) return x
+            const note: CartLineNote = {}
+            let next = x
+            if (Number.isFinite(row.price) && row.price > 0 && row.price !== x.price) {
+              note.prevPrice = x.price
+              next = { ...next, price: row.price }
+            }
+            if (row.stockCount !== undefined) {
+              // The batch count is the product's total; a variant line keeps its own (lower)
+              // cap from when it was added, so the total only ever tightens it.
+              const stock = x.variant
+                ? Math.min(x.stockCount ?? Infinity, row.stockCount)
+                : row.stockCount
+              if (stock < 1) note.soldOut = true
+              else if (x.qty > stock) {
+                note.clampedTo = stock
+                next = { ...next, qty: stock }
+              }
+              if (stock !== x.stockCount) next = { ...next, stockCount: stock }
+            }
+            if (Object.keys(note).length) lineNotes[x.key] = note
+            return next
+          })
+          return { items, lineNotes }
+        }),
 
       setGift: (gift) => set((state) => ({ gift: { ...state.gift, ...gift } })),
 
@@ -82,7 +130,12 @@ export const useCartStore = create<CartState>()(
           ),
         })),
 
-      remove: (key) => set((state) => ({ items: state.items.filter((x) => x.key !== key) })),
+      remove: (key) =>
+        set((state) => {
+          const lineNotes = { ...state.lineNotes }
+          delete lineNotes[key]
+          return { items: state.items.filter((x) => x.key !== key), lineNotes }
+        }),
 
       removeLines: (keys) =>
         set((state) => {
@@ -98,7 +151,7 @@ export const useCartStore = create<CartState>()(
           return { items }
         }),
 
-      clearCart: () => set({ items: [], gift: { wrap: false, message: '' } }),
+      clearCart: () => set({ items: [], lineNotes: {}, gift: { wrap: false, message: '' } }),
       openCart: () => set({ isOpen: true }),
       closeCart: () => set({ isOpen: false }),
     }),

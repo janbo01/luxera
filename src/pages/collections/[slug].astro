@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
 import CollectionDetailPage from '../../views/CollectionDetailPage'
 import { fetchCollectionData, fetchFooterData, buildFooterScript, safeJson } from '../../lib/ssr'
 import { CLAIMS } from '../../data/claims'
+import { LABELS } from '../../data/navigation'
 import { STORE_PROMISE_PARAGRAPH } from '../../data/storeCopy'
 import AboutBlock from '../../components/shared/AboutBlock.astro'
 
@@ -19,15 +20,15 @@ if (notFound) return Astro.rewrite('/404')
 const footerScript = buildFooterScript(footerData)
 
 const col = (initialData as { collection?: Record<string, unknown> }).collection
-const colName = (col?.name_fa ?? 'مجموعه') as string
+const colName = (col?.name_fa ?? 'کالکشن') as string
 const title = col
   ? `${colName} | ${BASE_TITLE}`
-  : `مجموعه | ${BASE_TITLE}`
+  : `${LABELS.collections} | ${BASE_TITLE}`
 // Without its own description a collection would fall back to the home page's.
 const description =
   (col?.description as string | undefined) ||
   (col
-    ? `مجموعه‌ی «${colName}» در لوکسرا — ${CLAIMS.kind} از ${CLAIMS.material}، ${CLAIMS.skin}، با ${CLAIMS.returns}.`
+    ? `کالکشن «${colName}» در لوکسرا — ${CLAIMS.kind} از ${CLAIMS.material}، ${CLAIMS.skin}، با ${CLAIMS.returns}.`
     : '')
 
 const collectionJsonLd = col ? safeJson({
@@ -43,7 +44,7 @@ const collectionJsonLd = col ? safeJson({
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'خانه', item: 'https://luxera.ir' },
-        { '@type': 'ListItem', position: 2, name: 'مجموعه‌ها', item: 'https://luxera.ir/collections' },
+        { '@type': 'ListItem', position: 2, name: LABELS.collections, item: 'https://luxera.ir/collections' },
         { '@type': 'ListItem', position: 3, name: colName, item: `https://luxera.ir/collections/${slug}` },
       ],
     },
@@ -65,7 +66,7 @@ const collectionJsonLd = col ? safeJson({
       id="collection-about"
       title="درباره‌ی این کالکشن"
       paragraphs={[
-        `کالکشن «${colName}» گزیده‌ای از جواهرات فانتزی لوکسرا با طراحی هماهنگ است که قطعه‌هایش از نظر طرح، رنگ و متریال با هم ست می‌شوند. برای مشاوره در انتخاب، سایز یا نگهداری، پشتیبانی لوکسرا از طریق واتس‌اپ و فرم تماس پاسخگوست.`,
+        `کالکشن «${colName}» گزیده‌ای از جواهرات فانتزی لوکسرا با طرح‌های هماهنگ است که قطعه‌هایش از نظر طرح، رنگ و متریال با هم ست می‌شوند. برای مشاوره در انتخاب، سایز یا نگهداری، پشتیبانی لوکسرا از طریق واتس‌اپ و فرم تماس پاسخگوست.`,
         STORE_PROMISE_PARAGRAPH,
       ]}
       class="pt-10 pb-[clamp(56px,7vw,96px)]"

@@ -93,6 +93,61 @@ const VIEW_MODES = [
   { mode: 'list', title: 'لیست', Icon: List },
 ] as const
 
+/** Sort, filters and view as they live in the query string (?sort=&colors=&min=&max=&view=). */
+export interface CategoryQuery {
+  sort: SortKey
+  colors: string[]
+  min: number
+  max: number
+  view: string
+}
+
+const clampPrice = (raw: string | null, fallback: number) => {
+  const n = Number(raw)
+  return raw !== null && raw !== '' && Number.isFinite(n)
+    ? Math.min(MAX_PRICE, Math.max(0, Math.round(n)))
+    : fallback
+}
+
+/**
+ * Read on the server (pages/category/[id].astro) and handed down as a prop, so the first
+ * render already shows the shopper's sort, filters and view — and a shared link reopens them.
+ * A gift-finder answer (?budget=b2) seeds the price range when no explicit range is given.
+ */
+export function parseCategoryQuery(params: URLSearchParams): CategoryQuery {
+  const rawSort = params.get('sort')
+  const sort = SORT_OPTIONS.some((o) => o.key === rawSort) ? (rawSort as SortKey) : 'newest'
+  const colors = (params.get('colors') ?? '')
+    .split(',')
+    .filter((c) => /^[\w-]{1,64}$/.test(c))
+    .slice(0, 20)
+  const preset = PRICE_PRESETS.find((p) => p.id === params.get('budget'))
+  let min = clampPrice(params.get('min'), preset?.min ?? 0)
+  const max = clampPrice(params.get('max'), preset?.max ?? MAX_PRICE)
+  if (min > max) min = 0
+  const rawView = params.get('view') ?? ''
+  const view = VIEW_MODES.some((v) => v.mode === rawView) ? rawView : ''
+  return { sort, colors, min, max, view }
+}
+
+const DEFAULT_QUERY: CategoryQuery = {
+  sort: 'newest',
+  colors: [],
+  min: 0,
+  max: MAX_PRICE,
+  view: '',
+}
+
+/** Server sort for a sort key; "discount" has none and re-orders on the client. */
+const toApiSort = (sort: SortKey) =>
+  sort === 'price-asc'
+    ? 'price_asc'
+    : sort === 'price-desc'
+      ? 'price_desc'
+      : sort === 'popular'
+        ? 'most_reviewed'
+        : 'newest'
+
 const PRODUCT_SKELETON = <ProductGridSkeleton />
 // One more row while «نمایش بیشتر» fetches the next server page.
 const PRODUCT_SKELETON_CARDS = skeletonCards(4)
@@ -128,9 +183,16 @@ interface CategoryPageProps {
   initialData?: ServerInitialData
   /** From the URL (/category/x?page=n), read on the server so every batch is a crawlable link. */
   initialPage?: number
+  /** Sort, filters and view from the query string — see parseCategoryQuery. */
+  initialQuery?: CategoryQuery
 }
 
-const CategoryPage: FC<CategoryPageProps> = ({ id, initialData, initialPage = 1 }) => {
+const CategoryPage: FC<CategoryPageProps> = ({
+  id,
+  initialData,
+  initialPage = 1,
+  initialQuery = DEFAULT_QUERY,
+}) => {
   const addItem = useCartStore((s) => s.addItem)
   const category = CATEGORIES.find((c) => c.id === id)
 
@@ -149,24 +211,31 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData, initialPage = 1 
   const { categoryProducts: serverCatProducts, categoryResolvedId: serverResolvedId } =
     initialData ?? {}
   const [initial] = useState(() => getInitialCategoryData(id, serverCatProducts, serverResolvedId))
+  // The server seeds the default listing (newest, every colour). A link that asks for a
+  // server-side sort or a colour filter fetches its own list; until then the grid is a skeleton.
+  const [seedFits] = useState(
+    () => toApiSort(initialQuery.sort) === 'newest' && initialQuery.colors.length === 0,
+  )
 
-  const [allProducts, setAllProducts] = useState<Product[]>(() => initial?.products ?? [])
-  const [loading, setLoading] = useState(!initial)
+  const [allProducts, setAllProducts] = useState<Product[]>(() =>
+    seedFits ? (initial?.products ?? []) : [],
+  )
+  const [loading, setLoading] = useState(!initial || !seedFits)
   // A failed first page reads as an error with a retry, never as "no products".
   const [loadFailed, setLoadFailed] = useState(false)
   // A further server page is on its way: «نمایش بیشتر» waits instead of asking twice.
   const [loadingMore, setLoadingMore] = useState(false)
   const [nextCursor, setNextCursor] = useState(() => initial?.nextCursor ?? '')
 
-  const [sort, setSort] = useState<SortKey>('newest')
+  const [sort, setSort] = useState<SortKey>(initialQuery.sort)
   const [sortOpen, setSortOpen] = useState(false)
   const [filterOpen, setFilterOpen] = useState(false)
-  const [viewMode, setViewMode] = useState('')
+  const [viewMode, setViewMode] = useState<string>(initialQuery.view)
   const [page, setPage] = useState(initialPage)
 
-  const [priceMin, setPriceMin] = useState(0)
-  const [priceMax, setPriceMax] = useState(MAX_PRICE)
-  const [selectedColorIds, setSelectedColorIds] = useState<string[]>([])
+  const [priceMin, setPriceMin] = useState(initialQuery.min)
+  const [priceMax, setPriceMax] = useState(initialQuery.max)
+  const [selectedColorIds, setSelectedColorIds] = useState<string[]>(initialQuery.colors)
   // From SSR when it has them, so the filter's colour section is in the first render.
   const [availableColors, setAvailableColors] = useState<ApiColor[]>(() => {
     const fromServer = (initialData?.categoryColors ??
@@ -182,17 +251,10 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData, initialPage = 1 
 
   // Skip the initial resolve + fetch when the server already seeded data for this slug.
   const skipResolveRef = useRef(!!initial)
-  const skipFetchRef = useRef(!!initial)
+  const skipFetchRef = useRef(!!initial && seedFits)
 
   // "discount" has no server sort: it re-orders the loaded products on the client.
-  const apiSort =
-    sort === 'price-asc'
-      ? 'price_asc'
-      : sort === 'price-desc'
-        ? 'price_desc'
-        : sort === 'popular'
-          ? 'most_reviewed'
-          : 'newest'
+  const apiSort = toApiSort(sort)
 
   const fetchProducts = useCallback(
     async (
@@ -327,15 +389,29 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData, initialPage = 1 
     setPage(1)
   }, [])
 
-  // A gift-finder answer arrives as ?budget=b2; read after hydration so the server render matches.
+  // Sort, filters and view live in the query string (replaceState, no new history entries), so a
+  // refresh, a shared link or coming back from a product reopens the same list. ?budget= from the
+  // gift finder was already folded into min/max on the server; ?page= stays as the server set it
+  // and is dropped once the list starts over from the first batch.
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get('budget')
-    const preset = PRICE_PRESETS.find((p) => p.id === id)
-    if (!preset) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPriceMax(preset.max)
-    setPriceMin(preset.min)
-  }, [])
+    const t = window.setTimeout(() => {
+      const url = new URL(window.location.href)
+      const q = url.searchParams
+      const put = (key: string, value: string | null) =>
+        value === null ? q.delete(key) : q.set(key, value)
+      put('sort', sort !== DEFAULT_QUERY.sort ? sort : null)
+      put('colors', colorKey || null)
+      put('min', priceMin > 0 ? String(priceMin) : null)
+      put('max', priceMax < MAX_PRICE ? String(priceMax) : null)
+      put('view', viewMode || null)
+      q.delete('budget')
+      if (page === 1) q.delete('page')
+      if (url.href !== window.location.href) {
+        window.history.replaceState(window.history.state, '', url)
+      }
+    }, 250)
+    return () => window.clearTimeout(t)
+  }, [sort, colorKey, priceMin, priceMax, viewMode, page])
 
   const handlePriceMin = useCallback((v: number) => {
     setPriceMin(v)
@@ -421,8 +497,11 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData, initialPage = 1 
   }, [id, apiSort, activeColors, fetchProducts])
 
   // Coming back from a product (browser back) restores how far the shopper had scrolled.
-  const restoreKey = `lx-cat:${id}`
+  // Keyed by the list itself (sort, filters, view), so an offset saved for one list never
+  // lands on another.
+  const restoreKey = `lx-cat:${id}?${sort}|${colorKey}|${priceMin}-${priceMax}|${viewMode}`
   const restoredRef = useRef(false)
+  const sortRefs = useRef<Partial<Record<SortKey, HTMLButtonElement | null>>>({})
   useEffect(() => {
     const onScroll = () => {
       try {
@@ -480,6 +559,25 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData, initialPage = 1 
   const sortOptions = SORT_OPTIONS.filter((o) => o.key !== 'discount' || hasDiscounts)
   const currentSortLabel = SORT_OPTIONS.find((o) => o.key === sort)?.label ?? ''
 
+  // Radio-group keys: arrows pick the next/previous sort; in RTL the left arrow goes forward.
+  const onSortKeyDown = (e: React.KeyboardEvent) => {
+    const n = sortOptions.length
+    const i = Math.max(
+      0,
+      sortOptions.findIndex((o) => o.key === sort),
+    )
+    let to: number
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') to = (i + 1) % n
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') to = (i - 1 + n) % n
+    else if (e.key === 'Home') to = 0
+    else if (e.key === 'End') to = n - 1
+    else return
+    e.preventDefault()
+    const next = sortOptions[to].key
+    handleSort(next)
+    sortRefs.current[next]?.focus()
+  }
+
   return (
     <PullToRefresh onRefresh={handleRefresh}>
       <div className="max-w-[1480px] mx-auto px-[clamp(20px,4vw,56px)]">
@@ -510,13 +608,22 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData, initialPage = 1 
               role="radiogroup"
               aria-label="مرتب‌سازی"
               className="flex items-center gap-1 max-[1100px]:hidden"
+              onKeyDown={onSortKeyDown}
             >
-              <span className="text-[12.5px] text-muted me-1">مرتب‌سازی:</span>
+              <span className="text-[12.5px] text-muted me-1" aria-hidden="true">
+                مرتب‌سازی:
+              </span>
               {sortOptions.map((opt) => (
                 <button
                   key={opt.key}
+                  type="button"
+                  ref={(el) => {
+                    sortRefs.current[opt.key] = el
+                  }}
                   role="radio"
                   aria-checked={sort === opt.key}
+                  // Roving tabindex: one Tab stop for the group, arrows move the choice.
+                  tabIndex={sort === opt.key ? 0 : -1}
                   onClick={() => handleSort(opt.key)}
                   className={`min-h-11 px-3.5 rounded-full text-[13px] transition-colors duration-[var(--dur-fast)] cursor-pointer ${sort === opt.key ? 'bg-ink text-bg' : 'text-ink-2 hover:bg-bg-2'}`}
                 >
@@ -601,7 +708,13 @@ const CategoryPage: FC<CategoryPageProps> = ({ id, initialData, initialPage = 1 
             ) : paginated.length > 0 ? (
               <div className={`products-grid${viewMode ? ` ${viewMode}` : ''}`}>
                 {paginated.map((p, i) => (
-                  <ProductCard key={p.id} product={p} onAdd={addItem} priority={i < 4} />
+                  <ProductCard
+                    key={p.id}
+                    product={p}
+                    onAdd={addItem}
+                    priority={i < 4}
+                    layout={viewMode === 'list' ? 'list' : 'grid'}
+                  />
                 ))}
                 {loadingMore && PRODUCT_SKELETON_CARDS}
               </div>

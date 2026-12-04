@@ -35,7 +35,7 @@ const BlogCard = memo(function BlogCard({ post }: { post: ApiBlogPost }) {
               ratio: 3 / 2,
               sizes: '(max-width: 720px) 80vw, 360px',
             })}
-            alt={post.title}
+            alt=""
             width={360}
             height={240}
             loading="lazy"

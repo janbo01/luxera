@@ -1,9 +1,10 @@
 import { usePageMeta } from '../../hooks/usePageMeta'
-import { useEffect, useId, useState, memo, type FC } from 'react'
+import { useEffect, useId, useRef, useState, memo, type FC } from 'react'
 import { BTN_CLS } from '../../components/ui/Button'
 import PageHeader from '../../components/shared/PageHeader'
 import Icon from '../../components/icons/Icon'
 import { FAQ_AUTHENTIC_ANSWER } from '../../data/claims'
+import { RETURN_DAYS } from '../../data/claims'
 
 interface FaqItem {
   q: string
@@ -32,7 +33,7 @@ const SECTIONS: FaqSection[] = [
       {
         id: 'size',
         q: 'چطور مطمئن شوم سایز درست انتخاب کرده‌ام؟',
-        a: 'محصولاتی که سایزبندی دارند، در صفحه‌ی خود دکمه‌ی «راهنمای سایز» دارند؛ اگر سایز مدلی را آنجا ندیدید، پیش از خرید در واتس‌اپ از پشتیبانی بپرسید. برای گردنبند: با متر نواری اندازه‌ی گردن را بگیرید. اگر شک داشتید ۴۵ سانت برای اکثر افراد مناسب است. همچنین تا ۴ روز امکان تعویض وجود دارد.',
+        a: `محصولاتی که سایزبندی دارند، در صفحه‌ی خود دکمه‌ی «راهنمای سایز» دارند؛ اگر سایز مدلی را آنجا ندیدید، پیش از خرید در واتس‌اپ از پشتیبانی بپرسید. برای گردنبند: با متر نواری اندازه‌ی گردن را بگیرید. اگر شک داشتید ۴۵ سانت برای اکثر افراد مناسب است. همچنین تا ${RETURN_DAYS} امکان تعویض وجود دارد.`,
       },
       {
         q: 'آیا می‌توانم قبل از خرید سوال بپرسم؟',
@@ -67,7 +68,7 @@ const SECTIONS: FaqSection[] = [
     items: [
       {
         q: 'کیفیت محصولات چگونه تضمین می‌شود؟',
-        a: 'همه قطعات از آلیاژ بدون نیکل با روکش مقاوم ساخته می‌شوند و پیش از ارسال آزمون کیفیت می‌شوند. در صورت مشاهده‌ی هرگونه مشکل، تا ۴ روز پس از دریافت امکان بازگشت رایگان وجود دارد.',
+        a: `همه قطعات از آلیاژ بدون نیکل با روکش مقاوم ساخته می‌شوند و پیش از ارسال آزمون کیفیت می‌شوند. در صورت مشاهده‌ی هرگونه مشکل، تا ${RETURN_DAYS} پس از دریافت امکان بازگشت رایگان وجود دارد.`,
       },
       {
         q: 'آیا محصولات برای پوست حساس مناسبند؟',
@@ -85,7 +86,7 @@ const SECTIONS: FaqSection[] = [
       {
         id: 'returns',
         q: 'آیا می‌توانم محصول را برگردانم؟',
-        a: 'بله. تا ۴ روز پس از دریافت، اگر قطعه سالم باشد، پلاک داشته باشد و در بسته‌بندی اصلی باشد، می‌توانید آن را برگردانید. پس از ۴ روز امکان پذیرش مرجوعی وجود ندارد.',
+        a: `بله. تا ${RETURN_DAYS} پس از دریافت، اگر قطعه سالم باشد، پلاک داشته باشد و در بسته‌بندی اصلی باشد، می‌توانید آن را برگردانید. پس از ${RETURN_DAYS} امکان پذیرش مرجوعی وجود ندارد.`,
       },
       {
         q: 'چه مواردی شامل بازگشت نمی‌شود؟',
@@ -115,6 +116,48 @@ const AccordionItem = memo<{ q: string; a: string; id?: string }>(({ q, a, id })
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
   }, [id])
+
+  // A closed answer is hidden="until-found": out of the accessibility tree and Tab order, yet
+  // find-in-page can still reach it, and `beforematch` opens the item when it does. React
+  // writes `hidden` as a plain boolean, so the attribute is set here by hand. Browsers without
+  // until-found treat it as plain `hidden`, which is still correct.
+  const panelRef = useRef<HTMLDivElement>(null)
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const settledRef = useRef(false)
+  useEffect(() => {
+    const body = bodyRef.current
+    if (!body) return
+    const onMatch = () => setOpen(true)
+    body.addEventListener('beforematch', onMatch)
+    return () => body.removeEventListener('beforematch', onMatch)
+  }, [])
+  useEffect(() => {
+    const body = bodyRef.current
+    const panel = panelRef.current
+    if (!body || !panel) return
+    if (open) {
+      body.removeAttribute('hidden')
+      settledRef.current = true
+      return
+    }
+    const hide = () => body.setAttribute('hidden', 'until-found')
+    if (!settledRef.current) {
+      settledRef.current = true
+      hide()
+      return
+    }
+    // Closing: let the height transition finish before the content disappears.
+    const onEnd = (e: TransitionEvent) => {
+      if (e.target === panel) hide()
+    }
+    panel.addEventListener('transitionend', onEnd)
+    const t = window.setTimeout(hide, 600)
+    return () => {
+      panel.removeEventListener('transitionend', onEnd)
+      window.clearTimeout(t)
+    }
+  }, [open])
+
   return (
     <div id={id} className="border-b border-rule scroll-mt-28">
       <button
@@ -130,14 +173,15 @@ const AccordionItem = memo<{ q: string; a: string; id?: string }>(({ q, a, id })
       </button>
       {/*
         Answer stays in the DOM always (collapsed via grid-rows) so it is in the server-rendered
-        HTML for crawlers; `inert` keeps a closed answer out of screen readers and Tab.
+        HTML for crawlers; hidden="until-found" (set above) keeps a closed answer out of screen
+        readers and Tab without hiding it from find-in-page.
       */}
       <div
+        ref={panelRef}
         id={panelId}
-        inert={!open}
         className={`grid transition-[grid-template-rows] duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
       >
-        <div className="overflow-hidden">
+        <div ref={bodyRef} className="overflow-hidden">
           <div className="text-sm leading-[1.9] text-ink-2 pb-5">{a}</div>
         </div>
       </div>

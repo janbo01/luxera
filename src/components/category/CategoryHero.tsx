@@ -3,7 +3,7 @@ import { useState, type FC } from 'react'
 import { CATEGORIES } from '../../data/categories'
 import { CATEGORY_HEADINGS } from '../../data/storeCopy'
 import type { Category } from '../../types'
-import Icon from '../icons/Icon'
+import Breadcrumb from '../shared/Breadcrumb'
 
 const CAT_DESC: Record<string, string> = {
   necklaces:
@@ -35,19 +35,7 @@ const CategoryHero: FC<CategoryHeroProps> = ({ category, catId }) => {
 
   return (
     <>
-      {/* Breadcrumb */}
-      <nav aria-label="مسیر صفحه" className="flex items-center gap-2 text-[13px] text-muted pt-3">
-        <a
-          href="/"
-          className="inline-flex items-center min-h-11 px-1.5 -mx-1.5 hover:text-plum transition-colors"
-        >
-          خانه
-        </a>
-        <Icon name="chevron-left" size={11} className="opacity-50" />
-        <span className="text-ink" aria-current="page">
-          {category.fa}
-        </span>
-      </nav>
+      <Breadcrumb className="pt-3" items={[{ label: 'خانه', to: '/' }, { label: category.fa }]} />
 
       <header className="mt-4 md:mt-6">
         <h1 className="font-heading font-bold text-[clamp(28px,3.4vw,44px)] leading-[1.15] m-0 text-ink">
@@ -76,7 +64,7 @@ const CategoryHero: FC<CategoryHeroProps> = ({ category, catId }) => {
 
       {/* Category nav — horizontally scrollable on mobile */}
       <nav
-        aria-label="دسته‌بندی‌ها"
+        aria-label="سایر دسته‌ها"
         className="mt-4 md:mt-5 flex gap-2 items-center pb-1 overflow-x-auto flex-nowrap scrollbar-none [margin-inline:calc(-1*var(--pad))] [padding-inline:var(--pad)] md:m-0 md:p-0 md:flex-wrap"
       >
         {MAIN_CATS.map((cat) => {

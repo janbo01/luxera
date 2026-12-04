@@ -5,7 +5,7 @@ import LoadError from '../shared/LoadError'
 import { Illustration } from '../../illustrations'
 import { useSearchStore } from '../../store/searchStore'
 import { useDialog } from '../../hooks/useDialog'
-import { formatToman } from '../../utils/format'
+import { formatToman, toFa } from '../../utils/format'
 import { imgUrl } from '../../utils/cdnImage'
 import { NAV_LINKS } from '../../data/navigation'
 import { isSoldOut } from '../../utils/stock'
@@ -82,6 +82,44 @@ const SearchOverlay: FC = () => {
   const showRecents = query.trim().length < 2
   const hasResults = results.products.length > 0 || results.categories.length > 0
 
+  // One line for screen readers, always mounted while the panel is open, so the count is
+  // announced each time the results settle rather than only when a region first appears.
+  const status = showRecents
+    ? ''
+    : searching
+      ? 'در حال جستجو…'
+      : failed
+        ? ''
+        : hasResults
+          ? [
+              results.products.length > 0 && `${toFa(results.products.length)} محصول`,
+              results.categories.length > 0 && `${toFa(results.categories.length)} دسته`,
+            ]
+              .filter(Boolean)
+              .join('، ')
+          : 'نتیجه‌ای یافت نشد'
+
+  const shortcuts = (
+    <div className="px-6 py-5">
+      <div className="label-fa mb-3">میانبرها</div>
+      <div className="flex flex-wrap gap-2">
+        {SHORTCUTS.map((l) => (
+          <button
+            key={l.to}
+            type="button"
+            className="inline-flex items-center min-h-11 px-4 rounded-full border border-rule bg-bg text-[14.5px] text-ink-2 transition-colors duration-[var(--dur-fast)] hover:border-ink hover:text-ink"
+            onClick={() => {
+              close()
+              navigate(l.to)
+            }}
+          >
+            {l.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+
   if (!isOpen) return null
 
   const rowHover = 'hover:bg-[var(--color-bg-2)]'
@@ -133,6 +171,10 @@ const SearchOverlay: FC = () => {
           </button>
         </div>
 
+        <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {status}
+        </p>
+
         {/* Results */}
         <div className="overflow-y-auto overscroll-contain max-h-[72vh] pb-2">
           {showRecents ? (
@@ -182,24 +224,7 @@ const SearchOverlay: FC = () => {
                   </ul>
                 </>
               ) : null}
-              <div className="px-6 py-5">
-                <div className="label-fa mb-3">میانبرها</div>
-                <div className="flex flex-wrap gap-2">
-                  {SHORTCUTS.map((l) => (
-                    <button
-                      key={l.to}
-                      type="button"
-                      className="inline-flex items-center min-h-11 px-4 rounded-full border border-rule bg-bg text-[14.5px] text-ink-2 transition-colors duration-[var(--dur-fast)] hover:border-ink hover:text-ink"
-                      onClick={() => {
-                        close()
-                        navigate(l.to)
-                      }}
-                    >
-                      {l.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              {shortcuts}
             </>
           ) : hasResults ? (
             <>
@@ -294,18 +319,34 @@ const SearchOverlay: FC = () => {
               </button>
             </>
           ) : searching ? (
-            <p className="py-12 px-6 text-center text-[15px] text-muted m-0" role="status">
+            <p className="py-12 px-6 text-center text-[15px] text-muted m-0" aria-hidden="true">
               در حال جستجو…
             </p>
           ) : failed ? (
             <LoadError what="نتایج جستجو" onRetry={() => setQuery(query)} />
           ) : (
-            <div className="py-12 px-6 text-center flex flex-col items-center gap-3">
-              <div className="w-[100px] h-[100px] text-muted opacity-50 [&>svg]:w-full [&>svg]:h-auto">
-                <Illustration name="SearchEmpty" />
+            <>
+              <div className="pt-10 pb-4 px-6 text-center flex flex-col items-center gap-3">
+                <div className="w-[100px] h-[100px] text-muted opacity-50 [&>svg]:w-full [&>svg]:h-auto">
+                  <Illustration name="SearchEmpty" />
+                </div>
+                <p className="text-[15px] text-ink-2 m-0">نتیجه‌ای برای «{query}» یافت نشد</p>
+                {/* /category/new lists every piece, newest first: the store's all-products page. */}
+                <a
+                  href="/category/new"
+                  className="inline-flex items-center gap-1.5 min-h-11 text-[14.5px] font-medium text-plum hover:underline underline-offset-4"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    close()
+                    navigate('/category/new')
+                  }}
+                >
+                  مشاهده‌ی همه‌ی محصولات
+                  <Icon name="arrow-left" size={14} />
+                </a>
               </div>
-              <p className="text-[15px] text-ink-2 m-0">نتیجه‌ای برای «{query}» یافت نشد</p>
-            </div>
+              {shortcuts}
+            </>
           )}
         </div>
       </div>

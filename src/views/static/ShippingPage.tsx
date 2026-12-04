@@ -5,6 +5,7 @@ import { SHIPPING, SHIPPING_LABEL, SHIPPING_NOTE } from '../../data/shipping'
 import PageHeader from '../../components/shared/PageHeader'
 import Icon from '../../components/icons/Icon'
 import { RETURN_ELIGIBLE, RETURN_EXCLUDED } from '../../data/returns'
+import { RETURN_DAYS } from '../../data/claims'
 
 // Built from the same options checkout sells, so the two can't drift apart.
 const TIMELINE = SHIPPING.map((o) => ({
@@ -49,7 +50,7 @@ const ShippingPage: FC = () => {
         <PageHeader
           crumbs={[{ label: 'ارسال و بازگشت' }]}
           title="ارسال و بازگشت کالا"
-          description="ارسال به سراسر ایران به‌صورت پس‌کرایه. بازگشت تا ۴ روز پس از دریافت."
+          description={`ارسال به سراسر ایران به‌صورت پس‌کرایه. بازگشت تا ${RETURN_DAYS} پس از دریافت.`}
         />
       </div>
 
@@ -136,8 +137,8 @@ const ShippingPage: FC = () => {
             سیاست بازگشت
           </h2>
           <p className="text-ink-2 text-sm m-0 mb-6">
-            تا ۴ روز پس از دریافت سفارش امکان بازگشت وجود دارد. پس از این مهلت مرجوعی پذیرفته
-            نمی‌شود.
+            تا {RETURN_DAYS} پس از دریافت سفارش امکان بازگشت وجود دارد. پس از این مهلت مرجوعی
+            پذیرفته نمی‌شود.
           </p>
           <div className="flex flex-col mt-6">
             {RETURN_STEPS.map((s) => (

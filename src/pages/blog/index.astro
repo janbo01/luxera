@@ -4,6 +4,7 @@ import BlogListPage from '../../views/BlogListPage'
 import { fetchBlogListData, fetchFooterData, buildFooterScript } from '../../lib/ssr'
 import type { ServerInitialData } from '../../context/initialData'
 import AboutBlock from '../../components/shared/AboutBlock.astro'
+import { LABELS, PAGE_TITLES } from '../../data/navigation'
 
 const BASE_TITLE = 'Luxera · لوکسرا'
 
@@ -22,7 +23,7 @@ const footerScript = buildFooterScript(footerData)
 const blogJsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'Blog',
-  name: 'بلاگ لوکسرا',
+  name: `${LABELS.blog} لوکسرا`,
   description: 'مقالات تخصصی و راهنماهای لوکسرا درباره جواهرات فانتزی، مراقبت از زیورآلات، راهنمای انتخاب هوشمند و آخرین ترندهای مد و زیورآلات.',
   url: 'https://luxera.ir/blog',
   publisher: { '@type': 'Organization', name: 'لوکسرا', url: 'https://luxera.ir' },
@@ -30,7 +31,7 @@ const blogJsonLd = JSON.stringify({
 ---
 
 <BaseLayout
-  title={`بلاگ جواهرات فانتزی و راهنمای مد${pageSuffix} | ${BASE_TITLE}`}
+  title={`${PAGE_TITLES.blog}${pageSuffix} | ${BASE_TITLE}`}
   description="مقالات تخصصی و راهنماهای لوکسرا درباره جواهرات فانتزی، مراقبت از زیورآلات، راهنمای انتخاب هوشمند و آخرین ترندهای مد و زیورآلات."
   canonical={canonical}
   jsonLd={blogJsonLd}

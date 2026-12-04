@@ -9,7 +9,8 @@ export const STEP_LABELS = [{ name: 'آدرس تحویل' }, { name: 'روش ا�
 export interface PaymentOption {
   id: PaymentGateway
   logoClass: string
-  logoChar: string
+  /** Wordmark shown in the gateway tile until official logo files are added to public/. */
+  logoText: string
   name: string
   en: string
   sub: string
@@ -20,7 +21,7 @@ export const ALL_PAYMENT_OPTS: PaymentOption[] = [
   {
     id: 'mock',
     logoClass: 'mock',
-    logoChar: 'M',
+    logoText: 'آزمایشی',
     name: 'درگاهِ آزمایشی',
     en: 'Mock Gateway',
     sub: 'فقط برای محیطِ توسعه',
@@ -28,7 +29,7 @@ export const ALL_PAYMENT_OPTS: PaymentOption[] = [
   {
     id: 'zarinpal',
     logoClass: 'zp',
-    logoChar: 'Z',
+    logoText: 'زرین‌پال',
     name: 'زرین‌پال',
     en: 'Zarinpal',
     sub: 'پرداختِ آنی · تمامیِ کارت‌های شتاب',
@@ -36,7 +37,7 @@ export const ALL_PAYMENT_OPTS: PaymentOption[] = [
   {
     id: 'saman',
     logoClass: 'sep',
-    logoChar: 'S',
+    logoText: 'سامان',
     name: 'بانکِ سامان',
     en: 'Saman — SEP',
     sub: 'درگاهِ مستقیمِ بانک سامان',

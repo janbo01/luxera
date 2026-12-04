@@ -7,6 +7,8 @@ import PageIntro from '../components/shared/PageIntro'
 import Icon from '../components/icons/Icon'
 import { toneStyle, toneClass } from '../utils/toneStyle'
 import { imgSet } from '../utils/cdnImage'
+import LoadError from '../components/shared/LoadError'
+import { LABELS, PAGE_TITLES } from '../data/navigation'
 import type { ServerInitialData } from '../context/initialData'
 
 declare global {
@@ -30,13 +32,16 @@ interface CollectionsPageProps {
 }
 
 const CollectionsPage: FC<CollectionsPageProps> = ({ initialData }) => {
-  usePageMeta({ title: 'مجموعه‌های اختصاصی جواهرات لوکسرا' })
+  usePageMeta({ title: PAGE_TITLES.collections })
 
   const { collections: serverCollections } = initialData ?? {}
   const initial = getInitialCollections(serverCollections)
 
   const [collections, setCollections] = useState<ApiCollection[]>(() => initial ?? [])
   const [loading, setLoading] = useState(!initial)
+  // A failed request reads as an error with a retry, never as "no collections".
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
   const seededRef = useRef(!!initial)
 
   useEffect(() => {
@@ -44,19 +49,33 @@ const CollectionsPage: FC<CollectionsPageProps> = ({ initialData }) => {
       seededRef.current = false
       return
     }
+    let cancelled = false
     listCollections()
-      .then(setCollections)
-      .catch(() => {})
-      .finally(() => setLoading(false))
-  }, [])
+      .then((list) => {
+        if (cancelled) return
+        setCollections(list)
+        setLoadFailed(false)
+      })
+      .catch(() => !cancelled && setLoadFailed(true))
+      .finally(() => !cancelled && setLoading(false))
+    return () => {
+      cancelled = true
+    }
+  }, [reloadKey])
+
+  const retry = () => {
+    setLoadFailed(false)
+    setLoading(true)
+    setReloadKey((k) => k + 1)
+  }
 
   return (
     <>
-      <Breadcrumb items={[{ label: 'خانه', to: '/' }, { label: 'کالکشن‌ها' }]} />
+      <Breadcrumb items={[{ label: 'خانه', to: '/' }, { label: LABELS.collections }]} />
 
       <div className="max-w-[var(--maxw)] mx-auto px-[var(--pad)] pb-12">
         <PageIntro
-          kicker="کالکشن‌ها"
+          kicker={LABELS.collections}
           title={
             <>
               کالکشن‌های <em>منتخب</em> جواهرات لوکسرا
@@ -82,6 +101,8 @@ const CollectionsPage: FC<CollectionsPageProps> = ({ initialData }) => {
                 </div>
               ))}
             </div>
+          ) : loadFailed ? (
+            <LoadError what="کالکشن‌ها" onRetry={retry} className="py-20" />
           ) : collections.length === 0 ? (
             <p className="text-center text-muted py-20">هیچ کالکشنی یافت نشد.</p>
           ) : (
@@ -135,7 +156,6 @@ const CollectionCard: FC<CollectionCardProps> = ({ col, index }) => {
       href={`/collections/${col.slug}`}
       className="group flex flex-col animate-rise"
       style={{ animationDelay: `${Math.min(index, 6) * 80}ms` }}
-      aria-label={`مشاهده کالکشن ${col.name_fa}، ${toFa(col.product_count)} محصول`}
     >
       <div
         className={[
@@ -200,10 +220,11 @@ const CollectionCard: FC<CollectionCardProps> = ({ col, index }) => {
           <h3 className="font-heading text-[19px] md:text-[21px] font-bold leading-snug m-0 text-ink transition-colors duration-[var(--dur-fast)] group-hover:text-plum">
             {col.name_fa}
           </h3>
-          <p className="text-[12.5px] text-muted m-0 mt-1">
-            {toFa(col.product_count)} محصول
-            {col.description ? <span className="line-clamp-1 mt-1">{col.description}</span> : null}
-          </p>
+          {/* No piece count: the list API's product_count includes sold-out pieces, so it
+              promised more than a shopper could buy. */}
+          {col.description ? (
+            <p className="text-[12.5px] text-muted m-0 mt-1 line-clamp-1">{col.description}</p>
+          ) : null}
         </div>
         <span
           className="shrink-0 mt-1 w-11 h-11 rounded-full border border-rule bg-surface grid place-items-center text-ink transition-all duration-[var(--dur-fast)] group-hover:bg-ink group-hover:text-bg group-hover:border-ink group-hover:-translate-x-1"

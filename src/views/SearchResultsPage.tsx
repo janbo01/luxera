@@ -9,12 +9,17 @@ import { BTN_GHOST_CLS } from '../components/ui/Button'
 import PullToRefresh from '../components/shared/PullToRefresh'
 import Icon from '../components/icons/Icon'
 import LoadError from '../components/shared/LoadError'
+import { skeletonCards } from '../components/shared/ProductSkeleton'
 import { Illustration } from '../illustrations'
 import { normalizeQuery, toFa } from '../utils/format'
 import { SEARCH_MIN_QUERY_LENGTH } from '../utils/constants'
 import { listProducts, adaptProduct } from '../api/product'
 import { soldOutLast } from '../utils/stock'
 import type { Product } from '../types'
+
+// Results and their loading placeholders share one grid, so nothing jumps when they arrive.
+const RESULTS_GRID_CLS = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[18px]'
+const RESULT_SKELETON_CARDS = skeletonCards(8)
 
 interface SearchResultsPageProps {
   q?: string
@@ -148,21 +153,13 @@ const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp }) => {
         )}
 
         {loading ? (
-          <div
-            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[18px]"
-            aria-hidden="true"
-          >
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div
-                key={i}
-                className="bg-surface rounded-[var(--radius-sm)] min-h-[280px] opacity-60"
-              />
-            ))}
+          <div className={RESULTS_GRID_CLS} aria-busy="true" aria-label="در حال جستجو">
+            {RESULT_SKELETON_CARDS}
           </div>
         ) : failed ? (
           <LoadError what="نتایج جستجو" onRetry={() => void load(q)} className="min-h-[40vh]" />
         ) : sorted.length > 0 ? (
-          <div className="products grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[18px]">
+          <div className={`products ${RESULTS_GRID_CLS}`}>
             {sorted.map((p) => (
               <ProductCard key={p.id} product={p} onAdd={addItem} />
             ))}

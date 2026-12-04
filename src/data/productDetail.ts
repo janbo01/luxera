@@ -7,6 +7,7 @@ import type {
   ReviewBreakdown,
 } from '../types'
 import { PRODUCTS } from './products'
+import { RETURN_DAYS } from './claims'
 
 const base = PRODUCTS[0]!
 
@@ -24,7 +25,7 @@ export const PRODUCT_DETAIL: ProductDetail = {
     'جواهر فانتزی با طرح شیک و پوشیدنی روزانه',
     'پایه‌ی فلزی بدون نیکل — مناسب پوست حساس',
     'پاندانت کریستالی با درخشش بالا',
-    'امکان بازگشت کالا تا ۴ روز پس از دریافت',
+    `امکان بازگشت کالا تا ${RETURN_DAYS} پس از دریافت`,
   ],
   specs: [
     ['جنس', 'آلیاژ بدون نیکل'],

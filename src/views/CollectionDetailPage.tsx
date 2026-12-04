@@ -5,7 +5,8 @@ import PageIntro from '../components/shared/PageIntro'
 import Breadcrumb from '../components/shared/Breadcrumb'
 import { toFa } from '../utils/format'
 import { isSoldOut, soldOutLast } from '../utils/stock'
-import ProductGridSkeleton from '../components/shared/ProductSkeleton'
+import { skeletonCards } from '../components/shared/ProductSkeleton'
+import { LABELS } from '../data/navigation'
 import { useCartStore } from '../store/cartStore'
 import { getCollectionBySlug, adaptProduct, type ApiCollectionDetail } from '../api/product'
 import { imgSet } from '../utils/cdnImage'
@@ -33,6 +34,10 @@ function getInitialCollection(
     return window.__COLLECTION_INITIAL__
   return null
 }
+
+// One grid for the products and their loading placeholders, so nothing jumps when they arrive.
+const GRID_CLS =
+  'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-[clamp(12px,1.5vw,22px)] gap-y-[clamp(28px,3vw,44px)]'
 
 interface CollectionDetailPageProps {
   slug: string
@@ -80,7 +85,7 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
   const buyableCount = products.filter((p) => !isSoldOut(p)).length
 
   usePageMeta({
-    title: collection?.name_fa ?? 'مجموعه',
+    title: collection?.name_fa ?? LABELS.collections,
     canonical: slug ? `/collections/${slug}` : undefined,
     jsonLd: collectionJsonLd,
   })
@@ -118,7 +123,9 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
           <div className="h-9 w-64 max-w-full bg-plate rounded-xs mt-4" />
           <div className="h-4 w-80 max-w-full bg-plate rounded-xs mt-4" />
         </div>
-        <ProductGridSkeleton count={8} />
+        <div className={GRID_CLS} aria-busy="true" aria-label="در حال بارگذاری محصولات">
+          {skeletonCards(8)}
+        </div>
       </div>
     )
   }
@@ -141,7 +148,7 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
       <Breadcrumb
         items={[
           { label: 'خانه', to: '/' },
-          { label: 'کالکشن‌ها', to: '/collections' },
+          { label: LABELS.collections, to: '/collections' },
           { label: col.name_fa },
         ]}
       />
@@ -228,7 +235,7 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
         )}
 
         {products.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-[clamp(12px,1.5vw,22px)] gap-y-[clamp(28px,3vw,44px)]">
+          <div className={GRID_CLS}>
             {sortedProducts.map((p, i) => (
               <div
                 key={p.id}

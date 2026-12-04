@@ -1,6 +1,7 @@
 ---
+import { RETURN_DAYS } from '../../data/claims'
 import BaseLayout from '../../layouts/BaseLayout.astro'
-import CategoryPage, { PER_PAGE } from '../../views/CategoryPage'
+import CategoryPage, { PER_PAGE, parseCategoryQuery } from '../../views/CategoryPage'
 import { isApiSoldOut } from '../../utils/stock'
 import {
   fetchCategoryData,
@@ -29,7 +30,7 @@ const CATEGORY_SEO_TITLES: Record<string, string> = {
 
 const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   necklaces: 'گردنبندهای فانتزی لوکسرا — گردنبندهای ظریف و شیک با روکش ماندگار، بدون نیکل، مناسب برای هر مناسبت. ارسال همان روز یا روز بعد در تهران.',
-  bracelets: 'دستبندهای فانتزی لوکسرا — مدل‌های ظریف و شیک با روکش طلا و نقره، سایزبندی دقیق، بدون نیکل. ارسال سراسر ایران با بازگشت رایگان تا ۴ روز.',
+  bracelets: `دستبندهای فانتزی لوکسرا — مدل‌های ظریف و شیک با روکش طلا و نقره، سایزبندی دقیق، بدون نیکل. ارسال سراسر ایران با بازگشت رایگان تا ${RETURN_DAYS}.`,
   rings: 'انگشترهای فانتزی لوکسرا — انگشترهای شیک با طرح‌های متنوع، آلیاژ بدون نیکل، مناسب برای پوست حساس. ارسال همان روز یا روز بعد در تهران.',
   earrings: 'گوشواره‌های فانتزی لوکسرا — مدل‌های ظریف تا جسور با روکش ماندگار، بدون نیکل، مناسب برای هر سبک. ارسال همان روز یا روز بعد در تهران با ضمانت کیفیت.',
   sets: 'ست‌های جواهرات فانتزی لوکسرا — ست‌های هماهنگ گردنبند، دستبند و گوشواره با روکش ماندگار و بدون نیکل. گزینه‌ای عالی برای هدیه، ارسال سراسر ایران.',
@@ -75,6 +76,9 @@ const rawPage = Number(Astro.url.searchParams.get('page') ?? '1')
 const page = Number.isInteger(rawPage) && rawPage > 1 ? rawPage : 1
 const canonical = page > 1 ? `/category/${id}?page=${page}` : `/category/${id}`
 const pageSuffix = page > 1 ? `، صفحه‌ی ${page.toLocaleString('fa-IR')}` : ''
+// Sort, colours, price range and view are read here too, so the server render is the list the
+// shopper asked for; the island keeps them in the query string from then on.
+const initialQuery = parseCategoryQuery(Astro.url.searchParams)
 
 const [{ initialData, initialScript }, footerData] = await Promise.all([
   fetchCategoryData(id!),
@@ -133,7 +137,13 @@ const categoryJsonLd = safeJson({
   jsonLd={categoryJsonLd}
 >
   <Fragment set:html={initialScript + footerScript} />
-  <CategoryPage client:load id={id!} initialData={initialData} initialPage={page} />
+  <CategoryPage
+    client:load
+    id={id!}
+    initialData={initialData}
+    initialPage={page}
+    initialQuery={initialQuery}
+  />
   <AboutBlock
     id="category-about"
     title="درباره‌ی این دسته"

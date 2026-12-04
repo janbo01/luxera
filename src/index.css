@@ -814,9 +814,65 @@ html[data-vt='product'] [data-vt-chrome] {
   outline-color: #fff;
 }
 
-/* dot nav — hidden in favour of arrows, kept for accessibility */
+/* Swipes are handled in JS; the browser keeps vertical scrolling only. */
+.hero-slider {
+  touch-action: pan-y;
+}
+
+/* dot nav: top-left pill in the counter's place (the counter only returns past 5 slides).
+   Each dot is a small mark inside a 28×44 button, so the target is easy to hit. */
 .hero-slider__nav {
-  display: none;
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding-inline: 6px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.32);
+  backdrop-filter: blur(8px);
+  direction: rtl;
+  z-index: 10;
+}
+
+.hero-slider__dot {
+  position: relative;
+  width: 28px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.hero-slider__dot::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.55);
+  transform: translate(-50%, -50%);
+  transition:
+    width var(--dur-panel) var(--ease-lux),
+    background 200ms ease;
+}
+
+.hero-slider__dot:hover::before {
+  background: rgb(255 255 255 / 0.85);
+}
+
+.hero-slider__dot.is-active::before {
+  width: 18px;
+  background: #fff;
+}
+
+.hero-slider__dot:focus-visible {
+  outline-color: #fff;
+  outline-offset: -4px;
 }
 
 /* ── Product grid ── */
@@ -834,8 +890,15 @@ html[data-vt='product'] [data-vt-chrome] {
   grid-template-columns: repeat(2, 1fr);
 }
 
+/* «لیست»: one horizontal row per piece (ProductCard layout="list"); the rows carry their own
+   divider, so the gap between them is tighter than the grid's. */
 .products-grid.list {
   grid-template-columns: 1fr;
+  row-gap: clamp(16px, 2.5vw, 24px);
+}
+
+.products-grid.list > .product-card-list:last-child {
+  border-bottom: 0;
 }
 
 @media (max-width: 1100px) {

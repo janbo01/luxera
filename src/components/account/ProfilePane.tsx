@@ -3,7 +3,9 @@ import { useAuthStore } from '../../store/authStore'
 import { toFa, toLatinDigits, toLocalPhone } from '../../utils/format'
 import type { UserProfile } from '../../types'
 import DatePickerImport from 'react-multi-date-picker'
-import type { DateObject } from 'react-multi-date-picker'
+import DateObject from 'react-date-object'
+import gregorian from 'react-date-object/calendars/gregorian'
+import gregorian_en from 'react-date-object/locales/gregorian_en'
 import persian from 'react-date-object/calendars/persian'
 import persian_fa from 'react-date-object/locales/persian_fa'
 import {
@@ -36,6 +38,22 @@ const GENDER_OPTIONS = [
   { value: 'other', label: 'ترجیح می‌دهم نگویم' },
 ]
 
+/** The picked calendar day as YYYY-MM-DD. Going through Date/toISOString shifts it by the
+ *  timezone (a Tehran midnight is the previous day in UTC). */
+function toGregorianDay(date: DateObject): string {
+  return new DateObject(date).convert(gregorian, gregorian_en).format('YYYY-MM-DD')
+}
+
+/** The stored YYYY-MM-DD as a calendar day, without a UTC round-trip. */
+function birthdateValue(ymd: string): DateObject | '' {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ymd)
+  if (!m) return ''
+  return new DateObject({ year: +m[1], month: +m[2], day: +m[3], calendar: gregorian })
+}
+
+const AVATAR_MAX_BYTES = 2 * 1024 * 1024
+const AVATAR_TYPES = ['image/jpeg', 'image/png']
+
 function formFromProfile(profile: UserProfile | null) {
   return {
     name: profile?.name?.split(' ')[0] ?? '',
@@ -58,6 +76,7 @@ const ProfilePane: FC = () => {
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [avatarLoading, setAvatarLoading] = useState(false)
+  const [avatarError, setAvatarError] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const nationalIdBad = form.nationalId !== '' && !/^\d{10}$/.test(form.nationalId)
@@ -96,14 +115,30 @@ const ProfilePane: FC = () => {
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
+    // Clear the input so picking the same file again (after an error) still fires onChange.
+    e.target.value = ''
     if (!file) return
+    setAvatarError('')
+    if (!AVATAR_TYPES.includes(file.type)) {
+      setAvatarError('فقط عکسِ JPG یا PNG را می‌توان بارگذاری کرد.')
+      return
+    }
+    if (file.size > AVATAR_MAX_BYTES) {
+      setAvatarError('حجمِ عکس بیشتر از ۲ مگابایت است. عکسِ کوچک‌تری انتخاب کنید.')
+      return
+    }
     setAvatarLoading(true)
-    uploadAvatar(file).finally(() => setAvatarLoading(false))
+    uploadAvatar(file)
+      .catch(() => setAvatarError('بارگذاریِ عکس انجام نشد. دوباره تلاش کنید.'))
+      .finally(() => setAvatarLoading(false))
   }
 
   const handleDeleteAvatar = () => {
+    setAvatarError('')
     setAvatarLoading(true)
-    deleteAvatar().finally(() => setAvatarLoading(false))
+    deleteAvatar()
+      .catch(() => setAvatarError('حذفِ عکس انجام نشد. دوباره تلاش کنید.'))
+      .finally(() => setAvatarLoading(false))
   }
 
   return (
@@ -132,6 +167,11 @@ const ProfilePane: FC = () => {
             <p className="m-0 mt-0.5 text-[13px] text-muted">
               JPG یا PNG · حداکثر ۲ مگابایت · ۴۰۰×۴۰۰ پیکسل
             </p>
+            {avatarError && (
+              <p className="m-0 mt-1 text-[13px] text-sale" role="alert">
+                {avatarError}
+              </p>
+            )}
           </div>
           <div className="flex gap-2">
             <input
@@ -142,7 +182,7 @@ const ProfilePane: FC = () => {
               onChange={handleAvatarChange}
             />
             <button
-              className={`${BTN_MUTE} ${BTN_SM}`}
+              className={`${BTN_MUTE} ${BTN_SM} min-h-11`}
               disabled={avatarLoading}
               onClick={() => fileInputRef.current?.click()}
             >
@@ -150,7 +190,7 @@ const ProfilePane: FC = () => {
             </button>
             {profile?.avatarUrl && (
               <button
-                className={`${BTN_MUTE} ${BTN_SM} text-sale`}
+                className={`${BTN_MUTE} ${BTN_SM} min-h-11 text-sale`}
                 disabled={avatarLoading}
                 onClick={handleDeleteAvatar}
               >
@@ -229,18 +269,11 @@ const ProfilePane: FC = () => {
               <DatePicker
                 calendar={persian}
                 locale={persian_fa}
-                value={
-                  form.birthdate
-                    ? (() => {
-                        const d = new Date(form.birthdate)
-                        return isNaN(d.getTime()) ? '' : d
-                      })()
-                    : ''
-                }
+                value={birthdateValue(form.birthdate)}
                 onChange={(date: DateObject | null) =>
                   setForm((f) => ({
                     ...f,
-                    birthdate: date ? date.toDate().toISOString().split('T')[0] : '',
+                    birthdate: date ? toGregorianDay(date) : '',
                   }))
                 }
                 inputClass={INPUT_CLS}

@@ -115,7 +115,11 @@ export interface OrderItem {
   qty: number
   price: number
   illus: string
+  /** Product photo snapshotted at checkout; empty for orders placed before it was stored. */
+  image: string
   variantLabel?: string
+  /** The variant bought, when the piece had colour/size options (reorder picks it again). */
+  variantId?: string
 }
 
 export type ShippingMethod = 'snapp_box' | 'tipax' | 'post'
@@ -125,7 +129,10 @@ export interface Order {
   id: string
   /** Customer-facing number; older orders may not have one. */
   number?: number
+  /** Display date (Persian calendar). Filter and sort on `createdAt`, never on this. */
   date: string
+  /** Raw ISO timestamp from the order service. */
+  createdAt: string
   status: OrderStatus
   items: OrderItem[]
   total: number

@@ -27,7 +27,10 @@ export interface ApiOrderItem {
   price_at_purchase: string
   quantity: number
   subtotal: string
+  variant_id?: string | null
   variant_label?: string
+  /** Product photo at checkout; empty (or absent) for older orders. */
+  image_url?: string
 }
 
 /** The order service writes «canceled»; older rows and the storefront type say «cancelled». */
@@ -202,14 +205,18 @@ export function adaptOrder(o: ApiOrder): Order {
     id: o.id,
     number: o.order_number,
     date: new Date(o.created_at).toLocaleDateString('fa-IR'),
+    createdAt: o.created_at,
     status: ORDER_STATUS_MAP[o.status] ?? 'pending',
     items: o.items.map((it) => ({
       productId: it.product_id,
       name: it.title,
       qty: it.quantity,
       price: parseFloat(it.price_at_purchase),
+      // Older order items have no image; the history shows the line-art fallback for those.
       illus: '',
+      image: it.image_url ?? '',
       variantLabel: it.variant_label || undefined,
+      variantId: it.variant_id || undefined,
     })),
     total: parseFloat(o.total_amount),
     address: o.shipping_address_id,

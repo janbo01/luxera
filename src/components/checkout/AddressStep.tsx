@@ -237,7 +237,7 @@ const AddressStep: FC<AddressStepProps> = ({
         {mode === 'new' && hasSaved ? (
           <label className="flex items-center gap-2.5 min-h-11 text-[13px] text-muted cursor-pointer select-none group">
             <span
-              className={`w-[18px] h-[18px] rounded-xs border flex-shrink-0 grid place-items-center transition-all duration-[var(--dur-fast)] [&_svg]:w-[10px] [&_svg]:h-[10px] ${saveDefault ? 'bg-ink border-ink text-bg' : 'bg-bg border-rule group-hover:border-ink-2'}`}
+              className={`w-[18px] h-[18px] rounded-xs border flex-shrink-0 grid place-items-center transition-all duration-[var(--dur-fast)] [&_svg]:w-[10px] [&_svg]:h-[10px] ${saveDefault ? 'bg-ink border-ink text-bg' : 'bg-bg border-field group-hover:border-ink-2'}`}
             >
               {saveDefault && <Icon name="check" size={12} strokeWidth={2.5} />}
             </span>

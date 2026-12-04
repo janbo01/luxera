@@ -132,6 +132,15 @@ const canonicalUrl = rawCanonical.replace(/\/+$/, '') || SITE_URL
     <ClientRouter />
   </head>
   <body>
+    <!-- Skip link: the first focusable element on every page. Hidden until it takes
+         keyboard focus; jumps past the announcement bar, header and nav to <main>. -->
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[calc(var(--z-dialog)+1)] focus:inline-flex focus:items-center focus:min-h-11 focus:px-4 focus:rounded-full focus:bg-ink focus:text-bg focus:text-[13px] focus:font-semibold focus:shadow-lg"
+    >
+      پرش به محتوا
+    </a>
+
     <!--
       AppShell: CartDrawer, SearchOverlay, LoginModal, BottomNav, ScrollToTop.
       transition:persist keeps it mounted across navigations so Zustand stores
@@ -148,7 +157,7 @@ const canonicalUrl = rawCanonical.replace(/\/+$/, '') || SITE_URL
          the header and then shove it down a full page when React renders, causing a
          large layout shift. With this reserve the footer stays below the fold until
          content fills in, so its push-down happens off-screen and doesn't count toward CLS. -->
-    <main class="min-h-screen">
+    <main id="main" tabindex="-1" class="min-h-screen focus:outline-none">
       <slot />
     </main>
 

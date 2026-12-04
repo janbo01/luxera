@@ -21,9 +21,9 @@ import { BTN_CLS, BTN_GHOST_CLS } from '../components/ui/Button'
 import Icon from '../components/icons/Icon'
 import VpnPayAlert from '../components/shared/VpnPayAlert'
 
-type ViewStatus = 'paid' | 'pending' | 'failed' | 'canceled' | 'unknown'
-
-const VIEW_STATUSES: readonly ViewStatus[] = ['paid', 'pending', 'failed', 'canceled', 'unknown']
+/** `checking`: waiting for the server; `signin`: signed out, so the result can't be read.
+ *  The gateway's `status` query parameter is never trusted on its own. */
+type ViewStatus = 'paid' | 'pending' | 'failed' | 'canceled' | 'unknown' | 'checking' | 'signin'
 
 /** Fast polls right after the return from the bank, then slower ones: ~3 minutes in all,
  *  enough for the payment service's reconciler to settle a slow verification. */
@@ -91,14 +91,22 @@ const TONES: Record<ViewStatus, Tone> = {
     bar: 'bg-rule',
     icon: <CircleHelp size={34} strokeWidth={1.6} />,
   },
+  checking: {
+    emblem: 'bg-bg-2 text-ink-2',
+    bar: 'bg-rule',
+    icon: <Loader size={32} strokeWidth={1.6} className="animate-[spin_2.4s_linear_infinite]" />,
+  },
+  signin: {
+    emblem: 'bg-bg-2 text-ink-2',
+    bar: 'bg-rule',
+    icon: <Icon name="user" size={30} strokeWidth={1.6} />,
+  },
 }
 
 function readQuery() {
   const q = new URLSearchParams(window.location.search)
-  const raw = q.get('status') as ViewStatus | null
   return {
     id: q.get('id'),
-    status: raw && VIEW_STATUSES.includes(raw) ? raw : 'unknown',
     ref: q.get('ref') ?? '',
   }
 }
@@ -134,10 +142,23 @@ const PaymentResultPage: FC = () => {
   const [copied, setCopied] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
-  const status: ViewStatus = notFound ? 'unknown' : (payment?.status ?? query.status)
-  const refId = payment?.ref_id || query.ref
   const canLoad = isLoggedIn && Boolean(query.id)
   const loading = canLoad && !payment && !notFound && !loadFailed
+  // Only the server's answer decides the verdict; until it arrives the page stays neutral.
+  const status: ViewStatus = notFound
+    ? 'unknown'
+    : payment
+      ? payment.status
+      : !query.id
+        ? 'unknown'
+        : !isLoggedIn
+          ? 'signin'
+          : loadFailed
+            ? 'unknown'
+            : 'checking'
+  // The gateway's reference is kept for support while signed out; never shown as a receipt
+  // before the payment is confirmed.
+  const refId = payment?.ref_id || (status === 'signin' ? query.ref : '')
 
   useEffect(() => {
     if (!isLoggedIn || !query.id) return
@@ -254,9 +275,22 @@ const PaymentResultPage: FC = () => {
       title: 'پرداخت ناموفق بود',
       sub: `${failureText(payment?.failure_reason)} سفارش و سبد خرید شما دست‌نخورده است.`,
     },
-    unknown: {
-      title: 'این پرداخت پیدا نشد',
-      sub: 'اطلاعاتِ بازگشت از درگاه کامل نبود. وضعیت سفارش را در حساب کاربری بررسی کنید.',
+    unknown: loadFailed
+      ? {
+          title: 'وضعیت پرداخت بررسی نشد',
+          sub: 'ارتباط با سرور برقرار نشد. دوباره بررسی کنید یا وضعیت سفارش را در حساب کاربری ببینید؛ لطفاً دوباره پرداخت نکنید.',
+        }
+      : {
+          title: 'این پرداخت پیدا نشد',
+          sub: 'اطلاعاتِ بازگشت از درگاه کامل نبود. وضعیت سفارش را در حساب کاربری بررسی کنید.',
+        },
+    checking: {
+      title: 'در حال بررسی…',
+      sub: 'نتیجه‌ی پرداخت را از بانک می‌پرسیم. لطفاً این صفحه را نبندید و دوباره پرداخت نکنید.',
+    },
+    signin: {
+      title: 'برای دیدن نتیجه‌ی پرداخت وارد شوید',
+      sub: 'نتیجه‌ی پرداخت فقط در حساب خودتان نمایش داده می‌شود. با همان شماره‌ای که سفارش داده‌اید وارد شوید؛ لطفاً تا آن موقع دوباره پرداخت نکنید.',
     },
   }
 
@@ -331,7 +365,7 @@ const PaymentResultPage: FC = () => {
                     <button
                       type="button"
                       onClick={copyRef}
-                      className="inline-flex items-center gap-1 min-h-9 px-2.5 rounded-full text-[12px] text-ink-2 bg-bg-2 border border-rule cursor-pointer transition-colors duration-[var(--dur-fast)] hover:text-ink hover:border-ink"
+                      className="inline-flex items-center gap-1 min-h-11 px-3.5 rounded-full text-[12px] text-ink-2 bg-bg-2 border border-rule cursor-pointer transition-colors duration-[var(--dur-fast)] hover:text-ink hover:border-ink"
                       aria-label="کپی کد پیگیری"
                     >
                       <Icon name={copied ? 'check' : 'copy'} size={13} />
@@ -450,37 +484,45 @@ const PaymentResultPage: FC = () => {
             </a>
           )}
 
-          {status === 'pending' &&
-            (isLoggedIn ? (
-              <>
-                {pollExhausted && (
-                  <button
-                    type="button"
-                    onClick={recheck}
-                    className={`${BTN_CLS} justify-center flex-1`}
-                  >
-                    <Icon name="refresh" size={16} />
-                    بررسی دوباره
-                  </button>
-                )}
-                <a
-                  href="/account#orders"
-                  className={`${pollExhausted ? BTN_GHOST_CLS : BTN_CLS} justify-center flex-1`}
+          {status === 'pending' && (
+            <>
+              {pollExhausted && (
+                <button
+                  type="button"
+                  onClick={recheck}
+                  className={`${BTN_CLS} justify-center flex-1`}
                 >
-                  سفارش‌های من
-                </a>
-              </>
-            ) : (
-              <button
-                type="button"
-                onClick={() => openLogin('برای دیدنِ نتیجه‌ی پرداخت وارد شوید.')}
-                className={`${BTN_CLS} justify-center flex-1`}
+                  <Icon name="refresh" size={16} />
+                  بررسی دوباره
+                </button>
+              )}
+              <a
+                href="/account#orders"
+                className={`${pollExhausted ? BTN_GHOST_CLS : BTN_CLS} justify-center flex-1`}
               >
-                ورود و مشاهده‌ی نتیجه
-              </button>
-            ))}
+                سفارش‌های من
+              </a>
+            </>
+          )}
 
-          {status === 'unknown' && (
+          {status === 'signin' && (
+            <button
+              type="button"
+              onClick={() => openLogin('برای دیدنِ نتیجه‌ی پرداخت وارد شوید.')}
+              className={`${BTN_CLS} justify-center flex-1`}
+            >
+              ورود و مشاهده‌ی نتیجه
+            </button>
+          )}
+
+          {status === 'unknown' && loadFailed && (
+            <button type="button" onClick={recheck} className={`${BTN_CLS} justify-center flex-1`}>
+              <Icon name="refresh" size={16} />
+              بررسی دوباره
+            </button>
+          )}
+
+          {status === 'unknown' && !loadFailed && (
             <>
               <a href="/account#orders" className={`${BTN_CLS} justify-center flex-1`}>
                 سفارش‌های من
@@ -493,7 +535,7 @@ const PaymentResultPage: FC = () => {
         </footer>
       </article>
 
-      {status !== 'paid' && (
+      {status !== 'paid' && status !== 'checking' && (
         <p className="mt-5 mb-0 flex items-start gap-2.5 px-1 text-[13px] leading-[1.9] text-muted">
           <Icon name="info" size={15} className="shrink-0 mt-[5px] text-ink-2" />
           <span>

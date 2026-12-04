@@ -1,4 +1,4 @@
-import { useRef, useState, Fragment, type FC, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, Fragment, type FC, type KeyboardEvent } from 'react'
 import Icon from '../icons/Icon'
 import { DELIVERY_PROMISE, SHIPPING, SHIPPING_LABEL, SHIPPING_NOTE } from '../../data/shipping'
 import { PRODUCT_DETAIL } from '../../data/productDetail'
@@ -11,6 +11,9 @@ interface TabsProps {
 
 type TabId = 'desc' | 'specs' | 'care' | 'shipping'
 
+/** Window event that selects the description tab and scrolls to it (fired by InfoPanel). */
+const SHOW_DESC_EVENT = 'product:show-description'
+
 const TAB_LABELS: { id: TabId; label: string }[] = [
   { id: 'desc', label: 'توضیحات' },
   { id: 'specs', label: 'مشخصات' },
@@ -22,6 +25,26 @@ const Tabs: FC<TabsProps> = ({ product }) => {
   const [activeTab, setActiveTab] = useState<TabId>('desc')
   const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({})
   const p = product ?? PRODUCT_DETAIL
+
+  // «توضیحات کامل» in the info panel (and a #details link) open the description tab,
+  // whichever tab was showing, then bring the section into view.
+  useEffect(() => {
+    const showDesc = () => {
+      setActiveTab('desc')
+      requestAnimationFrame(() =>
+        document.getElementById('details')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+      )
+    }
+    const onHash = () => {
+      if (window.location.hash === '#details') showDesc()
+    }
+    window.addEventListener(SHOW_DESC_EVENT, showDesc)
+    window.addEventListener('hashchange', onHash)
+    return () => {
+      window.removeEventListener(SHOW_DESC_EVENT, showDesc)
+      window.removeEventListener('hashchange', onHash)
+    }
+  }, [])
 
   // RTL: the left arrow goes to the next tab.
   const onTabKey = (e: KeyboardEvent) => {

@@ -47,7 +47,10 @@ const NotFoundPage: FC = () => {
           <Icon name="search" size={17} />
         </button>
       </form>
-      <nav aria-label="دسته‌بندی‌ها" className="flex flex-wrap gap-2 justify-center max-w-[520px]">
+      <nav
+        aria-label="دسته‌های پیشنهادی"
+        className="flex flex-wrap gap-2 justify-center max-w-[520px]"
+      >
         {CATEGORIES.filter((c) => !['new', 'bridal', 'mens'].includes(c.id)).map((c) => (
           <a
             key={c.id}
