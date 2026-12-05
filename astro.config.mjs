@@ -57,6 +57,8 @@ export default defineConfig({
         "img-src 'self' https://image.luxera.ir https://img.luxera.ir https://trustseal.enamad.ir",
         "connect-src 'self' https://api.luxera.ir",
         "font-src 'self'",
+        // Nazarkade review badge on /about (src/components/shared/NazarkadeBadge.tsx).
+        'frame-src https://widget.nazarkade.com',
       ],
     },
   },

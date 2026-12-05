@@ -1,5 +1,6 @@
 import { usePageMeta } from '../../hooks/usePageMeta'
-import type { FC } from 'react'
+import { useCallback, useState, type FC } from 'react'
+import NazarkadeBadge from '../../components/shared/NazarkadeBadge'
 import { BTN_CLS, BTN_GHOST_CLS } from '../../components/ui/Button'
 import PageHeader from '../../components/shared/PageHeader'
 import Icon from '../../components/icons/Icon'
@@ -36,6 +37,8 @@ const AboutPage: FC = () => {
     title: 'درباره لوکسرا؛ فروشگاه جواهرات فانتزی',
     description: ABOUT_DESCRIPTION,
   })
+  const [showReviews, setShowReviews] = useState(true)
+  const hideReviews = useCallback(() => setShowReviews(false), [])
   return (
     <div className="max-w-[1480px] mx-auto px-[clamp(20px,4vw,56px)] pb-[100px]">
       <div className="-mx-[clamp(20px,4vw,56px)] mb-10 border-b border-rule">
@@ -124,6 +127,25 @@ const AboutPage: FC = () => {
           </div>
         ))}
       </div>
+
+      {/* Reviews (Nazarkade) — the whole block disappears if the badge can't load */}
+      {showReviews && (
+        <div className="flex items-center justify-between gap-10 border border-rule py-9 px-[clamp(24px,4vw,48px)] mb-16 max-[640px]:flex-col max-[640px]:text-center max-[640px]:gap-6">
+          <div className="max-w-[560px]">
+            <span className="font-body text-[13px] text-muted mb-3 block">نظر مشتریان</span>
+            <h2 className="font-heading font-bold text-[clamp(22px,2.4vw,30px)] m-0 mb-3 text-ink">
+              تجربه‌ی خرید از لوکسرا، از زبان مشتریان
+            </h2>
+            <p className="text-sm leading-[1.85] text-ink-2 m-0">
+              نظرات مشتریان لوکسرا در نظرکده، سایت مستقل ثبت نظر، منتشر می‌شود. اگر از ما خرید
+              کرده‌اید، خوشحال می‌شویم تجربه‌تان را آنجا بنویسید.
+            </p>
+          </div>
+          <div className="shrink-0">
+            <NazarkadeBadge onFail={hideReviews} />
+          </div>
+        </div>
+      )}
 
       {/* CTA band */}
       <div className="text-center bg-plate py-14 px-[clamp(20px,4vw,56px)] -mx-[clamp(20px,4vw,56px)] -mb-[100px] mt-16 max-[640px]:py-11">
