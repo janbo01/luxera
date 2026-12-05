@@ -28,7 +28,7 @@ function deliveryHint(options: ShippingOption[], slots: ApiDeliverySlot[]): stri
   if (options.some((o) => o.id === 'snapp_box') && firstSlot) {
     return `زودترین تحویل در تهران: ${formatPersianDate(firstSlot.date)}`
   }
-  return 'ارسال به سراسر کشور: ۲ تا ۵ روز کاری'
+  return 'ارسال به سراسر کشور: ۲ تا ۴ روز کاری'
 }
 
 const CARRIER_LOGO: Record<ShippingId, string> = {

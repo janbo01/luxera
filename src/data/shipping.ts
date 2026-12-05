@@ -33,8 +33,8 @@ export const SHIPPING: ShippingOption[] = [
     id: 'post',
     name: 'پست پیشتاز',
     nameEn: 'Express Post',
-    etaLabel: '۳ تا ۵ روز کاری',
-    transitDays: { min: 3, max: 5 },
+    etaLabel: '۳ تا ۴ روز کاری',
+    transitDays: { min: 3, max: 4 },
     teheranOnly: false,
   },
 ]
@@ -50,6 +50,6 @@ export const SHIPPING_NOTE = 'هزینه‌ی ارسال را هنگام تحو�
  */
 export const DELIVERY_PROMISE = {
   tehran: 'تهران: اسنپ‌باکس، همان روز یا روز بعد در بازه‌ی دلخواه',
-  iran: 'سایر شهرها: تیپاکس ۲ تا ۳ روز کاری، پست پیشتاز ۳ تا ۵ روز کاری',
-  short: 'تهران: همان روز یا روز بعد · سایر شهرها: ۲ تا ۵ روز کاری',
+  iran: 'سایر شهرها: تیپاکس ۲ تا ۳ روز کاری، پست پیشتاز ۳ تا ۴ روز کاری',
+  short: 'تهران: همان روز یا روز بعد · سایر شهرها: ۲ تا ۴ روز کاری',
 } as const

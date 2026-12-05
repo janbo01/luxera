@@ -61,7 +61,7 @@ const ShippingPage: FC = () => {
   usePageMeta({
     title: 'ارسال و تحویل',
     description:
-      'جزئیات ارسال لوکسرا — اسنپ‌باکس در تهران همان روز یا روز بعد، تیپاکس و پست پیشتاز ۲ تا ۵ روز کاری در سایر شهرها.',
+      'جزئیات ارسال لوکسرا — اسنپ‌باکس در تهران همان روز یا روز بعد، تیپاکس و پست پیشتاز ۲ تا ۴ روز کاری در سایر شهرها.',
   })
   return (
     <div className="pb-[clamp(56px,7vw,100px)]">
@@ -115,7 +115,7 @@ const ShippingPage: FC = () => {
                 className="bg-surface ring-1 ring-rule rounded-[var(--radius-lg)] p-[clamp(20px,2.4vw,28px)] flex flex-col gap-5 card-lift max-[900px]:flex-row max-[900px]:items-center max-[900px]:gap-4"
               >
                 <div className="flex items-center justify-between gap-3 max-[900px]:contents">
-                  <span className="w-[88px] h-14 shrink-0 rounded-[var(--radius-sm)] bg-white ring-1 ring-rule grid place-items-center p-2 max-[900px]:w-16 max-[900px]:h-12">
+                  <span className="w-[88px] h-14 shrink-0 rounded-[var(--radius-sm)] bg-white ring-1 ring-rule grid place-items-center p-2 overflow-hidden max-[900px]:w-16 max-[900px]:h-12">
                     <img
                       src={row.logo}
                       alt=""
@@ -123,7 +123,7 @@ const ShippingPage: FC = () => {
                       height={48}
                       loading="lazy"
                       decoding="async"
-                      className="max-w-full max-h-full object-contain"
+                      className="block w-[72px] h-10 object-contain max-[900px]:w-12 max-[900px]:h-8"
                     />
                   </span>
                   <span className="text-[12px] font-medium px-3 py-1 rounded-full bg-copper/10 text-copper-dark max-[900px]:hidden">
