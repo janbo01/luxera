@@ -1,7 +1,8 @@
 import { usePageMeta } from '../../hooks/usePageMeta'
 import type { FC } from 'react'
-import PageHeader from '../../components/shared/PageHeader'
-import PolicySections, {
+import {
+  PolicyPage,
+  type PolicyHighlight,
   MailLink,
   POLICY_LI as LI,
   POLICY_LINK,
@@ -139,22 +140,48 @@ const SECTIONS: PolicySection[] = [
   },
 ]
 
+const HIGHLIGHTS: PolicyHighlight[] = [
+  {
+    icon: 'tag',
+    title: 'اطلاعات شما فروشی نیست',
+    body: 'اطلاعات شخصی‌تان را برای تبلیغات به هیچ شخص ثالثی نمی‌فروشیم.',
+  },
+  {
+    icon: 'card',
+    title: 'اطلاعات کارت ذخیره نمی‌شود',
+    body: 'پرداخت کاملاً در درگاه بانکی مجاز انجام می‌شود، نه روی سرورهای ما.',
+  },
+  {
+    icon: 'lock',
+    title: 'ارتباط رمزگذاری‌شده',
+    body: 'تمام تبادل داده‌ها از طریق پروتکل HTTPS رمزگذاری می‌شود.',
+  },
+  {
+    icon: 'shield',
+    title: 'بدون ردیابی تبلیغاتی',
+    body: 'کوکی‌های تبلیغاتی یا ردیابی شخص ثالث بدون رضایت شما فعال نمی‌شوند.',
+  },
+]
+
 const PrivacyPage: FC = () => {
   usePageMeta({
     title: 'حریم خصوصی و سیاست داده‌های لوکسرا',
     description: 'سیاست حفظ حریم خصوصی لوکسرا — نحوه جمع‌آوری، استفاده و حفاظت از اطلاعات شما.',
   })
   return (
-    <div className="max-w-[1480px] mx-auto px-[clamp(20px,4vw,56px)] pb-[100px]">
-      <div className="-mx-[clamp(20px,4vw,56px)] mb-10 border-b border-rule">
-        <PageHeader
-          crumbs={[{ label: 'حریم خصوصی' }]}
-          title="سیاست حریم خصوصی"
-          meta="آخرین به‌روزرسانی: اردیبهشت ۱۴۰۵"
-        />
-      </div>
-      <PolicySections sections={SECTIONS} />
-    </div>
+    <PolicyPage
+      crumb="حریم خصوصی"
+      kicker="حریم خصوصی"
+      title={
+        <>
+          سیاست حریم خصوصی؛ <em>اطلاعات شما امانت است.</em>
+        </>
+      }
+      lead="در این صفحه توضیح می‌دهیم چه اطلاعاتی از شما می‌گیریم، چرا، با چه کسی به اشتراک می‌گذاریم و چه حقوقی دارید."
+      updated="اردیبهشت ۱۴۰۵"
+      highlights={HIGHLIGHTS}
+      sections={SECTIONS}
+    />
   )
 }
 

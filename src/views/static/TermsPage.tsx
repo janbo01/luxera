@@ -1,7 +1,8 @@
 import { usePageMeta } from '../../hooks/usePageMeta'
 import type { FC } from 'react'
-import PageHeader from '../../components/shared/PageHeader'
-import PolicySections, {
+import {
+  PolicyPage,
+  type PolicyHighlight,
   MailLink,
   POLICY_LI as LI,
   POLICY_LINK,
@@ -153,22 +154,48 @@ const SECTIONS: PolicySection[] = [
   },
 ]
 
+const HIGHLIGHTS: PolicyHighlight[] = [
+  {
+    icon: 'spark',
+    title: 'جواهرات فانتزی',
+    body: 'محصولات لوکسرا فلز یا سنگ قیمتی واقعی ندارند و همین را صادقانه می‌گوییم.',
+  },
+  {
+    icon: 'tag',
+    title: 'قیمت سفارش ثابت است',
+    body: 'قیمت‌ها به تومان و با مالیات‌اند؛ سفارش ثبت‌شده با تغییر قیمت عوض نمی‌شود.',
+  },
+  {
+    icon: 'refresh',
+    title: CLAIMS.returns,
+    body: 'هزینه‌ی ارسال برگشتی بر عهده‌ی لوکسراست؛ در بسته‌بندی اصلی.',
+  },
+  {
+    icon: 'card',
+    title: 'پرداخت امن',
+    body: 'پرداخت از درگاه بانکی مجاز؛ اگر سفارشی لغو شود، مبلغ کامل برمی‌گردد.',
+  },
+]
+
 const TermsPage: FC = () => {
   usePageMeta({
     title: 'شرایط استفاده',
     description: 'شرایط و ضوابط استفاده از فروشگاه لوکسرا — قوانین خرید، بازگشت کالا و مسئولیت‌ها.',
   })
   return (
-    <div className="max-w-[1480px] mx-auto px-[clamp(20px,4vw,56px)] pb-[100px]">
-      <div className="-mx-[clamp(20px,4vw,56px)] mb-10 border-b border-rule">
-        <PageHeader
-          crumbs={[{ label: 'شرایط استفاده' }]}
-          title="شرایط و ضوابط"
-          meta="آخرین به‌روزرسانی: اردیبهشت ۱۴۰۵"
-        />
-      </div>
-      <PolicySections sections={SECTIONS} />
-    </div>
+    <PolicyPage
+      crumb="شرایط استفاده"
+      kicker="شرایط استفاده"
+      title={
+        <>
+          شرایط و ضوابط؛ <em>روشن و بی‌ابهام.</em>
+        </>
+      }
+      lead="قوانین خرید از لوکسرا، از ثبت سفارش و پرداخت تا ارسال و بازگشت کالا. پیش از خرید، چند دقیقه وقت بگذارید و بخوانید."
+      updated="اردیبهشت ۱۴۰۵"
+      highlights={HIGHLIGHTS}
+      sections={SECTIONS}
+    />
   )
 }
 
