@@ -52,7 +52,7 @@ const STATIC_COLS = [
   {
     title: 'درباره‌ی ما',
     links: [
-      { label: 'داستان لوکسرا', to: '/about' },
+      { label: 'درباره‌ی لوکسرا', to: '/about' },
       { label: LABELS.blog, to: '/blog' },
       { label: 'تماس با ما', to: '/contact' },
       { label: 'حریم خصوصی', to: '/privacy' },
