@@ -3,10 +3,11 @@ import { type FC, Fragment, useState, useEffect, useRef, useCallback } from 'rea
 import { Pause, Play } from 'lucide-react'
 import { useNavigate } from '../../hooks/useNavigate'
 import Icon from '../icons/Icon'
+import CategoryIcon from '../icons/CategoryIcon'
 import Wordmark from '../shared/Wordmark'
 import LogoMark from '../shared/LogoMark'
 import CountBadge from '../shared/CountBadge'
-import { toFa, toLatinDigits } from '../../utils/format'
+import { groupPhone, toFa, toLatinDigits } from '../../utils/format'
 import { useCartStore, selectTotalQty } from '../../store/cartStore'
 import { useWishlistStore, selectWishlistCount } from '../../store/wishlistStore'
 import { useAuthStore } from '../../store/authStore'
@@ -20,7 +21,6 @@ import { HELP_LINKS, LABELS, NAV_LINKS, isCategoryLink, type NavLink } from '../
 import { CATEGORIES } from '../../data/categories'
 import { CLAIMS } from '../../data/claims'
 import { SHIPPING_LABEL } from '../../data/shipping'
-import { Illustration } from '../../illustrations'
 
 const ANNOUNCEMENTS = [`ارسال ${SHIPPING_LABEL} به سراسر ایران`, CLAIMS.returns, CLAIMS.material]
 
@@ -28,7 +28,9 @@ const ANNOUNCEMENTS = [`ارسال ${SHIPPING_LABEL} به سراسر ایران`
  *  the support phone sits at the start edge on wider screens. Rotation pauses while the
  *  pointer or keyboard is on the bar, and the pause control stops it for good. */
 function AnnouncementBar() {
-  const supportPhone = useSettingsStore((s) => s.support_phone || s.support_landline)
+  const supportMobile = useSettingsStore((s) => s.support_phone)
+  const supportLandline = useSettingsStore((s) => s.support_landline)
+  const supportPhones = [supportLandline, supportMobile].filter(Boolean)
   const [i, setI] = useState(0)
   const [stopped, setStopped] = useState(false)
   const [held, setHeld] = useState(false)
@@ -61,9 +63,22 @@ function AnnouncementBar() {
       <div
         className={`relative flex items-center justify-center h-11 px-14 max-w-[1480px] mx-auto md:px-[var(--pad)] ${reducedMotion ? 'max-lg:pe-24 max-lg:ps-4' : ''}`}
       >
-        {supportPhone ? (
+        {supportPhones.length ? (
           <span className="absolute start-4 md:start-[var(--pad)] max-md:hidden">
-            تماس: <span dir="ltr">{toFa(supportPhone)}</span>
+            تماس:{' '}
+            {supportPhones.map((p, n) => (
+              <Fragment key={p}>
+                {n > 0 && (
+                  <span aria-hidden="true" className="mx-2 opacity-60 max-lg:hidden">
+                    ·
+                  </span>
+                )}
+                {/* Two numbers don't fit beside the centred promise until lg; md shows the first. */}
+                <span dir="ltr" className={n > 0 ? 'max-lg:hidden' : undefined}>
+                  {groupPhone(p)}
+                </span>
+              </Fragment>
+            ))}
           </span>
         ) : null}
         {reducedMotion ? (
@@ -300,8 +315,8 @@ function MegaMenu({
                       aria-current={activePath === `/category/${c.id}` ? 'page' : undefined}
                       className="group flex items-center gap-3.5 rounded-[var(--radius)] p-2 min-h-14 aria-[current=page]:bg-bg-2 transition-colors duration-[var(--dur-fast)] hover:bg-bg-2"
                     >
-                      <span className="w-12 h-12 shrink-0 rounded-full bg-plate grid place-items-center text-ink [&>svg]:w-[58%] [&>svg]:h-auto">
-                        <Illustration name={c.illus} />
+                      <span className="w-12 h-12 shrink-0 rounded-full bg-plate grid place-items-center text-ink transition-colors duration-[var(--dur-fast)] group-hover:text-plum">
+                        <CategoryIcon id={c.id} size={24} />
                       </span>
                       <span className="text-[15px] text-ink transition-colors duration-[var(--dur-fast)] group-hover:text-plum">
                         {c.fa}
