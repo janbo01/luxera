@@ -7,6 +7,7 @@ import { productSeoTitle, productSeoDescription, tomanToRial } from '../../lib/p
 import { CATEGORIES } from '../../data/categories'
 import { STORE_PROMISE_PARAGRAPH } from '../../data/storeCopy'
 import AboutBlock from '../../components/shared/AboutBlock.astro'
+import { SHIPPING } from '../../data/shipping'
 
 const { id } = Astro.params
 
@@ -63,8 +64,20 @@ const category = CATEGORIES.find(
   (c) => c.id === (initialData as { productCategorySlug?: string | null }).productCategorySlug,
 )
 
-// No shippingDetails: shipping is پس‌کرایه, so there is no rate to publish, and a 0 would
-// tell Google shipping is free.
+// shippingDetails carries the delivery window only. Shipping is پس‌کرایه, so there is no
+// rate to publish, and a shippingRate of 0 would tell Google shipping is free.
+// Transit spans every checkout method (Snapp Box in Tehran to Express Post elsewhere).
+const transitMin = Math.min(...SHIPPING.map((s) => s.transitDays.min))
+const transitMax = Math.max(...SHIPPING.map((s) => s.transitDays.max))
+const shippingDetails = {
+  '@type': 'OfferShippingDetails',
+  shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IR' },
+  deliveryTime: {
+    '@type': 'ShippingDeliveryTime',
+    handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' },
+    transitTime: { '@type': 'QuantitativeValue', minValue: transitMin, maxValue: transitMax, unitCode: 'DAY' },
+  },
+}
 const productNode: Record<string, unknown> = {
   '@type': 'Product',
   name: h1Title,
@@ -79,6 +92,7 @@ const productNode: Record<string, unknown> = {
     price: tomanToRial(product?.price as string | number | undefined),
     availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
     url: productUrl,
+    shippingDetails,
     hasMerchantReturnPolicy: {
       '@type': 'MerchantReturnPolicy',
       applicableCountry: 'IR',
