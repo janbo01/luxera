@@ -486,7 +486,8 @@ const Header: FC = () => {
               <button
                 className="flex items-center gap-2 h-11 ps-4 pe-2.5 me-1 bg-bg-2 rounded-full cursor-pointer text-sm text-ink-2 min-w-[210px] border border-rule font-[inherit] transition-colors duration-[var(--dur-fast)] hover:bg-plate max-[720px]:hidden [&>svg]:w-3.5 [&>svg]:h-3.5 [&>svg]:shrink-0"
                 onClick={openSearch}
-                aria-label="جستجو"
+                // No aria-label: the name comes from the visible text and shortcut hint, so
+                // voice-control users can say what they see (WCAG 2.5.3).
                 dir="rtl"
               >
                 <Icon name="search" size={16} strokeWidth={1.6} />

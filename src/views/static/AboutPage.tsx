@@ -103,8 +103,8 @@ const AboutPage: FC = () => {
             <img
               src={HERO_IMG}
               alt="چیدمان جواهرات فانتزی لوکسرا"
-              width={1200}
-              height={800}
+              width={690}
+              height={776}
               fetchPriority="high"
               decoding="async"
               className="absolute inset-0 w-full h-full object-cover"
@@ -210,7 +210,7 @@ const AboutPage: FC = () => {
             >
               <span
                 aria-hidden="true"
-                className="absolute -top-3 end-4 font-heading font-bold text-[96px] leading-none text-copper/[0.07] select-none"
+                className="absolute top-[clamp(24px,2.6vw,36px)] end-[clamp(24px,2.6vw,36px)] font-heading text-[13px] leading-none text-muted [font-feature-settings:'tnum'] select-none"
               >
                 {['۰۱', '۰۲', '۰۳'][i]}
               </span>

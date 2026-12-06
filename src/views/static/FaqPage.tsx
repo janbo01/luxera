@@ -287,8 +287,8 @@ const FaqPage: FC = () => {
         </header>
 
         <div className="grid grid-cols-[280px_minmax(0,1fr)] gap-[clamp(24px,4vw,64px)] items-start max-[960px]:grid-cols-1">
-          {/* ── Categories ── */}
-          <aside className="sticky top-[110px] max-[960px]:static flex flex-col gap-4">
+          {/* ── Categories (a plain box: the nav inside is the landmark) ── */}
+          <div className="sticky top-[110px] max-[960px]:static flex flex-col gap-4">
             <nav
               aria-label="دسته‌های پرسش"
               className="rounded-[var(--radius-lg)] bg-surface ring-1 ring-rule p-3 max-[960px]:p-0 max-[960px]:bg-transparent max-[960px]:ring-0"
@@ -334,7 +334,7 @@ const FaqPage: FC = () => {
                 />
               </span>
             </a>
-          </aside>
+          </div>
 
           {/* ── Questions ── */}
           <div className="flex flex-col gap-[clamp(32px,4vw,52px)] min-w-0">
