@@ -28,7 +28,7 @@ const WishlistPane: FC = () => {
               علاقه‌مندی‌های من
             </h2>
             <p className="m-0 mt-1.5 text-[13px] text-muted ms-11">
-              قطعه‌هایی که برای بعد نگه داشته‌اید: {toFa(items.length)} مورد
+              {toFa(items.length)} قطعه ذخیره کرده‌اید.
             </p>
           </div>
           {buyable.length > 0 && (
@@ -40,14 +40,14 @@ const WishlistPane: FC = () => {
                 openCart()
               }}
             >
-              انتقال همه به سبد
+              افزودن همه قطعه‌های موجود به سبد
             </button>
           )}
         </div>
         <div className={SECTION_B}>
           {items.length === 0 ? (
             <div className="text-center py-14 text-muted text-sm">
-              هیچ محصولی در علاقه‌مندی‌ها نیست
+              هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌اید.
             </div>
           ) : (
             <div className="products grid grid-cols-3 gap-x-3.5 gap-y-7 max-[640px]:grid-cols-2">

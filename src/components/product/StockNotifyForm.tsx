@@ -67,7 +67,7 @@ export function StockNotifyForm({ productId, colorId, sizeId }: StockNotifyFormP
     try {
       await subscribeStockNotification(productId, toE164(local), { colorId, sizeId })
     } catch {
-      setError('ثبت نشد. دوباره تلاش کنید.')
+      setError('درخواست شما ثبت نشد. دوباره تلاش کنید.')
       setSubmitting(false)
       return
     }
@@ -79,7 +79,7 @@ export function StockNotifyForm({ productId, colorId, sizeId }: StockNotifyFormP
   const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!/^9\d{9}$/.test(phone)) {
-      setError('شماره‌ی موبایل را کامل وارد کنید، مثلاً ۹۱۲۳۴۵۶۷۸۹')
+      setError('شماره‌ی موبایل را بدون صفر اول وارد کنید؛ مثلاً ۹۱۲۳۴۵۶۷۸۹.')
       return
     }
     void subscribe(phone)
@@ -96,12 +96,12 @@ export function StockNotifyForm({ productId, colorId, sizeId }: StockNotifyFormP
         <Icon name="check" size={16} />
         {doneFor ? (
           <>
-            ثبت شد؛ وقتی موجود شد به{' '}
+            وقتی این محصول دوباره موجود شود، به{' '}
             <bdi dir="ltr">{toFa(doneFor.startsWith('0') ? doneFor : `0${doneFor}`)}</bdi> پیامک
-            می‌دهیم.
+            می‌فرستیم.
           </>
         ) : (
-          'ثبت شد؛ وقتی موجود شد پیامک می‌دهیم.'
+          'وقتی این محصول دوباره موجود شود، برایتان پیامک می‌فرستیم.'
         )}
       </p>
     )
@@ -124,7 +124,7 @@ export function StockNotifyForm({ productId, colorId, sizeId }: StockNotifyFormP
           }}
         >
           <Icon name="bell" size={16} />
-          {submitting ? 'در حال ثبت…' : 'موجود شد خبرم کن'}
+          {submitting ? 'در حال ثبت…' : 'موجود شد، خبرم کن'}
         </button>
         {error && (
           <p className="mt-2 text-center text-[13px] text-sale m-0" role="alert">
@@ -142,7 +142,7 @@ export function StockNotifyForm({ productId, colorId, sizeId }: StockNotifyFormP
       noValidate
     >
       <label htmlFor={phoneId} className="text-[13.5px] text-ink-2">
-        وقتی موجود شد، با پیامک خبرتان می‌کنیم.
+        برای دریافت پیامک موجودی، شماره‌ی موبایلتان را وارد کنید.
       </label>
       <div className="flex gap-2 items-stretch">
         {/* Phone numbers read left to right, so the +98 prefix sits on the left. */}
@@ -172,7 +172,7 @@ export function StockNotifyForm({ productId, colorId, sizeId }: StockNotifyFormP
           className={`${PRIMARY_BTN} min-h-12 px-6 text-[14px]`}
           disabled={submitting}
         >
-          {submitting ? '…' : 'ثبت'}
+          {submitting ? 'در حال ثبت…' : 'ثبت درخواست'}
         </button>
       </div>
       {error && (

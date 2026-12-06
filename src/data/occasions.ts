@@ -108,10 +108,10 @@ export function formatFaDay(d: Date): string {
 /** One line for banners and the gift finder, or null when no deadline is still open. */
 export function deadlineLine(d: OccasionDeadline): string | null {
   if (d.iranBy && d.tehranBy) {
-    return `برای تحویل قبل از ${d.label}: سایر شهرها تا ${formatFaDay(d.iranBy)}، تهران تا ${formatFaDay(d.tehranBy)} سفارش دهید`
+    return `زمان پیشنهادی سفارش برای ${d.label}: تهران تا ${formatFaDay(d.tehranBy)} و سایر شهرها تا ${formatFaDay(d.iranBy)}.`
   }
   if (d.tehranBy) {
-    return `برای تحویل قبل از ${d.label} در تهران، تا ${formatFaDay(d.tehranBy)} سفارش دهید`
+    return `زمان پیشنهادی سفارش برای ${d.label} در تهران: تا ${formatFaDay(d.tehranBy)}.`
   }
   return null
 }

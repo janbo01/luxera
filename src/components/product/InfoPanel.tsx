@@ -226,13 +226,13 @@ const InfoPanel: FC<InfoPanelProps> = ({
           {priced && stockOut && (
             <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-bg-2 text-ink-2 text-[12.5px] font-medium leading-none">
               <span className="w-1.5 h-1.5 rounded-full bg-muted" aria-hidden="true" />
-              {colorSoldOut ? 'این رنگ تمام شده' : 'فروخته شد'}
+              {colorSoldOut ? 'این رنگ موجود نیست' : 'ناموجود'}
             </span>
           )}
         </div>
         {hasDiscount && (
           <span className="text-[12.5px] text-ok mt-1">
-            شما {formatToman(p.oldPrice! - p.price)} صرفه‌جویی می‌کنید
+            تخفیف این محصول: {formatToman(p.oldPrice! - p.price)}
           </span>
         )}
       </div>
@@ -272,7 +272,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
                 }
                 onClick={() => setColor(c.id)}
                 aria-pressed={c.id === color}
-                aria-label={c.disabled ? `${c.fa}، تمام شده` : c.fa}
+                aria-label={c.disabled ? `${c.fa}، ناموجود` : c.fa}
               >
                 <span
                   className={`absolute inset-[3px] rounded-full ${!c.hex ? (SWATCH_BG[c.swatch] ?? '') : ''}`}
@@ -322,7 +322,6 @@ const InfoPanel: FC<InfoPanelProps> = ({
       {!outOfStock && effectiveStock === 1 && (
         <p className="mt-4 mb-0 self-start inline-flex items-center gap-2 rounded-full bg-gold/15 px-3.5 py-2 text-[13px] text-copper-dark">
           <Icon name="spark" size={14} />
-          <b className="font-heading font-semibold">آخرین موجودی</b>
           <span className="text-ink-2">فقط ۱ عدد باقی مانده</span>
         </p>
       )}
@@ -355,7 +354,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
                 در سبد شماست
               </span>
               <span className="text-[13.5px] inline-flex items-center gap-1.5 whitespace-nowrap max-sm:hidden">
-                تکمیلِ خرید
+                تکمیل خرید
                 <Icon name="arrow-left" size={15} />
               </span>
             </a>
@@ -376,7 +375,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
               >
                 <span className="font-medium text-[14.5px] inline-flex items-center gap-2.5 whitespace-nowrap">
                   <Icon name="bag" size={16} />
-                  افزودن به سبد
+                  افزودن به سبد خرید
                 </span>
                 <span className="font-body text-[13px] opacity-90 whitespace-nowrap max-sm:hidden">
                   {formatToman(p.price * qty)}
@@ -441,7 +440,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
               className="shrink-0 bg-ink text-bg px-5 min-h-[48px] rounded-full inline-flex items-center gap-2 font-medium text-[14px] whitespace-nowrap transition-colors hover:bg-plum"
               tabIndex={ctaOffscreen ? 0 : -1}
             >
-              تکمیلِ خرید
+              تکمیل خرید
               <Icon name="arrow-left" size={16} />
             </a>
           ) : (
@@ -451,7 +450,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
               tabIndex={ctaOffscreen ? 0 : -1}
             >
               <Icon name="bag" size={16} />
-              افزودن به سبد
+              افزودن به سبد خرید
             </button>
           )}
         </div>

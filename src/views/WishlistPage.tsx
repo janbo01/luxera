@@ -20,7 +20,7 @@ import SharedWishlist, {
 
 const WishlistPage: FC = () => {
   const [sharedIds] = useState(readSharedIds)
-  usePageMeta({ title: sharedIds ? 'لیست هدیه' : 'علاقه‌مندی‌ها' })
+  usePageMeta({ title: sharedIds ? 'فهرست هدیه' : 'علاقه‌مندی‌ها' })
   // The list lives in this browser (and a shared link's ids in its URL), so the server
   // renders a placeholder and the real list appears once the page is interactive.
   const hydrated = useHydrated()
@@ -80,7 +80,7 @@ const OwnWishlist: FC = () => {
     const text = 'چند قطعه از لوکسرا که دوستشان دارم'
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'لیست هدیه‌ی من', text, url })
+        await navigator.share({ title: 'فهرست هدیه‌ی من', text, url })
         return
       }
       await navigator.clipboard.writeText(url)
@@ -101,7 +101,7 @@ const OwnWishlist: FC = () => {
           title="علاقه‌مندی‌های شما"
           description={
             items.length > 0
-              ? 'قطعه‌هایی که ذخیره کرده‌اید. اگر قیمتی پایین آمده باشد، روی کارت نشان داده می‌شود.'
+              ? 'اگر قیمت قطعه‌ای از زمان ذخیره کردن آن کمتر شده باشد، قیمت قبلی را هم کنار قیمت فعلی می‌بینید.'
               : undefined
           }
           meta={items.length > 0 ? <span>{toFa(items.length)} قطعه</span> : undefined}
@@ -114,7 +114,7 @@ const OwnWishlist: FC = () => {
               className="inline-flex items-center gap-2 min-h-11 px-5 rounded-full bg-plum text-bg text-[14px] font-medium cursor-pointer transition-colors hover:bg-plum-2"
             >
               <Icon name={shared ? 'check' : 'gift'} size={15} />
-              {shared ? 'لینک کپی شد؛ برای عزیزانتان بفرستید' : 'ارسال لیست برای عزیزان'}
+              {shared ? 'لینک کپی شد؛ برای عزیزانتان بفرستید' : 'فرستادن فهرست برای عزیزان'}
             </button>
           </div>
         )}
@@ -126,14 +126,14 @@ const OwnWishlist: FC = () => {
           <div className="w-[88px] h-[88px] bg-plate rounded-full flex items-center justify-center text-muted mb-7 animate-[wishlist-pulse_3s_ease-in-out_infinite]">
             <Icon name="heart" size={48} />
           </div>
-          <h2 className="font-heading font-bold text-[26px] m-0 mb-3">لیست شما خالی است</h2>
+          <h2 className="font-heading font-bold text-[26px] m-0 mb-3">
+            هنوز قطعه‌ای ذخیره نکرده‌اید
+          </h2>
           <p className="text-muted text-sm leading-[1.85] max-w-[36ch] m-0 mb-9">
-            روی قلب هر محصول بزنید تا اینجا ذخیره شود.
-            <br />
-            آن‌هایی را که دوست دارید کنار هم نگه دارید.
+            برای ذخیره کردن قطعه‌ای که دوست دارید، روی قلب کنار آن بزنید.
           </p>
           <a href="/category/new" className={BTN_CLS}>
-            مشاهده جدیدترین‌ها
+            دیدن تازه‌ترین‌ها
             <span className="arr">
               <Icon name="arrow-left" size={16} />
             </span>
@@ -194,7 +194,7 @@ const OwnWishlist: FC = () => {
                     setConfirmClear(false)
                   }}
                 >
-                  بله، حذف کن
+                  بله، حذف شود
                 </button>
                 <button
                   type="button"
@@ -210,7 +210,7 @@ const OwnWishlist: FC = () => {
                 className="min-h-11 px-2 text-[13.5px] text-muted underline underline-offset-4 hover:text-ink"
                 onClick={() => setConfirmClear(true)}
               >
-                پاک‌کردن همه
+                حذف همه
               </button>
             )}
           </div>

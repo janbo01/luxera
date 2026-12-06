@@ -29,14 +29,19 @@ const ReviewForm: FC<ReviewFormProps> = ({ productId, onCancel, onSaved }) => {
     e.preventDefault()
     if (!rating) return setError('لطفاً امتیاز خود را انتخاب کنید.')
     if (trimmed.length < MIN_LENGTH)
-      return setError(`نظر باید دست‌کم ${toFa(MIN_LENGTH)} حرف باشد.`)
+      return setError(`برای ثبت نظر، دست‌کم ${toFa(MIN_LENGTH)} حرف بنویسید.`)
     setSubmitting(true)
     setError('')
     try {
       await createComment(productId, trimmed, rating)
       onSaved()
     } catch (err) {
-      setError((err as { message?: string })?.message ?? 'ثبت نظر ناموفق بود. دوباره تلاش کنید.')
+      const status = (err as { status?: number })?.status
+      setError(
+        status === 401
+          ? 'برای ثبت نظر دوباره وارد حساب کاربری شوید.'
+          : 'نظر شما ثبت نشد. دوباره تلاش کنید.',
+      )
     } finally {
       setSubmitting(false)
     }

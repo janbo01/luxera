@@ -87,7 +87,7 @@ const SearchOverlay: FC = () => {
   const status = showRecents
     ? ''
     : searching
-      ? 'در حال جستجو…'
+      ? 'در حال جست‌وجو…'
       : failed
         ? ''
         : hasResults
@@ -97,7 +97,7 @@ const SearchOverlay: FC = () => {
             ]
               .filter(Boolean)
               .join('، ')
-          : 'نتیجه‌ای یافت نشد'
+          : 'نتیجه‌ای پیدا نشد'
 
   const shortcuts = (
     <div className="px-6 py-5">
@@ -128,7 +128,7 @@ const SearchOverlay: FC = () => {
       ref={rootRef}
       className="fixed inset-0 z-[var(--z-drawer)] flex flex-col items-center sm:px-4 animate-overlay-in"
       role="dialog"
-      aria-label="جستجو"
+      aria-label="جست‌وجو"
       aria-modal
     >
       {/* Backdrop */}
@@ -144,11 +144,11 @@ const SearchOverlay: FC = () => {
             className="flex-1 min-w-0 bg-transparent border-none outline-none font-body text-[17px] font-normal text-ink placeholder:text-muted placeholder:font-light [&::-webkit-search-cancel-button]:appearance-none"
             type="search"
             enterKeyHint="search"
-            placeholder="دنبال چه می‌گردید؟"
+            placeholder="دنبال چه محصولی می‌گردید؟"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSubmit(query)}
-            aria-label="جستجو در محصولات"
+            aria-label="جست‌وجو در محصولات"
           />
           {/* Text label, so it can't be mistaken for the close button beside it */}
           {query && (
@@ -165,7 +165,7 @@ const SearchOverlay: FC = () => {
           <button
             className="flex items-center justify-center w-11 h-11 -me-2 text-ink-2 rounded-full transition-colors duration-[var(--dur-fast)] hover:text-ink hover:bg-bg-2 flex-shrink-0"
             onClick={close}
-            aria-label="بستن جستجو"
+            aria-label="بستن جست‌وجو"
           >
             <Icon name="close" size={18} />
           </button>
@@ -183,7 +183,7 @@ const SearchOverlay: FC = () => {
                 <>
                   <div className="flex items-center justify-between px-6 py-3.5 pt-[14px] label-fa">
                     <h2 id="search-recent" className="m-0 text-[inherit] font-[inherit]">
-                      جستجوهای اخیر
+                      جست‌وجوهای اخیر
                     </h2>
                     <button
                       className="inline-flex items-center min-h-11 px-1 -me-1 font-body text-[13px] text-muted transition-colors duration-[var(--dur-fast)] hover:text-plum"
@@ -215,7 +215,7 @@ const SearchOverlay: FC = () => {
                         <button
                           className="w-11 h-11 rounded-full flex items-center justify-center text-muted hover:text-ink hover:bg-plate transition-colors duration-[var(--dur-fast)] flex-shrink-0"
                           onClick={() => removeRecent(r)}
-                          aria-label={`حذف «${r}» از جستجوهای اخیر`}
+                          aria-label={`حذف «${r}» از جست‌وجوهای اخیر`}
                         >
                           <Icon name="close" size={14} />
                         </button>
@@ -314,23 +314,23 @@ const SearchOverlay: FC = () => {
                 className={`flex items-center justify-between w-full px-6 py-4 min-h-[52px] text-[14.5px] font-medium text-plum border-t border-rule transition-colors duration-[var(--dur-fast)] font-body ${rowHover}`}
                 onClick={() => handleSubmit(query)}
               >
-                <span>مشاهده همه نتایج برای «{query}»</span>
+                <span>همه‌ی نتایج برای «{query}»</span>
                 <Icon name="arrow-left" size={14} />
               </button>
             </>
           ) : searching ? (
             <p className="py-12 px-6 text-center text-[15px] text-muted m-0" aria-hidden="true">
-              در حال جستجو…
+              در حال جست‌وجو…
             </p>
           ) : failed ? (
-            <LoadError what="نتایج جستجو" onRetry={() => setQuery(query)} />
+            <LoadError what="نتایج جست‌وجو" onRetry={() => setQuery(query)} />
           ) : (
             <>
               <div className="pt-10 pb-4 px-6 text-center flex flex-col items-center gap-3">
                 <div className="w-[100px] h-[100px] text-muted opacity-50 [&>svg]:w-full [&>svg]:h-auto">
                   <Illustration name="SearchEmpty" />
                 </div>
-                <p className="text-[15px] text-ink-2 m-0">نتیجه‌ای برای «{query}» یافت نشد</p>
+                <p className="text-[15px] text-ink-2 m-0">نتیجه‌ای برای «{query}» پیدا نشد.</p>
                 {/* /category/new lists every piece, newest first: the store's all-products page. */}
                 <a
                   href="/category/new"
@@ -341,7 +341,7 @@ const SearchOverlay: FC = () => {
                     navigate('/category/new')
                   }}
                 >
-                  مشاهده‌ی همه‌ی محصولات
+                  دیدن همه‌ی محصولات
                   <Icon name="arrow-left" size={14} />
                 </a>
               </div>

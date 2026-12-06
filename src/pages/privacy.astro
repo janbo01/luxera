@@ -1,21 +1,23 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import PrivacyPage from '../views/static/PrivacyPage'
+import { STATIC_META } from '../views/static/meta'
+const { title, description } = STATIC_META.privacy
 const BASE_TITLE = 'Luxera · لوکسرا'
 
 const privacyJsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'WebPage',
   name: 'سیاست حریم خصوصی — لوکسرا',
-  description: 'سیاست حفظ حریم خصوصی لوکسرا — نحوه جمع‌آوری، استفاده و حفاظت از اطلاعات شخصی کاربران. شفافیت کامل در مدیریت و نگهداری داده‌های شما.',
+  description,
   url: 'https://luxera.ir/privacy',
   isPartOf: { '@type': 'WebSite', name: 'لوکسرا', url: 'https://luxera.ir' },
 })
 ---
 
 <BaseLayout
-  title={`حریم خصوصی و سیاست داده‌های لوکسرا | ${BASE_TITLE}`}
-  description="سیاست حفظ حریم خصوصی لوکسرا — نحوه جمع‌آوری، استفاده و حفاظت از اطلاعات شخصی کاربران. شفافیت کامل در مدیریت و نگهداری داده‌های شما."
+  title={`${title} | ${BASE_TITLE}`}
+  description={description}
   canonical="/privacy"
   jsonLd={privacyJsonLd}
 >

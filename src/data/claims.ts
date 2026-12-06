@@ -23,9 +23,9 @@ export const CLAIMS = {
   curator: 'خودمان نمی‌سازیم و طراحی نمی‌کنیم؛ انتخاب می‌کنیم و پیش از فروش آزمایش می‌کنیم.',
 } as const
 
-export const SITE_TITLE_TAG = `فروشگاه ${CLAIMS.kind}`
+export const SITE_TITLE_TAG = 'خرید زیورآلات فانتزی'
 
-export const SITE_DESCRIPTION = `لوکسرا — فروشگاه اینترنتی ${CLAIMS.kind}. گردنبند، انگشتر، دستبند و گوشواره از ${CLAIMS.material}، با ${CLAIMS.returns}.`
+export const SITE_DESCRIPTION = `در لوکسرا گردنبند، گوشواره، دستبند و انگشتر فانتزی را ببینید و قیمت مدل‌ها را مقایسه کنید. زیورآلات از ${CLAIMS.material} ساخته شده‌اند.`
 
 /** «آیا محصولات لوکسرا اصل هستند؟» — on the FAQ page and in its structured data. */
 export const FAQ_AUTHENTIC_ANSWER = `لوکسرا جواهرات فانتزی می‌فروشد، نه طلا یا نقره‌ی عیاردار، و همین را صادقانه می‌گوییم. ${CLAIMS.curator} ${CLAIMS.tested}؛ طرحی که از این آزمون سربلند بیرون نیاید، به فروشگاه نمی‌آید.`

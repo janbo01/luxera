@@ -116,7 +116,7 @@ const Tabs: FC<TabsProps> = ({ product }) => {
         >
           <div>
             <h2 className="font-heading text-[24px] font-bold m-0 mb-4 leading-[1.2] flex items-center gap-2.5">
-              درباره‌ی این قطعه
+              درباره‌ی این محصول
             </h2>
             {p.description.split('\n\n').map((para, i) => (
               <p key={i} className="m-0 mb-3.5 text-[15px] leading-[1.95] text-ink-2 max-w-[68ch]">
@@ -156,7 +156,7 @@ const Tabs: FC<TabsProps> = ({ product }) => {
         >
           <div>
             <h2 className="font-heading text-[24px] font-bold m-0 mb-4 leading-[1.2] flex items-center gap-2.5">
-              مشخصاتِ فنی
+              مشخصات فنی
             </h2>
             <div className="grid [grid-template-columns:auto_1fr] border-t border-rule text-[14px]">
               {specs.map(([k, v], i) => (
@@ -184,7 +184,7 @@ const Tabs: FC<TabsProps> = ({ product }) => {
                 <span className="w-[22px] h-[22px] rounded-full bg-bg-2 grid place-items-center text-copper flex-shrink-0 mt-0.5">
                   <Icon name="check" size={11} strokeWidth={2.4} />
                 </span>
-                انتخاب و تأیید کیفیت توسط تیم لوکسرا
+                در لوکسرا کیفیت مدل‌ها را پیش از فروش بررسی می‌کنیم.
               </li>
               <li className="flex items-start gap-3 px-4 py-3.5 bg-surface border border-rule rounded-sm text-[14px] leading-[1.55]">
                 <span className="w-[22px] h-[22px] rounded-full bg-bg-2 grid place-items-center text-copper flex-shrink-0 mt-0.5">
@@ -212,9 +212,9 @@ const Tabs: FC<TabsProps> = ({ product }) => {
               نگهداری
             </h2>
             <p className="m-0 mb-3.5 text-[15px] leading-[1.95] text-ink-2 max-w-[55ch]">
-              برای حفظ درخشش قطعه، چند نکته‌ی ساده را رعایت کنید: قطعه را پیش از حمام، شنا یا ورزش
-              از خود جدا کنید. در تماس با عطر، اسپری مو و موادِ شوینده قرار ندهید. پس از هر بار
-              استفاده، با پارچه‌ای نرم آن را تمیز کنید و در کیسه‌ی مخملیِ همراه نگه دارید.
+              پیش از حمام، شنا یا ورزش زیورآلاتتان را دربیاورید. نگذارید عطر، اسپری مو یا مواد
+              شوینده با آن‌ها تماس پیدا کند. پس از هر بار استفاده، با پارچه‌ای نرم تمیزشان کنید و در
+              کیسه‌ی پارچه‌ای نگه دارید.
             </p>
           </div>
           <div>
@@ -229,19 +229,19 @@ const Tabs: FC<TabsProps> = ({ product }) => {
                 <span className="w-[22px] h-[22px] rounded-full bg-bg-2 grid place-items-center text-copper flex-shrink-0 mt-0.5">
                   <Icon name="check" size={11} strokeWidth={2.4} />
                 </span>
-                پارچه‌ی مخصوصِ پولیش — هر دو هفته یک بار
+                هر دو هفته یک بار با دستمال مخصوص زیورآلات تمیز کنید.
               </li>
               <li className="flex items-start gap-3 px-4 py-3.5 bg-surface border border-rule rounded-sm text-[14px] leading-[1.55]">
                 <span className="w-[22px] h-[22px] rounded-full bg-bg-2 grid place-items-center text-copper flex-shrink-0 mt-0.5">
                   <Icon name="check" size={11} strokeWidth={2.4} />
                 </span>
-                دور از رطوبت و گرمای مستقیم
+                دور از رطوبت و گرمای مستقیم نگه دارید.
               </li>
               <li className="flex items-start gap-3 px-4 py-3.5 bg-surface border border-rule rounded-sm text-[14px] leading-[1.55]">
                 <span className="w-[22px] h-[22px] rounded-full bg-bg-2 grid place-items-center text-copper flex-shrink-0 mt-0.5">
                   <Icon name="check" size={11} strokeWidth={2.4} />
                 </span>
-                نگه‌داری در جعبه‌ی برند، جدا از سایرِ زیورآلات
+                هر قطعه را جدا بگذارید تا زیورآلات روی هم خط نیندازند.
               </li>
             </ul>
           </div>
@@ -257,12 +257,12 @@ const Tabs: FC<TabsProps> = ({ product }) => {
               ارسال و بازگشت
             </h2>
             <p className="m-0 mb-3.5 text-[15px] leading-[1.95] text-ink-2 max-w-[55ch]">
-              {DELIVERY_PROMISE.tehran}. {DELIVERY_PROMISE.iran}. ارسال {SHIPPING_LABEL} است:
-              هزینه‌اش به مبلغ سفارش اضافه نمی‌شود و {SHIPPING_NOTE}
+              {DELIVERY_PROMISE.tehran}. {DELIVERY_PROMISE.iran}. ارسال {SHIPPING_LABEL} است.{' '}
+              {SHIPPING_NOTE}
             </p>
             <p className="m-0 mb-3.5 text-[15px] leading-[1.95] text-ink-2 max-w-[55ch]">
-              {CLAIMS.returns}: {CLAIMS.returnsDetail}. پس از این مهلت امکان پذیرش مرجوعی وجود
-              ندارد.
+              می‌توانید محصول را {CLAIMS.returnsDetail} برگردانید. پس از این مهلت، درخواست بازگشت
+              پذیرفته نمی‌شود.
             </p>
           </div>
           <div>

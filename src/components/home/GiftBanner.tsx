@@ -9,15 +9,15 @@ const GiftBanner: FC = () => (
       <div className="flex flex-col gap-2">
         <span className="text-[13px] font-medium opacity-80">راهنمای هدیه</span>
         <h2 className="font-heading font-bold text-[clamp(22px,2.6vw,34px)] leading-[1.2] m-0">
-          هدیه‌ی مناسب را در سه قدم پیدا کنید
+          برای چه کسی هدیه می‌گیرید؟
         </h2>
         <p className="m-0 text-[14.5px] leading-[1.85] opacity-90 max-w-[52ch] max-md:line-clamp-2">
-          بگویید برای چه کسی، برای کدام مناسبت و با چه بودجه‌ای. ما چند قطعه‌ی مناسب پیشنهاد می‌دهیم
-          و می‌توانید لینکش را برای کسی بفرستید.
+          با توجه به مناسبت و بودجه‌تان چند مدل ببینید. می‌توانید لینک پیشنهادها را هم برای دیگران
+          بفرستید.
         </p>
       </div>
       <a href="/gift" className={`${BTN_CLS} !bg-bg !text-ink justify-self-start`}>
-        شروع کنید
+        دیدن پیشنهادهای هدیه
         <span className="arr">
           <Icon name="gift" size={16} />
         </span>

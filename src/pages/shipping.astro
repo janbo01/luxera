@@ -1,22 +1,23 @@
 ---
-import { RETURN_DAYS } from '../data/claims'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import ShippingPage from '../views/static/ShippingPage'
+import { STATIC_META } from '../views/static/meta'
+const { title, description } = STATIC_META.shipping
 const BASE_TITLE = 'Luxera · لوکسرا'
 
 const shippingJsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'WebPage',
   name: 'ارسال و بازگشت — لوکسرا',
-  description: `ارسال پس‌کرایه لوکسرا به سراسر ایران — تهران همان روز یا روز بعد، سایر شهرها ۲ تا ۴ روز کاری؛ کد رهگیری برای تیپاکس و پست. بازگشت رایگان تا ${RETURN_DAYS} پس از دریافت.`,
+  description,
   url: 'https://luxera.ir/shipping',
   isPartOf: { '@type': 'WebSite', name: 'لوکسرا', url: 'https://luxera.ir' },
 })
 ---
 
 <BaseLayout
-  title={`ارسال و تحویل | شرایط و هزینه پست لوکسرا | ${BASE_TITLE}`}
-  description={`ارسال پس‌کرایه لوکسرا به سراسر ایران — تهران همان روز یا روز بعد، سایر شهرها ۲ تا ۴ روز کاری؛ کد رهگیری برای تیپاکس و پست. بازگشت رایگان تا ${RETURN_DAYS} پس از دریافت.`}
+  title={`${title} | ${BASE_TITLE}`}
+  description={description}
   canonical="/shipping"
   jsonLd={shippingJsonLd}
 >

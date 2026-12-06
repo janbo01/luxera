@@ -1,11 +1,12 @@
 import { usePageMeta } from '../../hooks/usePageMeta'
+import { STATIC_META } from './meta'
 import { useCallback, useState, type FC } from 'react'
 import whyLuxera from '../../assets/images/why-luxera.webp'
 import NazarkadeBadge from '../../components/shared/NazarkadeBadge'
 import { BTN_CLS, BTN_GHOST_CLS } from '../../components/ui/Button'
 import Breadcrumb from '../../components/shared/Breadcrumb'
 import Icon from '../../components/icons/Icon'
-import { ABOUT_DESCRIPTION, CLAIMS, RETURN_DAYS } from '../../data/claims'
+import { CLAIMS, RETURN_DAYS } from '../../data/claims'
 
 const HERO_IMG = typeof whyLuxera === 'string' ? whyLuxera : whyLuxera.src
 
@@ -13,7 +14,7 @@ const STATS = [
   { value: '۳ آزمون', label: 'آب، عرق و عطر، پیش از ورود هر طرح' },
   { value: RETURN_DAYS, label: 'بازگشت رایگان' },
   { value: '۱۰ تا ۲۲', label: 'پشتیبانی هر روز هفته' },
-  { value: 'سراسر ایران', label: 'ارسال با کد رهگیری' },
+  { value: 'سراسر ایران', label: 'ارسال با تیپاکس و پست پیشتاز' },
 ]
 
 /** How a piece gets into the store: the story told as three steps. */
@@ -21,17 +22,17 @@ const STEPS = [
   {
     icon: 'search',
     title: 'انتخاب',
-    body: 'از میان گزینه‌های بازار، طرح‌هایی را برمی‌داریم که روکش، جنس و ماندگاری‌شان به نظر قابل اعتماد است.',
+    body: 'برای انتخاب نمونه‌ها، جنس قطعه، کیفیت روکش و ماندگاری آن را بررسی می‌کنیم.',
   },
   {
     icon: 'zap',
     title: 'آزمایش',
-    body: 'نمونه‌ها استفاده می‌شوند و با آب، عرق و عطر تست می‌شوند. اگر استاندارد ما را نداشتند، نمی‌آیند.',
+    body: 'نمونه‌ی هر طرح را می‌پوشیم و روکش آن را در تماس با آب، عرق و عطر آزمایش می‌کنیم.',
   },
   {
     icon: 'check',
     title: 'عرضه',
-    body: 'فقط آنچه سربلند بیرون آمده به فروشگاه می‌آید؛ مجموعه‌ای کوچک اما قابل اعتماد.',
+    body: 'فقط طرح‌هایی را به فروشگاه اضافه می‌کنیم که نمونه‌شان این آزمون‌ها را پشت سر گذاشته باشد.',
   },
 ]
 
@@ -39,17 +40,17 @@ const VALUES = [
   {
     icon: 'spark',
     title: 'انتخاب دقیق',
-    body: 'هر قطعه‌ای که در لوکسرا می‌فروشیم از میان صدها گزینه انتخاب شده. کیفیت روکش، ایمنی پوست، و ماندگاری طرح — سه معیار اصلی ما برای انتخاب هستند.',
+    body: 'از میان صدها گزینه، هر قطعه را با سه معیار انتخاب می‌کنیم: کیفیت روکش، سازگاری با پوست و ماندگاری طرح.',
   },
   {
     icon: 'shield',
     title: 'بدون نیکل',
-    body: 'تمام قطعات موجود در لوکسرا از آلیاژ بدون نیکل ساخته شده‌اند. اگر پوست حساس دارید یا قبلاً از زیورآلات ارزان دچار حساسیت شده‌اید، اینجا جای مطمئنی برای خرید است.',
+    body: 'همه‌ی قطعات لوکسرا از آلیاژ بدون نیکل ساخته شده‌اند. اگر پوستتان به نیکل حساس است، این نکته در انتخاب زیورآلات به شما کمک می‌کند.',
   },
   {
     icon: 'refresh',
     title: 'خرید مطمئن',
-    body: `تا ${RETURN_DAYS} پس از دریافت، اگر نظرتان عوض شد قطعه را بدون هزینه بازمی‌گردانیم. همین تعهد به کیفیت ما را از بازار پر از جنس بی‌کیفیت متمایز می‌کند.`,
+    body: `اگر نظرتان عوض شد، تا ${RETURN_DAYS} پس از دریافت می‌توانید طبق شرایط بازگشت، قطعه را رایگان برگردانید.`,
   },
 ]
 
@@ -58,10 +59,7 @@ const H2 =
   'font-heading font-bold text-[clamp(26px,3vw,40px)] leading-[1.25] m-0 text-ink [text-wrap:balance] [&_em]:not-italic [&_em]:font-normal [&_em]:text-copper-dark'
 
 const AboutPage: FC = () => {
-  usePageMeta({
-    title: 'درباره لوکسرا؛ فروشگاه جواهرات فانتزی',
-    description: ABOUT_DESCRIPTION,
-  })
+  usePageMeta(STATIC_META.about)
   const [showReviews, setShowReviews] = useState(true)
   const hideReviews = useCallback(() => setShowReviews(false), [])
 
@@ -79,8 +77,8 @@ const AboutPage: FC = () => {
             خودمان نمی‌سازیم؛ <em>انتخاب و آزمایش می‌کنیم.</em>
           </h1>
           <p className="m-0 text-ink-2 text-[16px] leading-[1.95] max-w-[52ch]">
-            لوکسرا فروشگاه {CLAIMS.kind} است. هر طرح پیش از آن‌که به فروشگاه بیاید، پوشیده و با آب،
-            عرق و عطر آزمایش می‌شود — تا شما با خیال راحت بخرید، بپوشید و هدیه بدهید.
+            لوکسرا فروشگاه {CLAIMS.kind} است. پیش از عرضه‌ی هر طرح، نمونه‌اش را می‌پوشیم و در تماس
+            با آب، عرق و عطر آزمایش می‌کنیم.
           </p>
           <div className="flex flex-wrap gap-3 mt-2 max-sm:w-full max-sm:flex-col">
             <a
@@ -123,7 +121,7 @@ const AboutPage: FC = () => {
               ”
             </span>
             <blockquote className="m-0 font-heading text-[16px] leading-[1.7] text-ink">
-              جواهر فانتزی خوب نباید تعریف پنهانی داشته باشد.
+              می‌خواهیم پیش از خرید بدانید زیورتان از چه ساخته شده و چطور آن را آزمایش کرده‌ایم.
             </blockquote>
             <figcaption className="mt-2 text-[12.5px] text-muted">— تیم لوکسرا</figcaption>
           </figure>
@@ -159,12 +157,12 @@ const AboutPage: FC = () => {
             از یک مشکل آشنا <em>شروع شد.</em>
           </h2>
           <p className="m-0 text-ink-2 text-[15.5px] leading-[1.95]">
-            بازار جواهرات فانتزی ایران پر از محصولاتی است که سریع رنگ می‌دهند، پوست را حساس می‌کنند،
-            یا با تصویر و توضیحاتشان فرق دارند. لوکسرا با این مشکل شروع شد.
+            در خرید اینترنتی جواهرات فانتزی، عکس همیشه کافی نیست: روکش چقدر دوام دارد؟ جنس قطعه برای
+            پوست من مناسب است؟ لوکسرا با همین پرسش‌ها شروع شد.
           </p>
           <p className="m-0 text-ink-2 text-[15.5px] leading-[1.95]">
-            نتیجه؟ یک مجموعه‌ی کوچک اما قابل اعتماد از جواهراتی که می‌توانید با خیال راحت بخرید،
-            بپوشید، و هدیه بدهید.
+            برای همین، مجموعه را کوچک نگه داشته‌ایم تا بتوانیم جنس و روکش هر طرح را پیش از عرضه
+            بررسی کنیم.
           </p>
         </div>
 
@@ -254,7 +252,7 @@ const AboutPage: FC = () => {
           />
           <div className="relative flex flex-col items-center gap-4">
             <h2 className="font-heading font-bold text-[clamp(28px,3.4vw,46px)] leading-[1.2] m-0">
-              سوالی دارید؟
+              برای انتخاب زیورآلات راهنمایی می‌خواهید؟
             </h2>
             <p className="m-0 text-[15.5px] leading-[1.9] max-w-[52ch] opacity-80">
               لوکسرا از تهران به سراسر ایران ارسال می‌کند و تیم پشتیبانی روزانه از ساعت ۱۰ تا ۲۲
@@ -274,7 +272,7 @@ const AboutPage: FC = () => {
                 href="/faq"
                 className={`${BTN_GHOST_CLS} !text-bg !border-bg/40 hover:!bg-bg hover:!text-ink hover:!border-bg`}
               >
-                سوالات متداول
+                پرسش‌های متداول
               </a>
             </div>
           </div>

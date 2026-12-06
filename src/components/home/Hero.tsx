@@ -117,32 +117,30 @@ const Hero: FC<{ banners?: ApiBanner[] }> = ({ banners }) => {
           {/* The page's only H1. On phones it is one short line so the first products stay
               close to the top; the banner above only names a product, not the shop. */}
           <h1 className="font-heading font-bold text-[22px] md:text-[clamp(28px,4.2vw,56px)] leading-[1.3] md:leading-[1.08] tracking-[-0.01em] m-0 mb-3 md:mb-6 text-ink">
-            <span className="sr-only">فروشگاه جواهرات فانتزی لوکسرا: </span>
-            استایلِ امروز، <br className="max-md:hidden" />
+            زیورآلات فانتزی{' '}
             <span className="text-copper-dark relative inline-block after:absolute after:-inset-x-1 after:bottom-[0.16em] after:h-[0.3em] after:bg-copper/[0.16] after:-z-10 after:rounded-sm">
-              قیمتِ واقعی
+              لوکسرا
             </span>
-            .
           </h1>
 
           <p className="md:hidden text-ink-2 text-[14px] leading-[1.7] max-w-[36ch] m-0 mb-5">
-            {CLAIMS.testedShort}
+            گردنبند، گوشواره، دستبند و انگشتر برای خودتان یا برای هدیه
           </p>
           <p className="text-ink-2 text-[15px] md:text-[16px] leading-[1.9] max-w-[40ch] m-0 mb-7 md:mb-9 animate-rise max-md:hidden">
-            {CLAIMS.kind} — گردنبند، دستبند، انگشتر و گوشواره از {CLAIMS.material}. {CLAIMS.tested}.
+            گردنبند، گوشواره، دستبند و انگشترهای لوکسرا از {CLAIMS.material} ساخته شده‌اند.{' '}
+            {CLAIMS.tested}.
           </p>
 
           {/* The headline and this button are the LCP: they paint at once, never animated. */}
           <div className="flex items-center gap-5 flex-wrap">
             <a href="/category/new" className={`${BTN_CLS} max-sm:flex-1 max-sm:justify-center`}>
-              مشاهده‌ی محصولات
+              دیدن تازه‌ترین مدل‌ها
               <span className="arr">
                 <Icon name="arrow-left" size={16} />
               </span>
             </a>
             <a href="/about" className="link-draw">
-              بیشتر بدانید
-              <span className="sr-only"> درباره‌ی لوکسرا</span>
+              درباره‌ی لوکسرا
             </a>
           </div>
         </div>

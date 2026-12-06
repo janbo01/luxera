@@ -38,7 +38,7 @@ export class ErrorBoundary extends Component<Props, State> {
           >
             <h2 style={{ fontSize: '20px', color: 'var(--color-plum)' }}>مشکلی پیش آمد</h2>
             <p style={{ color: 'var(--color-muted)', fontSize: '14px', textAlign: 'center' }}>
-              لطفاً صفحه را رفرش کنید یا به صفحه‌ی اصلی بازگردید.
+              صفحه را دوباره باز کنید یا به صفحه‌ی اصلی برگردید.
             </p>
             <button
               style={{

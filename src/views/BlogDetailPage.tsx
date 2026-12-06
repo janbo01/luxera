@@ -326,11 +326,11 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
         {/* Shop the story */}
         <aside className="mt-16 rounded-[var(--radius-lg)] bg-surface ring-1 ring-inset ring-rule p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div>
-            <span className="kicker mb-2">خرید از همین مطلب</span>
+            <span className="kicker mb-2">در فروشگاه لوکسرا</span>
             <p className="font-heading font-bold text-[20px] leading-snug text-ink m-0">
               {shopCategory && shopCategory.id !== 'new'
-                ? `${CATEGORY_HEADINGS[shopCategory.id]} لوکسرا را ببینید`
-                : 'استایل این مقاله را از لوکسرا بخرید'}
+                ? CATEGORY_HEADINGS[shopCategory.id]
+                : 'تازه‌ترین زیورآلات'}
             </p>
             <p className="text-[13.5px] text-ink-2 m-0 mt-1.5">ارسال: {DELIVERY_PROMISE.short}</p>
           </div>
@@ -338,7 +338,7 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
             href={`/category/${shopCategory?.id ?? 'new'}`}
             className={`${BTN_CLS} shrink-0 justify-center`}
           >
-            مشاهده‌ی محصولات
+            دیدن مدل‌ها
             <span className="arr">
               <Icon name="arrow-left" size={16} />
             </span>

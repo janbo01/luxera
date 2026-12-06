@@ -2,9 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import CollectionDetailPage from '../../views/CollectionDetailPage'
 import { fetchCollectionData, fetchFooterData, buildFooterScript, safeJson } from '../../lib/ssr'
-import { CLAIMS } from '../../data/claims'
 import { LABELS } from '../../data/navigation'
-import { STORE_PROMISE_PARAGRAPH } from '../../data/storeCopy'
+import { collectionDescription, STORE_PROMISE_PARAGRAPH } from '../../data/storeCopy'
 import AboutBlock from '../../components/shared/AboutBlock.astro'
 
 const { slug } = Astro.params
@@ -25,11 +24,7 @@ const title = col
   ? `${colName} | ${BASE_TITLE}`
   : `${LABELS.collections} | ${BASE_TITLE}`
 // Without its own description a collection would fall back to the home page's.
-const description =
-  (col?.description as string | undefined) ||
-  (col
-    ? `کالکشن «${colName}» در لوکسرا — ${CLAIMS.kind} از ${CLAIMS.material}، ${CLAIMS.skin}، با ${CLAIMS.returns}.`
-    : '')
+const description = col ? collectionDescription(colName, col.description as string | undefined) : undefined
 
 const collectionJsonLd = col ? safeJson({
   '@context': 'https://schema.org',
@@ -68,7 +63,7 @@ const collectionJsonLd = col ? safeJson({
       id="collection-about"
       title="درباره‌ی این کالکشن"
       paragraphs={[
-        `کالکشن «${colName}» گزیده‌ای از جواهرات فانتزی لوکسرا با طرح‌های هماهنگ است که قطعه‌هایش از نظر طرح، رنگ و متریال با هم ست می‌شوند. برای مشاوره در انتخاب، سایز یا نگهداری، پشتیبانی لوکسرا از طریق واتس‌اپ و فرم تماس پاسخگوست.`,
+        `در کالکشن «${colName}» می‌توانید جواهرات فانتزی با طرح و رنگ هماهنگ را کنار هم ببینید. اگر درباره‌ی اندازه یا نگهداری مدلی سؤال دارید، از طریق واتس‌اپ یا فرم تماس از پشتیبانی لوکسرا بپرسید.`,
         STORE_PROMISE_PARAGRAPH,
       ]}
       class="pt-10 pb-[clamp(56px,7vw,96px)]"

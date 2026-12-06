@@ -491,7 +491,7 @@ const Header: FC = () => {
                 dir="rtl"
               >
                 <Icon name="search" size={16} strokeWidth={1.6} />
-                <span>جستجو در فروشگاه…</span>
+                <span>جست‌وجو در فروشگاه…</span>
                 {/* Both labels share one grid cell, so the pill is as wide as the wider one
                     from the first paint: swapping ⌘K → Ctrl K after hydration (Windows,
                     Linux) widened the button and nudged the centred nav on every page. */}
@@ -610,7 +610,7 @@ const Header: FC = () => {
               }}
             >
               <Icon name="search" size={16} />
-              جستجو
+              جست‌وجو
             </button>
             <button
               type="button"

@@ -62,7 +62,7 @@ export default function AppShell() {
   useEffect(() => {
     const handler = () => {
       useAuthStore.getState().clearSession()
-      useUIStore.getState().openLogin('نشست شما منقضی شده. لطفاً مجدداً وارد شوید.')
+      useUIStore.getState().openLogin('برای ادامه، دوباره وارد حساب کاربری‌تان شوید.')
     }
     window.addEventListener('auth:unauthorized', handler)
     return () => window.removeEventListener('auth:unauthorized', handler)

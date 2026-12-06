@@ -26,7 +26,7 @@ const VpnPayAlert: FC<VpnPayAlertProps> = ({ context = 'pay', className = '' }) 
         className={`m-0 flex items-center gap-2.5 rounded-[var(--radius)] border border-ok/30 bg-ok/[.06] px-4 py-3 text-[14px] leading-[1.8] text-ink-2 ${className}`}
       >
         <Icon name="check" size={16} strokeWidth={2.2} className="text-ok shrink-0" />
-        اتصال شما از ایران است؛ می‌توانید پرداخت کنید.
+        بررسی اتصال به پایان رسید.
       </p>
     )
   }
@@ -52,8 +52,8 @@ const VpnPayAlert: FC<VpnPayAlertProps> = ({ context = 'pay', className = '' }) 
         </p>
         <p className="m-0 mt-0.5 text-[13.5px] leading-[1.8] text-ink-2">
           {context === 'pay'
-            ? 'درگاه‌های پرداخت بانکی ایران معمولاً با فیلترشکن (VPN) باز نمی‌شوند یا پرداخت را رد می‌کنند.'
-            : 'درگاه‌های بانکی اغلب پرداخت با فیلترشکن را رد می‌کنند. آن را خاموش کنید و دوباره پرداخت کنید.'}
+            ? 'اگر فیلترشکن روشن باشد، ممکن است درگاه بانک باز نشود.'
+            : 'اگر هنگام پرداخت فیلترشکن روشن بوده، آن را خاموش کنید و اتصال را دوباره بررسی کنید.'}
         </p>
         <button
           type="button"
@@ -62,7 +62,7 @@ const VpnPayAlert: FC<VpnPayAlertProps> = ({ context = 'pay', className = '' }) 
           aria-busy={rechecking || undefined}
           className="mt-2 min-h-11 px-4 -ms-1 rounded-full text-[13.5px] font-medium text-copper-dark underline underline-offset-4 disabled:opacity-60"
         >
-          {rechecking ? 'در حال بررسی…' : 'خاموش کردم، بررسی کن'}
+          {rechecking ? 'در حال بررسی…' : 'بررسی دوباره اتصال'}
         </button>
       </div>
     </div>

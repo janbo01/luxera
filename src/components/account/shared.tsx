@@ -43,14 +43,14 @@ export const STATUS_PILL: Record<OrderStatus, string> = {
 }
 export const STATUS_FA: Record<OrderStatus, string> = {
   pending: 'در انتظار پرداخت',
-  processing: 'در حالِ آماده‌سازی',
+  processing: 'در حال آماده‌سازی',
   shipped: 'در راه',
   delivered: 'تحویل شد',
   cancelled: 'لغو شده',
 }
 /** Every order walks the same path; a cancelled one stops after the first step. */
-export const ORDER_STEPS = ['ثبتِ سفارش', 'آماده‌سازی', 'ارسال', 'تحویل'] as const
-export const CANCELLED_STEPS = ['ثبتِ سفارش', 'لغو شده'] as const
+export const ORDER_STEPS = ['ثبت سفارش', 'آماده‌سازی', 'ارسال', 'تحویل'] as const
+export const CANCELLED_STEPS = ['ثبت سفارش', 'لغو شده'] as const
 /** Index of the last step reached. */
 export const STEP_REACHED: Record<OrderStatus, number> = {
   pending: 0,

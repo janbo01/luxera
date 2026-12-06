@@ -5,7 +5,7 @@ import { BTN_CLS, BTN_GHOST_CLS } from '../components/ui/Button'
 import { CATEGORIES } from '../data/categories'
 
 const NotFoundPage: FC = () => {
-  usePageMeta({ title: 'صفحه یافت نشد', noIndex: true })
+  usePageMeta({ title: 'صفحه پیدا نشد', noIndex: true })
   return (
     <div className="flex flex-col items-center justify-center gap-4 px-[clamp(20px,4vw,56px)] py-[100px] text-center min-h-[60vh]">
       {/* Decorative numeral; the real heading is the message below. Drawn as CSS
@@ -18,8 +18,8 @@ const NotFoundPage: FC = () => {
         صفحه پیدا نشد
       </h1>
       <p className="text-[14.5px] text-muted max-w-[40ch] leading-[1.9] m-0">
-        این صفحه وجود ندارد یا جابه‌جا شده است. اگر دنبال قطعه‌ای بودید که فروخته شده، شبیهش را
-        جستجو کنید.
+        شاید نشانی صفحه تغییر کرده باشد. برای پیدا کردن محصول، نام آن را جست‌وجو کنید یا یکی از
+        دسته‌های زیر را ببینید.
       </p>
       <form
         action="/search"
@@ -28,7 +28,7 @@ const NotFoundPage: FC = () => {
         className="flex gap-2 w-full max-w-[400px] mt-2"
       >
         <label htmlFor="nf-q" className="sr-only">
-          جستجو در فروشگاه
+          جست‌وجو در فروشگاه
         </label>
         <input
           id="nf-q"
@@ -40,7 +40,7 @@ const NotFoundPage: FC = () => {
         />
         <button
           type="submit"
-          aria-label="جستجو"
+          aria-label="جست‌وجو"
           className="w-12 h-12 shrink-0 grid place-items-center rounded-full bg-ink text-bg"
         >
           <Icon name="search" size={17} />
@@ -68,7 +68,7 @@ const NotFoundPage: FC = () => {
           </span>
         </a>
         <a href="/category/new" className={BTN_GHOST_CLS}>
-          مشاهده محصولات
+          دیدن تازه‌ترین مدل‌ها
         </a>
       </div>
     </div>

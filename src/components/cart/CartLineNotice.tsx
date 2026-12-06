@@ -14,10 +14,13 @@ const CartLineNotice: FC<CartLineNoticeProps> = ({ note, price, className = '' }
   if (!note) return null
   const lines: { text: string; tone: string }[] = []
   if (note.soldOut) {
-    lines.push({ text: 'ناموجود شد؛ این قطعه را از سبد حذف کنید.', tone: 'text-sale' })
+    lines.push({
+      text: 'این قطعه دیگر موجود نیست. برای ادامه، آن را از سبد حذف کنید.',
+      tone: 'text-sale',
+    })
   } else if (note.clampedTo !== undefined) {
     lines.push({
-      text: `فقط ${toFa(note.clampedTo)} عدد موجود است؛ تعداد اصلاح شد.`,
+      text: `فقط ${toFa(note.clampedTo)} عدد موجود است. تعداد در سبد شما تغییر کرد.`,
       tone: 'text-copper-dark',
     })
   }

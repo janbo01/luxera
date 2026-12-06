@@ -37,19 +37,20 @@ const SORTS: { key: SortKey; label: string }[] = [
 const RESULT_LIMIT = 100
 
 const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp }) => {
-  usePageMeta({ title: 'نتایج جستجو', noIndex: true })
+  usePageMeta({ title: 'نتایج جست‌وجو', noIndex: true })
   const q =
     qProp ??
     (typeof window !== 'undefined'
       ? (new URLSearchParams(window.location.search).get('q') ?? '')
       : '')
+  const canSearch = normalizeQuery(q).length >= SEARCH_MIN_QUERY_LENGTH
   const addItem = useCartStore((s) => s.addItem)
   const { commit } = useSearchStore()
 
   const [products, setProducts] = useState<Product[]>([])
   // Start in the loading state when there's a query to run: starting at false painted the
   // "no results" block for a frame, then the skeleton, then the results — each swap a jump.
-  const [loading, setLoading] = useState(() => normalizeQuery(q).length >= SEARCH_MIN_QUERY_LENGTH)
+  const [loading, setLoading] = useState(canSearch)
   const [failed, setFailed] = useState(false)
   const [sort, setSort] = useState<SortKey>('relevance')
   const [draft, setDraft] = useState(q)
@@ -91,7 +92,7 @@ const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp }) => {
   const searchForm = (
     <form action="/search" method="get" role="search" className="flex gap-2 w-full md:w-[360px]">
       <label htmlFor="search-page-q" className="sr-only">
-        جستجو در فروشگاه
+        جست‌وجو در فروشگاه
       </label>
       <input
         id="search-page-q"
@@ -99,13 +100,13 @@ const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp }) => {
         type="search"
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
-        placeholder="جستجو در فروشگاه…"
+        placeholder="جست‌وجو در فروشگاه…"
         enterKeyHint="search"
         className="flex-1 min-w-0 min-h-12 px-4 rounded-full bg-surface border border-rule text-[15px] text-ink outline-none focus:border-ink"
       />
       <button
         type="submit"
-        aria-label="جستجو"
+        aria-label="جست‌وجو"
         className="w-12 h-12 shrink-0 grid place-items-center rounded-full bg-ink text-bg"
       >
         <Icon name="search" size={17} />
@@ -116,12 +117,12 @@ const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp }) => {
   return (
     <PullToRefresh onRefresh={handleRefresh}>
       <PageHeader
-        crumbs={[{ label: 'نتایج جستجو' }]}
-        title={q ? `جستجو: «${q}»` : 'جستجو'}
+        crumbs={[{ label: 'نتایج جست‌وجو' }]}
+        title={q ? `جست‌وجو: «${q}»` : 'جست‌وجو'}
         meta={
           loading ? (
-            <span>در حال جستجو…</span>
-          ) : q && !failed ? (
+            <span>در حال جست‌وجو…</span>
+          ) : canSearch && !failed ? (
             <span role="status">{toFa(products.length)} نتیجه</span>
           ) : null
         }
@@ -153,15 +154,15 @@ const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp }) => {
         )}
 
         {loading ? (
-          <div className={RESULTS_GRID_CLS} aria-busy="true" aria-label="در حال جستجو">
+          <div className={RESULTS_GRID_CLS} aria-busy="true" aria-label="در حال جست‌وجو">
             {RESULT_SKELETON_CARDS}
           </div>
         ) : failed ? (
-          <LoadError what="نتایج جستجو" onRetry={() => void load(q)} className="min-h-[40vh]" />
+          <LoadError what="نتایج جست‌وجو" onRetry={() => void load(q)} className="min-h-[40vh]" />
         ) : sorted.length > 0 ? (
           <>
             {/* Product cards use h3 titles; this keeps the heading outline h1 → h2 → h3. */}
-            <h2 className="sr-only">نتایج جستجو</h2>
+            <h2 className="sr-only">نتایج جست‌وجو</h2>
             <div className={`products ${RESULTS_GRID_CLS}`}>
               {sorted.map((p) => (
                 <ProductCard key={p.id} product={p} onAdd={addItem} />
@@ -174,10 +175,12 @@ const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp }) => {
               <Illustration name="SearchEmpty" />
             </div>
             <p className="text-[20px] text-ink m-0" role="status">
-              {q ? `نتیجه‌ای برای «${q}» پیدا نشد` : 'چه چیزی دنبالش هستید؟'}
+              {canSearch ? `نتیجه‌ای برای «${q}» پیدا نشد` : 'دنبال چه محصولی می‌گردید؟'}
             </p>
             <p className="text-sm text-muted m-0">
-              کلمه‌ی دیگری امتحان کنید یا از دسته‌بندی‌ها شروع کنید.
+              {canSearch
+                ? 'با عبارت کوتاه‌تری جست‌وجو کنید یا یکی از دسته‌ها را ببینید.'
+                : `برای جست‌وجو دست‌کم ${toFa(SEARCH_MIN_QUERY_LENGTH)} حرف بنویسید یا یکی از دسته‌ها را انتخاب کنید.`}
             </p>
             <div className="flex flex-wrap gap-2.5 justify-center my-1 mb-2">
               {CATEGORIES.slice(0, 6).map((c) => (
@@ -191,7 +194,7 @@ const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp }) => {
               ))}
             </div>
             <a href="/category/new" className={BTN_GHOST_CLS}>
-              مشاهده‌ی همه‌ی محصولات
+              دیدن همه‌ی محصولات
             </a>
           </div>
         )}

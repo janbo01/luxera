@@ -176,7 +176,7 @@ export const PolicyPage: FC<PolicyPageProps> = ({
       {highlights && highlights.length > 0 && (
         <section aria-labelledby="policy-glance" className="mb-[clamp(32px,4vw,56px)]">
           <h2 id="policy-glance" className="sr-only">
-            خلاصه در یک نگاه
+            نکات اصلی
           </h2>
           <ul className="m-0 p-0 list-none grid grid-cols-4 max-[1100px]:grid-cols-2 max-[560px]:grid-cols-1 gap-[clamp(12px,1.4vw,18px)]">
             {highlights.map((h) => (
@@ -204,7 +204,7 @@ export const PolicyPage: FC<PolicyPageProps> = ({
       <aside className="mt-[clamp(28px,3.5vw,48px)] rounded-[var(--radius-lg)] bg-ink text-bg p-[clamp(22px,3vw,36px)] flex items-center justify-between gap-6 max-[640px]:flex-col max-[640px]:items-start">
         <div className="flex flex-col gap-1.5">
           <h2 className="font-heading font-bold text-[clamp(18px,2vw,22px)] m-0">
-            سوالی باقی مانده؟
+            توضیح بیشتری می‌خواهید؟
           </h2>
           <p className="m-0 text-[14.5px] leading-[1.8] opacity-75">
             تیم پشتیبانی لوکسرا هر روز از ۱۰ تا ۲۲ پاسخگوی شماست.

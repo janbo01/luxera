@@ -1,6 +1,7 @@
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useState, useMemo, useCallback, useEffect, useRef, useDeferredValue, type FC } from 'react'
 import { BTN_CLS, BTN_GHOST_CLS } from '../components/ui/Button'
+import { CATEGORY_DESCRIPTIONS, CATEGORY_SEO_TITLES } from '../data/storeCopy'
 import { CATEGORIES } from '../data/categories'
 import { useCartStore } from '../store/cartStore'
 import ProductCard from '../components/product/ProductCard'
@@ -90,7 +91,7 @@ const VIEW_MODES = [
   { mode: 'cols-2', title: '۲ ستون', Icon: LayoutGrid },
   { mode: '', title: '۳ ستون', Icon: Grid3x3 },
   { mode: 'cols-4', title: '۴ ستون', Icon: Columns4 },
-  { mode: 'list', title: 'لیست', Icon: List },
+  { mode: 'list', title: 'نمای فهرستی', Icon: List },
 ] as const
 
 /** Sort, filters and view as they live in the query string (?sort=&colors=&min=&max=&view=). */
@@ -151,32 +152,6 @@ const toApiSort = (sort: SortKey) =>
 const PRODUCT_SKELETON = <ProductGridSkeleton />
 // One more row while «نمایش بیشتر» fetches the next server page.
 const PRODUCT_SKELETON_CARDS = skeletonCards(4)
-
-const CATEGORY_SEO_TITLES: Record<string, string> = {
-  necklaces: 'خرید گردنبند فانتزی زنانه',
-  bracelets: 'خرید دستبند فانتزی زنانه',
-  rings: 'خرید انگشتر فانتزی زنانه',
-  earrings: 'خرید گوشواره فانتزی دخترانه',
-  sets: 'خرید ست جواهرات فانتزی زنانه',
-  new: 'جدیدترین محصولات جواهرات فانتزی',
-  bridal: 'خرید جواهرات عروس و نامزدی فانتزی',
-  mens: 'خرید جواهرات مردانه فانتزی',
-}
-
-const CATEGORY_DESCRIPTIONS: Record<string, string> = {
-  necklaces:
-    'گردنبندهای فانتزی لوکسرا — گردنبندهای ظریف و شیک با روکش ماندگار، بدون نیکل، مناسب برای هر مناسبت. ارسال همان روز یا روز بعد در تهران.',
-  bracelets:
-    'دستبندهای فانتزی لوکسرا — دستبندهای زیبا با روکش طلا و نقره، سایزبندی دقیق، بدون نیکل. ارسال سراسر ایران.',
-  rings:
-    'انگشترهای فانتزی لوکسرا — انگشترهای شیک با طرح‌های متنوع، آلیاژ بدون نیکل، مناسب برای پوست حساس. ارسال همان روز یا روز بعد در تهران.',
-  earrings:
-    'گوشواره‌های فانتزی لوکسرا — گوشواره‌های ظریف تا جسور با روکش ماندگار، بدون نیکل. ارسال همان روز یا روز بعد در تهران.',
-  sets: 'ست‌های جواهرات لوکسرا — ست‌های هماهنگ گردنبند، دستبند و گوشواره با روکش ماندگار. ارسال سراسر ایران.',
-  new: 'جدیدترین جواهرات فانتزی لوکسرا — آخرین طرح‌های گردنبند، انگشتر، دستبند و گوشواره. بروزرسانی روزانه.',
-  bridal: 'جواهرات عروس لوکسرا — ست‌های جواهرات عروسی و نامزدی با طراحی خاص و روکش ماندگار.',
-  mens: 'جواهرات مردانه لوکسرا — دستبند، انگشتر و گردنبند مردانه با طراحی مدرن و آلیاژ بادوام.',
-}
 
 interface CategoryPageProps {
   id: string
@@ -438,7 +413,7 @@ const CategoryPage: FC<CategoryPageProps> = ({
     const colorMap = new Map(availableColors.map((c) => [c.id, c.name]))
     return [
       ...selectedColorIds.map((id) => ({
-        label: colorMap.get(id) ?? id,
+        label: colorMap.get(id) ?? 'رنگ انتخاب‌شده',
         remove: () => handleToggleColor(id),
       })),
       // One chip for the whole price range, so a single tap clears it.
@@ -547,7 +522,7 @@ const CategoryPage: FC<CategoryPageProps> = ({
   if (!category) {
     return (
       <div>
-        <p>دسته‌بندی یافت نشد.</p>
+        <p>این دسته‌بندی پیدا نشد.</p>
         <a href="/" className="text-plum underline underline-offset-2 mt-4 inline-block">
           بازگشت به خانه
         </a>
@@ -720,8 +695,8 @@ const CategoryPage: FC<CategoryPageProps> = ({
               </div>
             ) : soldList.length > 0 ? (
               <p className="mt-12 text-center text-ink-2 text-[14.5px]">
-                همه‌ی قطعه‌های این بخش فروخته شده‌اند. پایین‌تر می‌توانید برای هر کدام «خبرم کن» را
-                بزنید.
+                این محصولات فعلاً موجود نیستند. برای دریافت پیامک موجودی، محصول دلخواهتان را از فهرست
+                زیر انتخاب کنید.
               </p>
             ) : (
               <div className="mt-12 p-8 bg-surface rounded-[var(--radius)] grid grid-cols-[auto_1fr_auto] gap-6 items-center border border-rule max-sm:grid-cols-1 max-sm:text-center max-sm:p-6">
@@ -730,15 +705,29 @@ const CategoryPage: FC<CategoryPageProps> = ({
                 </span>
                 <div>
                   <h2 className="font-heading text-[18px] font-semibold m-0 mb-1">
-                    محصولی با این فیلترها یافت نشد
+                    {appliedChips.length
+                      ? 'محصولی با این فیلترها پیدا نشد'
+                      : 'فعلاً محصولی در این دسته نیست'}
                   </h2>
                   <p className="m-0 text-muted text-[13px]">
-                    فیلترها را آزادتر کنید یا همه را پاک کنید.
+                    {appliedChips.length
+                      ? 'بعضی از فیلترها را بردارید یا همه را پاک کنید.'
+                      : 'برای دیدن بخش‌های دیگر فروشگاه به صفحه‌ی اصلی بروید.'}
                   </p>
                 </div>
-                <button className={BTN_CLS} onClick={resetFilters} style={{ padding: '11px 18px' }}>
-                  پاک کردن فیلترها
-                </button>
+                {appliedChips.length > 0 ? (
+                  <button
+                    className={BTN_CLS}
+                    onClick={resetFilters}
+                    style={{ padding: '11px 18px' }}
+                  >
+                    پاک کردن فیلترها
+                  </button>
+                ) : (
+                  <a className={BTN_CLS} href="/">
+                    بازگشت به خانه
+                  </a>
+                )}
               </div>
             )}
 
@@ -789,7 +778,7 @@ const CategoryPage: FC<CategoryPageProps> = ({
                 )}
                 {loadFailed && !loadingMore && allProducts.length > 0 && (
                   <p className="m-0 text-[13px] text-sale" role="alert">
-                    بارگذاری نشد. دوباره «نمایش بیشتر» را بزنید.
+                    بقیه‌ی محصولات نمایش داده نشدند. دوباره «نمایش بیشتر» را بزنید.
                   </p>
                 )}
               </div>

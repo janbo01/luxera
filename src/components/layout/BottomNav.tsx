@@ -60,9 +60,9 @@ const BottomNav: FC = () => {
         <span>خانه</span>
       </a>
 
-      <button className={tab(searchActive)} onClick={openSearch} aria-label="جستجو">
+      <button className={tab(searchActive)} onClick={openSearch} aria-label="جست‌وجو">
         <Icon name="search" size={22} />
-        <span>جستجو</span>
+        <span>جست‌وجو</span>
       </button>
 
       <button

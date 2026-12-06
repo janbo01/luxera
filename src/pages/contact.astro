@@ -4,25 +4,24 @@ import ContactPage from '../views/static/ContactPage'
 import { fetchSocialSettings, safeJson } from '../lib/ssr'
 import { organizationNode } from '../lib/organization'
 import AboutBlock from '../components/shared/AboutBlock.astro'
+import { STATIC_META } from '../views/static/meta'
+const { title, description } = STATIC_META.contact
 const BASE_TITLE = 'Luxera · لوکسرا'
 const socialSettings = await fetchSocialSettings()
-
-const CONTACT_DESCRIPTION =
-  'با تیم پشتیبانی لوکسرا از طریق واتس‌اپ، تماس تلفنی یا فرم تماس در ارتباط باشید. پاسخگویی روزانه از ساعت ۱۰ تا ۲۲ برای تمام سوالات خرید و ارسال.'
 
 const contactJsonLd = safeJson({
   '@context': 'https://schema.org',
   '@type': 'ContactPage',
   name: 'تماس با لوکسرا',
-  description: CONTACT_DESCRIPTION,
+  description,
   url: 'https://luxera.ir/contact',
   mainEntity: organizationNode(socialSettings),
 })
 ---
 
 <BaseLayout
-  title={`تماس با لوکسرا و پشتیبانی فروشگاه | ${BASE_TITLE}`}
-  description={CONTACT_DESCRIPTION}
+  title={`${title} | ${BASE_TITLE}`}
+  description={description}
   canonical="/contact"
   jsonLd={contactJsonLd}
 >
@@ -31,8 +30,8 @@ const contactJsonLd = safeJson({
     id="contact-about"
     title="پیش از تماس"
     paragraphs={[
-      'تیم پشتیبانی لوکسرا روزانه از ساعت ۱۰ تا ۲۲ پاسخگوی سوال‌های شما درباره‌ی محصولات، سفارش‌ها، ارسال، بازگشت کالا و همکاری است. سریع‌ترین راه ارتباط واتس‌اپ است و می‌توانید عکس محصول، شماره‌ی سفارش یا سوال خود را مستقیم بفرستید؛ پیام‌هایی که خارج از ساعات کاری می‌رسند، روز بعد پاسخ داده می‌شوند.',
-      'برای پیگیری ارسال، شماره‌ی سفارش یا کد رهگیری را آماده داشته باشید. اگر قصد بازگشت کالا دارید، پیش از ارسال مرجوعی با پشتیبانی هماهنگ کنید تا مراحل بازگشت و استرداد وجه درست ثبت شود. سوال‌های سایز، جنس و روکش، مشاوره‌ی انتخاب هدیه و درخواست‌های خرید عمده را هم می‌توانید پیش از خرید بپرسید.',
+      'برای پیگیری ارسال، شماره‌ی سفارش یا کد رهگیری را آماده کنید. اگر می‌خواهید کالایی را برگردانید، پیش از فرستادن بسته با پشتیبانی هماهنگ کنید تا درخواست بازگشت و بازپرداخت مبلغ ثبت شود.',
+      'پیش از خرید هم می‌توانید درباره‌ی سایز، جنس و روکش زیورآلات، انتخاب هدیه، خرید عمده یا همکاری بپرسید. واتس‌اپ سریع‌ترین راه ارتباط است و می‌توانید عکس محصول را هم بفرستید. هر روز از ساعت ۱۰ تا ۲۲ پاسخ می‌دهیم؛ پاسخ پیام‌های خارج از این بازه را روز بعد می‌فرستیم.',
     ]}
     class="pb-[100px]"
   />

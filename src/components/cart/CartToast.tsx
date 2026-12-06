@@ -59,7 +59,7 @@ const CartToast: FC = () => {
           <span className="flex-1 min-w-0 text-[14px] leading-[1.5]">
             <span className="block truncate font-medium">{shown.name}</span>
             <span className="block text-[12.5px] text-bg/75">
-              {shown.full ? 'در سبد شماست؛ موجودیِ بیشتری نداریم' : 'به سبد خرید اضافه شد'}
+              {shown.full ? 'همه موجودی این قطعه در سبد شماست' : 'به سبد خرید اضافه شد'}
             </span>
           </span>
           <button

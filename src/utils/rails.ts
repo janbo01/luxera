@@ -34,7 +34,7 @@ export function dropHeading(products: Product[], now: Date = new Date()) {
     timeZone: 'Asia/Tehran',
   }).format(week)
   return {
-    kicker: `دراپ هفته‌ی ${day}`,
+    kicker: `هفته‌ی ${day}`,
     title: thisWeek ? 'تازه‌های این هفته' : 'تازه‌های هفته‌ی پیش',
   }
 }

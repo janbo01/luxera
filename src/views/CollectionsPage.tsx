@@ -8,6 +8,7 @@ import Icon from '../components/icons/Icon'
 import { toneStyle, toneClass } from '../utils/toneStyle'
 import { imgSet } from '../utils/cdnImage'
 import LoadError from '../components/shared/LoadError'
+import { COLLECTIONS_DESCRIPTION } from '../data/storeCopy'
 import { LABELS, PAGE_TITLES } from '../data/navigation'
 import type { ServerInitialData } from '../context/initialData'
 
@@ -32,7 +33,7 @@ interface CollectionsPageProps {
 }
 
 const CollectionsPage: FC<CollectionsPageProps> = ({ initialData }) => {
-  usePageMeta({ title: PAGE_TITLES.collections })
+  usePageMeta({ title: PAGE_TITLES.collections, description: COLLECTIONS_DESCRIPTION })
 
   const { collections: serverCollections } = initialData ?? {}
   const initial = getInitialCollections(serverCollections)
@@ -81,7 +82,7 @@ const CollectionsPage: FC<CollectionsPageProps> = ({ initialData }) => {
               کالکشن‌های <em>منتخب</em> جواهرات لوکسرا
             </>
           }
-          description="قطعه‌های دستچین‌شده و هماهنگ برای هر مناسبت و سلیقه‌ای — هر کالکشن، یک داستان."
+          description="در هر کالکشن، زیورآلاتی با طرح و رنگ هماهنگ کنار هم گذاشته‌ایم تا برای خودتان یا برای هدیه راحت‌تر انتخاب کنید."
           meta={
             !loading && collections.length > 0 ? (
               <span>{toFa(collections.length)} کالکشن</span>
@@ -104,7 +105,7 @@ const CollectionsPage: FC<CollectionsPageProps> = ({ initialData }) => {
           ) : loadFailed ? (
             <LoadError what="کالکشن‌ها" onRetry={retry} className="py-20" />
           ) : collections.length === 0 ? (
-            <p className="text-center text-muted py-20">هیچ کالکشنی یافت نشد.</p>
+            <p className="text-center text-muted py-20">فعلاً کالکشنی برای نمایش نیست.</p>
           ) : (
             <div
               className={`grid sm:grid-cols-2 gap-x-5 gap-y-10 ${collections.length > 2 ? 'lg:grid-cols-3' : 'lg:max-w-[1000px]'}`}

@@ -81,7 +81,7 @@ const ShippingStep: FC<ShippingStepProps> = ({
         <span className="w-8 h-8 rounded-full bg-bg-2 grid place-items-center text-copper shrink-0 [&_svg]:w-[18px] [&_svg]:h-[18px]">
           <Icon name="truck" size={18} strokeWidth={1.8} />
         </span>
-        روشِ ارسال
+        روش ارسال
       </h2>
       <span className="text-[13px] text-muted">
         {deliveryHint(availableShipping, deliveryOptions)}
@@ -89,7 +89,7 @@ const ShippingStep: FC<ShippingStepProps> = ({
     </div>
 
     <p className="mt-0 mb-3 text-[13px] text-ink-2 leading-[1.8]">
-      ارسال با همه‌ی روش‌ها پس‌کرایه است و هزینه‌اش را هنگام تحویل می‌پردازید.
+      هزینه ارسال در همه روش‌ها پس‌کرایه است؛ آن را هنگام تحویل می‌پردازید.
     </p>
 
     {snappUnavailable && (
@@ -98,7 +98,7 @@ const ShippingStep: FC<ShippingStepProps> = ({
         role="status"
       >
         <Icon name="info" size={14} className="shrink-0 mt-1 text-muted" />
-        اسنپ‌باکس فعلاً در دسترس نیست؛ سفارش تهران با تیپاکس یا پست ارسال می‌شود.
+        اسنپ‌باکس فعلاً در دسترس نیست؛ سفارش‌های تهران با تیپاکس یا پست ارسال می‌شوند.
       </p>
     )}
 
@@ -179,7 +179,7 @@ const ShippingStep: FC<ShippingStepProps> = ({
                 {/* Date row */}
                 <div className="flex flex-col gap-2.5">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-heading text-[13px] font-semibold">تاریخِ تحویل</span>
+                    <span className="font-heading text-[13px] font-semibold">تاریخ تحویل</span>
                     <span className="text-[12px] text-muted font-mono">
                       {formatPersianDate(deliveryOptions[snappDayIdx]?.date ?? '')}
                     </span>
@@ -215,12 +215,12 @@ const ShippingStep: FC<ShippingStepProps> = ({
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-heading text-[13px] font-semibold">بازه‌ی زمانی</span>
                     <span className="text-[12px] text-muted font-mono">
-                      پیک ۱۵ دقیقه قبل تماس می‌گیرد
+                      پیک ۱۵ دقیقه پیش از تحویل با شما تماس می‌گیرد.
                     </span>
                   </div>
                   {(deliveryOptions[snappDayIdx]?.slots ?? []).length === 0 && (
                     <p className="m-0 text-[13px] text-ink-2 leading-[1.8]" role="status">
-                      برای این روز بازه‌ی آزادی نمانده؛ روز دیگری را انتخاب کنید.
+                      همه بازه‌های تحویل این روز پر شده‌اند. لطفاً روز دیگری را انتخاب کنید.
                     </p>
                   )}
                   <div className="flex gap-2 flex-wrap max-[640px]:flex-col">
@@ -272,8 +272,8 @@ const ShippingStep: FC<ShippingStepProps> = ({
           <Icon name="gift" size={18} strokeWidth={1.8} />
         </span>
         <span className="flex-1 flex flex-col gap-0.5">
-          <span className="font-heading text-[14px] font-semibold">بسته‌بندیِ هدیه</span>
-          <span className="text-[13px] text-muted">جعبه‌ی مخمل و کارتِ دست‌نویس با متن شما</span>
+          <span className="font-heading text-[14px] font-semibold">بسته‌بندی هدیه</span>
+          <span className="text-[13px] text-muted">جعبه‌ی مخمل و کارت دست‌نویس با متن شما</span>
           <span className="sm:hidden text-[13px] font-semibold text-ink">
             {formatToman(GIFT_WRAP_PRICE)}
           </span>
@@ -328,7 +328,7 @@ const ShippingStep: FC<ShippingStepProps> = ({
         disabled={!shippingValid}
         onClick={onNext}
       >
-        ادامه — پرداخت
+        ادامه به مرحله پرداخت
         <Icon name="arrow" size={16} strokeWidth={1.8} />
       </button>
     </div>

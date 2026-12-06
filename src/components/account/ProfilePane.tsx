@@ -104,7 +104,9 @@ const ProfilePane: FC = () => {
         setSaved(true)
         setTimeout(() => setSaved(false), 2000)
       })
-      .catch(() => setSaveError('ذخیره انجام نشد. اتصال را بررسی کنید و دوباره تلاش کنید.'))
+      .catch(() =>
+        setSaveError('تغییرات ذخیره نشد. اتصال اینترنت خود را بررسی کنید و دوباره تلاش کنید.'),
+      )
       .finally(() => setSaving(false))
   }
 
@@ -120,16 +122,16 @@ const ProfilePane: FC = () => {
     if (!file) return
     setAvatarError('')
     if (!AVATAR_TYPES.includes(file.type)) {
-      setAvatarError('فقط عکسِ JPG یا PNG را می‌توان بارگذاری کرد.')
+      setAvatarError('عکسی با فرمت JPG یا PNG انتخاب کنید.')
       return
     }
     if (file.size > AVATAR_MAX_BYTES) {
-      setAvatarError('حجمِ عکس بیشتر از ۲ مگابایت است. عکسِ کوچک‌تری انتخاب کنید.')
+      setAvatarError('حجم عکس بیشتر از ۲ مگابایت است. عکس کوچک‌تری انتخاب کنید.')
       return
     }
     setAvatarLoading(true)
     uploadAvatar(file)
-      .catch(() => setAvatarError('بارگذاریِ عکس انجام نشد. دوباره تلاش کنید.'))
+      .catch(() => setAvatarError('عکس بارگذاری نشد. دوباره تلاش کنید.'))
       .finally(() => setAvatarLoading(false))
   }
 
@@ -137,7 +139,7 @@ const ProfilePane: FC = () => {
     setAvatarError('')
     setAvatarLoading(true)
     deleteAvatar()
-      .catch(() => setAvatarError('حذفِ عکس انجام نشد. دوباره تلاش کنید.'))
+      .catch(() => setAvatarError('عکس حذف نشد. دوباره تلاش کنید.'))
       .finally(() => setAvatarLoading(false))
   }
 
@@ -150,10 +152,10 @@ const ProfilePane: FC = () => {
             <span className={IC_SECT}>
               <IcoUser />
             </span>{' '}
-            اطلاعاتِ شخصی
+            اطلاعات شخصی
           </h2>
           <p className="m-0 mt-1.5 text-[13px] text-muted ms-11">
-            این اطلاعات روی فاکتورها و رسیدِ تحویلِ سفارش استفاده می‌شود.
+            این اطلاعات در فاکتورها و رسید تحویل سفارش درج می‌شود.
           </p>
         </div>
         <div className="flex items-center gap-[18px] px-7 py-5 bg-surface-2 border-b border-rule">
@@ -163,7 +165,7 @@ const ProfilePane: FC = () => {
             <span className={AVA_LG}>{firstLetter(profile?.name)}</span>
           )}
           <div className="flex-1">
-            <h3 className="font-heading text-sm font-semibold m-0">عکسِ پروفایل</h3>
+            <h3 className="font-heading text-sm font-semibold m-0">عکس پروفایل</h3>
             <p className="m-0 mt-0.5 text-[13px] text-muted">
               JPG یا PNG · حداکثر ۲ مگابایت · ۴۰۰×۴۰۰ پیکسل
             </p>
@@ -186,7 +188,7 @@ const ProfilePane: FC = () => {
               disabled={avatarLoading}
               onClick={() => fileInputRef.current?.click()}
             >
-              {avatarLoading ? 'در حال بارگذاری…' : 'بارگذاریِ عکس'}
+              {avatarLoading ? 'در حال بارگذاری…' : 'بارگذاری عکس'}
             </button>
             {profile?.avatarUrl && (
               <button
@@ -215,7 +217,7 @@ const ProfilePane: FC = () => {
             </div>
             <div className={F_FIELD}>
               <label htmlFor="pf-family" className={F_LABEL}>
-                نامِ خانوادگی <span className="text-sale">*</span>
+                نام خانوادگی <span className="text-sale">*</span>
               </label>
               <input
                 id="pf-family"
@@ -261,7 +263,7 @@ const ProfilePane: FC = () => {
             </div>
             <div className={F_FIELD}>
               <label htmlFor="pf-birth" className={F_LABEL}>
-                تاریخِ تولد{' '}
+                تاریخ تولد{' '}
                 <span className="ms-auto font-mono text-[12px] text-muted font-normal">
                   (اختیاری)
                 </span>
@@ -282,7 +284,7 @@ const ProfilePane: FC = () => {
                 containerStyle={{ width: '100%' }}
                 maxDate={new Date()}
                 format="YYYY/MM/DD"
-                placeholder="انتخاب تاریخِ تولد"
+                placeholder="انتخاب تاریخ تولد"
                 calendarPosition="bottom-right"
                 arrow={false}
               />
@@ -311,9 +313,9 @@ const ProfilePane: FC = () => {
             </div>
             <div className={`${F_FIELD} col-span-full`}>
               <label htmlFor="pf-national-id" className={F_LABEL}>
-                کدِ ملی{' '}
+                کد ملی{' '}
                 <span className="ms-auto font-mono text-[12px] text-muted font-normal">
-                  (اختیاری، برای صدورِ فاکتورِ رسمی)
+                  (اختیاری، برای صدور فاکتور رسمی)
                 </span>
               </label>
               <input

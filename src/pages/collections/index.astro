@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import CollectionsPage from '../../views/CollectionsPage'
 import { fetchCollectionsListData, fetchFooterData, buildFooterScript } from '../../lib/ssr'
-import { STORE_PROMISE_PARAGRAPH } from '../../data/storeCopy'
+import { COLLECTIONS_DESCRIPTION, STORE_PROMISE_PARAGRAPH } from '../../data/storeCopy'
 import AboutBlock from '../../components/shared/AboutBlock.astro'
 import { PAGE_TITLES } from '../../data/navigation'
 
@@ -15,15 +15,11 @@ const [{ initialData }, footerData] = await Promise.all([
 
 const footerScript = buildFooterScript(footerData)
 
-// We pick and pair pieces; we don't design them (CLAIMS.curator), so the copy says «دستچین‌شده», not «طراحی‌شده».
-const DESCRIPTION =
-  'کالکشن‌های لوکسرا — جواهرات فانتزی دستچین‌شده که برای هر سبک و مناسبت کنار هم گذاشته‌ایم؛ از رمانتیک تا مدرن، طرح‌هایی که پیش از فروش آزمایش شده‌اند، با آلیاژ بدون نیکل.'
-
 const collectionsJsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
   name: PAGE_TITLES.collections,
-  description: DESCRIPTION,
+  description: COLLECTIONS_DESCRIPTION,
   url: 'https://luxera.ir/collections',
   isPartOf: { '@type': 'WebSite', name: 'لوکسرا', url: 'https://luxera.ir' },
 })
@@ -31,7 +27,7 @@ const collectionsJsonLd = JSON.stringify({
 
 <BaseLayout
   title={`${PAGE_TITLES.collections} | ${BASE_TITLE}`}
-  description={DESCRIPTION}
+  description={COLLECTIONS_DESCRIPTION}
   canonical="/collections"
   jsonLd={collectionsJsonLd}
 >
@@ -43,7 +39,7 @@ const collectionsJsonLd = JSON.stringify({
     id="collections-about"
     title="درباره‌ی کالکشن‌های لوکسرا"
     paragraphs={[
-      'کالکشن‌های لوکسرا گزیده‌ای از جواهرات فانتزی با طرح‌های هماهنگ برای یک سبک یا مناسبت هستند: قطعه‌هایی که از نظر طرح، رنگ و متریال با هم ست می‌شوند، تا به‌جای سنجیدن جداگانه‌ی گردنبند، گوشواره و دستبند، ظاهری یکدست را یک‌جا انتخاب کنید. هر کالکشن برای استفاده‌ی روزمره، مهمانی یا هدیه چیده شده و قطعه‌هایش در جعبه‌ی هدیه‌ی اختصاصی ارسال می‌شوند.',
+      'اگر می‌خواهید گردنبند، گوشواره یا دستبندتان با هم هماهنگ باشند، مدل‌های یک کالکشن را کنار هم ببینید. در صفحه‌ی هر محصول می‌توانید رنگ، اندازه و قیمت آن را بررسی کنید.',
       STORE_PROMISE_PARAGRAPH,
     ]}
     class="pb-[clamp(56px,7vw,96px)]"

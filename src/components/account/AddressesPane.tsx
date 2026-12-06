@@ -75,14 +75,14 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
       else await addAddress(data)
       onClose()
     } catch {
-      setError('ذخیره‌ی آدرس انجام نشد. اتصال را بررسی کنید و دوباره تلاش کنید.')
+      setError('آدرس ذخیره نشد. اتصال اینترنت خود را بررسی کنید و دوباره تلاش کنید.')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <Modal onClose={onClose} ariaLabel={isEdit ? 'ویرایش آدرس' : 'آدرسِ جدید'}>
+    <Modal onClose={onClose} ariaLabel={isEdit ? 'ویرایش آدرس' : 'آدرس جدید'}>
       <div className="flex flex-col">
         {/* Head */}
         <div className="flex items-center justify-between px-6 py-5 pb-[18px] border-b border-rule">
@@ -91,7 +91,7 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
               <IcoPin />
             </span>
             <h2 className="m-0 text-[15px] font-heading font-bold text-ink">
-              {isEdit ? 'ویرایشِ آدرس' : 'آدرسِ جدید'}
+              {isEdit ? 'ویرایش آدرس' : 'آدرس جدید'}
             </h2>
           </div>
           <button
@@ -130,7 +130,7 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
                 className={`w-[9px] h-[9px] rounded-xs transition-colors ${isDefault ? 'bg-bg' : 'bg-transparent'}`}
               />
             </span>
-            <span className="text-[13px] text-ink-2">تنظیم به‌عنوانِ آدرسِ پیش‌فرض</span>
+            <span className="text-[13px] text-ink-2">تنظیم به‌عنوان آدرس پیش‌فرض</span>
           </label>
 
           {error && (
@@ -146,7 +146,7 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
             لغو
           </button>
           <button className={`${BTN_PRIMARY} ${BTN_SM}`} onClick={handleSubmit} disabled={loading}>
-            {loading ? 'در حال ذخیره…' : isEdit ? 'ذخیره‌ی تغییرات' : 'افزودنِ آدرس'}
+            {loading ? 'در حال ذخیره…' : isEdit ? 'ذخیره‌ی تغییرات' : 'افزودن آدرس'}
           </button>
         </div>
       </div>
@@ -168,7 +168,7 @@ const AddressesPane: FC = () => {
   })
   const commitRemoval = useCallback(
     (adr: Address) => {
-      removeAddress(adr.id).catch(() => setRemoveError('حذفِ آدرس انجام نشد. دوباره تلاش کنید.'))
+      removeAddress(adr.id).catch(() => setRemoveError('آدرس حذف نشد. دوباره تلاش کنید.'))
     },
     [removeAddress],
   )
@@ -196,7 +196,7 @@ const AddressesPane: FC = () => {
         toast={
           removing && {
             id: removing.id,
-            message: `آدرس «${removing.label || 'بدون برچسب'}» حذف شد`,
+            message: `آدرس «${removing.label || 'بدون عنوان'}» حذف شد`,
           }
         }
         onUndo={() => setRemoving(null)}
@@ -223,14 +223,14 @@ const AddressesPane: FC = () => {
               آدرس‌های من
             </h2>
             <p className="m-0 mt-1.5 text-[13px] text-muted ms-11">
-              برای ارسالِ سریع‌تر، می‌توانید چند آدرس ذخیره کنید.
+              برای خریدهای بعدی می‌توانید چند آدرس ذخیره کنید.
             </p>
           </div>
           <button
             className={`${BTN_PRIMARY} ${BTN_SM} [&_svg]:w-[14px] [&_svg]:h-[14px]`}
             onClick={() => setModal({ open: true })}
           >
-            <IcoPlus /> آدرسِ جدید
+            <IcoPlus /> آدرس جدید
           </button>
         </div>
         <div className="px-7 py-2 pb-7 max-[640px]:p-4">
@@ -288,14 +288,14 @@ const AddressesPane: FC = () => {
                 <div className="flex justify-between items-center gap-2.5 pt-3 border-t border-rule">
                   {addr.isDefault ? (
                     <button className="text-[13px] text-copper bg-transparent border-0 p-[7px_0] cursor-default opacity-45 font-body">
-                      آدرسِ پیش‌فرض
+                      آدرس پیش‌فرض
                     </button>
                   ) : (
                     <button
                       className="text-[13px] text-copper bg-transparent border-0 p-[7px_0] cursor-pointer font-body hover:underline hover:underline-offset-[3px]"
                       onClick={() => setDefaultAddress(addr.id)}
                     >
-                      تنظیم به‌عنوانِ پیش‌فرض
+                      تنظیم به‌عنوان پیش‌فرض
                     </button>
                   )}
                   <div className="flex gap-1.5">
@@ -324,7 +324,7 @@ const AddressesPane: FC = () => {
               <span className="w-12 h-12 rounded-full bg-bg-2 grid place-items-center text-copper [&_svg]:w-5 [&_svg]:h-5">
                 <IcoPlus />
               </span>
-              <span className="font-heading text-sm font-semibold">افزودنِ آدرسِ جدید</span>
+              <span className="font-heading text-sm font-semibold">افزودن آدرس جدید</span>
               <span className="text-[13px] text-muted">می‌توانید تا ۵ آدرس داشته باشید</span>
             </button>
           </div>

@@ -160,12 +160,12 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
     return (
       <section className="px-[var(--pad)] max-w-[560px] mx-auto py-20 text-center flex flex-col items-center gap-4">
         <h1 className="font-heading font-bold text-[22px] text-ink m-0">
-          {error ? 'محصول بارگذاری نشد' : 'محصول یافت نشد'}
+          {error ? 'محصول نمایش داده نشد' : 'این محصول پیدا نشد'}
         </h1>
         <p className="m-0 text-[14.5px] leading-[1.9] text-ink-2">
           {error
-            ? 'اتصال را بررسی کنید و صفحه را دوباره باز کنید.'
-            : 'این محصول دیگر در فروشگاه نیست.'}
+            ? 'برای دیدن مشخصات محصول دوباره تلاش کنید.'
+            : 'برای دیدن مدل‌های دیگر، به تازه‌ترین محصولات سر بزنید.'}
         </p>
         <div className="flex flex-wrap gap-3 justify-center">
           {error && (

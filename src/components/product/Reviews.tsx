@@ -31,8 +31,8 @@ const STEP = 8
 
 const FILTERS: { key: FilterKey; label: string; test: (r: ReviewItem) => boolean }[] = [
   { key: 'all', label: 'همه', test: () => true },
-  { key: 'positive', label: 'راضی', test: (r) => r.rating >= 4 },
-  { key: 'critical', label: 'انتقادی', test: (r) => r.rating <= 3 },
+  { key: 'positive', label: '۴ و ۵ ستاره', test: (r) => r.rating >= 4 },
+  { key: 'critical', label: '۱ تا ۳ ستاره', test: (r) => r.rating <= 3 },
 ]
 
 const SORTS: { key: SortKey; label: string }[] = [
@@ -226,7 +226,7 @@ const Reviews: FC<ReviewsProps> = ({ productId, rating, reviewCount }) => {
 
         {status === 'error' && (
           <div className="py-10 text-center flex flex-col items-center gap-3">
-            <p className="m-0 text-[14px] text-ink-2">نظرها بارگذاری نشد.</p>
+            <p className="m-0 text-[14px] text-ink-2">نظرها نمایش داده نشدند.</p>
             <button
               type="button"
               onClick={load}
@@ -247,7 +247,7 @@ const Reviews: FC<ReviewsProps> = ({ productId, rating, reviewCount }) => {
               هنوز نظری ثبت نشده
             </h3>
             <p className="m-0 max-w-[42ch] text-[14px] leading-[1.8] text-ink-2">
-              اگر این محصول را خریده‌اید، اولین نفری باشید که از تجربه‌اش می‌نویسد.
+              اگر این محصول را خریده‌اید، تجربه‌ی خودتان را اینجا بنویسید.
             </p>
             <div className="mt-2">{writeButton}</div>
           </div>

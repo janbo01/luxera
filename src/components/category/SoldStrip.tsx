@@ -13,11 +13,10 @@ const SoldStrip: FC<{ products: Product[] }> = ({ products }) => (
   <details className="group mt-14 border-t border-rule pt-6">
     <summary className="flex items-center justify-between gap-3 min-h-12 cursor-pointer list-none">
       <span className="flex flex-col gap-0.5">
-        <span className="font-heading text-[17px] font-semibold text-ink">
-          فروخته‌شده‌ها — خبرم کن
-        </span>
+        <span className="font-heading text-[17px] font-semibold text-ink">محصولات ناموجود</span>
         <span className="text-[13px] text-muted">
-          {toFa(products.length)} قطعه؛ اگر دوباره موجود شد، خبرتان می‌کنیم.
+          {toFa(products.length)} محصول ناموجود است. برای دریافت پیامک موجودی، محصول دلخواهتان را
+          انتخاب کنید.
         </span>
       </span>
       <Icon

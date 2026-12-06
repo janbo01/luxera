@@ -49,10 +49,10 @@ const PromoFields: FC<PromoFieldsProps> = ({
         <div className="flex items-center justify-between gap-2 mb-2.5">
           <span className="font-heading text-[13px] font-semibold flex items-center gap-1.5">
             <Icon name="star" size={13} strokeWidth={1.8} />
-            امتیازِ شما
+            امتیاز شما
           </span>
           <span className="font-mono text-[12px] text-copper bg-copper/10 px-2 py-[3px] rounded-full">
-            {toFa(loyaltyBalance)} امتیاز موجود
+            {toFa(loyaltyBalance)} امتیاز دارید
           </span>
         </div>
         <div className="flex gap-2 items-center">
@@ -79,7 +79,7 @@ const PromoFields: FC<PromoFieldsProps> = ({
         </div>
         {loyaltyPointsToUse > 0 && (
           <p className="text-[13px] text-ok mt-1.5 mb-0 font-body">
-            معادلِ {formatToman(loyaltyDiscount)} تخفیف
+            معادل {formatToman(loyaltyDiscount)} تخفیف
           </p>
         )}
       </div>
@@ -115,7 +115,7 @@ const PromoFields: FC<PromoFieldsProps> = ({
       ) : (
         <div className="px-3 py-[9px] bg-ok/10 border border-ok/25 rounded-sm flex items-center gap-2 text-[13px] text-ok">
           <Icon name="check" size={14} strokeWidth={2} />
-          کدِ <span className="font-mono font-semibold">{appliedCode}</span> اعمال شد —{' '}
+          کد <span className="font-mono font-semibold">{appliedCode}</span> اعمال شد —{' '}
           {appliedCoupon?.discount_type === 'percentage'
             ? `${toFa(appliedCoupon.discount_value)}٪ تخفیف`
             : `${formatToman(Number(appliedCoupon?.discount_value ?? 0))} تخفیف`}
@@ -131,7 +131,7 @@ const PromoFields: FC<PromoFieldsProps> = ({
       )}
       {couponState === 'error' && (
         <p className="text-[12px] text-sale mt-1 mb-0" role="alert">
-          {couponError || 'این کد معتبر نیست یا منقضی شده'}
+          {couponError || 'این کد نامعتبر است یا اعتبارش تمام شده است.'}
         </p>
       )}
     </div>

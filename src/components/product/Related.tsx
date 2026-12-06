@@ -63,12 +63,12 @@ const Related: FC<RelatedProps> = ({
   if (loading || products.length === 0) return null
 
   return (
-    <section className="page-section" aria-label={soldOut ? 'مشابه‌های این قطعه' : undefined}>
+    <section className="page-section" aria-label={soldOut ? 'محصولات مشابه موجود' : undefined}>
       <SectionHeader
         title={
           soldOut ? (
             <>
-              این قطعه فروخته شد؛ <em>مشابه‌هایش</em>
+              مدل‌های مشابه <em>موجود</em>
             </>
           ) : (
             <>
@@ -78,7 +78,7 @@ const Related: FC<RelatedProps> = ({
         }
         aside={
           <ViewAllLink href={`/category/${categorySlug ?? 'new'}`}>
-            {categorySlug && categoryName ? `همه‌ی ${categoryName}‌ها` : 'همه‌ی محصولات'}
+            {categorySlug && categoryName ? `محصولات دسته‌ی ${categoryName}` : 'همه‌ی محصولات'}
           </ViewAllLink>
         }
       />

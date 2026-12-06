@@ -34,7 +34,7 @@ const EditorialFeature: FC<{ product: Product }> = ({ product }) => {
           </span>
         </a>
         <div className="flex flex-col items-start gap-4 min-w-0 md:py-4">
-          <span className="kicker">{product.cat || 'قطعه‌ی هفته'}</span>
+          <span className="kicker">{product.cat || 'پیشنهاد لوکسرا'}</span>
           <h2
             id="editorial-title"
             className="font-heading font-bold text-[clamp(26px,3vw,40px)] leading-[1.25] m-0 text-ink [text-wrap:balance]"
@@ -53,7 +53,7 @@ const EditorialFeature: FC<{ product: Product }> = ({ product }) => {
             {CLAIMS.testedShort}
           </p>
           <a href={href} className={`${BTN_CLS} max-sm:w-full max-sm:justify-center`}>
-            دیدن این قطعه
+            دیدن جزئیات محصول
             <span className="arr">
               <Icon name="arrow-left" size={16} />
             </span>

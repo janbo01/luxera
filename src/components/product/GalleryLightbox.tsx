@@ -98,7 +98,7 @@ const GalleryLightbox: FC<GalleryLightboxProps> = ({
         >
           <img
             src={imgUrl(img.url, 1600, 1600)}
-            alt={`${productName} - تصویر ${index + 1}`}
+            alt={`${productName}، تصویر ${toFa(index + 1)}`}
             className={
               zoomed
                 ? 'max-w-none w-[220%] sm:w-[160%] h-auto'

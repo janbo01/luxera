@@ -216,7 +216,8 @@ const BlogListPage: FC<BlogListPageProps> = ({ initialData, page = 1 }) => {
 
   usePageMeta({
     title: page > 1 ? `${PAGE_TITLES.blog}، صفحه‌ی ${toFa(page)}` : PAGE_TITLES.blog,
-    description: 'مقالات و راهنماهای لوکسرا درباره جواهرات فانتزی، مراقبت از زیورآلات و ترندهای مد',
+    description:
+      'در مجله‌ی لوکسرا درباره‌ی انتخاب زیورآلات فانتزی، ست کردن آن‌ها با لباس و مراقبت از روکش زیورآلات بخوانید.',
     canonical: blogPageHref(page),
   })
 
@@ -253,7 +254,7 @@ const BlogListPage: FC<BlogListPageProps> = ({ initialData, page = 1 }) => {
             ...(page > 1 ? [{ label: `صفحه‌ی ${toFa(page)}` }] : []),
           ]}
           title="مجله‌ی جواهرات فانتزی لوکسرا"
-          description="راهنماها، نکات مراقبتی و ترندهای جواهرات فانتزی، برای انتخاب آگاهانه‌تر."
+          description="اینجا درباره‌ی انتخاب زیورآلات، ست کردن آن‌ها با لباس و نگهداری از مدل‌های روکش‌دار می‌خوانید."
           meta={data ? <span>{formatNumber(data.total)} مطلب</span> : undefined}
         />
       </div>

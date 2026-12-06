@@ -172,7 +172,7 @@ const CartDrawer: FC = () => {
                 سبد شما خالی است
               </h3>
               <p className="text-[13.5px] leading-[1.8] max-w-[26ch] mx-auto mt-0 mb-6">
-                قطعاتی را که دوست دارید به سبد اضافه کنید تا اینجا ببینید.
+                قطعه‌هایی را که دوست دارید به سبد خرید اضافه کنید.
               </p>
               <button className={BTN_GHOST_CLS} onClick={closeCart}>
                 بازگشت به فروشگاه
@@ -281,7 +281,7 @@ const CartDrawer: FC = () => {
               className="block w-full text-center bg-plum text-bg py-4 text-sm font-medium border border-plum rounded-full transition-colors duration-[var(--dur-fast)] hover:bg-plum-dark hover:border-plum-dark"
               onClick={closeCart}
             >
-              ادامه و ثبت سفارش
+              تکمیل سفارش
             </a>
             <button
               className="block text-center w-full mt-2 min-h-11 text-[13px] text-muted underline underline-offset-4 transition-colors duration-[var(--dur-fast)] hover:text-ink"

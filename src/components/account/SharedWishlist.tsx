@@ -53,9 +53,9 @@ const SharedWishlist: FC<{ ids: string[] }> = ({ ids }) => {
     <div className="px-[clamp(20px,4vw,56px)] pb-[88px] max-w-[1480px] mx-auto">
       <div className="-mx-[clamp(20px,4vw,56px)] mb-8 border-b border-rule">
         <PageHeader
-          crumbs={[{ label: 'لیست هدیه' }]}
-          title="لیستِ هدیه"
-          description={`کسی این قطعه‌ها را دوست دارد و لیستش را برایتان فرستاده. هر کدام را به سبد اضافه کنید، با بسته‌بندی هدیه (${formatToman(GIFT_WRAP_PRICE)}) آماده می‌شود؛ در سبد قابل تغییر است.`}
+          crumbs={[{ label: 'فهرست هدیه' }]}
+          title="فهرست هدیه"
+          description={`این فهرست هدیه را برای شما فرستاده‌اند. با افزودن یک قطعه از این فهرست، بسته‌بندی هدیه (${formatToman(GIFT_WRAP_PRICE)}) برای سبد خریدتان فعال می‌شود. می‌توانید آن را در سبد تغییر دهید.`}
         />
       </div>
 
@@ -73,7 +73,7 @@ const SharedWishlist: FC<{ ids: string[] }> = ({ ids }) => {
         </div>
       ) : items.length === 0 ? (
         <p className="text-center text-muted py-16 m-0">
-          قطعه‌های این لیست دیگر در فروشگاه نیستند.
+          در حال حاضر قطعه‌ای از این فهرست برای نمایش نیست.
         </p>
       ) : (
         <div className="products grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-[clamp(12px,1.5vw,22px)] gap-y-[clamp(28px,3vw,44px)]">

@@ -24,13 +24,14 @@ const RESEND_SECONDS = 45
 /** The user service answers in English; shoppers read Persian. */
 function authErrorMessage(err: unknown, step: Step): string {
   const status = err instanceof HttpError ? err.status : 0
-  if (status === 429) return 'درخواست‌ها زیاد بود. یک دقیقه‌ی دیگر دوباره تلاش کنید.'
-  if (status === 400 && step === 'phone') return 'شماره موبایل معتبر وارد کنید'
-  if (status === 400 || status === 401) return 'کد اشتباه است یا منقضی شده. دوباره وارد کنید.'
-  if (status === 0) return 'اتصال برقرار نشد. اینترنت را بررسی کنید و دوباره تلاش کنید.'
+  if (status === 429) return 'تعداد درخواست‌ها زیاد است. یک دقیقه دیگر دوباره تلاش کنید.'
+  if (status === 400 && step === 'phone') return 'شماره موبایل باید ۱۰ رقمی باشد و با ۹ شروع شود.'
+  if (status === 400 || status === 401)
+    return 'کد نادرست است یا اعتبارش تمام شده است. کد را بررسی کنید یا کد جدید بگیرید.'
+  if (status === 0) return 'اتصال برقرار نشد. اتصال اینترنت خود را بررسی کنید و دوباره تلاش کنید.'
   return step === 'phone'
-    ? 'ارسال کد انجام نشد. چند لحظه‌ی دیگر دوباره تلاش کنید.'
-    : 'تأیید کد انجام نشد. چند لحظه‌ی دیگر دوباره تلاش کنید.'
+    ? 'کد ارسال نشد. چند لحظه دیگر دوباره تلاش کنید.'
+    : 'کد تأیید نشد. چند لحظه دیگر دوباره تلاش کنید.'
 }
 
 const LoginModal: FC<Props> = ({ onClose, message, initialPhone }) => {
@@ -66,7 +67,7 @@ const LoginModal: FC<Props> = ({ onClose, message, initialPhone }) => {
 
   const handlePhoneSubmit = async () => {
     if (!/^9[0-9]{9}$/.test(phone)) {
-      setError('شماره موبایل معتبر وارد کنید')
+      setError('شماره موبایل باید ۱۰ رقمی باشد و با ۹ شروع شود.')
       return
     }
     setError('')
@@ -179,18 +180,18 @@ const LoginModal: FC<Props> = ({ onClose, message, initialPhone }) => {
       )}
 
       <h2 id="login-title" className="font-heading text-[18px] font-bold text-ink m-0 mb-2">
-        {step === 'phone' ? 'ورود / ثبت‌نام' : 'تأیید شماره'}
+        {step === 'phone' ? 'ورود یا ثبت‌نام' : 'تأیید شماره'}
       </h2>
       <p className="text-[13px] text-muted m-0 mb-7 leading-[1.8]">
         {step === 'phone' ? (
-          'با شماره موبایل وارد شوید'
+          'شماره موبایل خود را وارد کنید.'
         ) : (
           <>
-            کد {toFa(OTP_LENGTH)} رقمی ارسال شده به{' '}
+            کد {toFa(OTP_LENGTH)} رقمی را که به شماره{' '}
             <bdi dir="ltr" className="text-ink-2 [font-feature-settings:'tnum']">
               {toFa(`0${phone}`)}
             </bdi>{' '}
-            را وارد کنید
+            فرستادیم، وارد کنید.
           </>
         )}
       </p>

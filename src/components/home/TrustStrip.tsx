@@ -8,7 +8,7 @@ const ITEMS = [
   // The window lives in CLAIMS, so this band can't drift from the returns policy.
   { icon: 'refresh', title: CLAIMS.returns, desc: 'در بسته‌بندی اصلی' },
   { icon: 'shield', title: 'روکش ماندگار', desc: `بدون نیکل، ${CLAIMS.skin}` },
-  { icon: 'gift', title: 'مناسب هدیه', desc: 'بسته‌بندی شیک برای هر مناسبت' },
+  { icon: 'gift', title: 'بسته‌بندی هدیه', desc: 'با هزینه‌ی جداگانه' },
 ]
 
 /**
@@ -16,7 +16,7 @@ const ITEMS = [
  * Open on the page background between two hairlines: it informs, it is not a control.
  */
 const TrustStrip: FC = () => (
-  <section aria-label="تضمین‌های لوکسرا" className="page-section !pt-3 md:!pt-4 !pb-0">
+  <section aria-label="درباره‌ی خرید از لوکسرا" className="page-section !pt-3 md:!pt-4 !pb-0">
     <ul className="m-0 p-0 list-none grid grid-cols-4 max-[900px]:grid-cols-2 gap-x-6 border-y border-rule">
       {ITEMS.map((it) => (
         <li key={it.title} className="flex items-center gap-3 py-3.5">

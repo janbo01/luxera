@@ -258,7 +258,7 @@ const CheckoutPage: FC = () => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setAppliedCoupon(null)
     setAppliedCode('')
-    setCouponError(`جمع سبد به حداقلِ ${formatToman(min)} برای این کد نمی‌رسد؛ کد تخفیف برداشته شد.`)
+    setCouponError(`کد تخفیف حذف شد، چون جمع سبد خرید کمتر از ${formatToman(min)} است.`)
     setCouponState('error')
   }, [appliedCoupon, subtotal])
 
@@ -395,7 +395,7 @@ const CheckoutPage: FC = () => {
       setAddrMode('saved')
       goStep(1)
     } catch {
-      setEditError('ذخیره‌ی آدرس انجام نشد. دوباره تلاش کنید.')
+      setEditError('آدرس ذخیره نشد. دوباره تلاش کنید.')
     } finally {
       setSavingEdit(false)
     }
@@ -423,7 +423,7 @@ const CheckoutPage: FC = () => {
       setAppliedCode(code)
       setCouponState('applied')
     } catch {
-      setCouponError('این کد معتبر نیست یا منقضی شده')
+      setCouponError('این کد نامعتبر است یا اعتبارش تمام شده است.')
       setCouponState('error')
     }
   }
@@ -511,7 +511,7 @@ const CheckoutPage: FC = () => {
     // The session ended while paying: sign in again; the form keeps its values.
     setPayAfterLogin(true)
     openLogin('برای ثبت سفارش دوباره وارد شوید.', addr.phone)
-    setPayError('نشست شما به پایان رسید. پس از ورود، پرداخت خودکار ادامه پیدا می‌کند.')
+    setPayError('از حساب خارج شده‌اید. پس از ورود دوباره، فرایند پرداخت خودکار ادامه پیدا می‌کند.')
   }
 
   const handlePay = async () => {
@@ -615,7 +615,7 @@ const CheckoutPage: FC = () => {
       <div className="max-w-[1480px] mx-auto px-[clamp(20px,4vw,56px)]">
         <div className="flex justify-between items-end gap-8 flex-wrap pt-9 pb-2">
           <h1 className="font-heading text-[clamp(26px,3vw,36px)] font-bold m-0 leading-[1.15]">
-            تکمیلِ سفارش
+            تکمیل سفارش
           </h1>
           <div className="flex items-center gap-3 text-[13px] text-muted max-[1100px]:hidden [font-variant-numeric:tabular-nums]">
             <span>{toFa(items.reduce((n, it) => n + it.qty, 0))} قطعه</span>
@@ -666,8 +666,8 @@ const CheckoutPage: FC = () => {
             <p className="m-0 flex items-start gap-2.5">
               <Icon name="refresh" size={16} className="text-copper-dark shrink-0 mt-1" />
               {pendingOrder
-                ? `پرداختِ سفارش ${pendingOrder.order_number ? `#${toFa(pendingOrder.order_number)} ` : ''}(${formatToman(Number(pendingOrder.total_amount))}) تأیید نشد. همان سفارش را پرداخت کنید؛ اگر چیزی را تغییر دهید، سفارش تازه‌ای ثبت می‌شود.`
-                : 'پرداختِ قبلیِ شما تأیید نشد. سبد خرید دست‌نخورده است و می‌توانید دوباره پرداخت کنید.'}
+                ? `پرداخت سفارش ${pendingOrder.order_number ? `#${toFa(pendingOrder.order_number)} ` : ''}(${formatToman(Number(pendingOrder.total_amount))}) تأیید نشد. می‌توانید همین سفارش را پرداخت کنید. اگر تغییری بدهید، سفارش جدیدی ثبت می‌شود.`
+                : 'پرداخت قبلی شما تأیید نشد. سبد خرید شما تغییری نکرده است و می‌توانید دوباره پرداخت کنید.'}
             </p>
             {pendingOrder && (
               <div className="flex flex-wrap items-center gap-3">
@@ -755,7 +755,7 @@ const CheckoutPage: FC = () => {
                 <button
                   type="button"
                   className="min-h-11 text-copper-dark underline underline-offset-4 hover:text-plum"
-                  onClick={() => openLogin('با ورود، آدرس‌های ذخیره‌شده‌ی شما نمایش داده می‌شود.')}
+                  onClick={() => openLogin('برای دیدن آدرس‌های ذخیره‌شده وارد شوید.')}
                 >
                   قبلاً خرید کرده‌اید؟ وارد شوید
                 </button>
@@ -823,9 +823,9 @@ const CheckoutPage: FC = () => {
                 gatewaysUnavailable={gatewaysUnavailable}
                 blockedReason={
                   soldOutLines.length > 0
-                    ? `${soldOutLines.map((it) => `«${it.fa}»`).join('، ')} ناموجود شده است. برای ادامه، آن را از سبد حذف کنید.`
+                    ? `${soldOutLines.map((it) => `«${it.fa}»`).join('، ')} دیگر موجود نیست. برای ادامه، موارد ناموجود را از سبد حذف کنید.`
                     : !shippingValid
-                      ? 'یک بازه‌ی زمانیِ تحویل برای اسنپ‌باکس انتخاب کنید.'
+                      ? 'بازه تحویل با اسنپ‌باکس را انتخاب کنید.'
                       : undefined
                 }
                 needsLogin={!isLoggedIn}

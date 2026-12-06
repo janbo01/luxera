@@ -2,14 +2,16 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 import FaqPage, { FAQ_JSON_LD } from '../views/static/FaqPage'
 import { safeJson } from '../lib/ssr'
+import { STATIC_META } from '../views/static/meta'
+const { title, description } = STATIC_META.faq
 const BASE_TITLE = 'Luxera · لوکسرا'
 
 const faqJsonLd = safeJson(FAQ_JSON_LD)
 ---
 
 <BaseLayout
-  title={`پرسش‌های متداول | راهنمای خرید از لوکسرا | ${BASE_TITLE}`}
-  description="پاسخ سوالات رایج درباره خرید، ارسال، کیفیت محصولات و شرایط بازگشت کالا در فروشگاه لوکسرا. راهنمایی کامل برای خریدی مطمئن و راحت."
+  title={`${title} | ${BASE_TITLE}`}
+  description={description}
   canonical="/faq"
   jsonLd={faqJsonLd}
 >

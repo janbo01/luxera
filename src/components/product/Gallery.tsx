@@ -2,7 +2,7 @@ import { useState, type FC } from 'react'
 import GalleryLightbox from './GalleryLightbox'
 import Icon from '../icons/Icon'
 import { Illustration } from '../../illustrations'
-import { formatPaddedIndex } from '../../utils/format'
+import { formatPaddedIndex, toFa } from '../../utils/format'
 import { PRODUCT_GALLERY } from '../../data/productDetail'
 import { useGallery } from '../../hooks/useGallery'
 import { imgSet, imgUrl } from '../../utils/cdnImage'
@@ -59,7 +59,7 @@ const Gallery: FC<GalleryProps> = ({ images, productName = 'محصول' }) => {
                 <span className="absolute inset-0 bg-[radial-gradient(50%_60%_at_50%_40%,color-mix(in_srgb,var(--color-copper)_8%,transparent),transparent_70%)] pointer-events-none" />
                 <img
                   {...imgSet(img.url, GALLERY_HERO_IMG)}
-                  alt={`${productName} - تصویر ${i + 1}`}
+                  alt={`${productName}، تصویر ${toFa(i + 1)}`}
                   width={960}
                   height={960}
                   className="w-full h-full object-cover"
@@ -98,7 +98,7 @@ const Gallery: FC<GalleryProps> = ({ images, productName = 'محصول' }) => {
           >
             <span
               className="font-mono text-[12px] text-ink bg-surface/85 backdrop-blur-[8px] rounded-full px-3 py-1.5 shadow-[var(--shadow-soft)]"
-              aria-label={`تصویر ${activeIdx + 1} از ${count} — ${productName}`}
+              aria-label={`تصویر ${toFa(activeIdx + 1)} از ${toFa(count)}، ${productName}`}
             >
               {formatPaddedIndex(activeIdx + 1)} / {formatPaddedIndex(count)}
             </span>
@@ -140,7 +140,7 @@ const Gallery: FC<GalleryProps> = ({ images, productName = 'محصول' }) => {
               >
                 <img
                   src={imgUrl(img.url, 200, 200)}
-                  alt={`${productName} - تصویر ${formatPaddedIndex(i + 1)}`}
+                  alt={`${productName}، تصویر ${formatPaddedIndex(i + 1)}`}
                   width={100}
                   height={100}
                   loading="lazy"

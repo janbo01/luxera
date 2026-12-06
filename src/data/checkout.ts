@@ -22,9 +22,9 @@ export const ALL_PAYMENT_OPTS: PaymentOption[] = [
     id: 'mock',
     logoClass: 'mock',
     logoText: 'آزمایشی',
-    name: 'درگاهِ آزمایشی',
+    name: 'درگاه آزمایشی',
     en: 'Mock Gateway',
-    sub: 'فقط برای محیطِ توسعه',
+    sub: 'فقط برای محیط توسعه',
   },
   {
     id: 'zarinpal',
@@ -32,15 +32,15 @@ export const ALL_PAYMENT_OPTS: PaymentOption[] = [
     logoText: 'زرین‌پال',
     name: 'زرین‌پال',
     en: 'Zarinpal',
-    sub: 'پرداختِ آنی · تمامیِ کارت‌های شتاب',
+    sub: 'پرداخت آنی با همه کارت‌های عضو شتاب',
   },
   {
     id: 'saman',
     logoClass: 'sep',
     logoText: 'سامان',
-    name: 'بانکِ سامان',
+    name: 'بانک سامان',
     en: 'Saman — SEP',
-    sub: 'درگاهِ مستقیمِ بانک سامان',
+    sub: 'درگاه مستقیم بانک سامان',
   },
 ]
 

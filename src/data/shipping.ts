@@ -17,7 +17,7 @@ export const SHIPPING: ShippingOption[] = [
     id: 'snapp_box',
     name: 'اسنپ‌باکس',
     nameEn: 'Snapp Box',
-    etaLabel: 'زمان دلخواه شما',
+    etaLabel: 'در بازه‌ی انتخابی شما',
     transitDays: { min: 0, max: 1 },
     teheranOnly: true,
   },
@@ -49,7 +49,7 @@ export const SHIPPING_NOTE = 'هزینه‌ی ارسال را هنگام تحو�
  * Shipping tab, Shipping page, FAQ, home). It describes what checkout sells.
  */
 export const DELIVERY_PROMISE = {
-  tehran: 'تهران: اسنپ‌باکس، همان روز یا روز بعد در بازه‌ی دلخواه',
+  tehran: 'تهران: اسنپ‌باکس، همان روز یا روز بعد در بازه‌ای که انتخاب می‌کنید',
   iran: 'سایر شهرها: تیپاکس ۲ تا ۳ روز کاری، پست پیشتاز ۳ تا ۴ روز کاری',
   short: 'تهران: همان روز یا روز بعد · سایر شهرها: ۲ تا ۴ روز کاری',
 } as const

@@ -69,7 +69,7 @@ const CategoryTabs: FC<{ exclude?: ReadonlySet<string> }> = ({ exclude }) => {
       kicker="از هر دسته"
       title={
         <>
-          محصولات <em>{tab.label}</em>
+          مدل‌های <em>{tab.label}</em>
         </>
       }
       link={`/category/${tab.id}`}

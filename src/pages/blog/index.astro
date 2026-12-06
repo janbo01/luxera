@@ -7,6 +7,7 @@ import AboutBlock from '../../components/shared/AboutBlock.astro'
 import { LABELS, PAGE_TITLES } from '../../data/navigation'
 
 const BASE_TITLE = 'Luxera · لوکسرا'
+const description = 'در مجله‌ی لوکسرا درباره‌ی انتخاب زیورآلات فانتزی، ست کردن آن‌ها با لباس و مراقبت از روکش زیورآلات بخوانید.'
 
 const rawPage = Number(Astro.url.searchParams.get('page') ?? '1')
 const page = Number.isInteger(rawPage) && rawPage > 1 ? rawPage : 1
@@ -24,7 +25,7 @@ const blogJsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'Blog',
   name: `${LABELS.blog} لوکسرا`,
-  description: 'مقالات تخصصی و راهنماهای لوکسرا درباره جواهرات فانتزی، مراقبت از زیورآلات، راهنمای انتخاب هوشمند و آخرین ترندهای مد و زیورآلات.',
+  description,
   url: 'https://luxera.ir/blog',
   publisher: { '@type': 'Organization', name: 'لوکسرا', url: 'https://luxera.ir' },
 })
@@ -32,7 +33,7 @@ const blogJsonLd = JSON.stringify({
 
 <BaseLayout
   title={`${PAGE_TITLES.blog}${pageSuffix} | ${BASE_TITLE}`}
-  description="مقالات تخصصی و راهنماهای لوکسرا درباره جواهرات فانتزی، مراقبت از زیورآلات، راهنمای انتخاب هوشمند و آخرین ترندهای مد و زیورآلات."
+  description={description}
   canonical={canonical}
   jsonLd={blogJsonLd}
 >
@@ -44,7 +45,7 @@ const blogJsonLd = JSON.stringify({
     id="blog-about"
     title="درباره‌ی مجله‌ی لوکسرا"
     paragraphs={[
-      'مجله‌ی لوکسرا مقاله‌های آموزشی درباره‌ی جواهرات فانتزی منتشر می‌کند: نگهداری از زیورآلات، انتخاب بر اساس فرم صورت و رنگ پوست، ست‌کردن جواهرات با لباس، تفاوت روکش طلا، رزگلد و نقره، مراقبت در فصل گرما، انتخاب برای مناسبت‌های مختلف و ترندهای فصل. اگر نمی‌دانید چه گردنبندی با گردن کوتاه یا بلند جور است، چطور از رنگ‌گرفتن دستبند جلوگیری کنید یا چه طرحی برای هدیه مناسب است، پاسخ را در مقاله‌های مجله پیدا می‌کنید.',
+      'چه گردنبندی با یقه‌ی لباستان جور می‌شود؟ چطور از دستبند روکش‌دار مراقبت کنید؟ در مجله‌ی لوکسرا درباره‌ی همین انتخاب‌های روزمره می‌نویسیم، از خرید زیورآلات برای هدیه تا نگهداری از مدلی که دوستش دارید.',
     ]}
     class="pb-[clamp(56px,7vw,100px)]"
   />

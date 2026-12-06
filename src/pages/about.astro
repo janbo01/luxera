@@ -3,7 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import AboutPage from '../views/static/AboutPage'
 import { fetchSocialSettings, safeJson } from '../lib/ssr'
 import { organizationNode } from '../lib/organization'
-import { ABOUT_DESCRIPTION } from '../data/claims'
+import { STATIC_META } from '../views/static/meta'
+const { title, description } = STATIC_META.about
 const BASE_TITLE = 'Luxera · لوکسرا'
 const socialSettings = await fetchSocialSettings()
 
@@ -11,15 +12,15 @@ const aboutJsonLd = safeJson({
   '@context': 'https://schema.org',
   '@type': 'AboutPage',
   name: 'درباره لوکسرا',
-  description: ABOUT_DESCRIPTION,
+  description,
   url: 'https://luxera.ir/about',
   mainEntity: organizationNode(socialSettings),
 })
 ---
 
 <BaseLayout
-  title={`درباره لوکسرا؛ فروشگاه جواهرات فانتزی | ${BASE_TITLE}`}
-  description={ABOUT_DESCRIPTION}
+  title={`${title} | ${BASE_TITLE}`}
+  description={description}
   canonical="/about"
   jsonLd={aboutJsonLd}
 >

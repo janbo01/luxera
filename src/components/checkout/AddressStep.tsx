@@ -95,7 +95,7 @@ const AddressStep: FC<AddressStepProps> = ({
           <span className="w-8 h-8 rounded-full bg-bg-2 grid place-items-center text-copper shrink-0 [&_svg]:w-[18px] [&_svg]:h-[18px]">
             <Icon name="location" size={18} strokeWidth={1.8} />
           </span>
-          آدرسِ تحویل
+          آدرس تحویل
         </h2>
         <span className="flex items-center gap-1.5 text-[13px] text-muted [&_svg]:w-3 [&_svg]:h-3 [&_svg]:text-ok">
           <Icon name="shield" size={14} strokeWidth={1.8} />
@@ -178,7 +178,7 @@ const AddressStep: FC<AddressStepProps> = ({
             <span className="w-8 h-8 rounded-full bg-bg-2 grid place-items-center text-ink [&_svg]:w-4 [&_svg]:h-4">
               <Icon name="plus" size={18} strokeWidth={1.8} />
             </span>
-            <span className="text-[13px] font-medium text-ink-2">افزودنِ آدرسِ جدید</span>
+            <span className="text-[13px] font-medium text-ink-2">افزودن آدرس جدید</span>
           </button>
         </div>
       )}
@@ -189,8 +189,8 @@ const AddressStep: FC<AddressStepProps> = ({
             <div className="flex items-center justify-between gap-3 mt-[26px] mb-[18px] pt-[22px] border-t border-rule">
               <h3 className="font-heading text-[16px] font-semibold m-0">
                 {mode === 'edit'
-                  ? `ویرایشِ آدرسِ ${editing?.label ? `«${editing.label}»` : 'انتخاب‌شده'}`
-                  : 'آدرسِ جدید'}
+                  ? `ویرایش آدرس ${editing?.label ? `«${editing.label}»` : 'انتخاب‌شده'}`
+                  : 'آدرس جدید'}
               </h3>
               <button
                 type="button"
@@ -217,7 +217,7 @@ const AddressStep: FC<AddressStepProps> = ({
       <div className={`grid gap-[18px] ${mode === 'saved' ? 'mt-2' : 'mt-[18px]'}`}>
         <div className={fieldCls}>
           <label htmlFor="order-notes" className={labelCls}>
-            یادداشتِ سفارش <span className={optCls}>(اختیاری)</span>
+            یادداشت سفارش <span className={optCls}>(اختیاری)</span>
           </label>
           <textarea
             id="order-notes"
@@ -262,7 +262,7 @@ const AddressStep: FC<AddressStepProps> = ({
           }
           onClick={handleContinue}
         >
-          {mode === 'edit' ? (savingEdit ? 'در حال ذخیره…' : 'ذخیره و ادامه') : 'ادامه — روش ارسال'}
+          {mode === 'edit' ? (savingEdit ? 'در حال ذخیره…' : 'ذخیره و ادامه') : 'انتخاب روش ارسال'}
           <Icon name="arrow-left" size={16} strokeWidth={1.8} />
         </button>
       </div>

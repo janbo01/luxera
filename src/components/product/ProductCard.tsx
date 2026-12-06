@@ -133,7 +133,7 @@ const ProductCard: FC<ProductCardProps> = ({
         {/* Wishlist — visible at rest. A heart that only appears on hover is easy to miss. */}
         <button
           className="absolute top-1 start-1 z-[3] w-11 h-11 grid place-items-center cursor-pointer"
-          aria-label={wishlisted ? 'حذف از علاقه‌مندی' : 'افزودن به علاقه‌مندی'}
+          aria-label={wishlisted ? 'حذف از علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها'}
           aria-pressed={wishlisted}
           onClick={handleWish}
         >

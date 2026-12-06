@@ -143,7 +143,10 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry }) => {
     const { added, skipped } = await reorderItems(order, addItem)
     setReorderingId(null)
     if (added === 0) {
-      setReorderNote({ id: order.id, text: 'قطعه‌های این سفارش الان موجود نیست.' })
+      setReorderNote({
+        id: order.id,
+        text: 'در حال حاضر هیچ‌کدام از قطعه‌های این سفارش موجود نیست.',
+      })
       return
     }
     if (skipped > 0)
@@ -168,7 +171,7 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry }) => {
     } catch (err) {
       setPayError(
         err instanceof Error && err.message === 'no gateway'
-          ? 'درگاه پرداخت در دسترس نیست. چند لحظه‌ی دیگر دوباره تلاش کنید.'
+          ? 'درگاه پرداخت در دسترس نیست. چند لحظه دیگر دوباره تلاش کنید.'
           : paymentErrorMessage(err),
       )
       setPayErrorFor(order.id)
@@ -233,9 +236,9 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry }) => {
           <IcoSearch />
           <input
             type="search"
-            aria-label="جستجو در سفارش‌ها"
+            aria-label="جست‌وجو در سفارش‌ها"
             className="flex-1 bg-transparent border-0 outline-none text-ink text-[13px] text-start font-body"
-            placeholder="جستجو بر اساسِ کدِ سفارش، محصول…"
+            placeholder="جست‌وجو با شماره سفارش یا نام محصول"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -264,9 +267,9 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry }) => {
           value={dateRange}
           onChange={(e) => setDateRange(e.target.value)}
         >
-          <option value="all">کل تاریخچه</option>
-          <option value="6m">۶ ماهِ گذشته</option>
-          <option value="12m">۱ سال</option>
+          <option value="all">همه زمان‌ها</option>
+          <option value="6m">۶ ماه گذشته</option>
+          <option value="12m">یک سال گذشته</option>
         </select>
       </div>
 
@@ -366,7 +369,7 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry }) => {
                     {/* Items */}
                     <div>
                       <h3 className="font-heading text-[13px] m-0 mb-2.5 flex items-center gap-2 [&_svg]:w-[13px] [&_svg]:h-[13px]">
-                        <IcoBag /> اقلامِ سفارش
+                        <IcoBag /> محصولات سفارش
                       </h3>
                       <div className="flex flex-col gap-2.5">
                         {order.items.map((item, i) => (
@@ -412,7 +415,7 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry }) => {
                                   href={`/product/${item.productId}#reviews`}
                                   className="self-start inline-flex items-center gap-1 min-h-11 -my-2 text-[12.5px] text-copper-dark underline underline-offset-4 hover:text-plum [&_svg]:w-3 [&_svg]:h-3"
                                 >
-                                  <IcoStar /> ثبتِ نظر
+                                  <IcoStar /> ثبت نظر
                                 </a>
                               )}
                             </div>
@@ -441,7 +444,7 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry }) => {
                           aria-busy={reorderingId === order.id || undefined}
                         >
                           <IcoReorder />
-                          {reorderingId === order.id ? 'در حال افزودن به سبد…' : 'سفارشِ مجدد'}
+                          {reorderingId === order.id ? 'در حال افزودن به سبد…' : 'سفارش مجدد'}
                         </button>
                         {order.status === 'delivered' && (
                           <a href="/shipping#returns" className={`${BTN_MUTE} ${BTN_SM} min-h-11`}>
@@ -465,7 +468,7 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry }) => {
                     <div>
                       <div className="bg-surface border border-rule rounded-sm p-[18px_20px]">
                         <h3 className="font-heading text-[13px] font-semibold m-0 mb-3 flex items-center gap-2 [&_svg]:w-[13px] [&_svg]:h-[13px] [&_svg]:text-copper">
-                          <IcoTruck /> وضعیتِ ارسال
+                          <IcoTruck /> وضعیت ارسال
                         </h3>
                         {steps.map((step, i) => {
                           const isDone = i <= doneIdx

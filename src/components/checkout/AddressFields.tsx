@@ -27,25 +27,25 @@ export function addressIssues(addr: AddressForm): AddressIssue[] {
     !addr.name.trim() && {
       field: 'name',
       label: 'نام و نام خانوادگی',
-      message: 'نام گیرنده را بنویسید.',
+      message: 'نام و نام خانوادگی گیرنده را وارد کنید.',
     },
     !isValidMobile(addr.phone) && {
       field: 'phone',
-      label: 'شماره‌ی موبایلِ ۱۰ رقمی',
+      label: 'شماره‌ی موبایل ۱۰ رقمی',
       message: addr.phone.trim()
-        ? 'شماره کامل نیست: ۱۰ رقم که با ۹ شروع می‌شود.'
+        ? 'شماره را بدون صفر اول وارد کنید: ۱۰ رقم که با ۹ شروع می‌شود.'
         : 'شماره‌ی موبایل گیرنده را بنویسید.',
     },
     !addr.province && { field: 'province', label: 'استان', message: 'استان را انتخاب کنید.' },
     !addr.city.trim() && { field: 'city', label: 'شهر', message: 'شهر را انتخاب کنید.' },
     !addr.street.trim() && {
       field: 'street',
-      label: 'آدرسِ دقیق',
+      label: 'آدرس دقیق',
       message: 'خیابان، کوچه و پلاک را بنویسید.',
     },
     !/^\d{10}$/.test(toLatinDigits(addr.postal)) && {
       field: 'postal',
-      label: 'کد پستیِ ۱۰ رقمی',
+      label: 'کد پستی ۱۰ رقمی',
       message: 'کد پستی ۱۰ رقم است.',
     },
   ]
@@ -208,7 +208,7 @@ const AddressFields: FC<AddressFieldsProps> = ({
 
       <div className={`${fieldCls} col-span-full`}>
         <label htmlFor={id('street')} className={labelCls}>
-          آدرسِ دقیق {reqSpan}
+          آدرس دقیق {reqSpan}
         </label>
         <textarea
           {...a11y('street')}
@@ -244,7 +244,7 @@ const AddressFields: FC<AddressFieldsProps> = ({
       {showLabel && (
         <div className={fieldCls}>
           <label htmlFor={id('label')} className={labelCls}>
-            برچسب <span className={optCls}>(اختیاری)</span>
+            عنوان آدرس <span className={optCls}>(اختیاری)</span>
           </label>
           <input
             id={id('label')}

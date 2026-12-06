@@ -116,7 +116,7 @@ const VpnNotice: FC = () => {
               <span className="w-9 h-9 shrink-0 rounded-full grid place-items-center bg-ok/[.12] text-ok">
                 <Icon name="check" size={17} strokeWidth={2.2} />
               </span>
-              ممنون! اتصال شما از ایران است و همه‌چیز آماده است.
+              بررسی اتصال به پایان رسید.
             </p>
           ) : (
             <>
@@ -136,8 +136,8 @@ const VpnNotice: FC = () => {
                   </h2>
                   <p className="m-0 mt-1 text-[13.5px] leading-[1.8] text-ink-2" aria-live="polite">
                     {result === 'still'
-                      ? 'هنوز اتصال از خارج از ایران دیده می‌شود. اگر همین حالا خاموشش کرده‌اید، چند ثانیه صبر کنید و دوباره بررسی کنید.'
-                      : 'اتصال شما از خارج از ایران دیده می‌شود. برای باز شدن سریع‌تر صفحه‌ها و پرداخت بدون خطا، لطفاً فیلترشکن (VPN) را خاموش کنید.'}
+                      ? 'اتصال شما هنوز از خارج از ایران است. اگر تازه فیلترشکن را خاموش کرده‌اید، چند ثانیه صبر کنید و دوباره بررسی کنید.'
+                      : 'اتصال شما از خارج از ایران است. اگر از فیلترشکن استفاده می‌کنید، پیش از پرداخت آن را خاموش کنید تا درگاه بانک راحت‌تر باز شود.'}
                   </p>
                 </div>
               </div>
@@ -149,7 +149,7 @@ const VpnNotice: FC = () => {
                   aria-busy={rechecking || undefined}
                   className="flex-1 min-h-11 px-4 rounded-full bg-ink text-bg text-[13.5px] font-medium transition-opacity duration-[var(--dur-fast)] disabled:opacity-60"
                 >
-                  {rechecking ? 'در حال بررسی…' : 'خاموش کردم، بررسی کن'}
+                  {rechecking ? 'در حال بررسی…' : 'بررسی دوباره اتصال'}
                 </button>
                 <button
                   type="button"

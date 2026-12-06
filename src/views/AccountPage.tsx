@@ -55,7 +55,7 @@ function readTabFromHash(): Tab {
 }
 
 const NAV_ITEMS = [
-  { id: 'overview', icon: <IcoGrid />, label: 'پیش‌خوان', countKey: null },
+  { id: 'overview', icon: <IcoGrid />, label: 'پیشخوان', countKey: null },
   { id: 'profile', icon: <IcoUser />, label: 'پروفایل', countKey: null },
   { id: 'orders', icon: <IcoBag />, label: 'سفارش‌ها', countKey: 'orders' },
   { id: 'addresses', icon: <IcoPin />, label: 'آدرس‌ها', countKey: 'addresses' },
@@ -223,7 +223,7 @@ const AccountPage: FC = () => {
 
 const GUEST_PERKS = [
   { icon: Truck, text: 'پیگیری لحظه‌ای سفارش‌ها' },
-  { icon: Heart, text: 'ذخیره‌ی علاقه‌مندی‌ها روی همه‌ی دستگاه‌ها' },
+  { icon: Heart, text: 'دسترسی به علاقه‌مندی‌ها از همه دستگاه‌ها' },
   { icon: MapPin, text: 'ثبت آدرس برای خرید سریع‌تر' },
 ] as const
 
@@ -247,7 +247,7 @@ function GuestAccount() {
         className={`${BTN_CLS} w-full justify-center`}
         onClick={() => openLogin()}
       >
-        ورود / ثبت‌نام
+        ورود یا ثبت‌نام
       </button>
       <ul className="list-none p-0 m-0 mt-8 mx-auto w-fit grid gap-2.5 text-start">
         {GUEST_PERKS.map(({ icon: PerkIcon, text }) => (

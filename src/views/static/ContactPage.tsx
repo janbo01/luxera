@@ -1,4 +1,5 @@
 import { usePageMeta } from '../../hooks/usePageMeta'
+import { STATIC_META } from './meta'
 import { useEffect, useRef, useState, type FC, type SyntheticEvent } from 'react'
 import { BTN_CLS } from '../../components/ui/Button'
 import { useSettingsStore } from '../../store/settingsStore'
@@ -60,11 +61,7 @@ interface ContactPageProps {
 }
 
 const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
-  usePageMeta({
-    title: 'تماس با لوکسرا و پشتیبانی فروشگاه',
-    description: 'با تیم پشتیبانی لوکسرا از طریق واتس‌اپ، تماس تلفنی یا فرم تماس در ارتباط باشید.',
-  })
-
+  usePageMeta(STATIC_META.contact)
   const instagramUrl = useSettingsStore((s) => s.instagram_url) || initialSettings?.instagram_url
   const whatsappRaw =
     useSettingsStore((s) => s.whatsapp_number) || initialSettings?.whatsapp_number || ''
@@ -105,7 +102,7 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
     const isEmail = EMAIL_RE.test(contact)
     const digits = contact.replace(/\D/g, '')
     const next: ContactErrors = {}
-    if (!form.name.trim()) next.name = 'نام را بنویسید.'
+    if (!form.name.trim()) next.name = 'نام و نام خانوادگی‌تان را بنویسید.'
     if (!isEmail && digits.length < 10) {
       next.phone = 'یک شماره‌ی تلفن یا ایمیل معتبر بنویسید تا بتوانیم پاسخ بدهیم.'
     }
@@ -130,8 +127,8 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
     } catch (err) {
       setError(
         err instanceof HttpError && err.status === 429
-          ? 'پیام‌های زیادی فرستاده‌اید. کمی بعد دوباره امتحان کنید یا تماس بگیرید.'
-          : 'پیام ارسال نشد. دوباره امتحان کنید یا با شماره‌ی بالا تماس بگیرید.',
+          ? 'فعلاً نمی‌توانید پیام دیگری بفرستید. کمی بعد دوباره امتحان کنید یا با پشتیبانی تماس بگیرید.'
+          : 'پیام ارسال نشد. دوباره امتحان کنید یا در واتس‌اپ به پشتیبانی پیام بدهید.',
       )
     } finally {
       setSubmitting(false)
@@ -162,10 +159,11 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
         <div className="flex flex-col items-start gap-4 max-w-[720px] animate-rise">
           <span className="kicker">تماس با لوکسرا</span>
           <h1 className="font-heading font-bold text-[clamp(34px,4.6vw,58px)] leading-[1.15] m-0 text-ink [text-wrap:balance] [&_em]:not-italic [&_em]:font-normal [&_em]:text-copper-dark">
-            سوالی دارید؟ <em>ما اینجاییم.</em>
+            چطور با <em>پشتیبانی لوکسرا</em> تماس بگیرم؟
           </h1>
           <p className="m-0 text-ink-2 text-[16px] leading-[1.95] max-w-[56ch]">
-            در واتس‌اپ پیام بدهید، تماس بگیرید یا فرم زیر را بفرستید؛ تیم لوکسرا پاسخ می‌دهد.
+            برای راهنمایی خرید یا پیگیری سفارش، در واتس‌اپ پیام بدهید، تلفنی تماس بگیرید یا فرم این
+            صفحه را پر کنید.
           </p>
           <span className="inline-flex items-center gap-2 min-h-9 px-3.5 rounded-full bg-ok/10 text-ok text-[13px] font-medium">
             <span aria-hidden="true" className="relative flex w-2 h-2">
@@ -206,7 +204,7 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
                 </span>
               </span>
               <span className="relative mt-auto inline-flex items-center gap-2 text-[14px] font-medium">
-                شروع گفتگو
+                شروع گفت‌وگو
                 <Icon
                   name="arrow-left"
                   size={16}
@@ -244,10 +242,18 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
             </span>
             <span className="flex flex-col gap-1">
               <span className="font-heading font-bold text-[22px] text-ink">
-                {supportEmail ? 'ایمیل و شبکه‌ها' : 'شبکه‌های اجتماعی'}
+                {supportEmail
+                  ? socialLinks.length
+                    ? 'ایمیل و شبکه‌های اجتماعی'
+                    : 'ایمیل پشتیبانی'
+                  : socialLinks.length
+                    ? 'شبکه‌های اجتماعی'
+                    : 'راهنمای خرید'}
               </span>
               <span className="text-[14px] text-muted leading-[1.7]">
-                برای سوال‌هایی که عجله ندارند.
+                {supportEmail || socialLinks.length
+                  ? 'برای پرسش‌های غیرفوری'
+                  : 'پاسخ پرسش‌های رایج درباره‌ی سفارش، ارسال و بازگشت کالا'}
               </span>
             </span>
             <span className="mt-auto flex flex-col gap-3">
@@ -279,7 +285,7 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
               )}
               {!supportEmail && socialLinks.length === 0 && (
                 <a href="/faq" className="link-draw self-start">
-                  سوالات متداول
+                  پرسش‌های متداول
                 </a>
               )}
             </span>
@@ -310,7 +316,7 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
                 پیام شما ارسال شد
               </h2>
               <p className="text-[15px] text-ink-2 m-0 max-w-[40ch] leading-[1.8]">
-                پیام به دست تیم لوکسرا رسید. با همان تلفن یا ایمیلی که نوشتید پاسخ می‌دهیم.
+                از طریق شماره‌ی تلفن یا ایمیلی که وارد کردید، به شما پاسخ می‌دهیم.
               </p>
               <button className={`${BTN_CLS} mt-2`} onClick={resetForm}>
                 ارسال پیام جدید
@@ -326,7 +332,7 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
                   ارسال پیام
                 </h2>
                 <p className="m-0 text-[14px] text-muted">
-                  همه‌ی فیلدها لازم است؛ معمولاً در همان روز پاسخ می‌دهیم.
+                  همه‌ی بخش‌های فرم را پر کنید. معمولاً همان روز پاسخ می‌دهیم.
                 </p>
               </div>
 
@@ -410,7 +416,7 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
                   id="cf-message"
                   value={form.message}
                   onChange={set('message')}
-                  placeholder="جزئیات سوال یا درخواست خود را بنویسید..."
+                  placeholder="اگر درباره‌ی سفارشتان می‌پرسید، شماره‌ی سفارش را هم بنویسید."
                   rows={6}
                   maxLength={3000}
                   required
@@ -435,7 +441,7 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
                 className={`${BTN_CLS} self-start max-[640px]:w-full max-[640px]:justify-center`}
                 disabled={submitting}
               >
-                {submitting ? 'در حال ارسال...' : 'ارسال پیام'}
+                {submitting ? 'در حال ارسال…' : 'ارسال پیام'}
                 {!submitting && (
                   <span className="arr">
                     <Icon name="arrow-left" size={16} />
@@ -449,7 +455,7 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
         <aside className="sticky top-[120px] max-[900px]:static flex flex-col gap-[clamp(14px,1.6vw,20px)]">
           <div className="section-band ring-1 ring-rule rounded-[var(--radius-lg)] p-[clamp(22px,2.4vw,32px)] flex flex-col gap-4">
             <h2 className="font-heading font-bold text-[20px] m-0 text-ink">
-              شاید جوابتان اینجا باشد
+              راهنمای ارسال، بازگشت و سایز
             </h2>
             <ul className="m-0 p-0 list-none flex flex-col">
               {QUICK_LINKS.map((q) => (

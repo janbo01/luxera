@@ -39,7 +39,7 @@ const CartGift: FC = () => {
         <span className="flex-1 min-w-0 flex flex-col gap-0.5">
           <span className="text-[14px] font-medium text-ink">برای هدیه است</span>
           <span className="text-[12.5px] text-muted">
-            جعبه‌ی مخمل و کارتِ دست‌نویس · {formatToman(GIFT_WRAP_PRICE)}
+            جعبه‌ی مخمل و کارت دست‌نویس · {formatToman(GIFT_WRAP_PRICE)}
           </span>
         </span>
         <span

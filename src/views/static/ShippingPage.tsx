@@ -1,10 +1,13 @@
 import { usePageMeta } from '../../hooks/usePageMeta'
+import { STATIC_META } from './meta'
 import type { FC } from 'react'
 import { SHIPPING, SHIPPING_LABEL, SHIPPING_NOTE, type ShippingId } from '../../data/shipping'
 import Breadcrumb from '../../components/shared/Breadcrumb'
 import Icon from '../../components/icons/Icon'
 import { RETURN_ELIGIBLE, RETURN_EXCLUDED } from '../../data/returns'
 import { RETURN_DAYS } from '../../data/claims'
+import { GIFT_WRAP_PRICE } from '../../data/checkout'
+import { formatToman } from '../../utils/format'
 
 // Built from the same options checkout sells, so the two can't drift apart.
 const CARRIER_LOGO: Record<ShippingId, string> = {
@@ -38,31 +41,27 @@ const RETURN_STEPS = [
   {
     n: '۱',
     title: 'تماس با پشتیبانی',
-    body: 'از طریق واتس‌اپ یا فرم تماس، درخواست بازگشت را ثبت کنید. کد سفارش خود را داشته باشید.',
+    body: 'کد سفارشتان را آماده کنید و درخواست بازگشت را در واتس‌اپ یا از طریق فرم تماس بفرستید.',
   },
   {
     n: '۲',
     title: 'آماده‌سازی بسته',
-    body: 'قطعه را با پلاک سالم، در بسته‌بندی اصلی قرار دهید. کد سفارش را روی یک برگه داخل بسته بگذارید.',
+    body: 'قطعه را با پلاک سالم در بسته‌بندی اصلی بگذارید. کد سفارش را روی برگه‌ای بنویسید و داخل بسته قرار دهید.',
   },
   {
     n: '۳',
-    title: 'ارسال',
-    body: 'لوکسرا هزینه‌ی بازگشت را پرداخت می‌کند. پیک در آدرس شما حضور پیدا می‌کند یا کد پستی ارسال می‌شود.',
+    title: 'فرستادن بسته',
+    body: 'لوکسرا هزینه‌ی بازگشت را می‌پردازد. پیک برای دریافت بسته به نشانی شما می‌آید یا کد پستی برایتان فرستاده می‌شود.',
   },
   {
     n: '۴',
-    title: 'تأیید و استرداد',
-    body: 'پس از بررسی وضعیت کالا، ظرف ۳ تا ۵ روز کاری مبلغ به روش پرداخت اولیه برگشت داده می‌شود.',
+    title: 'بازپرداخت مبلغ',
+    body: 'پس از تأیید وضعیت کالا، مبلغ را ظرف ۳ تا ۵ روز کاری به همان کارت یا کیف پولی که با آن پرداخت کرده‌اید برمی‌گردانیم.',
   },
 ]
 
 const ShippingPage: FC = () => {
-  usePageMeta({
-    title: 'ارسال و تحویل',
-    description:
-      'جزئیات ارسال لوکسرا — اسنپ‌باکس در تهران همان روز یا روز بعد، تیپاکس و پست پیشتاز ۲ تا ۴ روز کاری در سایر شهرها.',
-  })
+  usePageMeta(STATIC_META.shipping)
   return (
     <div className="pb-[clamp(56px,7vw,100px)]">
       <Breadcrumb items={[{ label: 'خانه', to: '/' }, { label: 'ارسال و بازگشت' }]} />
@@ -71,10 +70,11 @@ const ShippingPage: FC = () => {
         <header className="pt-6 md:pt-10 flex flex-col items-start gap-4 max-w-[760px] animate-rise">
           <span className="kicker">ارسال و بازگشت</span>
           <h1 className="font-heading font-bold text-[clamp(32px,4.4vw,54px)] leading-[1.15] m-0 text-ink [text-wrap:balance] [&_em]:not-italic [&_em]:font-normal [&_em]:text-copper-dark">
-            ارسال و بازگشت کالا؛ <em>ساده و بی‌دردسر.</em>
+            راهنمای ارسال و <em>بازگشت کالا</em>
           </h1>
           <p className="m-0 text-ink-2 text-[16px] leading-[1.95] max-w-[56ch]">
-            ارسال به سراسر ایران به‌صورت {SHIPPING_LABEL}. بازگشت تا {RETURN_DAYS} پس از دریافت.
+            به سراسر ایران ارسال می‌کنیم. هزینه‌ی ارسال را هنگام تحویل می‌پردازید. برای بازگشت کالا
+            تا {RETURN_DAYS} پس از دریافت فرصت دارید.
           </p>
           <nav aria-label="بخش‌های این صفحه" className="w-full mt-2">
             <ul className="m-0 p-0 list-none flex gap-2 overflow-x-auto scrollbar-none -mx-[var(--pad)] px-[var(--pad)] md:flex-wrap md:overflow-visible md:mx-0 md:px-0">
@@ -151,9 +151,11 @@ const ShippingPage: FC = () => {
               <Icon name="card" size={19} />
             </span>
             <p className="m-0 text-[15px] leading-[1.9] text-ink-2">
-              <strong className="text-ink font-heading">هزینه‌ی ارسال:</strong> {SHIPPING_LABEL}، با
-              هر روشی که انتخاب کنید. {SHIPPING_NOTE} مبلغ پرداختیِ سفارش فقط قیمت قطعه‌ها (و
-              بسته‌بندی هدیه، اگر انتخاب کنید) است.
+              <strong className="text-ink font-heading">
+                هزینه‌ی ارسال به مبلغ سفارش اضافه نمی‌شود.
+              </strong>{' '}
+              {SHIPPING_NOTE} اگر بسته‌بندی هدیه را انتخاب کنید، هزینه‌ی آن را همراه سفارش
+              می‌پردازید.
             </p>
           </div>
         </section>
@@ -164,7 +166,7 @@ const ShippingPage: FC = () => {
             <div className="flex flex-col gap-3">
               <span className="kicker">بسته‌بندی</span>
               <h2 id="packaging-title" className={H2}>
-                آماده‌ی هدیه دادن، از همان جعبه
+                سفارش چطور بسته‌بندی می‌شود؟
               </h2>
               <p className="m-0 text-ink-2 text-[15px] leading-[1.9]">
                 هر قطعه در جعبه‌ی مخصوص لوکسرا با کیف پارچه‌ای ارسال می‌شود. اگر سفارش هدیه است، در
@@ -177,7 +179,7 @@ const ShippingPage: FC = () => {
                   <Icon name="bag" size={20} />
                 </span>
                 <h3 className="font-heading font-bold text-[18px] m-0 text-ink">
-                  بسته‌بندی همیشگی
+                  بسته‌بندی معمولی
                 </h3>
                 <p className="m-0 text-[14.5px] leading-[1.85] text-ink-2">
                   جعبه‌ی مخصوص لوکسرا با کیف پارچه‌ای، برای همه‌ی سفارش‌ها.
@@ -193,7 +195,8 @@ const ShippingPage: FC = () => {
                 </span>
                 <h3 className="relative font-heading font-bold text-[18px] m-0">بسته‌بندی هدیه</h3>
                 <p className="relative m-0 text-[14.5px] leading-[1.85] opacity-80">
-                  جعبه‌ی مخمل و کارت دست‌نویس با متنی که خودتان می‌نویسید.
+                  جعبه‌ی مخمل و کارت دست‌نویس با متن دلخواه شما، به قیمت{' '}
+                  {formatToman(GIFT_WRAP_PRICE)}.
                 </p>
               </li>
             </ul>
@@ -237,7 +240,7 @@ const ShippingPage: FC = () => {
           <div className="flex flex-col gap-3 mb-[clamp(20px,2.6vw,32px)]">
             <span className="kicker">شرایط بازگشت</span>
             <h2 id="conditions-title" className={H2}>
-              چه چیزی برمی‌گردد و چه چیزی نه
+              کدام کالاها را می‌توانید برگردانید؟
             </h2>
           </div>
           <div className="grid grid-cols-2 gap-[clamp(12px,1.4vw,20px)] max-[900px]:grid-cols-1">
@@ -245,7 +248,7 @@ const ShippingPage: FC = () => {
               [
                 ['مشمول بازگشت', RETURN_ELIGIBLE, 'check', 'text-ok', 'bg-ok/10', 'ring-ok/25'],
                 [
-                  'شامل بازگشت نمی‌شود',
+                  'موارد غیرقابل بازگشت',
                   RETURN_EXCLUDED,
                   'close',
                   'text-sale',
@@ -295,7 +298,7 @@ const ShippingPage: FC = () => {
           />
           <div className="relative flex flex-col gap-2">
             <h2 className="font-heading font-bold text-[clamp(22px,2.6vw,32px)] m-0">
-              سوال دارید؟
+              برای بازگشت کالا راهنمایی می‌خواهید؟
             </h2>
             <p className="m-0 text-[15px] leading-[1.8] opacity-75">
               تیم پشتیبانی لوکسرا پاسخگوست.
@@ -313,7 +316,7 @@ const ShippingPage: FC = () => {
               href="/faq"
               className="inline-flex items-center min-h-12 px-6 rounded-full ring-1 ring-bg/40 text-bg text-[15px] transition-colors duration-[var(--dur-fast)] hover:bg-bg hover:text-ink max-[640px]:flex-1 max-[640px]:justify-center"
             >
-              سوالات متداول
+              پرسش‌های متداول
             </a>
           </div>
         </aside>

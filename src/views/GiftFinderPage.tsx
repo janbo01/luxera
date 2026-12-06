@@ -100,7 +100,8 @@ interface GiftFinderPageProps {
 const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
   usePageMeta({
     title: 'راهنمای انتخاب هدیه',
-    description: 'هدیه‌ی مناسب جواهر فانتزی را بر اساس گیرنده، مناسبت و بودجه پیدا کنید.',
+    description:
+      'برای تولد، سالگرد یا حتی بدون مناسبت، از بین زیورآلات لوکسرا هدیه‌ای متناسب با بودجه‌تان پیدا کنید.',
     canonical: '/gift',
   })
   const addItem = useCartStore((s) => s.addItem)
@@ -201,7 +202,7 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
     const q = answers.budget ? `?budget=${answers.budget}` : ''
     return {
       href: `/category/${slug}${q}`,
-      label: cat ? `مشاهده‌ی همه در «${cat.fa}»` : 'مشاهده‌ی همه',
+      label: cat ? `دیدن دسته‌ی «${cat.fa}»` : 'دیدن تازه‌ترین مدل‌ها',
     }
   }, [matches.length, answers.for, answers.occasion, answers.budget])
 
@@ -235,7 +236,7 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
     const parts = [
       r && r.id !== 'self' ? `برای ${r.label}` : r ? 'برای خودتان' : '',
       o && o.id !== 'none' ? `به مناسبت ${o.label}` : '',
-      b ? `در بودجه‌ی ${b.label} تومان` : '',
+      b ? `${b.label} تومان` : '',
     ].filter(Boolean)
     return parts.join('، ')
   }, [answers])
@@ -254,7 +255,7 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
       <PageHeader
         crumbs={[{ label: 'راهنمای هدیه' }]}
         title="راهنمای انتخاب هدیه"
-        description="هدیه‌ی مناسب را با سه پرسش پیدا کنید. همه اختیاری است؛ هر چه بیشتر پاسخ بدهید، پیشنهادها دقیق‌تر می‌شود."
+        description="لازم نیست به هر سه سؤال پاسخ دهید. برای برداشتن یک انتخاب، دوباره روی همان گزینه بزنید."
       />
       <div className="max-w-[var(--maxw)] mx-auto px-[var(--pad)] pb-[clamp(56px,7vw,96px)]">
         {/* Phones: the extra bottom room lets the last chips scroll clear of the floating pill. */}
@@ -275,7 +276,7 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
           />
           <Group
             step={3}
-            title="بودجه‌ی شما چقدر است؟"
+            title="چند تومان برای هدیه در نظر دارید؟"
             options={budgets}
             value={answers.budget}
             onChange={(v) => set('budget', v)}
@@ -299,14 +300,14 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
           <div className="flex items-end justify-between gap-4 flex-wrap mb-8">
             <div className="min-w-0">
               <h2 id="gift-results-h" className="font-heading font-bold text-[24px] m-0">
-                {touched ? 'پیشنهادهای ما' : 'پیشنهادهای تازه'}
+                {touched ? 'پیشنهادهایی برای شما' : 'پیشنهادهای هدیه'}
               </h2>
               {headline && <p className="m-0 mt-1.5 text-muted text-[14px]">{headline}</p>}
               {/* The only live part: one short line per change instead of the whole grid. */}
               <p className="m-0 mt-1.5 text-[13.5px] text-ink-2" aria-live="polite">
                 {touched && !loading && !failed && results.length > 0
                   ? matches.length > RESULT_LIMIT
-                    ? `${toFa(results.length)} پیشنهاد از ${toFa(matches.length)} قطعه‌ی مناسب`
+                    ? `${toFa(results.length)} مدل از ${toFa(matches.length)} مدل`
                     : `${toFa(results.length)} پیشنهاد`
                   : ''}
               </p>
@@ -324,20 +325,21 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
                     {giftWrapOn ? (
                       <>
                         <span className="min-w-0 flex-1">
-                          بسته‌بندی هدیه روی سفارش است؛ متن کارت را در سبد می‌توانید تغییر دهید.
+                          بسته‌بندی هدیه به سفارش شما اضافه شده است. می‌توانید متن کارت را در سبد
+                          خرید تغییر دهید.
                         </span>
                         <button
                           type="button"
                           onClick={() => setGift({ wrap: false })}
                           className="min-h-11 px-3 rounded-full text-[13px] text-plum cursor-pointer hover:text-ink"
                         >
-                          برداشتن
+                          حذف بسته‌بندی
                         </button>
                       </>
                     ) : (
                       <>
                         <span className="min-w-0 flex-1">
-                          {`«${lastAddedName}» به سبد اضافه شد. بسته‌بندی هدیه اضافه شود؟ (${formatToman(GIFT_WRAP_PRICE)})`}
+                          {`«${lastAddedName}» به سبد خرید اضافه شد. بسته‌بندی هدیه هم می‌خواهید؟ (${formatToman(GIFT_WRAP_PRICE)})`}
                         </span>
                         <button
                           type="button"
@@ -402,8 +404,10 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
             <div className="p-8 bg-surface rounded-[var(--radius)] border border-rule text-center">
               <p className="m-0 mb-4 text-ink-2">
                 {answers.budget
-                  ? 'در این بودجه قطعه‌ای پیدا نشد. بودجه‌ی دیگری را انتخاب کنید یا محدودیت را بردارید.'
-                  : 'با این انتخاب‌ها قطعه‌ای پیدا نشد. یکی از پاسخ‌ها را تغییر دهید.'}
+                  ? 'با این بودجه مدلی پیدا نشد. بازه‌ی دیگری را انتخاب کنید یا همه‌ی قیمت‌ها را ببینید.'
+                  : touched
+                    ? 'با این انتخاب‌ها مدلی پیدا نشد. یکی از پاسخ‌ها را تغییر دهید.'
+                    : 'فعلاً مدلی برای پیشنهاد نداریم.'}
               </p>
               {answers.budget && (
                 <button
@@ -411,7 +415,7 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
                   className="min-h-11 px-5 rounded-full border border-ink text-ink cursor-pointer"
                   onClick={() => set('budget', '')}
                 >
-                  حذف محدودیت بودجه
+                  دیدن همه‌ی قیمت‌ها
                 </button>
               )}
             </div>

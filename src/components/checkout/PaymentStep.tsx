@@ -55,11 +55,11 @@ const PaymentStep: FC<PaymentStepProps> = ({
         <span className="w-8 h-8 rounded-full bg-bg-2 grid place-items-center text-copper shrink-0 [&_svg]:w-[18px] [&_svg]:h-[18px]">
           <Icon name="card" size={18} strokeWidth={1.8} />
         </span>
-        درگاهِ پرداخت
+        درگاه پرداخت
       </h2>
       <span className="flex items-center gap-1.5 text-[13px] text-muted [&_svg]:w-3 [&_svg]:h-3 [&_svg]:text-ok">
         <Icon name="shield" size={14} strokeWidth={1.8} />
-        تمامِ تراکنش‌ها از طریقِ درگاهِ امن انجام می‌شود
+        همه پرداخت‌ها از طریق درگاه امن انجام می‌شود.
       </span>
     </div>
 
@@ -71,8 +71,8 @@ const PaymentStep: FC<PaymentStepProps> = ({
         role="alert"
       >
         <Icon name="info" size={16} className="text-sale shrink-0 mt-1" />
-        درگاه پرداخت در این لحظه در دسترس نیست. صفحه را چند دقیقه‌ی دیگر دوباره باز کنید؛ سبد خرید
-        شما حفظ می‌شود.
+        درگاه پرداخت فعلاً در دسترس نیست. سبد خرید شما حفظ می‌شود. چند دقیقه دیگر این صفحه را دوباره
+        باز کنید.
       </p>
     )}
 
@@ -135,7 +135,7 @@ const PaymentStep: FC<PaymentStepProps> = ({
       {[
         {
           icon: <Icon name="shield" size={18} strokeWidth={1.8} />,
-          title: 'پرداختِ امن',
+          title: 'پرداخت امن',
           sub: CLAIMS.securePay,
         },
         {
@@ -145,13 +145,13 @@ const PaymentStep: FC<PaymentStepProps> = ({
         },
         {
           icon: <CircleCheck size={18} strokeWidth={1.7} />,
-          title: 'بدونِ نیکل',
+          title: 'بدون نیکل',
           sub: CLAIMS.testedShort,
         },
         {
           icon: <Icon name="refresh" size={18} strokeWidth={1.8} />,
           title: CLAIMS.returns,
-          sub: 'بدونِ هزینه، در بسته‌بندیِ اصلی',
+          sub: 'بدون هزینه، در بسته‌بندی اصلی',
         },
       ].map(({ icon, title, sub }) => (
         <div key={title} className="flex items-start gap-2.5 text-[13px] text-ink-2 leading-[1.5]">
@@ -187,8 +187,8 @@ const PaymentStep: FC<PaymentStepProps> = ({
     {needsLogin && !payError && (
       <p className="mt-5 mb-0 flex items-start gap-2 text-[13px] leading-[1.8] text-ink-2">
         <Icon name="phone" size={15} className="text-copper-dark shrink-0 mt-1" />
-        با زدنِ «پرداخت»، یک کد ۴ رقمی به شماره‌ی شما پیامک می‌شود. پس از تأیید، به درگاه منتقل
-        می‌شوید و سفارش در حساب شما ثبت می‌شود.
+        برای پرداخت، شماره موبایل خود را با کد پیامکی ۴ رقمی تأیید کنید. سپس سفارش در حساب شما ثبت
+        می‌شود و به درگاه پرداخت می‌روید.
       </p>
     )}
 
@@ -200,7 +200,7 @@ const PaymentStep: FC<PaymentStepProps> = ({
         disabled={paying}
       >
         <Icon name="arrow-right" size={16} strokeWidth={1.8} />
-        ویرایش ارسال
+        ویرایش روش ارسال
       </button>
       <button
         className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full font-medium text-sm bg-plum text-bg border-none cursor-pointer transition-[transform,background,opacity] duration-[var(--dur-fast)] hover:enabled:-translate-y-px hover:enabled:bg-plum-2 disabled:opacity-60 disabled:cursor-not-allowed max-[640px]:justify-center"

@@ -1,4 +1,5 @@
 import { usePageMeta } from '../../hooks/usePageMeta'
+import { STATIC_META } from './meta'
 import type { FC } from 'react'
 import {
   PolicyPage,
@@ -10,7 +11,7 @@ import {
   POLICY_UL as UL,
   type PolicySection,
 } from '../../components/shared/PolicySections'
-import { CLAIMS } from '../../data/claims'
+import { CLAIMS, RETURN_DAYS } from '../../data/claims'
 import { RETURN_EXCLUDED } from '../../data/returns'
 
 const SECTIONS: PolicySection[] = [
@@ -39,8 +40,8 @@ const SECTIONS: PolicySection[] = [
           نمی‌کند.
         </li>
         <li className={LI}>
-          تصاویر محصولات نمایانگر ظاهر واقعی هستند اما ممکن است بسته به نور و صفحه‌نمایش تفاوت جزئی
-          داشته باشد.
+          تصاویر، ظاهر واقعی محصولات را نشان می‌دهند. نور و تنظیمات صفحه‌نمایش ممکن است باعث شود
+          محصول در تصویر کمی متفاوت به نظر برسد.
         </li>
       </ul>
     ),
@@ -54,7 +55,7 @@ const SECTIONS: PolicySection[] = [
         <li className={LI}>پرداخت از طریق درگاه‌های بانکی مجاز انجام می‌شود.</li>
         <li className={LI}>
           اگر پرداخت ناموفق باشد، سفارش در حساب شما با وضعیت «در انتظار پرداخت» می‌ماند و می‌توانید
-          از بخش سفارش‌ها همان سفارش را پرداخت کنید؛ تا پرداخت انجام نشود، سفارش ارسال نمی‌شود.
+          در بخش «سفارش‌ها» پرداخت را دوباره انجام دهید. سفارش فقط پس از پرداخت ارسال می‌شود.
         </li>
         <li className={LI}>
           لوکسرا حق لغو سفارش در شرایط استثنایی (اتمام موجودی، خطای قیمت) را دارد و مبلغ کامل
@@ -72,7 +73,7 @@ const SECTIONS: PolicySection[] = [
         <a href="/shipping" className={POLICY_LINK}>
           صفحه‌ی ارسال و بازگشت
         </a>{' '}
-        توضیح داده شده است. مسئولیت آدرس اشتباه وارد شده توسط مشتری بر عهده‌ی خریدار است.
+        توضیح داده شده است. مسئولیت درستی نشانی‌ای که هنگام خرید وارد می‌کنید، با شماست.
       </p>
     ),
   },
@@ -82,12 +83,12 @@ const SECTIONS: PolicySection[] = [
     body: (
       <>
         <p className={P}>
-          {CLAIMS.returns}: {CLAIMS.returnsDetail}؛ هزینه‌ی ارسال برگشتی بر عهده‌ی لوکسرا است. شرایط
-          کامل در{' '}
+          تا {RETURN_DAYS} پس از دریافت می‌توانید کالا را در بسته‌بندی اصلی، رایگان برگردانید.
+          لوکسرا هزینه‌ی ارسال برگشتی را می‌پردازد. شرایط کامل در{' '}
           <a href="/shipping#returns" className={POLICY_LINK}>
             صفحه‌ی ارسال و بازگشت
           </a>{' '}
-          آمده است. این موارد مشمول بازگشت نیست:
+          آمده است. موارد زیر مشمول بازگشت نیستند:
         </p>
         <ul className={UL}>
           {RETURN_EXCLUDED.map((t) => (
@@ -158,17 +159,17 @@ const HIGHLIGHTS: PolicyHighlight[] = [
   {
     icon: 'spark',
     title: 'جواهرات فانتزی',
-    body: 'محصولات لوکسرا فلز یا سنگ قیمتی واقعی ندارند و همین را صادقانه می‌گوییم.',
+    body: 'در زیورآلات فانتزی لوکسرا از فلزات یا سنگ‌های قیمتی واقعی استفاده نمی‌شود.',
   },
   {
     icon: 'tag',
     title: 'قیمت سفارش ثابت است',
-    body: 'قیمت‌ها به تومان و با مالیات‌اند؛ سفارش ثبت‌شده با تغییر قیمت عوض نمی‌شود.',
+    body: 'قیمت‌ها به تومان و با احتساب مالیات بر ارزش افزوده‌اند. تغییر قیمت روی سفارش ثبت‌شده اثر ندارد.',
   },
   {
     icon: 'refresh',
     title: CLAIMS.returns,
-    body: 'هزینه‌ی ارسال برگشتی بر عهده‌ی لوکسراست؛ در بسته‌بندی اصلی.',
+    body: 'کالا را در بسته‌بندی اصلی برگردانید. هزینه‌ی ارسال برگشتی با لوکسراست.',
   },
   {
     icon: 'card',
@@ -178,20 +179,17 @@ const HIGHLIGHTS: PolicyHighlight[] = [
 ]
 
 const TermsPage: FC = () => {
-  usePageMeta({
-    title: 'شرایط استفاده',
-    description: 'شرایط و ضوابط استفاده از فروشگاه لوکسرا — قوانین خرید، بازگشت کالا و مسئولیت‌ها.',
-  })
+  usePageMeta(STATIC_META.terms)
   return (
     <PolicyPage
       crumb="شرایط استفاده"
       kicker="شرایط استفاده"
       title={
         <>
-          شرایط و ضوابط؛ <em>روشن و بی‌ابهام.</em>
+          شرایط و ضوابط <em>خرید از لوکسرا</em>
         </>
       }
-      lead="قوانین خرید از لوکسرا، از ثبت سفارش و پرداخت تا ارسال و بازگشت کالا. پیش از خرید، چند دقیقه وقت بگذارید و بخوانید."
+      lead="پیش از ثبت سفارش، شرایط پرداخت، ارسال و بازگشت کالا و مسئولیت‌های خریدار و فروشگاه را بخوانید."
       updated="اردیبهشت ۱۴۰۵"
       highlights={HIGHLIGHTS}
       sections={SECTIONS}

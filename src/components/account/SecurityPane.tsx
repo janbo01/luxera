@@ -37,7 +37,7 @@ const SecurityPane: FC = () => {
           ورود و دستگاه‌ها
         </h2>
         <p className="m-0 mt-1.5 text-[13px] text-muted ms-11 leading-[1.8]">
-          ورود به لوکسرا فقط با کد پیامکی انجام می‌شود و رمز عبوری برای مدیریت ندارد.
+          برای ورود به لوکسرا فقط به کد پیامکی نیاز دارید؛ حساب شما رمز عبور ندارد.
         </p>
       </div>
       <div className={SECTION_B}>
@@ -54,7 +54,7 @@ const SecurityPane: FC = () => {
               {phone && (
                 <span className="inline-flex items-center gap-1 text-[12px] text-ok [&_svg]:w-[11px] [&_svg]:h-[11px]">
                   <IcoCheck />
-                  تأیید شده با کد پیامکی
+                  تأییدشده با کد پیامکی
                 </span>
               )}
             </p>
@@ -64,8 +64,8 @@ const SecurityPane: FC = () => {
       <div className="px-7 py-[18px] bg-surface-2 border-t border-rule flex justify-between items-center gap-3 flex-wrap max-[640px]:px-4">
         <span className="text-[13px] text-muted">
           {signedInAt
-            ? `ورود در این دستگاه: ${dateFmt.format(new Date(signedInAt))}`
-            : 'شما در این دستگاه وارد شده‌اید.'}
+            ? `زمان ورود با این دستگاه: ${dateFmt.format(new Date(signedInAt))}`
+            : 'با این دستگاه وارد حساب شده‌اید.'}
         </span>
         <button
           className={`${BTN_MUTE} ${BTN_SM} min-h-11 text-sale [&_svg]:w-[14px] [&_svg]:h-[14px]`}

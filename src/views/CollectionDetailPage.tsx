@@ -6,6 +6,7 @@ import Breadcrumb from '../components/shared/Breadcrumb'
 import { toFa } from '../utils/format'
 import { isSoldOut, soldOutLast } from '../utils/stock'
 import { skeletonCards } from '../components/shared/ProductSkeleton'
+import { collectionDescription } from '../data/storeCopy'
 import { LABELS } from '../data/navigation'
 import { useCartStore } from '../store/cartStore'
 import { getCollectionBySlug, adaptProduct, type ApiCollectionDetail } from '../api/product'
@@ -86,6 +87,9 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
 
   usePageMeta({
     title: collection?.name_fa ?? LABELS.collections,
+    description: collection
+      ? collectionDescription(collection.name_fa, collection.description)
+      : undefined,
     canonical: slug ? `/collections/${slug}` : undefined,
     jsonLd: collectionJsonLd,
   })
@@ -107,7 +111,7 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
         setError(
           (e as { status?: number })?.status === 404
             ? 'این کالکشن پیدا نشد.'
-            : 'کالکشن بارگذاری نشد. اتصال را بررسی کنید و دوباره تلاش کنید.',
+            : 'این کالکشن نمایش داده نشد. صفحه را دوباره باز کنید.',
         )
       } finally {
         setLoading(false)
@@ -133,7 +137,7 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
   if (error || !collection) {
     return (
       <div className="py-[88px] px-[clamp(20px,4vw,56px)] text-center text-muted font-body text-lg">
-        <p>{error || 'کالکشن یافت نشد.'}</p>
+        <p>{error || 'این کالکشن پیدا نشد.'}</p>
         <a href="/collections" className="text-plum underline mt-4 inline-block">
           بازگشت به کالکشن‌ها
         </a>
@@ -162,7 +166,7 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
             <span>
               {buyableCount > 0
                 ? `${toFa(buyableCount)} محصول موجود در این کالکشن`
-                : 'فعلاً قطعه‌ی موجودی در این کالکشن نیست'}
+                : 'فعلاً محصولی از این کالکشن برای خرید موجود نیست'}
             </span>
           }
           aside={
@@ -206,7 +210,7 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
 
       {/* ── Product grid section ── */}
       <section className="pt-8 md:pt-12 pb-2 px-[var(--pad)] max-w-[var(--maxw)] mx-auto">
-        <h2 className="sr-only">محصولاتِ این کالکشن</h2>
+        <h2 className="sr-only">محصولات این کالکشن</h2>
 
         {products.length > 1 && (
           <div className="flex flex-wrap gap-2 mb-6" role="group" aria-label="ترتیب محصولات">
@@ -248,7 +252,7 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
           </div>
         ) : (
           <div className="py-[88px] text-center text-muted font-body text-lg">
-            <p>این کالکشن موقتاً تمام شده.</p>
+            <p>هنوز محصولی برای نمایش در این کالکشن نیست.</p>
             <a href="/collections" className="text-plum underline mt-4 inline-block">
               بازگشت به کالکشن‌ها
             </a>
