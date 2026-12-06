@@ -127,7 +127,12 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
           <div className="h-9 w-64 max-w-full bg-plate rounded-xs mt-4" />
           <div className="h-4 w-80 max-w-full bg-plate rounded-xs mt-4" />
         </div>
-        <div className={GRID_CLS} aria-busy="true" aria-label="در حال بارگذاری محصولات">
+        <div
+          className={GRID_CLS}
+          aria-busy="true"
+          role="status"
+          aria-label="در حال بارگذاری محصولات"
+        >
           {skeletonCards(8)}
         </div>
       </div>
@@ -179,6 +184,8 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
                       ratio: 16 / 10,
                       sizes: '420px',
                     })}
+                    width={840}
+                    height={525}
                     alt=""
                     fetchPriority="high"
                     decoding="async"
@@ -196,6 +203,8 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
                           ratio: 3 / 4,
                           sizes: '140px',
                         })}
+                        width={240}
+                        height={320}
                         alt=""
                         decoding="async"
                         className={`flex-1 min-w-0 aspect-[3/4] object-cover rounded-[var(--radius)] ring-1 ring-rule ${i === 1 ? 'translate-y-4' : ''}`}
@@ -246,7 +255,7 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
                 className="animate-rise"
                 style={{ animationDelay: `${Math.min(i, 7) * 60}ms` } as React.CSSProperties}
               >
-                <ProductCard product={p} onAdd={addItem} />
+                <ProductCard product={p} onAdd={addItem} priority={i < 4} />
               </div>
             ))}
           </div>

@@ -93,6 +93,7 @@ const ORDER_SKELETON = (
   <div
     className="flex flex-col gap-3 animate-pulse"
     aria-busy="true"
+    role="status"
     aria-label="در حال بارگذاری سفارش‌ها"
   >
     {[0, 1, 2].map((i) => (

@@ -16,6 +16,16 @@ const READER_HASH = `'${cspHash(READER_JS)}'`
 // keeps its strict hash allowlist untouched — only style-src is relaxed here.
 export const onRequest = defineMiddleware(async (_context, next) => {
   const response = await next()
+  // Not sent by nginx or ArvanCloud (checked on the live site 2026-12-06). HSTS and
+  // Cache-Control stay with the CDN/nginx, which already set them, to avoid duplicates.
+  // Some responses (e.g. Response.redirect) have immutable headers, hence the try.
+  try {
+    response.headers.set('x-content-type-options', 'nosniff')
+    response.headers.set('referrer-policy', 'strict-origin-when-cross-origin')
+    response.headers.set('x-frame-options', 'SAMEORIGIN')
+  } catch {
+    return response
+  }
   const csp = response.headers.get('content-security-policy')
   if (csp) {
     response.headers.set(

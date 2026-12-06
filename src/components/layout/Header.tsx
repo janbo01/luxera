@@ -598,7 +598,7 @@ const Header: FC = () => {
           </button>
         </div>
 
-        <nav className="flex-1 flex flex-col overflow-y-auto" aria-label="منوی اصلی">
+        <nav className="flex-1 flex flex-col overflow-y-auto" aria-label="منوی کشویی">
           {/* Search and account first: the two things people open a menu for. */}
           <div className="grid grid-cols-2 gap-2 px-6 py-4 border-b border-rule">
             <button

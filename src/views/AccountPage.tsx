@@ -31,6 +31,7 @@ const PaneFallback = () => (
   <div
     className="animate-pulse flex flex-col gap-[18px]"
     aria-busy="true"
+    role="status"
     aria-label="در حال بارگذاری"
   >
     <div className="h-40 bg-plate rounded-[var(--radius)]" />
@@ -64,7 +65,7 @@ const NAV_ITEMS = [
 ] as const
 
 const AccountPage: FC = () => {
-  usePageMeta({ title: 'ورود به حساب کاربری و پیگیری سفارش' })
+  usePageMeta({ title: 'ورود به حساب کاربری و پیگیری سفارش', noIndex: true })
   const [tab, setTabState] = useState<Tab>(readTabFromHash)
   const setTab = useCallback((t: Tab) => {
     window.location.hash = t === 'overview' ? '' : t

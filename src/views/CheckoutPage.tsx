@@ -62,7 +62,7 @@ const stepFromHash = (hash: string): number => {
 }
 
 const CheckoutPage: FC = () => {
-  usePageMeta({ title: 'پرداخت و تکمیل سفارش' })
+  usePageMeta({ title: 'پرداخت و تکمیل سفارش', noIndex: true })
   const items = useCartStore((s) => s.items)
   const lineNotes = useCartStore((s) => s.lineNotes)
   const refreshLive = useCartStore((s) => s.refreshLive)
@@ -764,6 +764,7 @@ const CheckoutPage: FC = () => {
             {step === 0 && isLoggedIn && !addressesLoaded && (
               <section
                 className="bg-surface rounded-[var(--radius)] border border-rule px-9 pt-9 pb-8 max-[640px]:px-5 max-[640px]:py-6 animate-pulse"
+                role="status"
                 aria-label="در حال بارگذاری آدرس‌ها"
               >
                 <div className="h-7 w-40 rounded-xs bg-plate mb-7" />

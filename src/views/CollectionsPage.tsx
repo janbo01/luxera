@@ -174,6 +174,8 @@ const CollectionCard: FC<CollectionCardProps> = ({ col, index }) => {
               ratio: 4 / 3,
               sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw',
             })}
+            width={960}
+            height={720}
             alt=""
             loading={eager ? 'eager' : 'lazy'}
             fetchPriority={index === 0 ? 'high' : 'auto'}
@@ -195,6 +197,8 @@ const CollectionCard: FC<CollectionCardProps> = ({ col, index }) => {
                     ratio: 1,
                     sizes: '(max-width: 640px) 60vw, 25vw',
                   })}
+                  width={640}
+                  height={640}
                   alt=""
                   loading={eager ? 'eager' : 'lazy'}
                   fetchPriority={index === 0 && i === 0 ? 'high' : 'auto'}

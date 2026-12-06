@@ -53,6 +53,7 @@ export default defineConfig({
         "default-src 'self'",
         "object-src 'none'",
         "base-uri 'self'",
+        "frame-ancestors 'self'",
         "form-action 'self'",
         "img-src 'self' https://image.luxera.ir https://img.luxera.ir https://trustseal.enamad.ir",
         "connect-src 'self' https://api.luxera.ir",

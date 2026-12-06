@@ -96,11 +96,11 @@ const Gallery: FC<GalleryProps> = ({ images, productName = 'محصول' }) => {
             data-vt-chrome
             className="absolute bottom-0 inset-x-0 z-[2] flex items-center justify-between p-3 sm:p-4 pointer-events-none"
           >
-            <span
-              className="font-mono text-[12px] text-ink bg-surface/85 backdrop-blur-[8px] rounded-full px-3 py-1.5 shadow-[var(--shadow-soft)]"
-              aria-label={`تصویر ${toFa(activeIdx + 1)} از ${toFa(count)}، ${productName}`}
-            >
-              {formatPaddedIndex(activeIdx + 1)} / {formatPaddedIndex(count)}
+            <span className="font-mono text-[12px] text-ink bg-surface/85 backdrop-blur-[8px] rounded-full px-3 py-1.5 shadow-[var(--shadow-soft)]">
+              <span aria-hidden="true">
+                {formatPaddedIndex(activeIdx + 1)} / {formatPaddedIndex(count)}
+              </span>
+              <span className="sr-only">{`تصویر ${toFa(activeIdx + 1)} از ${toFa(count)}، ${productName}`}</span>
             </span>
             <div className="flex items-center gap-1.5 pointer-events-auto">
               <button

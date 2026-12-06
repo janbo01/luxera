@@ -139,6 +139,7 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
       <section
         className="px-[var(--pad)] max-w-[var(--maxw)] mx-auto pt-12 pb-20"
         aria-busy="true"
+        role="status"
         aria-label="در حال بارگذاری محصول"
       >
         <div className="grid grid-cols-1 lg:grid-cols-[52%_1fr] gap-8 lg:gap-12 items-start animate-pulse">

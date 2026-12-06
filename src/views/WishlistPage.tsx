@@ -20,7 +20,7 @@ import SharedWishlist, {
 
 const WishlistPage: FC = () => {
   const [sharedIds] = useState(readSharedIds)
-  usePageMeta({ title: sharedIds ? 'فهرست هدیه' : 'علاقه‌مندی‌ها' })
+  usePageMeta({ title: sharedIds ? 'فهرست هدیه' : 'علاقه‌مندی‌ها', noIndex: true })
   // The list lives in this browser (and a shared link's ids in its URL), so the server
   // renders a placeholder and the real list appears once the page is interactive.
   const hydrated = useHydrated()

@@ -209,6 +209,7 @@ const Reviews: FC<ReviewsProps> = ({ productId, rating, reviewCount }) => {
           <div
             className="flex flex-col gap-3 animate-pulse"
             aria-busy="true"
+            role="status"
             aria-label="در حال بارگذاری نظرها"
           >
             {[0, 1, 2].map((i) => (

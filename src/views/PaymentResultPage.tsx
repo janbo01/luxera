@@ -345,6 +345,7 @@ const PaymentResultPage: FC = () => {
           {loading ? (
             <div
               className="flex flex-col gap-3 animate-pulse"
+              role="status"
               aria-label="در حال بارگذاری جزئیات پرداخت"
             >
               {[0, 1, 2].map((i) => (
@@ -393,16 +394,17 @@ const PaymentResultPage: FC = () => {
               {settledAt && (
                 <ReceiptRow label="زمان">{dateFmt.format(new Date(settledAt))}</ReceiptRow>
               )}
-              {!payment && !refId && (
-                <p className="m-0 py-2 text-[13.5px] text-muted leading-[1.8] text-center">
-                  {isLoggedIn
-                    ? loadFailed
-                      ? 'جزئیات پرداخت بارگذاری نشد.'
-                      : 'جزئیاتی برای نمایش وجود ندارد.'
-                    : 'برای دیدن جزئیات پرداخت و سفارش، وارد حساب خود شوید.'}
-                </p>
-              )}
             </dl>
+          )}
+          {/* Outside the <dl>: a <dl> may only contain dt/dd groups (WCAG 1.3.1). */}
+          {!loading && !payment && !refId && (
+            <p className="m-0 py-2 text-[13.5px] text-muted leading-[1.8] text-center">
+              {isLoggedIn
+                ? loadFailed
+                  ? 'جزئیات پرداخت بارگذاری نشد.'
+                  : 'جزئیاتی برای نمایش وجود ندارد.'
+                : 'برای دیدن جزئیات پرداخت و سفارش، وارد حساب خود شوید.'}
+            </p>
           )}
           <span className="sr-only" role="status">
             {copied ? 'کد پیگیری کپی شد' : ''}

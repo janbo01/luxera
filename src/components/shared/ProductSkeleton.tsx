@@ -11,7 +11,12 @@ export const skeletonCards = (n: number) =>
   ))
 
 const ProductGridSkeleton: FC<{ count?: number }> = ({ count = 6 }) => (
-  <div className="products-grid" aria-busy="true" aria-label="در حال بارگذاری محصولات">
+  <div
+    className="products-grid"
+    aria-busy="true"
+    role="status"
+    aria-label="در حال بارگذاری محصولات"
+  >
     {skeletonCards(count)}
   </div>
 )

@@ -45,7 +45,7 @@ export function usePageMeta({
 
     // Robots
     const robotsEl = document.querySelector<HTMLMetaElement>('meta[name="robots"]')
-    if (robotsEl) robotsEl.content = noIndex ? 'noindex, nofollow' : 'index, follow'
+    if (robotsEl) robotsEl.content = noIndex ? 'noindex, follow' : 'index, follow'
 
     // Description
     if (description) {
