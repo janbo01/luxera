@@ -55,6 +55,8 @@ const rawCanonical = canonical ? `${SITE_URL}${canonical}` : `${SITE_URL}${Astro
 // canonical matches the URL crawlers actually request (https://luxera.ir, not
 // https://luxera.ir/). This collapses the "/" vs "" duplicate into one canonical.
 const canonicalUrl = rawCanonical.replace(/\/+$/, '') || SITE_URL
+// Error responses (404 pages, incl. Astro.rewrite('/404')) must not claim a canonical URL.
+const isErrorPage = (Astro.response.status ?? 200) >= 400
 ---
 
 <!doctype html>
@@ -72,7 +74,7 @@ const canonicalUrl = rawCanonical.replace(/\/+$/, '') || SITE_URL
     <meta name="enamad" content="45061347" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
+    {!isErrorPage && <link rel="canonical" href={canonicalUrl} />}
     <link rel="author" href="https://luxera.ir/about" />
 
     <!-- Preconnect to external origins for faster image CDN and API loading -->
