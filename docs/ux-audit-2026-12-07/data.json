@@ -1,0 +1,3117 @@
+{
+ "areas": [
+  {
+   "key": "site-wide",
+   "name": "Site-wide (shared components, header, tokens)",
+   "route": "*",
+   "works": [
+    "Shared useDialog: focus in/out, inert background, top-layer Escape",
+    "One z-index / scrim / duration token set",
+    "Persian number formatting with fa-IR separators and a no-break space before «تومان»",
+    "Price ≤ 0 filtered at every data entry point",
+    "44px targets on chips, steppers, breadcrumbs, card heart",
+    "Global reduced-motion override plus scrollBehavior() helper"
+   ],
+   "findings": [
+    {
+     "id": "S-13",
+     "severity": "high",
+     "type": "bug",
+     "effort": "M",
+     "title": "Card quick-add puts sized pieces in the cart with no size (and no variant)",
+     "detail": "ProductCard only asks for a choice when a piece has 2+ colours; a single-colour ring or bracelet with sizes gets «افزودن», and addItem is called with no variant, so the order line carries no variant_id or size. The same piece added from its page gets a variant id, so it lands as a separate cart line (different cartLineKey).",
+     "fix": "Expose has_sizes / variant count in the list API (or slim product) and treat 'has sizes' like 'needsChoice' (link to the page); when exactly one variant exists, pass its id from the card.",
+     "refs": [
+      "src/components/product/ProductCard.tsx:107",
+      "src/components/product/ProductCard.tsx:197",
+      "src/components/product/ProductCard.tsx:293",
+      "src/store/cartStore.ts:95",
+      "src/store/cartStore.ts:7",
+      "src/views/CheckoutPage.tsx:501"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "S-14",
+     "severity": "medium",
+     "type": "a11y",
+     "effort": "S",
+     "title": "Search and price fields have a 1.2:1 hairline border",
+     "detail": "The search box on /search and 404 and the category price inputs use border-rule / ring-rule (ink at 10%), about 1.23:1 against the surface, below the 3:1 non-text contrast the token file itself calls for. On a phone the price inputs are nearly invisible boxes.",
+     "fix": "Use the existing --color-field token (border-field / ring-field) for every text input, as StockNotifyForm already does.",
+     "refs": [
+      "src/components/category/FilterPanel.tsx:149",
+      "src/views/SearchResultsPage.tsx:105",
+      "src/views/NotFoundPage.tsx:39",
+      "src/index.css:70",
+      "src/components/product/StockNotifyForm.tsx:151"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "S-15",
+     "severity": "medium",
+     "type": "perf",
+     "effort": "S",
+     "title": "Above-the-fold cards fade in from opacity 0, delaying LCP",
+     "detail": "Collection cards, collection-grid product cards and the blog featured card carry animate-rise (320ms, fill both) plus staggered animationDelay, on elements that hold fetchPriority=high images. The LCP image is invisible until the animation runs — the same problem HM-02 fixed on the hero.",
+     "fix": "Drop animate-rise from server-rendered first-screen content (or only animate items after index 3), and never delay elements that carry priority images.",
+     "refs": [
+      "src/views/CollectionsPage.tsx:160",
+      "src/views/CollectionDetailPage.tsx:255",
+      "src/views/BlogListPage.tsx:56",
+      "src/views/BlogListPage.tsx:125",
+      "src/index.css:47"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "S-16",
+     "severity": "low",
+     "type": "a11y",
+     "effort": "S",
+     "title": "Pause buttons flip their label and also set aria-pressed",
+     "detail": "The hero and announcement-bar pause controls change aria-label between «توقف…» and «پخش…» and set aria-pressed={stopped}, so a screen reader hears «پخش اعلان‌ها، pressed» — the state and the action contradict each other.",
+     "fix": "Keep a fixed label («توقف خودکار») with aria-pressed, or keep the swapping label and drop aria-pressed.",
+     "refs": [
+      "src/components/home/HeroSlider.tsx:302",
+      "src/components/layout/Header.tsx:133"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "S-17",
+     "severity": "low",
+     "type": "perf",
+     "effort": "S",
+     "title": "A full-screen background layer animates forever on every page",
+     "detail": "body::before is a fixed, viewport-sized triple radial gradient with will-change: transform and a 60s infinite drift, plus a masked grain layer. It keeps a large composited layer alive and repaints continuously, which costs battery and frame time on low-end Android while scrolling product grids.",
+     "fix": "Make the atmosphere static (no animation / will-change), or animate only on wide screens with (hover:hover) and pause it while drawers are open.",
+     "refs": [
+      "src/index.css:358",
+      "src/index.css:363",
+      "src/index.css:364"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "SH-05",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "On phones, search is two taps away on category and product pages",
+     "detail": "The header search pill is hidden ≤720px and the bottom nav (with its search tab) is removed on /category/* and on in-stock product pages, so the only route to search there is hamburger → «جست‌وجو» — exactly where shoppers refine.",
+     "fix": "Show a 48px search icon button in the phone header (next to the cart) on pages where the bottom nav is hidden.",
+     "refs": [
+      "src/components/layout/Header.tsx:487",
+      "src/components/layout/BottomNav.tsx:27"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Storefront"
+  },
+  {
+   "key": "home",
+   "name": "Home",
+   "route": "/",
+   "works": [
+    "Hero is a stretched link, pausable, inert hidden slides, unanimated h1/CTA",
+    "Rails de-duplicate against each other",
+    "Tabs with roving tabindex and a tabpanel",
+    "Failed rails disappear or offer retry",
+    "Yalda block only while delivery can still arrive"
+   ],
+   "findings": [
+    {
+     "id": "HM-07",
+     "severity": "medium",
+     "type": "perf",
+     "effort": "M",
+     "title": "Whole home page is one client:load island carrying ~180 products in props",
+     "detail": "HomePage hydrates hero, trust strip, Yalda, editorial, three rails, categories, tabs and gift banner as one eager island. SSR passes the 60-item pool plus 4×30 category rows as serialized props although about 30 cards are shown, so phones download and hydrate far more than they render.",
+     "fix": "Split static blocks (TrustStrip, GiftBanner, CategoriesSection, YaldaTakeover copy) into Astro components, hydrate rails with client:visible, and trim per-category payloads to RAIL_SIZE + the dedupe margin.",
+     "refs": [
+      "src/pages/index.astro:56",
+      "src/views/HomePage.tsx:69",
+      "src/lib/ssr.ts:413",
+      "src/lib/ssr.ts:435"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "HM-08",
+     "severity": "low",
+     "type": "a11y",
+     "effort": "S",
+     "title": "Gift banner eyebrow «راهنمای هدیه» is 4.3:1",
+     "detail": "The 13px label uses petal text at opacity-80 on plum-2, about 4.33:1 — under 4.5:1 for small text.",
+     "fix": "Drop the opacity (full petal is ~6:1) or bump the label to 14px semibold.",
+     "refs": [
+      "src/components/home/GiftBanner.tsx:10"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "HM-09",
+     "severity": "low",
+     "type": "perf",
+     "effort": "S",
+     "title": "«بازدیدهای اخیر» pops into the middle of the page after a second request",
+     "detail": "RecentlyViewed renders nothing until hydration and a batchProducts round-trip, then inserts a full rail between categories and the category tabs. A returning visitor who has already scrolled sees everything below jump by a rail's height.",
+     "fix": "Reserve its height when the local store has ≥ min items (render skeleton cards immediately), or move it below the tabs/gift banner where a late insert can't shift browsing content.",
+     "refs": [
+      "src/views/HomePage.tsx:88",
+      "src/components/product/RecentlyViewed.tsx:52"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Storefront"
+  },
+  {
+   "key": "category",
+   "name": "Category listing",
+   "route": "/category/[id]",
+   "works": [
+    "Sort, colours, price and view live in the URL",
+    "Sold pieces fold into a strip",
+    "Load-more disables and shows skeletons",
+    "Phone filter sheet is a real dialog; sort is a radio bottom sheet",
+    "Shared price buckets with the gift finder"
+   ],
+   "findings": [
+    {
+     "id": "CT-06",
+     "severity": "medium",
+     "type": "bug",
+     "effort": "S",
+     "title": "Back from a product doesn't restore how far the shopper had loaded",
+     "detail": "Restore runs only when performance.getEntriesByType('navigation')[0].type is 'back_forward', but the site uses Astro's ClientRouter, so an in-app Back never creates a new navigation entry and the restore never fires. The URL also never records page > 1 (only deletes it), so the router puts scroll at the old offset over a grid cut back to 12 items.",
+     "fix": "Detect traversal from astro:before-preparation (navigationType === 'traverse') and store a flag, or write ?page=n with replaceState as batches are revealed so the server renders the same length.",
+     "refs": [
+      "src/views/CategoryPage.tsx:503",
+      "src/views/CategoryPage.tsx:505",
+      "src/views/CategoryPage.tsx:383",
+      "src/components/layout/ScrollToTop.tsx:63"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "CT-07",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "When nothing is in stock, the list the message points to is collapsed",
+     "detail": "With an empty grid the page says «… محصول دلخواهتان را از فهرست زیر انتخاب کنید», but SoldStrip is a closed <details>, so the shopper sees a sentence and a heading row, not the pieces.",
+     "fix": "Pass open to SoldStrip when paginated is empty (and keep it closed otherwise).",
+     "refs": [
+      "src/views/CategoryPage.tsx:698",
+      "src/views/CategoryPage.tsx:786",
+      "src/components/category/SoldStrip.tsx:13"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "CT-08",
+     "severity": "low",
+     "type": "bug",
+     "effort": "S",
+     "title": "«زیر ۲۵۰ هزار» means different things in the filter and the gift finder",
+     "detail": "The gift finder uses inBucket (price < max) while the category filter keeps price <= max, so a 250,000-toman piece shows under «زیر ۲۵۰ هزار» in the category but not in the gift results that link to it.",
+     "fix": "Filter categories with the same inBucket rule (or treat max as exclusive in the category filter).",
+     "refs": [
+      "src/views/CategoryPage.tsx:324",
+      "src/data/priceBuckets.ts:20"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "CT-09",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "Price inputs filter on every keystroke and reformat under the caret",
+     "detail": "Typing a maximum of «500000» first applies max=5 and empties the grid, then re-renders after each digit; the value is re-formatted with separators on each change, which moves the caret when editing mid-number.",
+     "fix": "Keep a local draft and apply on blur/Enter (or debounce ~400ms); format only when the field loses focus.",
+     "refs": [
+      "src/components/category/FilterPanel.tsx:262",
+      "src/components/category/FilterPanel.tsx:277"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Storefront"
+  },
+  {
+   "key": "product",
+   "name": "Product page",
+   "route": "/product/[slug]",
+   "works": [
+    "Gallery swipe, tap-to-zoom, correct RTL arrows",
+    "Real tabs with roving focus",
+    "Per-category size guides",
+    "Buy bar ↔ bottom nav hand-off",
+    "Restock form with useId, linked error, Persian placeholder",
+    "Starts on an in-stock colour"
+   ],
+   "findings": [
+    {
+     "id": "PD-10",
+     "severity": "medium",
+     "type": "content",
+     "effort": "S",
+     "title": "Reviews with no rating are shown — and sent to Google — as 5 stars",
+     "detail": "Reviews maps a missing rating to 5, and the SSR JSON-LD emits reviewRating «5» for any comment without one, inflating the visible average and the structured data. Review authors are named «کاربر» plus the first 4 characters of the user id.",
+     "fix": "Treat unrated comments as unrated (exclude from averages and from review markup); use a display name or «خریدار» instead of a user-id fragment.",
+     "refs": [
+      "src/components/product/Reviews.tsx:46",
+      "src/pages/product/[id].astro:123",
+      "src/pages/product/[id].astro:129"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "PD-11",
+     "severity": "medium",
+     "type": "perf",
+     "effort": "S",
+     "title": "Reviews fetched on the server are thrown away and fetched again",
+     "detail": "fetchProductData already loads the first comments (limit 5, used for JSON-LD), but the Reviews island ignores them and calls listComments on mount, so review text is never in the HTML and every visit shows a skeleton first. Below it, CompleteTheLook (categories + 2 lists), Related and RecentlyViewed add 4–5 more client requests.",
+     "fix": "Render the server's comments in the first paint (pass productComments as initial items, raise the SSR limit to the first STEP) and fetch the rest after; consider loading the related rails on the server too.",
+     "refs": [
+      "src/lib/ssr.ts:570",
+      "src/pages/product/[id].astro:59",
+      "src/components/product/Reviews.tsx:69",
+      "src/components/product/CompleteTheLook.tsx:31"
+     ],
+     "status": "fixed",
+     "note": "Reviews, «محصولات مشابه» and «با این قطعه ست کنید» now render on the server; only Recently viewed (stored in the browser) loads client-side."
+    },
+    {
+     "id": "PD-12",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "S",
+     "title": "A ring size is pre-selected silently, and sold-out sizes can't be requested",
+     "detail": "The first in-stock size is chosen on load, so «افزودن به سبد خرید» works without the shopper ever picking a size — an easy wrong-size order for rings and bracelets. Sold-out sizes are disabled buttons, so unlike colours there's no way to reach «خبرم کن» for one.",
+     "fix": "For categories with a size guide start with no size and prompt «سایز را انتخاب کنید» on add; keep sold-out sizes selectable (styled) so the restock form shows, as colours already do.",
+     "refs": [
+      "src/hooks/useVariantSelector.ts:47",
+      "src/hooks/useVariantSelector.ts:71",
+      "src/components/product/InfoPanel.tsx:310"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "PD-13",
+     "severity": "low",
+     "type": "a11y",
+     "effort": "S",
+     "title": "Colour swatches have no group name",
+     "detail": "Colour buttons are aria-pressed toggles in an unlabelled div; the visible «رنگ: …» isn't tied to them, while the size row next to it does have role=group with a label.",
+     "fix": "Wrap them in role=radiogroup aria-label=«انتخاب رنگ» with role=radio/aria-checked (or role=group + label to match sizes).",
+     "refs": [
+      "src/components/product/InfoPanel.tsx:264",
+      "src/components/product/InfoPanel.tsx:305"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "PD-14",
+     "severity": "low",
+     "type": "a11y",
+     "effort": "S",
+     "title": "«توضیحات کامل» smooth-scrolls even with reduced motion",
+     "detail": "Tabs calls scrollIntoView({ behavior: 'smooth' }); an explicit behavior overrides the CSS reduced-motion rule, which the repo's own scrollBehavior() helper exists to avoid.",
+     "fix": "Use scrollBehavior() from utils/motion.",
+     "refs": [
+      "src/components/product/Tabs.tsx:35",
+      "src/utils/motion.ts"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "PD-15",
+     "severity": "low",
+     "type": "visual",
+     "effort": "S",
+     "title": "Phone gallery crops square product photos to 4:3",
+     "detail": "The main image box is aspect-[4/3] below sm with object-cover on 1:1 photos, so a quarter of each photo (often the clasp or the bottom of a pendant) is cut off on phones.",
+     "fix": "Keep the photos square on phones (or use object-contain on a plate background) and save height elsewhere.",
+     "refs": [
+      "src/components/product/Gallery.tsx:45",
+      "src/views/ProductPage.tsx:146"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "PD-16",
+     "severity": "low",
+     "type": "content",
+     "effort": "S",
+     "title": "Shipping-tab list still hard-codes the Tehran delivery time",
+     "detail": "Tehran-only methods print the literal «همان روز یا روز بعد» instead of the method's etaLabel or DELIVERY_PROMISE, so this line can drift from checkout again (the PD-01 class of bug).",
+     "fix": "Use o.etaLabel for every method (fix the data if Snapp Box's label differs).",
+     "refs": [
+      "src/components/product/Tabs.tsx:285"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Storefront"
+  },
+  {
+   "key": "search",
+   "name": "Search (overlay and /search)",
+   "route": "/search",
+   "works": [
+    "Plain link lists with a single live count",
+    "Names wrap to two lines",
+    "Error state with retry",
+    "Arabic ي/ك normalised",
+    "Results grid and skeleton share one layout"
+   ],
+   "findings": [
+    {
+     "id": "SR-03",
+     "severity": "low",
+     "type": "a11y",
+     "effort": "S",
+     "title": "Search overlay field has no focus indicator",
+     "detail": "The input is border-none outline-none and the row has no focus-within style, so the only cue that it has focus is the caret.",
+     "fix": "Add focus-within:ring-2 ring-plum (or a bottom border change) on the input row.",
+     "refs": [
+      "src/components/search/SearchOverlay.tsx:144"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "SR-04",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "Search sort is lost on Back",
+     "detail": "Sort on /search is local state only, so returning from a product resets «ارزان‌ترین» to «مرتبط‌ترین»; category and collection pages keep their state in the URL.",
+     "fix": "Mirror sort into ?sort= with replaceState and read it on load, as CategoryPage does.",
+     "refs": [
+      "src/views/SearchResultsPage.tsx:55",
+      "src/views/CategoryPage.tsx:372"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Storefront"
+  },
+  {
+   "key": "collections",
+   "name": "Collections",
+   "route": "/collections, /collections/[slug]",
+   "works": [
+    "Mosaic preview from SSR preview_images",
+    "Sold pieces last and only buyable counted",
+    "Error/retry on the index",
+    "Breadcrumb and AboutBlock"
+   ],
+   "findings": [
+    {
+     "id": "CL-03",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "Collection detail error state is bare",
+     "detail": "A failed client fetch renders a grey paragraph and an underlined link: no h1, no «تلاش دوباره», unlike the LoadError used on every other listing.",
+     "fix": "Use LoadError with a retry plus a proper heading, keeping the «بازگشت به کالکشن‌ها» link.",
+     "refs": [
+      "src/views/CollectionDetailPage.tsx:142"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Storefront"
+  },
+  {
+   "key": "blog",
+   "name": "Blog and articles",
+   "route": "/blog, /blog/[slug]",
+   "works": [
+    "Crawlable ?page links with Persian digits",
+    "TOC from h2s",
+    "Shop block points at the article's category",
+    "Featured image sized",
+    "Breadcrumbs on list and article"
+   ],
+   "findings": [
+    {
+     "id": "BL-03",
+     "severity": "medium",
+     "type": "perf",
+     "effort": "M",
+     "title": "Images inside article bodies load full-size, eagerly, without dimensions",
+     "detail": "The CMS HTML is injected as-is; withHeadingIds only touches h2s. Inline <img> tags have no width/height, loading=lazy or srcset, so long articles pull every original upload on load and text jumps as each arrives.",
+     "fix": "Post-process body images (server-side): add loading=lazy, decoding=async, width/height from the CDN and an imgSet srcset; keep aspect-ratio in .prose-blog img.",
+     "refs": [
+      "src/views/BlogDetailPage.tsx:45",
+      "src/views/BlogDetailPage.tsx:323",
+      "src/index.css:967"
+     ],
+     "status": "fixed",
+     "note": "Lazy loading and srcset on the storefront; the store service now writes width/height into every <img> from the site's image hosts on save. Run backfill-blog-images once for existing posts."
+    },
+    {
+     "id": "BL-04",
+     "severity": "low",
+     "type": "content",
+     "effort": "S",
+     "title": "«مقاله‌ی ویژه» is stamped on whatever post comes first on each page",
+     "detail": "FeaturedPostCard is always posts[0] with a «مقاله‌ی ویژه» pill, so page 2, 3… each 'feature' an arbitrary older post.",
+     "fix": "Show the featured layout only on page 1 (or only for a post flagged featured in admin).",
+     "refs": [
+      "src/views/BlogListPage.tsx:63",
+      "src/views/BlogListPage.tsx:311"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "BL-05",
+     "severity": "low",
+     "type": "bug",
+     "effort": "S",
+     "title": "Out-of-range blog pages return 200 with an empty page",
+     "detail": "/blog?page=99 renders «این صفحه مطلبی ندارد» with status 200 and a self-canonical, a soft 404; the category page already redirects past its last page.",
+     "fix": "In blog/index.astro, redirect to the last page (or 404) when page > total pages.",
+     "refs": [
+      "src/pages/blog/index.astro:12",
+      "src/views/BlogListPage.tsx:297"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Storefront"
+  },
+  {
+   "key": "gift",
+   "name": "Gift finder",
+   "route": "/gift",
+   "works": [
+    "Answers live in the URL and SSR reads them",
+    "Shared buckets with the category filter, empty ones hidden",
+    "Only the count line is live",
+    "Opt-in gift wrap after an add, seeded with the occasion greeting",
+    "See-all hand-off with ?budget"
+   ],
+   "findings": [
+    {
+     "id": "GF-03",
+     "severity": "low",
+     "type": "perf",
+     "effort": "S",
+     "title": "Gift results are client-only, so shared links open on a skeleton",
+     "detail": "The page reads answers on the server but fetches the 120-product pool and categories only after hydration, so every visit, including a shared «کپی لینک» link, paints skeletons and then the grid.",
+     "fix": "Fetch the pool in gift.astro (like category) and pass it as initialData so the first paint already has the recommendations.",
+     "refs": [
+      "src/pages/gift.astro:12",
+      "src/views/GiftFinderPage.tsx:120"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Storefront"
+  },
+  {
+   "key": "not-found",
+   "name": "404",
+   "route": "/404",
+   "works": [
+    "Real 404 status via Astro.rewrite",
+    "Search box and category chips",
+    "Decorative numeral kept out of the a11y tree"
+   ],
+   "findings": [
+    {
+     "id": "NF-01",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "Removed products land on a generic 404",
+     "detail": "An unknown product slug (with no legacy mapping) is rewritten to /404, which knows nothing about what was requested, so a shopper following an old link gets no «این محصول دیگر موجود نیست» or similar pieces from its category.",
+     "fix": "Pass a hint (e.g. Astro.locals or a query) so NotFoundPage can show «این محصول دیگر در فروشگاه نیست» and a rail of current pieces.",
+     "refs": [
+      "src/pages/product/[id].astro:22",
+      "src/views/NotFoundPage.tsx:17"
+     ],
+     "status": "fixed",
+     "note": "Removed products get their own 404 message and a rail of four in-stock newest pieces."
+    },
+    {
+     "id": "NF-02",
+     "severity": "low",
+     "type": "perf",
+     "effort": "S",
+     "title": "The static 404 hydrates a React island",
+     "detail": "NotFoundPage has no state or handlers (a plain GET form and links), yet it is mounted client:load, shipping React for a page that only needs HTML.",
+     "fix": "Render it without a client directive (or as an .astro component).",
+     "refs": [
+      "src/pages/404.astro:12"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Storefront"
+  },
+  {
+   "key": "cart",
+   "name": "Cart",
+   "route": "drawer",
+   "works": [
+    "Real dialog: inert outside, Escape, focus restore via useDialog",
+    "Inline «بازگرداندن» undo after removing a line",
+    "48px close and 44px stepper/trash targets",
+    "Gift wrap checkbox is a real input with visible focus ring",
+    "Price/stock change notes per line (CartLineNotice)"
+   ],
+   "findings": [
+    {
+     "id": "CA-02",
+     "severity": "medium",
+     "type": "bug",
+     "effort": "S",
+     "title": "«تکمیل سفارش» in the drawer reloads checkout and wipes the form",
+     "detail": "From checkout, «ویرایش سبد» opens the drawer, whose primary button is a plain link to /checkout. Tapping it re-mounts the client:only checkout, losing the typed address, chosen shipping, coupon and step.",
+     "fix": "When pathname is /checkout, render the drawer CTA as «بازگشت به پرداخت» that only calls closeCart() (no navigation).",
+     "refs": [
+      "src/components/cart/CartDrawer.tsx:279-285",
+      "src/components/checkout/OrderSummary.tsx:70-76",
+      "src/pages/checkout.astro:12"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "CA-03",
+     "severity": "low",
+     "type": "a11y",
+     "effort": "S",
+     "title": "Quantity buttons don't say which piece they change",
+     "detail": "Every line's stepper is a group labelled «تعداد» with buttons «کم کردن تعداد»/«افزودن تعداد». With several lines, a screen-reader or voice-control user hears identical controls.",
+     "fix": "Pass the product name into QuantityStepper and use aria-label={`تعداد ${name}`} on the group (or include the name in each button label).",
+     "refs": [
+      "src/components/shared/QuantityStepper.tsx:21-41",
+      "src/components/cart/CartDrawer.tsx:226-232"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "CA-04",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "Swipe-to-close has no axis lock, so vertical scrolling can drag or close the drawer",
+     "detail": "onTouchMove translates the drawer on any rightward dx without checking that the gesture is mostly horizontal; a fast diagonal scroll through a long cart can exceed the 0.5px/ms velocity threshold and close it.",
+     "fix": "Lock the gesture on the first move: ignore it unless |dx| > |dy| * 1.5 and dx > 10px; track dy from touchstart.",
+     "refs": [
+      "src/components/cart/CartDrawer.tsx:55-77",
+      "src/components/cart/CartDrawer.tsx:88"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Storefront"
+  },
+  {
+   "key": "checkout",
+   "name": "Checkout",
+   "route": "/checkout",
+   "works": [
+    "Three steps with their own history entries, so Back walks steps",
+    "Live re-price of cart lines on entry; sold-out lines block Pay with a named reason",
+    "Points/coupon re-derived from the basket; total clamped at 0",
+    "Inline per-field errors with aria-invalid/aria-describedby and focus on first issue",
+    "Guest checkout with SMS verification only at Pay, auto-resume after login",
+    "Pay reuses the placed order if only the gateway call failed; bfcache resets the busy button"
+   ],
+   "findings": [
+    {
+     "id": "CO-05",
+     "severity": "high",
+     "type": "bug",
+     "effort": "M",
+     "title": "City is a closed dropdown of ~6–11 cities per province, so many shoppers cannot enter their town",
+     "detail": "The city field is a <select> fed by CITIES_BY_PROVINCE (e.g. 6 cities for Alborz, 7 for Ilam) with no «سایر» option or free text. Anyone outside those lists cannot complete the required field and the order is lost; browser autofill of address-level2 also fails silently.",
+     "fix": "Make city a combobox: suggestions from the list but free text accepted (input + datalist), or add «سایر» that reveals a text input. Keep the Tehran detection on the typed value.",
+     "refs": [
+      "src/components/checkout/AddressFields.tsx:186-207",
+      "src/data/locations.ts:35-60"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "CO-06",
+     "severity": "high",
+     "type": "bug",
+     "effort": "S",
+     "title": "Typing a number with its country code (98…) is silently cut to a wrong but 'valid' number",
+     "detail": "normalizePhoneInput strips '98' only when 12+ digits are present, but the controlled input truncates to 10 digits on every keystroke, so typing 98912… digit by digit never reaches 12 and is stored as 9891234567, which matches /^9\\d{9}$/. Checkout shows «شماره‌ی موبایل معتبر است» and sends that as the courier's contact; login sends the OTP to it.",
+     "fix": "Strip a leading 98/0098 as soon as the next digit is 9 (e.g. /^(00)?98(?=9)/) before slicing, or keep the raw string in state and normalise only on blur/submit.",
+     "refs": [
+      "src/utils/format.ts:24-34",
+      "src/components/checkout/AddressFields.tsx:149-150",
+      "src/components/account/LoginModal.tsx:63-65"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "CO-07",
+     "severity": "medium",
+     "type": "bug",
+     "effort": "S",
+     "title": "Snapp Box (Tehran same-day) is offered and pre-selected for the whole Tehran province",
+     "detail": "isTehran is true when province === 'تهران', so Damavand, Firuzkuh or Pakdasht get Snapp Box as the default fastest method with a same-day slot, while every delivery promise says it covers Tehran city only.",
+     "fix": "Base snapp eligibility on city === 'تهران' (or an explicit list of served cities from the backend), not the province.",
+     "refs": [
+      "src/views/CheckoutPage.tsx:224-233",
+      "src/data/shipping.ts:51-54"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "CO-08",
+     "severity": "medium",
+     "type": "bug",
+     "effort": "M",
+     "title": "Each retry after a failed order creates another saved address",
+     "detail": "When no saved address is selected, placeOrder calls createAddress before checkout(). If checkout then fails (stock 409, coupon, network) or the shopper edits anything, the next Pay creates a new address again, because the created id is never stored or selected. The account fills with duplicates and can hit the «تا ۵ آدرس» cap.",
+     "fix": "Store the created address id (and the addr snapshot it was made from) in a ref and reuse it while addr is unchanged; also refresh the address book after creation.",
+     "refs": [
+      "src/views/CheckoutPage.tsx:470-485",
+      "src/views/CheckoutPage.tsx:506",
+      "src/components/account/AddressesPane.tsx:328"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "CO-09",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "S",
+     "title": "A sold-out piece is only reported at the last step",
+     "detail": "soldOutLines is known as soon as the live re-price returns, but it only feeds PaymentStep's blockedReason. On phones the summary (with the per-line notice) sits below the form, so shoppers fill address and shipping before learning they must edit the cart.",
+     "fix": "Show a role=alert banner above the steps whenever soldOutLines.length > 0, with a «ویرایش سبد» button, from step 1.",
+     "refs": [
+      "src/views/CheckoutPage.tsx:265",
+      "src/views/CheckoutPage.tsx:825-831",
+      "src/components/checkout/OrderSummary.tsx:56"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "CO-10",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "S",
+     "title": "Any coupon failure, including network errors, says the code is invalid",
+     "detail": "handleApplyCoupon catches every error with «این کد نامعتبر است یا اعتبارش تمام شده است.», so a timeout or 5xx tells the shopper a valid code is wrong. The input is also disabled while loading, which drops keyboard focus, and the error <p> isn't linked to the input.",
+     "fix": "Map 404/410 to «نامعتبر», 0/5xx to «بررسی کد انجام نشد، دوباره تلاش کنید». Use readOnly + aria-busy instead of disabled and add aria-describedby to the error id.",
+     "refs": [
+      "src/views/CheckoutPage.tsx:425-428",
+      "src/components/checkout/PromoFields.tsx:91-105",
+      "src/components/checkout/PromoFields.tsx:132-136"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "CO-11",
+     "severity": "low",
+     "type": "a11y",
+     "effort": "S",
+     "title": "Gift-card message box in the shipping step uses the hairline border and no focus ring",
+     "detail": "The CA-01 fix landed in the cart only: the checkout copy of the card textarea still has border-rule (~1.2:1) and outline-none, with only a border-colour change on focus.",
+     "fix": "Use border-field and drop outline-none so the global focus ring shows, matching CartGift.",
+     "refs": [
+      "src/components/checkout/ShippingStep.tsx:301-309",
+      "src/components/cart/CartGift.tsx:68"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "CO-12",
+     "severity": "low",
+     "type": "a11y",
+     "effort": "S",
+     "title": "Promo buttons are under 44px tall",
+     "detail": "«اعمال» and «همه» use py-[11px] with 13px text (about 40px), below the 44px target used elsewhere in checkout.",
+     "fix": "Add min-h-11 to both buttons and the coupon/points inputs.",
+     "refs": [
+      "src/components/checkout/PromoFields.tsx:72-78",
+      "src/components/checkout/PromoFields.tsx:106-113"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "CO-13",
+     "severity": "low",
+     "type": "content",
+     "effort": "S",
+     "title": "Summary lists gift wrap after the discounts",
+     "detail": "Rows run: items, shipping, coupon, points, gift wrap. A cost shown after the discounts reads as if it was not discounted and makes the arithmetic hard to follow; the cart drawer lists wrap before the total in its own order.",
+     "fix": "Move the gift-wrap row directly under «جمع قیمت کالاها», then discounts, then «قابل پرداخت».",
+     "refs": [
+      "src/components/checkout/OrderSummary.tsx:149-166"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Storefront"
+  },
+  {
+   "key": "payment",
+   "name": "Payment result",
+   "route": "/payment/result",
+   "works": [
+    "Verdict comes only from the server; return URL never says paid",
+    "Polling with fast/slow cadence and an honest «کمی بیشتر طول می‌کشد» state",
+    "Heading focused and inside a polite live region",
+    "Retry is the primary action; already-paid 409 re-checks instead of erroring",
+    "72-hour refund note and support link on non-paid states"
+   ],
+   "findings": [
+    {
+     "id": "PY-03",
+     "severity": "medium",
+     "type": "bug",
+     "effort": "S",
+     "title": "A network error during polling freezes the page on «این صفحه خودکار به‌روز می‌شود»",
+     "detail": "If a later getPayment call fails, the catch sets loadFailed but status stays payment.status ('pending'), polling stops, pollExhausted is false, and the footer shows no «بررسی دوباره». The copy keeps promising automatic updates that will never come.",
+     "fix": "In the catch, when a payment is already loaded, schedule another poll with backoff (or set pollExhausted) so the recheck button and honest copy appear.",
+     "refs": [
+      "src/views/PaymentResultPage.tsx:169-184",
+      "src/views/PaymentResultPage.tsx:258-266",
+      "src/views/PaymentResultPage.tsx:489-508"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "PY-04",
+     "severity": "low",
+     "type": "ux",
+     "effort": "M",
+     "title": "Retry is locked to the gateway that just failed",
+     "detail": "retry() re-initiates with payment.provider, so if Zarinpal is down or rejected the card, the shopper cannot try Saman from here; the only alternative is the ghost link back to checkout.",
+     "fix": "When more than one provider is available, show a small gateway choice above «پرداخت دوباره» (default: the last one).",
+     "refs": [
+      "src/views/PaymentResultPage.tsx:240"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "PY-05",
+     "severity": "low",
+     "type": "content",
+     "effort": "S",
+     "title": "VPN re-check success says only «بررسی اتصال به پایان رسید»",
+     "detail": "After the shopper turns the VPN off and re-checks, the confirmation doesn't say the connection is now fine or what to do next, on the exact screen where they need to retry.",
+     "fix": "Use «اتصال شما درست است؛ حالا می‌توانید پرداخت کنید.»",
+     "refs": [
+      "src/components/shared/VpnPayAlert.tsx:22-31"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Storefront"
+  },
+  {
+   "key": "account",
+   "name": "Account & sign-in",
+   "route": "/account · login modal",
+   "works": [
+    "Guest page explains the account before any modal",
+    "OTP: paste/autofill, Persian digits, 45s resend timer, «ویرایش شماره»",
+    "Bottom-sheet login on phones that rides above the keyboard",
+    "Orders: loading/error states, full timeline, Pay on pending orders, reorder at today's price",
+    "Address book shares checkout's validation and has undo on delete",
+    "Honest Security card (no fake toggles)"
+   ],
+   "findings": [
+    {
+     "id": "AC-09",
+     "severity": "medium",
+     "type": "a11y",
+     "effort": "S",
+     "title": "After a wrong code, focus is lost and the phone keyboard closes",
+     "detail": "OTP boxes are disabled while verifying; the catch block calls otpRefs[0].focus() before finally clears loading, so it targets a disabled input and nothing gets focus. The shopper must tap back into the first box.",
+     "fix": "Move the focus call into an effect that runs when loading turns false with an error, or use readOnly instead of disabled during verification.",
+     "refs": [
+      "src/components/account/LoginModal.tsx:122-142",
+      "src/components/account/LoginModal.tsx:259"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AC-10",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "S",
+     "title": "The Terms link in the login modal closes it and leaves checkout mid-payment",
+     "detail": "«قوانین و مقررات لوکسرا» calls onClose and navigates in the same tab. Opened from Pay, this cancels payAfterLogin and drops the client-only checkout form.",
+     "fix": "Open the link with target=\"_blank\" rel=\"noopener\" and don't call onClose.",
+     "refs": [
+      "src/components/account/LoginModal.tsx:302-308",
+      "src/views/CheckoutPage.tsx:569-579"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AC-11",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "S",
+     "title": "Unpaid orders are easy to miss; their Pay button is hidden in a collapsed row",
+     "detail": "Overview's recent-order rows just switch to the Orders tab without expanding that order, and the Orders list starts collapsed when orders load after mount (expanded is seeded from orders[0] at first render). The «پرداخت» button only exists inside the expanded body.",
+     "fix": "Pass the order id when switching tabs and expand it; show a «پرداخت» button in the row head (and an Overview banner) for status 'pending'.",
+     "refs": [
+      "src/components/account/OverviewPane.tsx:181-184",
+      "src/components/account/OrdersPane.tsx:116",
+      "src/components/account/OrdersPane.tsx:430-440"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AC-12",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "M",
+     "title": "Address modal is a centred box with 12px, ~32px-tall buttons",
+     "detail": "AddressModal uses Modal without sheetOnPhone, so on a 390px phone the keyboard covers the footer «افزودن آدرس». Its footer buttons use BTN_SM (text-xs, py-2) without min-h-11.",
+     "fix": "Pass sheetOnPhone and initialFocus to the name field; add min-h-11 and text-[14px] to the footer buttons.",
+     "refs": [
+      "src/components/account/AddressesPane.tsx:85",
+      "src/components/account/AddressesPane.tsx:144-151",
+      "src/components/account/shared.tsx:105"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AC-13",
+     "severity": "low",
+     "type": "a11y",
+     "effort": "S",
+     "title": "Address card actions are about 32px tall, and the default label looks like a disabled button",
+     "detail": "«تنظیم به‌عنوان پیش‌فرض», «ویرایش» and the icon-only delete use py-[7px]; delete is roughly 30×32px. «آدرس پیش‌فرض» is a focusable <button> styled at 45% opacity that does nothing.",
+     "fix": "Add min-h-11 (and min-w-11 on delete). Render the default state as a plain <span>.",
+     "refs": [
+      "src/components/account/AddressesPane.tsx:289-316"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AC-14",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "Sign-out sits in the phone tab strip with no confirmation",
+     "detail": "Below 1100px the nav becomes a horizontal scroller and «خروج از حساب» is the last chip next to «ورود و دستگاه‌ها»; one mis-tap signs out (and drops guest-to-account cart sync) with no confirm.",
+     "fix": "Keep sign-out in the Security pane only on phones (hide it from the strip), or ask for confirmation in place.",
+     "refs": [
+      "src/views/AccountPage.tsx:161-203"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AC-15",
+     "severity": "low",
+     "type": "bug",
+     "effort": "S",
+     "title": "Profile form ignores a profile that arrives after the pane opens",
+     "detail": "The form is initialised once from profile. Right after sign-in, profile is fetched asynchronously, so the fields stay blank and «ذخیره» would write the blanks back. Name/family are marked required but never checked, and the name is split at the first space, which breaks compound first names.",
+     "fix": "Reset the form when profile.id/updatedAt changes (if not dirty); require a non-empty name before save; store first/last names separately if the API allows.",
+     "refs": [
+      "src/components/account/ProfilePane.tsx:57-67",
+      "src/components/account/ProfilePane.tsx:74",
+      "src/components/account/ProfilePane.tsx:85-102",
+      "src/store/authStore.ts:61-68"
+     ],
+     "status": "fixed",
+     "note": "The user service stores first and last name separately (full_name is derived); the profile form saves both, so compound first names keep their space."
+    },
+    {
+     "id": "AC-16",
+     "severity": "low",
+     "type": "a11y",
+     "effort": "S",
+     "title": "Order filter chips are about 32px tall",
+     "detail": "Filter chips use py-[7px] with 13px text, under the 44px touch target, in a toolbar that wraps to several rows on phones.",
+     "fix": "Add min-h-11, or make them a horizontally scrolling row of 44px chips.",
+     "refs": [
+      "src/components/account/OrdersPane.tsx:249-261"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Storefront"
+  },
+  {
+   "key": "wishlist",
+   "name": "Wishlist",
+   "route": "/wishlist",
+   "works": [
+    "Waits for live prices before drawing (no layout shift)",
+    "Price-drop shown as a sale badge on the shared ProductCard",
+    "Undo toast after removal; sold pieces last with a restock form",
+    "«حذف همه» confirms in place",
+    "Native share sheet with clipboard fallback"
+   ],
+   "findings": [
+    {
+     "id": "WL-02",
+     "severity": "medium",
+     "type": "bug",
+     "effort": "S",
+     "title": "«افزودن همه» adds multi-colour pieces without a colour",
+     "detail": "The account pane's add-all calls addToCart(p) for every in-stock item. ProductCard itself refuses a direct add when the product has more than one colour (needsChoice), but this bypasses it, so the cart line and the order have no variant.",
+     "fix": "Skip items with colors.length > 1 (and say «۲ قطعه نیاز به انتخاب رنگ دارد»), or add only those with a single variant.",
+     "refs": [
+      "src/components/account/WishlistPane.tsx:34-41",
+      "src/components/product/ProductCard.tsx:107"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "WL-03",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "S",
+     "title": "Shared list re-enables paid gift wrap on every add",
+     "detail": "Each add from a shared wishlist forces setGift({ wrap: true }), adding 15,000 تومان. If the buyer turned wrap off in the cart, the next add turns it back on without notice.",
+     "fix": "Turn wrap on only for the first add from the list (or when the cart was empty), and show it in the add-to-cart toast with an undo.",
+     "refs": [
+      "src/components/account/SharedWishlist.tsx:44-50"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "WL-04",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "A failed load of a shared list looks like an empty list",
+     "detail": "batchProducts errors are caught as setItems([]), which shows «در حال حاضر قطعه‌ای از این فهرست برای نمایش نیست», so a gift-giver on a bad connection thinks the list is empty.",
+     "fix": "Track an error state and render LoadError with a retry button.",
+     "refs": [
+      "src/components/account/SharedWishlist.tsx:38-42",
+      "src/components/account/SharedWishlist.tsx:74-77"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Storefront"
+  },
+  {
+   "key": "static",
+   "name": "Static pages",
+   "route": "/about /contact /faq /shipping /privacy /terms",
+   "works": [
+    "Returns rules come from one data file for Shipping and Terms",
+    "Legal pages have a numbered sticky TOC, bold headings, mailto links",
+    "FAQ answers hidden=until-found with deep-link opening",
+    "Contact: WhatsApp-first, grouped numbers, inline field errors, focus on success heading"
+   ],
+   "findings": [
+    {
+     "id": "ST-05",
+     "severity": "low",
+     "type": "content",
+     "effort": "S",
+     "title": "FAQ return exclusions are a separate hand-written list",
+     "detail": "The FAQ answer «چه مواردی شامل بازگشت نمی‌شود؟» is a hard-coded sentence (it adds «عطر») instead of reading RETURN_EXCLUDED, so the three pages can drift again.",
+     "fix": "Build the answer from RETURN_EXCLUDED.join('، ').",
+     "refs": [
+      "src/views/static/FaqPage.tsx:104-107",
+      "src/data/returns.ts:10-15"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "ST-06",
+     "severity": "low",
+     "type": "content",
+     "effort": "S",
+     "title": "A pulsing green 'live' dot is shown at all hours",
+     "detail": "The «پاسخگویی هر روز، ساعت ۱۰ تا ۲۲» pill has an animate-ping green dot that reads as 'online now', even at 3 a.m. The 10–22 hours are also hard-coded in seven places.",
+     "fix": "Show the dot only between 10:00 and 22:00 Tehran time (otherwise «پاسخ از ساعت ۱۰ صبح») and read the hours from one constant or store setting.",
+     "refs": [
+      "src/views/static/ContactPage.tsx:168-174",
+      "src/components/shared/PolicySections.tsx:210",
+      "src/views/static/AboutPage.tsx:16"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "ST-07",
+     "severity": "low",
+     "type": "perf",
+     "effort": "M",
+     "title": "Fully static pages hydrate as client:load islands",
+     "detail": "About, Shipping, Privacy and Terms are mostly static text but mount the whole view with client:load, shipping React and the page code before interaction. Only the TOC highlight and FAQ accordion need JS.",
+     "fix": "Render these views without a client directive and hydrate only the interactive pieces (PolicySections TOC, FAQ accordion) with client:visible.",
+     "refs": [
+      "src/pages/about.astro:27",
+      "src/pages/shipping.astro:24",
+      "src/pages/privacy.astro:24",
+      "src/pages/terms.astro:24"
+     ],
+     "status": "fixed",
+     "note": "About, Shipping, Privacy, Terms, FAQ and Contact render as static HTML; only the FAQ search/questions, the contact form and the hours pill hydrate."
+    }
+   ],
+   "app": "Storefront"
+  },
+  {
+   "key": "admin-shell",
+   "name": "Admin · Shell & shared UI",
+   "route": "/",
+   "works": [
+    "Semantic token system (fg / fg-muted / fg-subtle) with documented AA contrast, a light theme that remaps status shades, and no raw hex in the audited pages",
+    "ModalShell provides a focus trap, Escape handling through a modal stack, focus return, and an unsaved-changes guard (isDirty, preventClose) shared by every dialog",
+    "Mobile sidebar drawer traps focus and is made inert when off-screen. Skip link, focus-visible outline and reduced-motion handling are global",
+    "IconButton requires a label. Table gives blank headers sr-only names and sets aria-sort. RowLink keeps rows keyboard-reachable and Cmd-clickable",
+    "Command palette with combobox/listbox ARIA, plus layout-independent hotkeys (Persian keyboard works) that can be turned off (WCAG 2.1.4)"
+   ],
+   "findings": [
+    {
+     "id": "AS-01",
+     "severity": "high",
+     "type": "a11y",
+     "effort": "M",
+     "title": "Jalali date picker can't be reached by keyboard (portal popover never receives focus)",
+     "detail": "In portal mode the Popover renders its panel at the end of <body> and never moves focus into it, so Tab from the date button skips past the calendar. Inside the calendar, role=\"grid\" has no rows or gridcells, and each day button is named only by its digit (\"۱۲\"), with no month or year. The order and customer date filters depend on this picker.",
+     "fix": "When a portal popover opens, focus its first focusable element (or the selected day) and trap or return focus as ModalShell does. Drop role=grid, or implement real grid arrow-key navigation, and give each day an aria-label with the full Jalali date.",
+     "refs": [
+      "admin/src/components/ui/Popover.tsx:99",
+      "admin/src/components/ui/JalaliDateField.tsx:108",
+      "admin/src/components/ui/JalaliDateField.tsx:138",
+      "admin/src/components/ui/JalaliDateField.tsx:148"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AS-02",
+     "severity": "medium",
+     "type": "bug",
+     "effort": "S",
+     "title": "Every route error claims a new version was released; unknown URLs silently redirect to the dashboard",
+     "detail": "RouteError shows one message for every failure, including runtime render bugs and missing data: 'loading failed, maybe a new version was released'. It offers only a full reload, with no way back to the dashboard. The catch-all '*' route also redirects to /dashboard, so a mistyped or stale deep link gives no 'not found' feedback.",
+     "fix": "Use useRouteError() to tell chunk-load errors apart from other errors. For other errors, show a generic message with 'back to dashboard' and 'reload' buttons. Replace the '*' Navigate with a small 404 page that links home.",
+     "refs": [
+      "admin/src/router/guards.tsx:27",
+      "admin/src/router/index.tsx:59"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AS-03",
+     "severity": "medium",
+     "type": "perf",
+     "effort": "S",
+     "title": "No pending feedback while a lazy route chunk loads",
+     "detail": "All 23 pages are lazy-loaded, and the only Suspense boundary wraps the whole shell. React Router 7 wraps navigations in startTransition, so on a slow phone connection a sidebar click shows nothing while the chunk downloads. On first load, the whole shell, sidebar included, is replaced by a full-screen spinner.",
+     "fix": "Put a Suspense boundary around the <Outlet> inside AdminLayout's <main>, so the chrome stays rendered. Show a thin top progress bar driven by useNavigation(), or a pending state from the transition.",
+     "refs": [
+      "admin/src/router/guards.tsx:18",
+      "admin/src/components/layout/AppLayout.tsx:9",
+      "admin/src/router/index.tsx:7"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AS-04",
+     "severity": "medium",
+     "type": "visual",
+     "effort": "S",
+     "title": "Toasts sit on top of the sticky bulk bar and the unsaved-changes bar",
+     "detail": "The toast stack (z-60, bottom-6 at the inline-start edge) shares a corner with StickyBulkBar and UnsavedBar (bottom-4, full width, buttons starting at the inline-start edge). Undo toasts fire right after bulk actions and saves, which is exactly when those bars are on screen, so the first bar buttons end up covered for up to 10 seconds.",
+     "fix": "Raise the toast region above the bars while one is mounted, for example with a CSS variable for the bar height. Alternatively, move toasts to the inline-end corner on desktop.",
+     "refs": [
+      "admin/src/components/ui/Toaster.tsx:79",
+      "admin/src/components/ui/StickyBulkBar.tsx:21",
+      "admin/src/components/ui/UnsavedBar.tsx:32"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AS-05",
+     "severity": "medium",
+     "type": "perf",
+     "effort": "S",
+     "title": "Command palette sends a product search request on every keystroke",
+     "detail": "Customer and order lookups use the debounced `remote` term. Product search passes `raw.trim()`, though, and only its `enabled` flag uses the debounced value, so once two characters have been typed each further keystroke creates a new query key and a new /products request.",
+     "fix": "Pass the debounced term to useProducts (`useProducts('', remote, '', …)`), matching the other palette queries.",
+     "refs": [
+      "admin/src/components/command/useCommandResults.ts:70"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AS-06",
+     "severity": "low",
+     "type": "a11y",
+     "effort": "S",
+     "title": "Shared RowActions buttons are all named just 'Edit' and 'Delete'",
+     "detail": "RowActions labels its icon buttons with the bare words ویرایش / حذف. In lists such as product variants, a screen reader hears a row of identical 'Delete' buttons with nothing to tell them apart.",
+     "fix": "Add an `itemLabel` prop and build the label from it, for example `حذف ${itemLabel}`, as StockRequestsPage already does for its dismiss buttons.",
+     "refs": [
+      "admin/src/components/ui/RowActions.tsx:12",
+      "admin/src/pages/products/ProductVariantsTab.tsx:265"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AS-07",
+     "severity": "low",
+     "type": "a11y",
+     "effort": "S",
+     "title": "Collapsed account menu button is announced as a single letter",
+     "detail": "When the sidebar is collapsed, the AccountMenu trigger's only text is the avatar initial (for example 'م'), and the name is only in `title`. Screen readers announce the button as one letter, with no hint that it opens account, theme and sign-out options.",
+     "fix": "Add aria-label={`حساب کاربری ${name}`} to the trigger.",
+     "refs": [
+      "admin/src/components/layout/AccountMenu.tsx:40"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AS-08",
+     "severity": "low",
+     "type": "a11y",
+     "effort": "S",
+     "title": "Button loading state isn't announced",
+     "detail": "With `loading`, Button disables itself and swaps the icon for a spinner span that has no text and no aria-busy. Screen reader users hear the button go dimmed with no reason given. This button is used for every save and confirm.",
+     "fix": "When loading, set aria-busy=\"true\" and render a visually hidden 'در حال انجام…' next to the spinner.",
+     "refs": [
+      "admin/src/components/ui/Button.tsx:31"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AS-09",
+     "severity": "low",
+     "type": "visual",
+     "effort": "S",
+     "title": "Native checkboxes use raw `accent-violet-500`, which is off-brand in the light theme",
+     "detail": "Three checkbox implementations hard-code accent-violet-500. The light theme sets the accent to violet-700 and remaps violet-300/400 but not 500, so checkboxes there are lighter than every other accent control. Each table also carries its own copy of the checkbox markup.",
+     "fix": "Use `accent-[var(--color-accent)]`, or a token-based utility, inside Checkbox. Make OrdersTable's SelectAll and ProductCard use the shared Checkbox, adding an `indeterminate` prop.",
+     "refs": [
+      "admin/src/components/ui/Checkbox.tsx:20",
+      "admin/src/pages/orders/OrdersTable.tsx:46",
+      "admin/src/pages/products/ProductCard.tsx:129",
+      "admin/src/styles/globals.css:89"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AS-10",
+     "severity": "low",
+     "type": "ux",
+     "effort": "M",
+     "title": "Table scrolls inside its own box inside the scrolling page",
+     "detail": "To keep the header sticky, Table caps itself at 100dvh-9rem with overflow-y-auto from md up, inside <main>, which also scrolls. On a laptop the mouse wheel first scrolls the page and then gets caught by the table, two scrollbars show, and the page's sticky bulk bar sits outside the table's scroll area.",
+     "fix": "Make <main> the sticky container (sticky top-0 on <th>, with no inner overflow-y) and keep only overflow-x on the table wrapper.",
+     "refs": [
+      "admin/src/components/ui/Table.tsx:45",
+      "admin/src/components/layout/AdminLayout.tsx:119"
+     ],
+     "status": "fixed",
+     "note": "Every table scrolls with the page. Wide tables show a floating copy of the header under the toolbar, kept in step with horizontal scroll; headers no longer slide under the sticky toolbar."
+    },
+    {
+     "id": "AS-11",
+     "severity": "low",
+     "type": "ux",
+     "effort": "M",
+     "title": "Pagination offers only previous/next",
+     "detail": "The shared Pagination shows 'page X of Y' with previous and next buttons only: no jump to the first or last page, no page input, no page-size choice. Getting to page 40 of orders takes 39 clicks.",
+     "fix": "Add first and last buttons and a compact page-number list or input. Optionally add a page-size select stored in the URL.",
+     "refs": [
+      "admin/src/components/ui/Pagination.tsx:11"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AS-12",
+     "severity": "low",
+     "type": "a11y",
+     "effort": "S",
+     "title": "'New' notification dot uses aria-label on a plain span",
+     "detail": "The unseen-item dot is a <span aria-label=\"جدید\"> with no role, and screen readers generally ignore aria-label on generic elements. New and old notifications therefore sound the same.",
+     "fix": "Render <span className=\"sr-only\">جدید</span> beside the dot and mark the dot aria-hidden.",
+     "refs": [
+      "admin/src/components/layout/NotificationBell.tsx:66"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Admin"
+  },
+  {
+   "key": "admin-login",
+   "name": "Admin · Login (OTP)",
+   "route": "/login",
+   "works": [
+    "Phone normalization accepts Persian and Arabic digits and the +98, 0098 and 0 prefixes",
+    "OTP boxes handle paste, SMS one-time-code autofill, arrow keys and backspace, and auto-submit when complete",
+    "Error messages are mapped to actionable Persian text by status code (400, 401, 429, 5xx), with aria-describedby wiring",
+    "Resend has a countdown with a polite status notice, and the 'edit number' link selects the phone input on return"
+   ],
+   "findings": [
+    {
+     "id": "AL-01",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "S",
+     "title": "Deep links are lost at login, and Back after login loops",
+     "detail": "ProtectedRoute redirects to /login without saving where the user was going, and verify() always runs navigate('/dashboard') as a push. Opening a shared /orders?id=… link while signed out lands on the dashboard. Back then returns to /login, which PublicRoute immediately bounces to /dashboard, so Back appears to do nothing.",
+     "fix": "Use <Navigate to=\"/login\" state={{ from: location }} replace /> in ProtectedRoute. After a successful verify, call navigate(state?.from ?? '/dashboard', { replace: true }).",
+     "refs": [
+      "admin/src/router/guards.tsx:17",
+      "admin/src/pages/LoginPage.tsx:135"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AL-02",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "Phone validation message can never appear because submit is disabled",
+     "detail": "handleRequestOTP has a helpful message ('must be 10 digits and start with 9'), but the submit button is disabled until phoneValid. The message never shows, and a disabled button can't be focused and gives no reason why.",
+     "fix": "Keep the submit button enabled and let handleRequestOTP show the inline error, or show the hint under the field once it has been touched and is invalid.",
+     "refs": [
+      "admin/src/pages/LoginPage.tsx:86",
+      "admin/src/pages/LoginPage.tsx:261"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AL-03",
+     "severity": "low",
+     "type": "content",
+     "effort": "S",
+     "title": "Panel is branded 'core-era', while the store and its SMS copy say Luxera (لوکسرا)",
+     "detail": "The login page, sidebar and mobile header all show the 'core-era' wordmark with a generic sparkles icon, while customer-facing copy generated inside the panel signs off as لوکسرا. Staff signing in see a product name that doesn't match the store they run.",
+     "fix": "Decide on one brand for the admin (for example 'Luxera · پنل مدیریت') and put the wordmark in a single shared component.",
+     "refs": [
+      "admin/src/pages/LoginPage.tsx:172",
+      "admin/src/components/layout/Sidebar.tsx:82",
+      "admin/src/components/layout/Header.tsx:43",
+      "admin/src/pages/products/StockRequestsPage.tsx:42"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Admin"
+  },
+  {
+   "key": "admin-dashboard",
+   "name": "Admin · Dashboard (امروز)",
+   "route": "/dashboard",
+   "works": [
+    "The attention strip puts what needs action first, with error states that never read as 'nothing to do'",
+    "Range is stored in the URL. recharts is lazy-loaded behind a layout-matched skeleton. Relative 'updated' time re-ticks every minute",
+    "Revenue chart has accessibilityLayer, a summary aria-label and a 'show as table' toggle. The status donut is paired with a labelled, linked legend list",
+    "KPI trends show a direction icon plus an sr-only explanation, and treat changes under 0.5% as flat"
+   ],
+   "findings": [
+    {
+     "id": "AD-01",
+     "severity": "medium",
+     "type": "a11y",
+     "effort": "S",
+     "title": "Order-status colors are hard to tell apart: processing vs shipped are both sky, and amber/emerald/red aren't colorblind-safe",
+     "detail": "ORDER_STATUS_COLOR gives processing sky-400 and shipped sky-300, which are nearly the same in the donut and the legend dots, and the light theme maps both to #0369a1, making them identical. Pending (amber), delivered (emerald) and canceled (red) are the classic red/green-confusable set.",
+     "fix": "Use a colorblind-validated categorical palette, for example sky for processing, indigo or teal for shipped and blue for delivered, and keep the legend's text labels and percentages. Check the result with a CVD simulator in both themes.",
+     "refs": [
+      "admin/src/lib/status.ts:29",
+      "admin/src/lib/status.ts:30",
+      "admin/src/styles/globals.css:104",
+      "admin/src/pages/dashboard/ChartsRow.tsx:146"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AD-02",
+     "severity": "low",
+     "type": "content",
+     "effort": "S",
+     "title": "Range-scoped lists say 'nothing has ever been sold' when the range is empty",
+     "detail": "Top products and recent orders come from the range-filtered order stats, but their empty states say 'هنوز فروشی ثبت نشده است' and 'هنوز سفارشی ثبت نشده است', which read as 'no sales ever'. After switching to the 7-day range on a quiet week this is misleading, while the chart beside them correctly says 'for this range'.",
+     "fix": "Change the copy to 'در این بازه فروشی نبود' / 'در این بازه سفارشی ثبت نشده' and add a hint to widen the range.",
+     "refs": [
+      "admin/src/pages/dashboard/ListsRow.tsx:43",
+      "admin/src/pages/dashboard/ListsRow.tsx:73"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AD-03",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "Refresh spinner covers only half the queries, and KPI skeletons wait on the slowest query",
+     "detail": "refreshAll refetches six queries, but `refreshing` tracks only order, product and user stats, so the attention counts can still be loading after the spinner stops. KpiRow also gets loading = orderStats || userStats, so the revenue KPIs keep showing skeletons until the unrelated user stats arrive.",
+     "fix": "Include counts, unread and jobs in `refreshing`, or use useIsFetching with a dashboard key prefix. Pass loading per KPI so each tile renders as soon as its own data is ready.",
+     "refs": [
+      "admin/src/pages/dashboard/DashboardPage.tsx:79",
+      "admin/src/pages/dashboard/DashboardPage.tsx:111"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Admin"
+  },
+  {
+   "key": "admin-products",
+   "name": "Admin · Products (list, editor, AI import, stock requests)",
+   "route": "/products",
+   "works": [
+    "Filters, saved views, sort and the cursor page all live in the URL, and history state keeps the earlier cursors, so Back and refresh return to the same page",
+    "Bulk actions run through a concurrency pool with a progress bar, keep failed ids selected for retry, offer undo, and suggest 'hide instead' when deleting",
+    "The single-page editor has a section index, per-section dirty tracking, one sticky save bar, discard with confirmation, a route-leave guard, and validation that focuses the first invalid field",
+    "Image reordering works by pointer, by keyboard (arrow keys on the grip) and with explicit previous/next buttons. Overlay controls stay visible on touch screens (pointer-coarse)",
+    "Stock requests are grouped by product, with copy-numbers, copy-SMS, tel:/sms: links and undoable queue clearing"
+   ],
+   "findings": [
+    {
+     "id": "AP-01",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "S",
+     "title": "Editor back link and Cancel drop the list's filters and page",
+     "detail": "ProductsPage carefully keeps the filters, the view and the cursor page in the URL and history state. The editor's 'محصولات' back link and the info form's Cancel both go to the bare /products, though, so after editing product 47 of a filtered 'کم‌موجود' list, staff land back on page 1 of all products.",
+     "fix": "Use navigate(-1) when the previous entry is the list (check location.key or pass `state.from` from RowLink), falling back to /products. Alternatively, carry the list's search string to the editor in router state.",
+     "refs": [
+      "admin/src/pages/products/editor/EditorHeader.tsx:22",
+      "admin/src/pages/products/editor/ProductEditorPage.tsx:150",
+      "admin/src/pages/products/ProductsPage.tsx:94"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AP-02",
+     "severity": "medium",
+     "type": "perf",
+     "effort": "M",
+     "title": "Bulk actions refetch the whole product cache and write an activity entry for every item",
+     "detail": "Every mutation in a bulk run calls refreshProducts, which invalidates qk.products.all, and fires its own activity-log POST followed by an ['activity'] invalidation. Publishing 100 products triggers about 100 list and detail refetches and 200 extra requests, and the grid flickers and reorders while the progress bar is still running.",
+     "fix": "Give the bulk mutations a tweak that skips the per-item effect and activity entry, then invalidate qk.products.lists() once and record a single summary activity entry after runPool finishes.",
+     "refs": [
+      "admin/src/pages/products/useProductBulk.ts:72",
+      "admin/src/hooks/useProducts.ts:64",
+      "admin/src/api/queryClient.ts:27"
+     ],
+     "status": "fixed",
+     "note": "Publish, hide, price, category and delete all refresh once and write one activity entry per bulk run."
+    },
+    {
+     "id": "AP-03",
+     "severity": "medium",
+     "type": "bug",
+     "effort": "S",
+     "title": "When a bulk undo fails, nobody is told",
+     "detail": "The undo callbacks for bulk publish, price and category changes call runPool and ignore its results. useSetPublished and useMoveProductCategory are inlineError, and the Toaster swallows promise rejections, so if 30 of 50 price reverts fail, the toast disappears and the shop is left in a mixed state with no feedback.",
+     "fix": "Await the runPool results inside the undo callback and toast the reverted and failed counts, as the order bulk undo already does in useOrderActions.",
+     "refs": [
+      "admin/src/pages/products/useProductBulk.ts:86",
+      "admin/src/pages/products/useProductBulk.ts:103",
+      "admin/src/pages/products/useProductBulk.ts:116",
+      "admin/src/components/ui/Toaster.tsx:22"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AP-04",
+     "severity": "medium",
+     "type": "a11y",
+     "effort": "S",
+     "title": "'View in store' link has no accessible name on phones",
+     "detail": "Below the sm breakpoint the link text uses `hidden sm:inline` (display:none), which also removes it from the accessibility tree. What's left is an external-link icon inside an <a> with no aria-label or title.",
+     "fix": "Use `sr-only sm:not-sr-only` for the text, or add aria-label=\"مشاهده در فروشگاه (پنجرهٔ جدید)\".",
+     "refs": [
+      "admin/src/pages/products/editor/EditorHeader.tsx:41"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AP-05",
+     "severity": "low",
+     "type": "bug",
+     "effort": "S",
+     "title": "Product cards use a hard-coded low-stock cut-off of 3, which can disagree with the dashboard",
+     "detail": "ProductCard's stockChip marks stock <= 3 as warning. The dashboard and the 'کم‌موجود' preset use the API's `threshold`, so a product can be amber on the card and missing from the low-stock list, or the other way round.",
+     "fix": "Get the threshold from the stats or settings query (or from a shared constant the API also uses) and pass it to stockChip.",
+     "refs": [
+      "admin/src/pages/products/ProductCard.tsx:31",
+      "admin/src/pages/dashboard/BottomRow.tsx:61"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AP-06",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "Bulk publish/hide runs instantly, including on products selected from other pages",
+     "detail": "The انتشار and عدم نمایش buttons change what's live on the store immediately for every selected product, including ones selected on other pages that aren't visible. Undo is the only safety net, and it lasts 10 seconds. Delete and price changes, by contrast, go through a dialog.",
+     "fix": "Ask for confirmation when the selection is larger than about 10 products or includes items from other pages, and list the count in the dialog.",
+     "refs": [
+      "admin/src/pages/products/BulkBar.tsx:63",
+      "admin/src/pages/products/BulkBar.tsx:61"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AP-07",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "Inline price edit saves to the live store when the field loses focus",
+     "detail": "InlinePrice commits on blur, so clicking another row while editing publishes the half-typed price immediately. For jewellery, a missing zero matters. There is a 10-second undo toast, but it can be covered by the bulk bar (AS-04).",
+     "fix": "Save only on Enter or the ذخیره button, and treat blur with changes as a cancel or keep the editor open. At minimum, require confirmation when the change is more than about 50%.",
+     "refs": [
+      "admin/src/pages/products/InlinePrice.tsx:61"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AP-08",
+     "severity": "low",
+     "type": "ux",
+     "effort": "M",
+     "title": "Product list shows no total count and can only be sorted by price",
+     "detail": "Unlike Orders and Customers, the Products header has no count. Sorting offers newest and price only, and the stock and 'last edited' columns can't be sorted, even though the Table component supports sortable headers. Finding the 'oldest untouched' or 'lowest stock' products isn't possible.",
+     "fix": "Return a total, or at least a 'more than N' indication, from the API and pass it to PageHeader count. Add stock and updated_at sorts wired to Table column `sort`.",
+     "refs": [
+      "admin/src/pages/products/ProductsPage.tsx:34",
+      "admin/src/pages/products/ProductsPage.tsx:187",
+      "admin/src/pages/products/ProductTable.tsx:56"
+     ],
+     "status": "fixed",
+     "note": "Header shows the total from the API; stock and last-edited sorts in the select and on the column headers."
+    },
+    {
+     "id": "AP-09",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "AI import form has no leave guard",
+     "detail": "The import form holds picked image files, cost price, brand and category, but doesn't use useUnsavedGuard or UnsavedBar. Clicking a nav item drops everything. Retrying a failed job also clears the images and asks the user to add them again.",
+     "fix": "Call useUnsavedGuard(images.length > 0 || costPrice !== '') in ImportForm. Consider keeping the job's image_urls for retry.",
+     "refs": [
+      "admin/src/pages/products/ai-import/ImportForm.tsx:34",
+      "admin/src/pages/products/ai-import/ImportForm.tsx:84"
+     ],
+     "status": "fixed",
+     "note": "Leave guard added; retrying a failed import re-runs it on the server with its stored photos (new retry endpoint), nothing to re-add."
+    },
+    {
+     "id": "AP-10",
+     "severity": "low",
+     "type": "visual",
+     "effort": "S",
+     "title": "Text smaller than 12px off the type scale",
+     "detail": "Stock-request variant chips use text-[11px] and AI-job image counts use text-[10px]. Vazirmatn at those sizes is hard to read for Persian, and these are the only places that leave the xs (12px) floor.",
+     "fix": "Use text-xs and adjust padding instead.",
+     "refs": [
+      "admin/src/pages/products/StockRequestsPage.tsx:50",
+      "admin/src/pages/products/ai-import/ImportJobList.tsx:86"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AP-11",
+     "severity": "low",
+     "type": "a11y",
+     "effort": "S",
+     "title": "Card link's aria-label replaces the price, stock and status that are visible on the card",
+     "detail": "The whole-card Link has aria-label 'ویرایش {title}', which overrides its content, so screen reader users browsing the grid never hear the price, stock chip, margin or published state.",
+     "fix": "Remove the aria-label and let the content name the link, or point aria-describedby at the price and status line.",
+     "refs": [
+      "admin/src/pages/products/ProductCard.tsx:56"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Admin"
+  },
+  {
+   "key": "admin-orders",
+   "name": "Admin · Orders",
+   "route": "/orders",
+   "works": [
+    "Filters, views, sort, page and the open order (?id=) are all in the URL. Saved views come with undo",
+    "Marking an order paid is the only irreversible step, and every path to it (button, '.', bulk, palette) stops at a confirmation that focuses Cancel",
+    "Keyboard triage (j/k/x/Enter/.) moves real focus for screen readers, and is switched off while typing or while a modal is open",
+    "The detail panel sits beside the list at xl and becomes a modal sheet below that. Phones get a stacked-card layout with the next action inline",
+    "Bulk advance, cancel, CSV export (with BOM for Excel) and printing of packing slips, with partial-failure reporting"
+   ],
+   "findings": [
+    {
+     "id": "AO-01",
+     "severity": "high",
+     "type": "bug",
+     "effort": "S",
+     "title": "Paid → processing happens with no confirmation and can't be undone (one '.' keypress, row button, bulk or palette)",
+     "detail": "UNDOABLE contains only processing and shipped, because reverting to 'paid' would award loyalty points again. Advancing a paid order to processing therefore gets no undo. That step is also not confirmed: the row button, the '.' hotkey, bulk advance and the palette's 'انتقال …' all run it immediately. A stray '.' while browsing paid orders moves them to processing permanently.",
+     "fix": "Treat any transition without undo like 'paid': require a confirmation before running it, or offer undo through a backend endpoint that reverts without re-awarding points. At minimum, disable the '.' hotkey for transitions that can't be undone.",
+     "refs": [
+      "admin/src/pages/orders/useOrderActions.ts:12",
+      "admin/src/pages/orders/useOrderActions.ts:32",
+      "admin/src/pages/orders/useOrderActions.ts:77",
+      "admin/src/pages/orders/useOrderKeys.ts:41",
+      "admin/src/components/command/useCommandResults.ts:117"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AO-02",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "M",
+     "title": "Shipping from the table, a phone card, bulk or the palette skips the tracking-code step",
+     "detail": "Only OrderDrawerActions asks for a tracking code before moving an order to 'shipped'. The row AdvanceButton, the mobile card's primary button and bulk advance all ship with no code, which is the most common path on phones. Staff then have to reopen each order to add the code.",
+     "fix": "When the next status is 'shipped', open a small popover or dialog with an optional tracking field from these entry points, or open the drawer focused on the field. For bulk, accept a list of codes or say clearly that no codes will be attached.",
+     "refs": [
+      "admin/src/pages/orders/OrdersTable.tsx:51",
+      "admin/src/pages/orders/OrdersTable.tsx:166",
+      "admin/src/pages/orders/BulkBar.tsx:33",
+      "admin/src/pages/orders/OrderDrawerActions.tsx:26"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AO-03",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "S",
+     "title": "Phone Back button leaves the page instead of closing the order sheet",
+     "detail": "Opening and closing the detail panel writes ?id= with replace:true. Below xl the panel is a full-height modal sheet, which phone users expect Back or the swipe gesture to close. Instead Back leaves Orders entirely and loses their place. Customers works the same way.",
+     "fix": "Push the history entry on open (replace: false) and close by going back when the previous entry is the same list. Keep replace only when moving between orders with j/k.",
+     "refs": [
+      "admin/src/pages/orders/OrdersPage.tsx:188",
+      "admin/src/pages/users/UsersPage.tsx:82"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AO-04",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "M",
+     "title": "Filter toolbar pushes the first order below the fold on phones",
+     "detail": "On phones the toolbar stacks search, status, shipping method, sort and two date fields (each 176px wide), plus the view tabs, so roughly 6 rows of controls come before the first order. Filters are rarely changed on a phone, but they always take up the screen.",
+     "fix": "Below md, keep search plus a 'فیلترها (n)' button that opens a bottom sheet with the selects and date range, and show active filters as removable chips.",
+     "refs": [
+      "admin/src/pages/orders/OrdersPage.tsx:223"
+     ],
+     "status": "fixed",
+     "note": "Phones: search plus a «فیلترها (n)» button that opens a bottom sheet; active filters show as removable chips."
+    },
+    {
+     "id": "AO-05",
+     "severity": "low",
+     "type": "a11y",
+     "effort": "S",
+     "title": "Date filters lose their 'from'/'to' label once a date is picked",
+     "detail": "Orders passes only emptyLabel ('از تاریخ' / 'تا تاریخ') to JalaliDateField. Once a date is chosen, both buttons read as just a date, visually and to screen readers, so the two fields can't be told apart. Customers passes inlineLabel for exactly this reason.",
+     "fix": "Pass inlineLabel=\"از\" / \"تا\" (or a visible label) on the Orders date fields.",
+     "refs": [
+      "admin/src/pages/orders/OrdersPage.tsx:269",
+      "admin/src/pages/users/UsersPage.tsx:98"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AO-06",
+     "severity": "low",
+     "type": "content",
+     "effort": "S",
+     "title": "CSV export uses raw Gregorian ISO dates and covers only the rows selected on the current page",
+     "detail": "The export writes created_at and delivery_date as raw ISO and Gregorian values, while everything in the UI is Jalali. It also only covers the rows selected on the current page (at most 20), so there is no way to export 'all paid orders this week'.",
+     "fix": "Format dates with faDateTime and faDeliveryDay, or add separate Jalali columns. Add an 'export all matching filters' action that pages through the API.",
+     "refs": [
+      "admin/src/pages/orders/orderExport.ts:27",
+      "admin/src/pages/orders/orderExport.ts:33",
+      "admin/src/pages/orders/OrdersPage.tsx:324"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AO-07",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "Selected orders on other pages silently drop out of bulk actions",
+     "detail": "Changing page doesn't clear `selected`, but selectedOrders is filtered to the current page. Rows ticked on page 1 vanish from the bulk count on page 2 and come back when you return. Products, by contrast, keeps selections across pages and says so ('از صفحه‌های دیگر').",
+     "fix": "Clear the selection on page change, or keep the Order objects across pages and show the 'from other pages' note as Products does.",
+     "refs": [
+      "admin/src/pages/orders/OrdersPage.tsx:205",
+      "admin/src/pages/orders/OrdersPage.tsx:331",
+      "admin/src/pages/products/BulkBar.tsx:61"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AO-08",
+     "severity": "low",
+     "type": "bug",
+     "effort": "S",
+     "title": "'Unpaid for over a day' cut-off is set when the page loads and never moves",
+     "detail": "dayAgo is set once with useState at mount and used both for the 'unpaid' preset and its tab count. On a tab left open all day, orders that pass the 24-hour mark never appear until reload.",
+     "fix": "Recompute dayAgo on a timer (for example every 10 minutes), or round it to the hour so the query key changes rarely but stays current.",
+     "refs": [
+      "admin/src/pages/orders/OrdersPage.tsx:95",
+      "admin/src/pages/orders/OrdersPage.tsx:112"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AO-09",
+     "severity": "low",
+     "type": "content",
+     "effort": "S",
+     "title": "Shipping-cost policy date is hard-coded in the drawer",
+     "detail": "Whether a 0 shipping cost reads 'رایگان' or 'پس‌کرایه' depends on a hard-coded '2026-12-02' compared as a string against created_at. The next policy change will need a code deploy, and orders already in the system will be relabelled.",
+     "fix": "Have the API return the shipping payment mode per order, or move the date to store settings.",
+     "refs": [
+      "admin/src/pages/orders/OrderDrawer.tsx:51"
+     ],
+     "status": "fixed",
+     "note": "Each order stores shipping_payment (prepaid / free / on_delivery) at checkout; old orders backfilled; the drawer reads it instead of a hard-coded date."
+    }
+   ],
+   "app": "Admin"
+  },
+  {
+   "key": "admin-users",
+   "name": "Admin · Customers",
+   "route": "/users",
+   "works": [
+    "Search accepts Persian digits for phone numbers. Role, join-date range and sort are in the URL, and an inverted date range is flagged inline instead of returning nothing",
+    "The customer panel shows spend, average order, loyalty points, contact details, recent orders and addresses, each with its own loading, error and retry state",
+    "The panel links to 'all orders of this customer' through ?customer=, and the palette's recent items remember viewed customers",
+    "ProfileCard has edit mode with a dirty-aware leave guard and validation that focuses the first invalid field"
+   ],
+   "findings": [
+    {
+     "id": "AU-01",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "No page clamp, so ?page past the end shows a false 'no customers' state",
+     "detail": "Orders uses useClampPage, but Customers doesn't. A stale or shared ?page=12 when only 5 pages exist shows 'مشتری‌ای با این مشخصات پیدا نشد', and because Pagination only renders when rows exist, there is no control to get back.",
+     "fix": "Call useClampPage({ page, count, total, limit: CUSTOMER_PAGE, stale: isPlaceholderData, setPage }) as OrdersPage does.",
+     "refs": [
+      "admin/src/pages/users/UsersPage.tsx:57",
+      "admin/src/pages/users/UsersPage.tsx:128",
+      "admin/src/pages/orders/OrdersPage.tsx:151"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AU-02",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "Search gives no in-progress feedback during its 300ms debounce",
+     "detail": "Customers debounces the query by 300ms but doesn't pass `loading` to SearchInput, while Orders shows a spinner in the same component. On a slow connection, typing looks like it did nothing until the list dims.",
+     "fix": "Pass loading={text !== debounced || isFetching} to SearchInput.",
+     "refs": [
+      "admin/src/pages/users/UsersPage.tsx:56",
+      "admin/src/pages/users/UsersPage.tsx:91"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AU-03",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "Column headers can't be sorted; sorting is only in a select",
+     "detail": "Users sort by name and join date only through a select, and the table columns (join date, last login) aren't clickable, unlike the Orders table, which uses Table's built-in sort. 'Last login' can't be sorted at all, which makes finding inactive customers hard.",
+     "fix": "Wire `sort` on the name, join-date and last-login columns to the same ?sort= param, and add a last_login sort on the API.",
+     "refs": [
+      "admin/src/pages/users/UsersPage.tsx:115",
+      "admin/src/pages/users/UsersPage.tsx:173"
+     ],
+     "status": "fixed",
+     "note": "Name, join-date and last-login headers all sort; the users API supports last_login both ways."
+    },
+    {
+     "id": "AU-04",
+     "severity": "low",
+     "type": "content",
+     "effort": "S",
+     "title": "Phone numbers show in different formats across screens",
+     "detail": "Customers, the customer panel and the order drawer show raw '+98912…', while Stock Requests converts to the local '0912…' format that staff dial and paste into SMS panels. Copy buttons on different screens therefore copy different formats.",
+     "fix": "Add one formatPhone helper (local 0912 345 6789, LTR, with tabular figures) in lib/format and use it for display and copy everywhere.",
+     "refs": [
+      "admin/src/pages/users/UsersPage.tsx:188",
+      "admin/src/pages/users/CustomerDrawer.tsx:142",
+      "admin/src/pages/orders/OrderDrawer.tsx:107",
+      "admin/src/pages/products/StockRequestsPage.tsx:38"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Admin"
+  },
+  {
+   "key": "admin-categories",
+   "name": "Admin · Categories",
+   "route": "/categories",
+   "works": [
+    "Category tree implements the WAI-ARIA tree pattern with roving tabindex, arrow navigation, Alt+arrow reorder/nest and RTL-aware open/close keys",
+    "Every drag has a button alternative (up/down, add child) and reorders save optimistically with an undo toast",
+    "Forms use one Modal with a dirty guard, inline field errors, staged image removal, and protection against duplicates when create succeeds but the upload fails",
+    "Colours, sizes and brands live on one tabbed page with useful empty states and impact text in the delete dialog"
+   ],
+   "findings": [
+    {
+     "id": "AK-01",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "S",
+     "title": "Delete dialog offers «حذف» when the delete is known to be blocked",
+     "detail": "For a brand with products the impact text says the delete will not happen, and for a category with subcategories it says to move them first, but the dialog still shows the active red «حذف» button. The user confirms and only then gets a server error. DeleteDialog/ConfirmDialog has no way to disable the confirm button.",
+     "fix": "Add a `blocked` prop to DeleteDialog that disables confirm and swaps in a helpful action, e.g. «مشاهدهٔ محصولات این برند» linking to /products?brand=…",
+     "refs": [
+      "admin/src/pages/brands/BrandsPanel.tsx:91",
+      "admin/src/pages/categories/CategoriesPage.tsx:131",
+      "admin/src/components/ui/DeleteDialog.tsx:31"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AK-02",
+     "severity": "medium",
+     "type": "content",
+     "effort": "S",
+     "title": "Category delete never mentions the products inside it",
+     "detail": "The delete impact only counts subcategories, even though each row shows `product_count`. Deleting a category that has 40 products shows the bare «قابل بازگشت نیست» line, with no hint that those products lose their category and drop out of the menu.",
+     "fix": "Include «N محصول بدون دسته می‌شوند» in the impact when product_count > 0, as the colours tab already does.",
+     "refs": [
+      "admin/src/pages/categories/CategoriesPage.tsx:86",
+      "admin/src/pages/categories/CategoriesPage.tsx:131",
+      "admin/src/pages/categories/CategoryTree.tsx:336"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AK-03",
+     "severity": "medium",
+     "type": "content",
+     "effort": "S",
+     "title": "Category AI cost hint uses the banner (1536×1024) price table",
+     "detail": "CategoryAIPanel calls imageCostHint(), which is priced for 1536×1024 banner images (gpt-image-1 medium ≈ $0.063), while the panel itself says the output is 1024×1024. The category AI settings page has its own 1024 table and shows ≈ $0.042 for the same model and quality, so the two screens give the same user different prices.",
+     "fix": "Move the per-size price tables into lib/aiModels and pass the size, e.g. imageCostHint(model, quality, '1024'). Use that one function on both screens.",
+     "refs": [
+      "admin/src/pages/categories/CategoryAIPanel.tsx:45",
+      "admin/src/pages/categories/CategoryAIPanel.tsx:127",
+      "admin/src/lib/aiModels.ts:26",
+      "admin/src/pages/categories/CategoryAISettingsForm.tsx:19"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AK-04",
+     "severity": "low",
+     "type": "a11y",
+     "effort": "S",
+     "title": "Why AI is unavailable on a new category is explained only in a hover tooltip",
+     "detail": "On create, the AI option is a non-focusable span styled as disabled, and the reason sits in `title` only. Keyboard, touch and screen-reader users never get the explanation.",
+     "fix": "Show the reason as a visible hint under the image field, e.g. «پس از ایجاد دسته می‌توانید تصویر را با AI بسازید».",
+     "refs": [
+      "admin/src/pages/categories/CategoryForm.tsx:157"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AK-05",
+     "severity": "low",
+     "type": "a11y",
+     "effort": "S",
+     "title": "Reorder arrows are dimmed to 60% opacity until hover or focus",
+     "detail": "The up/down buttons, which are the keyboard and touch alternative to dragging, render at opacity-60 on top of the already-subtle text-fg-subtle. That likely puts these non-text controls under 3:1 contrast, and on touch devices there is no hover to reveal them. The same pattern appears in four lists.",
+     "fix": "Keep the arrows at full opacity, or apply the dimming only under `pointer-fine`, as ThemePalettes already does for its delete button.",
+     "refs": [
+      "admin/src/pages/categories/CategoryTree.tsx:340",
+      "admin/src/pages/attributes/SizeList.tsx:82",
+      "admin/src/pages/collections/CollectionsPage.tsx:131",
+      "admin/src/pages/banners/BannersPage.tsx:162"
+     ],
+     "status": "fixed",
+     "note": "Arrows stay at full opacity everywhere (the audit's first suggested fix), so they meet contrast on touch and mouse alike."
+    },
+    {
+     "id": "AK-06",
+     "severity": "low",
+     "type": "perf",
+     "effort": "M",
+     "title": "Logos and covers upload as soon as they are picked, before the form is saved",
+     "detail": "BrandForm, CollectionForm and InfoForm upload the file when it is selected. Cancelling the modal, or picking twice, leaves orphaned files in storage. CategoryForm and BannerForm defer the upload to submit, so the panel has two different models.",
+     "fix": "Hold the processed File locally and upload it on submit, as CategoryForm does, or garbage-collect unreferenced uploads on the server.",
+     "refs": [
+      "admin/src/pages/brands/BrandForm.tsx:49",
+      "admin/src/pages/collections/CollectionForm.tsx:107",
+      "admin/src/pages/store/InfoForm.tsx:49",
+      "admin/src/pages/categories/CategoryForm.tsx:76"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Admin"
+  },
+  {
+   "key": "admin-collections",
+   "name": "Admin · Collections",
+   "route": "/collections",
+   "works": [
+    "The slug follows the English name until edited, strips invalid characters with an explanation, and warns that old links break when a live slug changes",
+    "The products modal flags drafts and products over the price cap as hidden on the storefront, and explains why after each add",
+    "Remove-from-collection and reorder both come with undo toasts; the show/hide switch is disabled while it saves"
+   ],
+   "findings": [
+    {
+     "id": "AX-01",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "M",
+     "title": "No preview of the collection card the storefront will render",
+     "detail": "The form edits cover, tone, badge, Persian/English name and price cap, but the only visual feedback is a 56px gradient chip. Staff cannot tell whether the badge text, name and cover read well together on the home-page card.",
+     "fix": "Render a small card preview (cover over toneToCSS(tone), badge, name_fa) beside the fields, like BannerHeroPreview.",
+     "refs": [
+      "admin/src/pages/collections/CollectionForm.tsx:280",
+      "admin/src/pages/collections/CollectionForm.tsx:285"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AX-02",
+     "severity": "low",
+     "type": "bug",
+     "effort": "S",
+     "title": "Undoing a product removal puts the product back at the end of the order",
+     "detail": "The undo calls addProduct again, which appends. A product that was curated into position 2 comes back last, so the undo does not actually restore the previous state.",
+     "fix": "After the re-add, call reorder with the saved member order, or have the API accept a position.",
+     "refs": [
+      "admin/src/pages/collections/CollectionProductsModal.tsx:121"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AX-03",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "Reorder controls disappear without explanation while the list is filtered",
+     "detail": "Typing in the product filter hides both the grip and the arrows (canReorder=false) with no message. The category tree handles the same case with an inline note.",
+     "fix": "Show a one-line hint such as «برای جابه‌جایی، فیلتر را پاک کنید» while the filter is active.",
+     "refs": [
+      "admin/src/pages/collections/CollectionProductsModal.tsx:84",
+      "admin/src/pages/collections/CollectionProductsModal.tsx:180",
+      "admin/src/pages/categories/CategoryTree.tsx:372"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AX-04",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "M",
+     "title": "Wide 8-column tables scroll sideways on phones and hide the row actions",
+     "detail": "Tables use min-w-max inside overflow-x-auto. Collections (grip/arrows, name, slug, tone, count, switch, date, actions), coupons (8 columns) and banners all push edit/delete off-screen to the inline-end on a 375px viewport, with no scroll affordance.",
+     "fix": "Below sm, collapse rows into cards (name, status switch and a kebab menu) and hide the secondary columns: slug, tone, date.",
+     "refs": [
+      "admin/src/pages/collections/CollectionsPage.tsx:114",
+      "admin/src/pages/coupons/CouponsPage.tsx:248",
+      "admin/src/pages/banners/BannersPage.tsx:141",
+      "admin/src/components/ui/Table.tsx:45"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AX-05",
+     "severity": "low",
+     "type": "content",
+     "effort": "S",
+     "title": "Delete warning is skipped when a collection holds only hidden products",
+     "detail": "The impact text appears only when product_count > 0, but product_count excludes drafts and over-cap products (the count button's tooltip says so). A collection of ten draft products is deleted with no mention of its members or its /slug page.",
+     "fix": "Base the warning on the total member count, or always mention that the collection page URL stops working.",
+     "refs": [
+      "admin/src/pages/collections/CollectionsPage.tsx:164",
+      "admin/src/pages/collections/CollectionsPage.tsx:202"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Admin"
+  },
+  {
+   "key": "admin-banners",
+   "name": "Admin · Banners",
+   "route": "/banners",
+   "works": [
+    "Desktop 2:1 and mobile 4:3 crop previews of the hero with its caption",
+    "The AI flow shows step-by-step progress, an elapsed timer, a slow-run warning, cancel with an honest cost caveat, and cost/time before generating",
+    "Every paid AI version stays selectable in a version strip; the job survives closing the modal and its draft is recovered when the form reopens",
+    "The link field mirrors the API's validation with Persian guidance; delete offers «فقط غیرفعال شود» as a safer alternative"
+   ],
+   "findings": [
+    {
+     "id": "AB-01",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "S",
+     "title": "Hero preview truncates the title to 1 line; the storefront shows 2",
+     "detail": "BannerHeroPreview's caption uses line-clamp-1 at text-sm, while the form comment and the storefront hero (luxera Hero.tsx line-clamp-2, up to 24px) show a two-line headline. Staff cannot judge whether a 30–40 character title fits. When no title is set, the preview also fills in «محصول انتخاب‌شده» / «نام محصول», text the storefront never shows.",
+     "fix": "Match the storefront: line-clamp-2 at the same relative size, and show only the product's real name, or nothing, when the title is empty.",
+     "refs": [
+      "admin/src/pages/banners/BannerHeroPreview.tsx:21",
+      "admin/src/pages/banners/BannerForm.tsx:33",
+      "admin/src/pages/banners/BannerForm.tsx:102",
+      "admin/src/pages/banners/BannerForm.tsx:190"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AB-02",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "S",
+     "title": "The «select an image» error appears at the bottom, far from the image field",
+     "detail": "In a large, scrolling modal, a missing image is reported only through the bottom FormError. The image picker is at the top, and nothing scrolls to it or focuses it.",
+     "fix": "Show the error inline under BannerImageField (aria-invalid plus focus or scrollIntoView), as fields.bind does for the link field.",
+     "refs": [
+      "admin/src/pages/banners/BannerForm.tsx:150",
+      "admin/src/pages/banners/BannerForm.tsx:273"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AB-03",
+     "severity": "low",
+     "type": "bug",
+     "effort": "S",
+     "title": "The banner active switch has no pending state",
+     "detail": "The list switch fires inline.setActive without disabling, so a double toggle can race two PATCHes plus two undo toasts. Collections and coupons both disable their switch while it saves.",
+     "fix": "Pass disabled while the toggle mutation for that banner is pending, as CollectionsPage does.",
+     "refs": [
+      "admin/src/pages/banners/BannersPage.tsx:212",
+      "admin/src/pages/collections/CollectionsPage.tsx:179",
+      "admin/src/pages/coupons/CouponsPage.tsx:294"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AB-04",
+     "severity": "low",
+     "type": "ux",
+     "effort": "M",
+     "title": "Three AI-settings pages pick models three different ways",
+     "detail": "Category AI uses a Select with «مدل دیگر…», validation and a discard action. Banner and blog AI use free-text inputs with a datalist and no discard. Two separate model-check components with different wording exist (store/AIModelCheckButton and products/ai-import/ModelCheckButton). Staff learn three patterns for one task.",
+     "fix": "Build one AIModelField (select plus 'other', validation, cost hint) and one check button, and pass onDiscard in every SettingsFormShell.",
+     "refs": [
+      "admin/src/pages/categories/CategoryAISettingsForm.tsx:73",
+      "admin/src/pages/banners/BannerAISettingsForm.tsx:28",
+      "admin/src/pages/store/BlogAIForm.tsx:32",
+      "admin/src/pages/store/AIModelCheckButton.tsx:1"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Admin"
+  },
+  {
+   "key": "admin-blog",
+   "name": "Admin · Blog",
+   "route": "/blog",
+   "works": [
+    "Local autosave every 800ms with a «بازیابی پیش‌نویس» offer that warns when the server copy changed since",
+    "The publish state machine is clear: draft, publish now, schedule on a Jalali picker, reschedule, and unpublish behind a confirm, each with a specific toast",
+    "Validation jumps to the tab that has the error and marks it; slug 409 conflicts land inline on the slug field",
+    "The generate dialog shows the next topic, the models in use, a time estimate and an auto-publish warning; the topics page explains the rotation"
+   ],
+   "findings": [
+    {
+     "id": "AG-01",
+     "severity": "high",
+     "type": "bug",
+     "effort": "S",
+     "title": "The article body editor lays out right-to-left Persian as left-to-right",
+     "detail": "The body textarea uses dir=\"auto\", and its content always begins with HTML like `<p>`. The first strong character is the Latin 'p', so the browser lays the whole field out LTR. Persian paragraphs are left-aligned and punctuation such as periods and «» lands on the wrong end, in the panel's main long-form writing surface.",
+     "fix": "Set dir=\"rtl\" on the textarea (HTML tags still read fine) or use a rich editor; keep the mono font only for tags, if at all.",
+     "refs": [
+      "admin/src/pages/blog/BlogBodyEditor.tsx:206",
+      "admin/src/pages/blog/BlogBodyEditor.tsx:215"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AG-02",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "L",
+     "title": "Store staff write articles as raw HTML in a monospace textarea",
+     "detail": "The toolbar inserts tags such as <h2> and <strong> into a font-mono textarea, and the preview is a separate tab that cannot be edited. Non-technical staff see markup instead of formatted text, and a broken tag shows up only in preview.",
+     "fix": "Adopt a WYSIWYG editor that outputs sanitized HTML (e.g. TipTap with RTL), or at least show the preview side by side at ≥lg.",
+     "refs": [
+      "admin/src/pages/blog/BlogBodyEditor.tsx:180",
+      "admin/src/pages/blog/BlogBodyEditor.tsx:211",
+      "admin/src/pages/blog/BlogBodyEditor.tsx:218"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AG-03",
+     "severity": "high",
+     "type": "ux",
+     "effort": "M",
+     "title": "AI rewrite overwrites a possibly live post with no backup or undo",
+     "detail": "«بازنویسی با AI» replaces the title, body, excerpt, SEO and cover of the post, which may be published, after one confirm. No revision is kept and nothing can be undone. The confirm also gives no cost or time estimate, unlike the generate dialog.",
+     "fix": "Store the previous version server-side and offer «بازگشت به نسخهٔ قبل» on the editor, or write the rewrite into a draft revision for review; add model, cost and time to the confirm.",
+     "refs": [
+      "admin/src/pages/blog/BlogListPage.tsx:32",
+      "admin/src/pages/blog/BlogListPage.tsx:42"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AG-04",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "M",
+     "title": "Article generation cannot be cancelled and shows no cost estimate",
+     "detail": "Once started, the generation banner shows only a pulse and a timer: no cancel, no stage and no retry. Banner and category AI flows all offer cancel and a cost hint. The generate confirm says only «هزینهٔ API دارد».",
+     "fix": "Expose cancel from useBlogGeneration in BlogGenerationBanner, show stages (text → cover), and add an approximate cost from lib/aiModels.",
+     "refs": [
+      "admin/src/pages/blog/BlogGeneration.tsx:21",
+      "admin/src/pages/blog/BlogGeneration.tsx:66"
+     ],
+     "status": "fixed",
+     "note": "Cost shown before starting; «لغو تولید» cancels the run on the server (no post is created); the banner shows the stage (text → cover)."
+    },
+    {
+     "id": "AG-05",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "The generate confirm stays enabled when it says the run will fail",
+     "detail": "With no active topics, the dialog shows the red notice «تولید ناموفق می‌شود» but «تولید مقاله» is still clickable. The status card's «اجرای اکنون» is correctly disabled in the same state.",
+     "fix": "Disable confirm when noTopics and make «افزودن موضوع» the primary action.",
+     "refs": [
+      "admin/src/pages/blog/BlogGeneration.tsx:53",
+      "admin/src/pages/blog/BlogGeneration.tsx:62",
+      "admin/src/pages/blog/BlogAIStatusCard.tsx:155"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AG-06",
+     "severity": "low",
+     "type": "content",
+     "effort": "S",
+     "title": "Excerpt meter turns red at 300 characters but the form accepts 1000",
+     "detail": "CharMeter max=300 signals an error past 300 characters, but validate() allows up to 1000 and saves without complaint. Staff get mixed signals about whether the field is over the limit.",
+     "fix": "Make 300 a soft 'recommended' target (amber, with a hint) and use the 1000 hard limit for red.",
+     "refs": [
+      "admin/src/pages/blog/BlogContentPanel.tsx:76",
+      "admin/src/pages/blog/BlogFormPage.tsx:79"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AG-07",
+     "severity": "low",
+     "type": "bug",
+     "effort": "S",
+     "title": "Topic search skips Persian/Arabic character normalization",
+     "detail": "The topics filter uses toLowerCase(). Every other list in the panel uses normalizeSearch, which unifies ي/ی and ك/ک, so here a query typed on an Arabic keyboard layout misses Persian titles and keywords.",
+     "fix": "Use normalizeSearch() on the query and on title, angle and keywords.",
+     "refs": [
+      "admin/src/pages/blog/BlogTopicsPage.tsx:73",
+      "admin/src/pages/blog/BlogTopicsPage.tsx:78",
+      "admin/src/pages/brands/BrandsPanel.tsx:32"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Admin"
+  },
+  {
+   "key": "admin-coupons",
+   "name": "Admin · Coupons",
+   "route": "/coupons",
+   "works": [
+    "Business-rule warnings catch legal but risky coupons (fixed discount ≥ minimum order, uncapped 50%+)",
+    "The code generator avoids ambiguous characters; codes copy from the table; «تکثیر» clones a coupon",
+    "The active switch is optimistic with undo and a pending lock; delete offers «غیرفعال‌سازی» and explains the effect on past orders",
+    "The expiry field uses the Jalali date picker, and the table shows «N روز مانده» warnings"
+   ],
+   "findings": [
+    {
+     "id": "AQ-01",
+     "severity": "medium",
+     "type": "bug",
+     "effort": "S",
+     "title": "Duplicating an expired coupon creates a new coupon that is already expired",
+     "detail": "The «تکثیر» template copies expires_at into `initial`. The past-date check runs only when expiryMoved (form ≠ initial) is true, so an untouched past expiry passes validation and the new coupon is dead from the moment it is created.",
+     "fix": "Clear expires_at when cloning (or when the template's expiry is past), and always validate a past date on create.",
+     "refs": [
+      "admin/src/pages/coupons/CouponForm.tsx:94",
+      "admin/src/pages/coupons/CouponForm.tsx:132",
+      "admin/src/pages/coupons/CouponForm.tsx:150"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AQ-02",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "Coupon status filter pills show no counts",
+     "detail": "The «فعال / رو به انقضا / تمام‌شده …» pills carry no counts, while the blog and contact-message pills do. Staff can't see at a glance how many coupons are about to expire.",
+     "fix": "Return per-status counts with the list, as the blog stats do, and pass count to FilterPill.",
+     "refs": [
+      "admin/src/pages/coupons/CouponsPage.tsx:210",
+      "admin/src/pages/blog/BlogListPage.tsx:142"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AQ-03",
+     "severity": "low",
+     "type": "a11y",
+     "effort": "S",
+     "title": "The full expiry date and time is only available as a hover tooltip",
+     "detail": "The exact expiry («پایان اعتبار: …») sits in a `title` on a span with cursor-help. Keyboard and touch users can't reach it, and the visible cell shows only the date, not the time.",
+     "fix": "Show the time on a second line, or use a focusable Popover/Tooltip component.",
+     "refs": [
+      "admin/src/pages/coupons/CouponsPage.tsx:101"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Admin"
+  },
+  {
+   "key": "admin-messaging",
+   "name": "Admin · Messaging",
+   "route": "/messaging",
+   "works": [
+    "Drafts and an outbox are kept per conversation; failed sends offer «تلاش دوباره» and «ویرایش», and the list shows draft and failed state",
+    "The thread follows new messages only when scrolled to the bottom, with a «N پیام جدید» jump pill that respects reduced motion",
+    "Instagram's 24h reply window gets a countdown badge and replaces the composer once it expires",
+    "Contact messages have a triage flow (new → read → archive) with undo, bulk actions and j/k/r/e shortcuts"
+   ],
+   "findings": [
+    {
+     "id": "AM-01",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "M",
+     "title": "Threads show only the latest 50 messages and older history can't be reached",
+     "detail": "latestMessages() fetches the last 50, and the thread has no «پیام‌های قدیمی‌تر» or scroll-up loading, so earlier context in a long customer conversation is unreachable. The 8s poll also makes up to three requests per tick for long threads.",
+     "fix": "Use useInfiniteQuery and load older pages when the reader scrolls to the top, preserving scroll position; poll only the tail page, or `since=last_id`.",
+     "refs": [
+      "admin/src/services/messaging.service.ts:61",
+      "admin/src/hooks/useMessaging.ts:58",
+      "admin/src/pages/messaging/ConversationThread.tsx:235"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AM-02",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "Enter always sends, so a phone keyboard can't add a new line",
+     "detail": "Enter sends unless Shift is held. Mobile soft keyboards have no Shift+Enter, so staff replying from a phone can't write multi-line messages such as addresses or lists.",
+     "fix": "On coarse pointers, or when matchMedia('(hover: none)') matches, let Enter insert a newline and send only with the button.",
+     "refs": [
+      "admin/src/pages/messaging/ConversationThread.tsx:228"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AM-03",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "The thread header crowds every control into one non-wrapping row",
+     "detail": "Back, avatar, name/@username, platform, status and window badges, customer link and popover, and «بستن گفتگو» all share one row. On narrow widths the customer name truncates to a few characters, and the profile and orders links are hidden entirely below sm.",
+     "fix": "Move «بستن گفتگو» and the customer actions into a MoreMenu below sm, and let the badges wrap under the name.",
+     "refs": [
+      "admin/src/pages/messaging/ConversationThread.tsx:240",
+      "admin/src/pages/messaging/ConversationThread.tsx:268",
+      "admin/src/pages/messaging/ConversationCustomer.tsx:99"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AM-04",
+     "severity": "low",
+     "type": "visual",
+     "effort": "S",
+     "title": "Contact messages builds its own sticky bulk bar instead of the shared StickyBulkBar",
+     "detail": "The bulk-action bar is hand-built with its own bottom offset and styling, while components/ui/StickyBulkBar exists for the same job. The two will drift in position, safe-area handling and look.",
+     "fix": "Replace it with StickyBulkBar.",
+     "refs": [
+      "admin/src/pages/messaging/ContactMessagesPage.tsx:357",
+      "admin/src/components/ui/StickyBulkBar.tsx:1"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AM-05",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "The contact message inbox doesn't refresh on its own",
+     "detail": "Conversations poll every 8–15s, but the contact-message list has no refetchInterval. A new «تماس با ما» submission appears only after a window refocus or a reload, even though the page defaults to the «تازه» filter.",
+     "fix": "Add a modest refetchInterval (e.g. 60s) while the «تازه» filter is active.",
+     "refs": [
+      "admin/src/pages/messaging/ContactMessagesPage.tsx:58"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Admin"
+  },
+  {
+   "key": "admin-store",
+   "name": "Admin · Store settings & theme",
+   "route": "/store-settings",
+   "works": [
+    "The overview tiles surface missing logo, phone or socials and low theme contrast without opening each form",
+    "SettingsFormShell gives every section the same sticky unsaved bar, discard-with-confirm, leave guard and «همه تغییرات ذخیره شده» state",
+    "ColorInput keeps half-typed hex local, so the theme never gets a broken value, and blocks save with a clear reason",
+    "Social handles (@shop) expand to full URLs, Iranian 09… becomes +98 for WhatsApp, and Persian digits are normalized"
+   ],
+   "findings": [
+    {
+     "id": "AT-01",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "M",
+     "title": "The theme preview is a generic mock that doesn't match how the storefront uses the colours",
+     "detail": "StorePreview shows 'accent' as a 30% decorative square and on placeholder blocks, but the storefront uses accent as the hero banner background (ThemeSwatches labels it «پس‌زمینهٔ بنر»). It also shows raw colours, while the store 'nudges' low-contrast roles, and it never checks the bg-on-brand button text. Staff approve a palette from a picture the real site does not render.",
+     "fix": "Draw the preview from the storefront's real roles: an accent hero with a caption, brand CTA and price, and the light surface. Apply the same contrast nudge from luxera themeTokens, or embed a live iframe of the storefront with preview tokens.",
+     "refs": [
+      "admin/src/pages/store/StorePreview.tsx:30",
+      "admin/src/pages/store/StorePreview.tsx:38",
+      "admin/src/pages/store/themeContrast.ts:25",
+      "admin/src/pages/banners/ThemeSwatches.tsx:8"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AT-02",
+     "severity": "medium",
+     "type": "ux",
+     "effort": "S",
+     "title": "Saving a theme restyles the whole live store with no undo",
+     "detail": "Discard works only before saving. After saving there is no undo toast and no automatic snapshot of the previous colours, so getting the old theme back depends on someone having saved it as a palette first. Deleted palettes, by contrast, get an undo.",
+     "fix": "After a successful save, show toast.undo to restore the previous `clean` colours, or auto-save the outgoing theme as a «قبلی» palette.",
+     "refs": [
+      "admin/src/pages/store/ThemeForm.tsx:73",
+      "admin/src/pages/store/ThemePalettes.tsx:66"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AT-03",
+     "severity": "low",
+     "type": "content",
+     "effort": "S",
+     "title": "The same theme colours have different names on different screens",
+     "detail": "The theme editor calls the roles «برند / تاکید / روشن». The banner AI calls brand/accent «نور فلزی / پس‌زمینهٔ بنر». The category AI backdrops call them «فلزی / تیره (رنگ اصلی)». Staff can't map a swatch on one screen to a field on another.",
+     "fix": "Pick one Persian name per role (e.g. «رنگ اصلی (تیره)», «فلزی»), keep it in lib, and show the usage as a secondary hint.",
+     "refs": [
+      "admin/src/pages/store/ThemeForm.tsx:13",
+      "admin/src/pages/banners/ThemeSwatches.tsx:7",
+      "admin/src/pages/categories/CategoryAIPanel.tsx:20"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AT-04",
+     "severity": "low",
+     "type": "ux",
+     "effort": "S",
+     "title": "Contact fields aren't validated inline and email falls back to the browser bubble",
+     "detail": "Phone and landline are only normalized, not checked. The social link fields pass arbitrary text through handleToUrl unchanged. The settings form has no noValidate, so an invalid support email triggers the browser's native tooltip instead of the panel's inline Persian errors.",
+     "fix": "Add noValidate to SettingsFormShell and validate phone, email and URL patterns through useFieldErrors, like BannerForm's link field.",
+     "refs": [
+      "admin/src/pages/store/SettingsFormShell.tsx:38",
+      "admin/src/pages/store/SupportForm.tsx:45",
+      "admin/src/pages/store/SupportForm.tsx:50",
+      "admin/src/pages/store/SocialForm.tsx:16"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Admin"
+  },
+  {
+   "key": "admin-activity",
+   "name": "Admin · Activity & Account",
+   "route": "/activity",
+   "works": [
+    "The activity feed groups by Persian day (امروز/دیروز/Jalali), filters by type, range and actor in the URL, and has a context-aware empty state",
+    "The account page tracks browser notification permission live and explains denied or unsupported states",
+    "Sign-out is behind a confirm and the single-session model is explained"
+   ],
+   "findings": [
+    {
+     "id": "AV-01",
+     "severity": "low",
+     "type": "ux",
+     "effort": "M",
+     "title": "The activity log only offers preset time ranges",
+     "detail": "Range is limited to today, 7 days, 30 days or all time. Investigating 'who changed this price last Tuesday' means paging through «موارد قدیمی‌تر» across days, even though a JalaliDateField already exists.",
+     "fix": "Add a «بازهٔ دلخواه» option with two JalaliDateField inputs mapped to since/until.",
+     "refs": [
+      "admin/src/pages/activity/ActivityPage.tsx:20",
+      "admin/src/pages/activity/ActivityPage.tsx:27"
+     ],
+     "status": "fixed"
+    },
+    {
+     "id": "AV-02",
+     "severity": "low",
+     "type": "content",
+     "effort": "S",
+     "title": "The desktop alert hint promises only order alerts",
+     "detail": "The hint says alerts cover only new paid orders, but useDesktopAlerts fires for every notification item, including customer messages, stock-outs and failed AI imports. Messaging staff won't realise they can be alerted to new chats.",
+     "fix": "Reword the hint to list what triggers an alert (paid orders, new customer messages, stock warnings).",
+     "refs": [
+      "admin/src/pages/account/AccountPage.tsx:59",
+      "admin/src/hooks/useNotifications.ts:48",
+      "admin/src/hooks/useNotificationSync.ts:23"
+     ],
+     "status": "fixed"
+    }
+   ],
+   "app": "Admin"
+  }
+ ],
+ "prior": [
+  {
+   "id": "S-01",
+   "status": "fixed",
+   "evidence": "Phone inputs no longer set maxLength; normalizePhoneInput strips 0/+98 after paste and checkout validates with isValidMobile (/^9\\d{9}$/). Postal code strips non-digits before slicing to 10.",
+   "refs": [
+    "src/utils/format.ts:23",
+    "src/utils/format.ts:34",
+    "src/components/checkout/AddressFields.tsx:32",
+    "src/components/checkout/AddressFields.tsx:234",
+    "src/components/account/LoginModal.tsx:64",
+    "src/components/product/StockNotifyForm.tsx:164"
+   ],
+   "title": ""
+  },
+  {
+   "id": "S-02",
+   "status": "fixed",
+   "evidence": "Storefront now drops price<=0 rows everywhere (hasPrice in SSR lists, listProducts, collections, category), card shows '—' and is not addable, cart refuses it, product page says «این محصول فعلاً قابل سفارش نیست». Admin/backend validation is outside this repo and unverified.",
+   "refs": [
+    "src/utils/stock.ts:13",
+    "src/lib/ssr.ts:426",
+    "src/lib/ssr.ts:791",
+    "src/api/product.ts:247",
+    "src/store/cartStore.ts:97",
+    "src/components/product/ProductCard.tsx:99",
+    "src/components/product/InfoPanel.tsx:333"
+   ],
+   "title": ""
+  },
+  {
+   "id": "S-03",
+   "status": "fixed",
+   "evidence": "Visible titles are the h1 (CategoryHero, InfoPanel, PageHeader/PageIntro); hidden SEO paragraphs and aria-hidden link lists replaced by a visible «درباره‌ی …» AboutBlock under the grid.",
+   "refs": [
+    "src/components/category/CategoryHero.tsx:44",
+    "src/components/product/InfoPanel.tsx:150",
+    "src/components/shared/PageHeader.tsx:40",
+    "src/pages/category/[id].astro:126",
+    "src/pages/collections/index.astro:38"
+   ],
+   "title": ""
+  },
+  {
+   "id": "S-04",
+   "status": "fixed",
+   "evidence": "Shared useDialog hook (save/restore focus, inert siblings, Escape only for top layer, scroll lock) is used by menu, cart, search, Modal (LoginModal renders through it), lightbox, size guide and filter sheet.",
+   "refs": [
+    "src/hooks/useDialog.ts:51",
+    "src/components/layout/Header.tsx:411",
+    "src/components/search/SearchOverlay.tsx:39",
+    "src/components/account/LoginModal.tsx:153",
+    "src/components/category/FilterPanel.tsx:118",
+    "src/components/product/GalleryLightbox.tsx:30"
+   ],
+   "title": ""
+  },
+  {
+   "id": "S-05",
+   "status": "fixed",
+   "evidence": "LoadError («… بارگذاری نشد» + «تلاش دوباره») now used on category, search page, overlay, gift finder, collections, blog list and failed home rails; home rails/blog row hide on failure. (Collection detail still has a bare error, logged as CL-03.)",
+   "refs": [
+    "src/components/shared/LoadError.tsx:11",
+    "src/views/CategoryPage.tsx:681",
+    "src/views/SearchResultsPage.tsx:161",
+    "src/components/search/SearchOverlay.tsx:326",
+    "src/views/GiftFinderPage.tsx:386",
+    "src/components/home/ProductCarousel.tsx:130"
+   ],
+   "title": ""
+  },
+  {
+   "id": "S-06",
+   "status": "fixed",
+   "evidence": "One label set in data/navigation.ts (تازه‌ترین‌ها / کالکشن‌ها / مجله / راهنمای هدیه) read by header, footer, home, breadcrumbs; category breadcrumb is خانه › دسته.",
+   "refs": [
+    "src/data/navigation.ts:8",
+    "src/components/layout/Footer.tsx:56",
+    "src/components/category/CategoryHero.tsx:41",
+    "src/views/BlogListPage.tsx:253"
+   ],
+   "title": ""
+  },
+  {
+   "id": "S-07",
+   "status": "fixed",
+   "evidence": "z-index, scrim, --dur-fast/--dur-panel and --ease-lux tokens exist and are used by every panel; useCarousel uses scrollBehavior() so reduced motion is respected. Only stragglers: raw z-50 on the blog progress bar and pull-to-refresh pill.",
+   "refs": [
+    "src/index.css:17",
+    "src/index.css:575",
+    "src/index.css:579",
+    "src/hooks/useCarousel.ts:51",
+    "src/views/BlogDetailPage.tsx:228"
+   ],
+   "title": ""
+  },
+  {
+   "id": "S-08",
+   "status": "fixed",
+   "evidence": "formatNumber uses Intl.NumberFormat('fa-IR') («۵۱۹٬۹۰۰») and a narrow no-break space (UNIT_SPACE) before «تومان» on cards, hero, product page.",
+   "refs": [
+    "src/utils/format.ts:59",
+    "src/utils/format.ts:65",
+    "src/components/product/ProductCard.tsx:270"
+   ],
+   "title": ""
+  },
+  {
+   "id": "S-09",
+   "status": "fixed",
+   "evidence": "Steppers, chips, «پاک کردن همه», breadcrumb links, filter close and card heart are now 44px (min-h-11 / w-11 h-11 or ::before hit area). Desktop hover-only quick-add bar is still 40px but pointer-only.",
+   "refs": [
+    "src/components/shared/QuantityStepper.tsx:19",
+    "src/components/shared/Breadcrumb.tsx:36",
+    "src/components/category/FilterPanel.tsx:215",
+    "src/views/CategoryPage.tsx:639"
+   ],
+   "title": ""
+  },
+  {
+   "id": "S-10",
+   "status": "fixed",
+   "evidence": "No physical left/right utilities remain in the cited files (only centring left-1/2); specs tab uses <bdi> and no tracking on Persian labels.",
+   "refs": [
+    "src/components/category/FilterPanel.tsx:62",
+    "src/components/product/Tabs.tsx:164"
+   ],
+   "title": ""
+  },
+  {
+   "id": "S-11",
+   "status": "fixed",
+   "evidence": "--color-info/--color-warn tokens added; hard-coded hex gone from cited files; dead components (PageLoader, PriceDisplay, Newsletter, …) no longer in the tree.",
+   "refs": [
+    "src/index.css:86",
+    "src/index.css:308",
+    "src/components/shared/Badge.tsx:9"
+   ],
+   "title": ""
+  },
+  {
+   "id": "S-12",
+   "status": "open",
+   "evidence": "Catalogue data issue: no code-side ZWNJ normalisation of colour names in adaptProduct and no legacy redirect for the van-cleef slugs, so it still depends on an admin data fix (live data not checked).",
+   "refs": [
+    "src/api/product.ts:199",
+    "src/lib/legacyRedirects.ts"
+   ],
+   "title": ""
+  },
+  {
+   "id": "SH-01",
+   "status": "fixed",
+   "evidence": "Keyboard-opened mega menu moves focus to its first link; Tab out of the portalled panel is routed back to the header; current category has aria-current.",
+   "refs": [
+    "src/components/layout/Header.tsx:231",
+    "src/components/layout/Header.tsx:255",
+    "src/components/layout/Header.tsx:283",
+    "src/components/layout/Header.tsx:315"
+   ],
+   "title": "Keyboard users can’t reach the desktop categories panel"
+  },
+  {
+   "id": "SH-02",
+   "status": "fixed",
+   "evidence": "Pull-to-refresh sets overscroll-behavior-y: contain and ignores touches inside dialogs or while any dialog is open/scroll-locked.",
+   "refs": [
+    "src/components/shared/PullToRefresh.tsx:40",
+    "src/components/shared/PullToRefresh.tsx:47"
+   ],
+   "title": "Pull-to-refresh fires together with Chrome’s own reload, even inside panels"
+  },
+  {
+   "id": "SH-03",
+   "status": "fixed",
+   "evidence": "Both logo links are labelled «Luxera لوکسرا، صفحه‌ی اصلی», which contains the visible Persian text.",
+   "refs": [
+    "src/components/layout/Header.tsx:436",
+    "src/components/layout/Header.tsx:587"
+   ],
+   "title": "The logo’s accessible name is English"
+  },
+  {
+   "id": "SH-04",
+   "status": "fixed",
+   "evidence": "One CountBadge (copper, text-bg, caps at «۹+») used by header and bottom nav.",
+   "refs": [
+    "src/components/shared/CountBadge.tsx:6",
+    "src/components/layout/Header.tsx:534",
+    "src/components/layout/BottomNav.tsx:75"
+   ],
+   "title": "Two different badge styles for the same counts"
+  },
+  {
+   "id": "HM-01",
+   "status": "fixed",
+   "evidence": "Rails draw from one pool and skip ids already shown above (shownAbove/exclude); «آخرین موجودی‌ها» is gone; page is hero, trust, Yalda, editorial, drop rail, categories, tabs, gift banner, blog.",
+   "refs": [
+    "src/views/HomePage.tsx:63",
+    "src/views/HomePage.tsx:89",
+    "src/utils/rails.ts:52"
+   ],
+   "title": "The same pieces fill four rails, and the page is nine screens long «گزیده‌ی یلدا» , «جدیدترین محصولات» , «آخرین موجودی‌ها» and the category "
+  },
+  {
+   "id": "HM-02",
+   "status": "fixed",
+   "evidence": "Whole banner is a stretched link (arrows above it), autoplay pauses on hover/focus/hidden tab with a pause button, inactive slides are inert, h1/CTA no longer animate.",
+   "refs": [
+    "src/components/home/Hero.tsx:54",
+    "src/components/home/HeroSlider.tsx:150",
+    "src/components/home/HeroSlider.tsx:242",
+    "src/components/home/HeroSlider.tsx:298",
+    "src/components/home/Hero.tsx:134"
+   ],
+   "title": "Hero: the photo can’t be tapped, autoplay can’t be paused, and the headline arrives late"
+  },
+  {
+   "id": "HM-03",
+   "status": "fixed",
+   "evidence": "The categories section no longer has a view-all link.",
+   "refs": [
+    "src/components/home/CategoriesSection.tsx:46"
+   ],
+   "title": "«مشاهده‌ی همه» under the categories opens Collections"
+  },
+  {
+   "id": "HM-04",
+   "status": "fixed",
+   "evidence": "Tab list is outside the keyed rail, has roving tabIndex, arrow/Home/End keys and a role=tabpanel target.",
+   "refs": [
+    "src/components/home/CategoryTabs.tsx:24",
+    "src/components/home/CategoryTabs.tsx:56",
+    "src/components/home/ProductCarousel.tsx:184"
+   ],
+   "title": "Category tabs drop keyboard focus on every change"
+  },
+  {
+   "id": "HM-05",
+   "status": "fixed",
+   "evidence": "Every rail/section uses the shared SectionHeader (kicker, two-tone title, aside with ViewAllLink + arrows).",
+   "refs": [
+    "src/components/shared/SectionHeader.tsx:15",
+    "src/components/home/ProductCarousel.tsx:140",
+    "src/components/home/BlogCarousel.tsx:121"
+   ],
+   "title": ""
+  },
+  {
+   "id": "HM-06",
+   "status": "fixed",
+   "evidence": "Feature copy is built from CLAIMS (material, skin, tested, curator), headline is different («انتخاب می‌کنیم، آزمایش می‌کنیم.») and em is not-italic.",
+   "refs": [
+    "src/components/home/Feature.tsx:18",
+    "src/components/home/Feature.tsx:22"
+   ],
+   "title": "\"Why Luxera\" claims more than the store backs up"
+  },
+  {
+   "id": "CT-01",
+   "status": "fixed",
+   "evidence": "Toolbar shows «N محصول موجود» from the buyable list, matching the «x از y محصول موجود» counter; sibling-category chips no longer carry zero counts.",
+   "refs": [
+    "src/views/CategoryPage.tsx:566",
+    "src/views/CategoryPage.tsx:737",
+    "src/components/category/CategoryHero.tsx:73"
+   ],
+   "title": "Two counts on the page disagree"
+  },
+  {
+   "id": "CT-02",
+   "status": "fixed",
+   "evidence": "loadingMore disables the button, shows «در حال بارگذاری…», sets aria-busy and appends a skeleton row.",
+   "refs": [
+    "src/views/CategoryPage.tsx:202",
+    "src/views/CategoryPage.tsx:694",
+    "src/views/CategoryPage.tsx:765",
+    "src/views/CategoryPage.tsx:776"
+   ],
+   "title": "«نمایش بیشتر» gives no feedback and can load the same page twice"
+  },
+  {
+   "id": "CT-03",
+   "status": "fixed",
+   "evidence": "Below 1100px the filter aside gets role=dialog/aria-modal, inert when closed and useDialog; phone sort is a Modal bottom sheet with one radio group and one label «مرتب‌سازی».",
+   "refs": [
+    "src/components/category/FilterPanel.tsx:106",
+    "src/views/CategoryPage.tsx:823",
+    "src/views/CategoryPage.tsx:834"
+   ],
+   "title": "Phone filter sheet and sort menu aren’t real dialogs"
+  },
+  {
+   "id": "CT-04",
+   "status": "fixed",
+   "evidence": "«بیشترین تخفیف» only offered when a loaded product is discounted; in-stock switch removed.",
+   "refs": [
+    "src/views/CategoryPage.tsx:534",
+    "src/components/category/FilterPanel.tsx:153"
+   ],
+   "title": ""
+  },
+  {
+   "id": "CT-05",
+   "status": "fixed",
+   "evidence": "Rating/swatch row is always rendered at min-h-5 and the price row is pinned with mt-auto, so prices align across a row.",
+   "refs": [
+    "src/components/product/ProductCard.tsx:226",
+    "src/components/product/ProductCard.tsx:262"
+   ],
+   "title": "Prices don’t line up across a row of cards"
+  },
+  {
+   "id": "PD-01",
+   "status": "fixed",
+   "evidence": "Shipping tab paragraph is built from DELIVERY_PROMISE.tehran/.iran, SHIPPING_NOTE and CLAIMS.returnsDetail (one hard-coded Tehran label remains, see PD-16).",
+   "refs": [
+    "src/components/product/Tabs.tsx:260",
+    "src/components/product/Tabs.tsx:264"
+   ],
+   "title": "The Shipping tab still promises"
+  },
+  {
+   "id": "PD-02",
+   "status": "fixed",
+   "evidence": "Initial colour is the first one with stock; a sold-out colour shows «این رنگ موجود نیست» and other swatches stay active.",
+   "refs": [
+    "src/hooks/useVariantSelector.ts:40",
+    "src/components/product/InfoPanel.tsx:229"
+   ],
+   "title": "If the first colour is sold out, the whole product reads as sold"
+  },
+  {
+   "id": "PD-03",
+   "status": "fixed",
+   "evidence": "Size guide comes from SIZE_GUIDES per category; the button is hidden when the category has no guide; neck drawing only for necklaces.",
+   "refs": [
+    "src/views/ProductPage.tsx:188",
+    "src/components/product/SizeGuideModal.tsx:53",
+    "src/components/product/InfoPanel.tsx:295"
+   ],
+   "title": ""
+  },
+  {
+   "id": "PD-04",
+   "status": "fixed",
+   "evidence": "Main image takes swipe handlers and opens the lightbox on tap; lightbox prev is start-3/next is end-3 with correct RTL arrows.",
+   "refs": [
+    "src/components/product/Gallery.tsx:48",
+    "src/components/product/GalleryLightbox.tsx:109",
+    "src/components/product/GalleryLightbox.tsx:117"
+   ],
+   "title": "No swipe in the gallery, tapping the photo does nothing, and lightbox arrows are swapped"
+  },
+  {
+   "id": "PD-05",
+   "status": "fixed",
+   "evidence": "Tabs have tablist/tab/tabpanel roles, roving tabIndex and arrow keys; only Latin spec values are wrapped in <bdi>; size-guide headers are text-start.",
+   "refs": [
+    "src/components/product/Tabs.tsx:86",
+    "src/components/product/Tabs.tsx:169",
+    "src/components/product/SizeGuideModal.tsx:144"
+   ],
+   "title": "Product tabs aren’t tabs, and numbers with units get flipped"
+  },
+  {
+   "id": "PD-06",
+   "status": "fixed",
+   "evidence": "Client loading renders a gallery+info skeleton; reviews show fixed-height skeleton rows.",
+   "refs": [
+    "src/views/ProductPage.tsx:137",
+    "src/components/product/Reviews.tsx:218"
+   ],
+   "title": "The product loading state is blank Client-side loading renders .page-center and .spinner , which are defined nowhere, so the shopper sees an"
+  },
+  {
+   "id": "PD-07",
+   "status": "fixed",
+   "evidence": "BottomNav only hides on product pages while the buy bar is active; InfoPanel clears buyBarActive when out of stock.",
+   "refs": [
+    "src/components/layout/BottomNav.tsx:29",
+    "src/components/product/InfoPanel.tsx:108"
+   ],
+   "title": "A sold-out product page on a phone has no bottom bar at all"
+  },
+  {
+   "id": "PD-08",
+   "status": "fixed",
+   "evidence": "Category label links to its category; Related view-all points at the product's own category; cards show «−N٪»; adaptProduct drops old prices ≤ price.",
+   "refs": [
+    "src/components/product/InfoPanel.tsx:135",
+    "src/components/product/Related.tsx:80",
+    "src/components/product/ProductCard.tsx:128",
+    "src/api/product.ts:184"
+   ],
+   "title": "Small dead ends around the product"
+  },
+  {
+   "id": "PD-09",
+   "status": "fixed",
+   "evidence": "useId ids, aria-describedby + role=alert error, Persian placeholder «۹۱۲ ۳۴۵ ۶۷۸۹», success text «وقتی این محصول دوباره موجود شود…».",
+   "refs": [
+    "src/components/product/StockNotifyForm.tsx:60",
+    "src/components/product/StockNotifyForm.tsx:162",
+    "src/components/product/StockNotifyForm.tsx:99"
+   ],
+   "title": "The restock form breaks when it appears more than once StockNotifyForm uses fixed ids, so on a wishlist with two sold pieces every label poi"
+  },
+  {
+   "id": "SR-01",
+   "status": "fixed",
+   "evidence": "Listbox/option roles removed; categories and products are plain labelled lists of links; a single polite status line announces counts.",
+   "refs": [
+    "src/components/search/SearchOverlay.tsx:236",
+    "src/components/search/SearchOverlay.tsx:266",
+    "src/components/search/SearchOverlay.tsx:87"
+   ],
+   "title": "Search results announce a listbox that doesn’t work like one"
+  },
+  {
+   "id": "SR-02",
+   "status": "fixed",
+   "evidence": "Result names wrap to two lines with the price underneath.",
+   "refs": [
+    "src/components/search/SearchOverlay.tsx:295"
+   ],
+   "title": "Product names are cut to about 15 characters"
+  },
+  {
+   "id": "CL-01",
+   "status": "open",
+   "evidence": "Still a content gap: «کالکشن‌ها» stays a top-level nav item; the page now copes with ≤2 collections (narrower grid) but nothing in code ensures ≥3 real edits (live data not re-checked).",
+   "refs": [
+    "src/data/navigation.ts:26",
+    "src/views/CollectionsPage.tsx:111"
+   ],
+   "title": "One collection, and it’s a price bucket «کالکشن‌ها» has a top-level spot in the header, under the line «هر کالکشن، یک داستان» , but the page"
+  },
+  {
+   "id": "CL-02",
+   "status": "fixed",
+   "evidence": "soldOutLast in every sort, header counts only buyable pieces, card-skeleton loading state.",
+   "refs": [
+    "src/views/CollectionDetailPage.tsx:82",
+    "src/views/CollectionDetailPage.tsx:86",
+    "src/views/CollectionDetailPage.tsx:136"
+   ],
+   "title": "Collection pages mix sold pieces in and count them"
+  },
+  {
+   "id": "BL-01",
+   "status": "fixed",
+   "evidence": "Pagination is real /blog?page=n links read on the server, with a window around the current page and Persian digits.",
+   "refs": [
+    "src/views/BlogListPage.tsx:29",
+    "src/views/BlogListPage.tsx:193",
+    "src/pages/blog/index.astro:12"
+   ],
+   "title": "Blog pagination breaks after page 7 and isn’t in the URL"
+  },
+  {
+   "id": "BL-02",
+   "status": "fixed",
+   "evidence": "List uses PageHeader with breadcrumb; articles get a TOC from h2s (≥3), the shop block points at the article's category and reads DELIVERY_PROMISE.short; featured image has width/height.",
+   "refs": [
+    "src/views/BlogListPage.tsx:251",
+    "src/views/BlogDetailPage.tsx:299",
+    "src/views/BlogDetailPage.tsx:338",
+    "src/views/BlogDetailPage.tsx:288"
+   ],
+   "title": "Articles could sell and guide better"
+  },
+  {
+   "id": "GF-01",
+   "status": "fixed",
+   "evidence": "Gift finder and category filter share PRICE_BUCKETS (زیر ۲۵۰ / ۲۵۰–۴۰۰ / ۴۰۰–۶۰۰ / بالای ۶۰۰ هزار); empty buckets are hidden.",
+   "refs": [
+    "src/data/priceBuckets.ts:13",
+    "src/views/GiftFinderPage.tsx:191",
+    "src/components/category/FilterPanel.tsx:46"
+   ],
+   "title": "The budget options don’t match what the store sells 81 of the 100 products fall in the first option ( «تا ۵۰۰ هزار» ). «۱ تا ۲ میلیون» match"
+  },
+  {
+   "id": "GF-02",
+   "status": "fixed",
+   "evidence": "Share/count only when there are results, «مشاهده‌ی همه» hand-off into the category with ?budget, only the count line is live, selected chips are bg-ink.",
+   "refs": [
+    "src/views/GiftFinderPage.tsx:196",
+    "src/views/GiftFinderPage.tsx:307",
+    "src/views/GiftFinderPage.tsx:365",
+    "src/views/GiftFinderPage.tsx:86"
+   ],
+   "title": "Small rough edges in the results"
+  },
+  {
+   "id": "CA-01",
+   "status": "fixed",
+   "evidence": "Gift checkbox and card textarea now use border-field; textarea no longer sets outline-none, so the global focus ring shows.",
+   "refs": [
+    "src/components/cart/CartGift.tsx:50",
+    "src/components/cart/CartGift.tsx:68"
+   ],
+   "title": "The gift checkbox is nearly invisible"
+  },
+  {
+   "id": "CO-01",
+   "status": "fixed",
+   "evidence": "Points capped at floor(beforePoints/pointValue), total clamped with Math.max(0,…); points field is type=text inputMode=numeric and accepts Persian digits.",
+   "refs": [
+    "src/views/CheckoutPage.tsx:267-275",
+    "src/components/checkout/PromoFields.tsx:59-67"
+   ],
+   "title": "Points plus a coupon can make the total negative"
+  },
+  {
+   "id": "CO-02",
+   "status": "fixed",
+   "evidence": "Continue stays enabled; on tap fields get aria-invalid with inline messages and the first is focused; step change focuses the new h2; scroll uses scrollBehavior() (reduced-motion aware).",
+   "refs": [
+    "src/components/checkout/AddressStep.tsx:75-88",
+    "src/components/checkout/AddressFields.tsx:102-113",
+    "src/views/CheckoutPage.tsx:338-351",
+    "src/utils/motion.ts:3-8"
+   ],
+   "title": "The address step blocks with a grey button instead of pointing at the problem «ادامه — روش ارسال» stays disabled until every field is valid,"
+  },
+  {
+   "id": "CO-03",
+   "status": "fixed",
+   "evidence": "Label field moved to the end, shown only when signed in (showLabel=canSaveLabel), placeholder now «مثلاً: خانه، محل کار».",
+   "refs": [
+    "src/components/checkout/AddressFields.tsx:244-258",
+    "src/views/CheckoutPage.tsx:785"
+   ],
+   "title": "A first-time guest starts with an optional “label” field"
+  },
+  {
+   "id": "CO-04",
+   "status": "fixed",
+   "evidence": "Each option shows only the ETA chip; fastest available method is derived as the default; Tehran without slots shows «اسنپ‌باکس فعلاً در دسترس نیست».",
+   "refs": [
+    "src/components/checkout/ShippingStep.tsx:146-156",
+    "src/views/CheckoutPage.tsx:231-235",
+    "src/components/checkout/ShippingStep.tsx:95-103"
+   ],
+   "title": "Shipping cards repeat themselves and nothing is preselected"
+  },
+  {
+   "id": "PY-01",
+   "status": "fixed",
+   "evidence": "«پرداخت دوباره» is the primary action; checkout reconciles the pending order and offers «پرداخت همین سفارش» reusing its id; Orders has a Pay button on pending orders; Terms now says the order stays «در انتظار پرداخت».",
+   "refs": [
+    "src/views/PaymentResultPage.tsx:461-480",
+    "src/views/CheckoutPage.tsx:166-179",
+    "src/views/CheckoutPage.tsx:661-691",
+    "src/components/account/OrdersPane.tsx:430-440",
+    "src/views/static/TermsPage.tsx:57-58"
+   ],
+   "title": "Going back after a failed payment creates a second order «بازگشت به تکمیل سفارش» reloads checkout, which has lost the placed order, so"
+  },
+  {
+   "id": "PY-02",
+   "status": "fixed",
+   "evidence": "GATEWAY_NAMES is built from ALL_PAYMENT_OPTS, so Saman shows «بانک سامان».",
+   "refs": [
+    "src/views/PaymentResultPage.tsx:34-36"
+   ],
+   "title": "Saman shows as the raw id “saman”"
+  },
+  {
+   "id": "AC-01",
+   "status": "fixed",
+   "evidence": "Security is now a «ورود و دستگاه‌ها» card with verified phone, real signedInAt and one sign-out; Profile switches removed, «لغو» resets the form, save errors shown inline, email has no fake verified badge.",
+   "refs": [
+    "src/components/account/SecurityPane.tsx:23-83",
+    "src/components/account/ProfilePane.tsx:107-116",
+    "src/components/account/ProfilePane.tsx:230-247"
+   ],
+   "title": "The Security pane and the profile switches are fake"
+  },
+  {
+   "id": "AC-02",
+   "status": "fixed",
+   "evidence": "Totals use formatNumber + small «تومان»; dead buttons replaced by «ثبت نظر» link and «شرایط بازگشت کالا»; total moves to row 2 under 1100px.",
+   "refs": [
+    "src/components/account/OrdersPane.tsx:352-355",
+    "src/components/account/OrdersPane.tsx:414-421",
+    "src/components/account/OrdersPane.tsx:450-454"
+   ],
+   "title": "Orders show «تومان» twice and developer text on dead buttons"
+  },
+  {
+   "id": "AC-03",
+   "status": "fixed",
+   "evidence": "Full ثبت›آماده‌سازی›ارسال›تحویل timeline with muted future steps, date only on step 1; skeleton and LoadError states; row head is a button with aria-expanded/aria-controls.",
+   "refs": [
+    "src/components/account/shared.tsx:51-61",
+    "src/components/account/OrdersPane.tsx:279-287",
+    "src/components/account/OrdersPane.tsx:299-305",
+    "src/components/account/OrdersPane.tsx:474-505"
+   ],
+   "title": "Orders: the timeline hides what’s next, and loading looks like “no orders”"
+  },
+  {
+   "id": "AC-04",
+   "status": "fixed",
+   "evidence": "45s resend countdown calling requestOTP in place, separate «ویرایش شماره», digits via toFa in an LTR bdi, shared Button with isLoading.",
+   "refs": [
+    "src/components/account/LoginModal.tsx:87-99",
+    "src/components/account/LoginModal.tsx:189-195",
+    "src/components/account/LoginModal.tsx:233-239",
+    "src/components/account/LoginModal.tsx:276-297"
+   ],
+   "title": "Sign-in: no resend timer, and numbers shown in Latin"
+  },
+  {
+   "id": "AC-05",
+   "status": "fixed",
+   "evidence": "Address modal now uses the shared AddressFields + addressIssues rules with inline errors; delete has aria-label and a 6s undo toast; errors are Persian.",
+   "refs": [
+    "src/components/account/AddressesPane.tsx:48-60",
+    "src/components/account/AddressesPane.tsx:108-114",
+    "src/components/account/AddressesPane.tsx:195-207",
+    "src/components/account/AddressesPane.tsx:309-315"
+   ],
+   "title": "The address book is weaker than the checkout address form"
+  },
+  {
+   "id": "AC-06",
+   "status": "fixed",
+   "evidence": "Account wishlist renders ProductCard (real stock, always-visible add, labelled heart) with soldOutLast.",
+   "refs": [
+    "src/components/account/WishlistPane.tsx:53-57"
+   ],
+   "title": "The account wishlist hides add-to-cart until hover and always says «موجود»"
+  },
+  {
+   "id": "AC-07",
+   "status": "fixed",
+   "evidence": "Labels linked via htmlFor/id, given-name/family-name/email autocomplete, national ID numeric 10-digit check with inline error, max-sm:grid-cols-1.",
+   "refs": [
+    "src/components/account/ProfilePane.tsx:205-247",
+    "src/components/account/ProfilePane.tsx:314-343"
+   ],
+   "title": "Profile form: unlinked labels and two columns on a phone"
+  },
+  {
+   "id": "AC-08",
+   "status": "fixed",
+   "evidence": "Login uses Modal sheetOnPhone (bottom sheet that pads by the visualViewport keyboard inset); guest perks are a plain icon checklist without borders.",
+   "refs": [
+    "src/components/account/LoginModal.tsx:153-160",
+    "src/components/ui/Modal.tsx:23-63",
+    "src/views/AccountPage.tsx:253-265"
+   ],
+   "title": "Sign-in is a centred box on phones"
+  },
+  {
+   "id": "WL-01",
+   "status": "fixed",
+   "evidence": "Heart removal goes through useWishlistUndo with an UndoToast; list rendered through soldOutLast().",
+   "refs": [
+    "src/views/WishlistPage.tsx:54",
+    "src/views/WishlistPage.tsx:97",
+    "src/views/WishlistPage.tsx:159"
+   ],
+   "title": "Removing a piece has no undo, and sold pieces stay mixed in"
+  },
+  {
+   "id": "ST-01",
+   "status": "fixed",
+   "evidence": "Buttons have aria-controls; closed panels get hidden=\"until-found\" (with beforematch to open); panel uses --dur-panel/--ease-lux.",
+   "refs": [
+    "src/views/static/FaqPage.tsx:136-172",
+    "src/views/static/FaqPage.tsx:183-188",
+    "src/views/static/FaqPage.tsx:204-208"
+   ],
+   "title": "Collapsed FAQ answers are still read aloud"
+  },
+  {
+   "id": "ST-02",
+   "status": "fixed",
+   "evidence": "Full-width dark «پیام در واتس‌اپ» card marked «سریع‌ترین راه» with a prefilled greeting; landline shown under mobile; numbers grouped via groupPhone.",
+   "refs": [
+    "src/views/static/ContactPage.tsx:17",
+    "src/views/static/ContactPage.tsx:181-236"
+   ],
+   "title": "Contact: the fastest channel looks the least important"
+  },
+  {
+   "id": "ST-03",
+   "status": "fixed",
+   "evidence": "Shipping and Terms both read RETURN_ELIGIBLE/RETURN_EXCLUDED from data/returns.ts; ✓/✗ glyphs replaced by icons; failed-payment sentence corrected.",
+   "refs": [
+    "src/data/returns.ts:1-15",
+    "src/views/static/ShippingPage.tsx:249-252",
+    "src/views/static/TermsPage.tsx:94"
+   ],
+   "title": "Shipping and"
+  },
+  {
+   "id": "ST-04",
+   "status": "fixed",
+   "evidence": "PolicyPage/PolicySections give bold font-heading headings with ids, a sticky numbered TOC with aria-current, and MailLink mailto with dir=ltr.",
+   "refs": [
+    "src/components/shared/PolicySections.tsx:26-30",
+    "src/components/shared/PolicySections.tsx:72-135",
+    "src/views/static/PrivacyPage.tsx:138"
+   ],
+   "title": "Privacy and"
+  }
+ ]
+}

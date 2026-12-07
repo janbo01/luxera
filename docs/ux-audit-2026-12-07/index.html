@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luxera UX Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap">
+<style>
+/* VOICE work: an audit report the team acts on, calm and exact
+   IDEA a jeweller's appraisal ledger: every piece inspected, graded, tagged
+   PICTURE a tally of all 29 screens, each row split by severity, which filters the list
+   COLOUR Luxera's own plum ground, blush and copper; red/amber/slate for severity
+   TYPE Vazirmatn throughout (Latin + Persian in one family)
+   LAYOUT plum band with title + figures over the tally; then fix-first, moves, ledger */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf6f2,#161012);--surface:light-dark(#fffdfb,#211719);--surface-2:light-dark(#f3e8e1,#2b1f22);
+--ink:light-dark(#2a1518,#f4e9e4);--ink-2:light-dark(#6b5458,#bba6a2);--rule:light-dark(#e7d8cf,#3a2c2f);
+--plum:#4a1f30;--plum-ink:#fbeee8;--plum-2:#e9b9a8;--copper:light-dark(#8a4a3d,#e3a493);
+--high:light-dark(#a3262f,#ff9d9d);--high-bg:light-dark(#f9e3e2,#3d1c1f);
+--med:light-dark(#8c520f,#f2b872);--med-bg:light-dark(#fbecd9,#382712);
+--low:light-dark(#525a66,#b6bcc6);--low-bg:light-dark(#eceef1,#262a30);
+--ok:light-dark(#2d6b45,#8fd5a6);--ok-bg:light-dark(#e2f0e6,#173022);
+--font:"Vazirmatn",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+p{margin:0}
+a{color:var(--copper)}
+code{font-family:var(--mono);font-size:.8em;background:var(--surface-2);border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.muted{color:var(--ink-2)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+/* Top band */
+.top{background:var(--plum);color:var(--plum-ink)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
+.top h1{font-size:clamp(30px,4vw,46px);font-weight:800;letter-spacing:-.02em}
+.top .lede{color:#e8d3cc;margin-top:14px;max-width:46ch}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#6b3a4c;border:1px solid #6b3a4c;border-radius:12px;overflow:hidden;margin-top:24px}
+.fig1{background:var(--plum);padding:14px 16px}
+.fig1 b{display:block;font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.fig1 span{font-size:14px;color:#e8d3cc}
+.tally{background:#3d1827;border-radius:14px;padding:16px clamp(12px,2vw,20px)}
+.tally h2{font-size:15px;font-weight:700;color:#e8d3cc;margin:2px 0 10px}
+.tg{font-size:13px;color:var(--plum-2);margin:12px 0 4px;font-weight:700}
+.trow{display:grid;grid-template-columns:9.5em minmax(0,1fr) 2.2em;gap:10px;align-items:center;width:100%;background:none;border:0;padding:3px 4px;border-radius:6px;text-align:start;color:var(--plum-ink);font-size:13.5px;min-height:28px}
+.trow:hover{background:#ffffff14}
+.trow .bar{display:flex;height:12px;border-radius:3px;overflow:hidden;background:#ffffff10}
+.trow .bar i{display:block;height:100%}
+.trow .n{text-align:end;font-variant-numeric:tabular-nums;color:#e8d3cc}
+.s-h{background:#ff8f8f}.s-m{background:#f2b872}.s-l{background:#a9a0b8}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#e8d3cc;margin-top:12px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:6px;vertical-align:-1px}
+/* Nav */
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+.nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+.nav a{flex:none;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:999px;font-size:14px;font-weight:500}
+.nav a:hover{background:var(--surface-2)}
+/* Sections */
+.sh{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.sh h2{font-size:clamp(24px,2.6vw,32px);font-weight:800;letter-spacing:-.01em}
+.sh p{max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.card h3{font-size:17px;font-weight:700;line-height:1.35}
+.card a.id{font-family:var(--mono);font-size:13px;text-decoration:none}
+.tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;background:var(--surface-2);color:var(--ink-2)}
+.tag.high{background:var(--high-bg);color:var(--high)}.tag.medium{background:var(--med-bg);color:var(--med)}.tag.low{background:var(--low-bg);color:var(--low)}
+.tag.app{background:transparent;border:1px solid var(--rule)}
+.moves .card p{color:var(--ink-2)}
+.moves .card .ids{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+/* Ledger */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:10px;margin-bottom:18px}
+.seg{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:0 12px;min-height:40px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--plum);color:var(--plum-ink)}
+.tools input[type=search]{flex:1 1 200px;font:inherit;font-size:16px;min-height:42px;padding:0 12px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink)}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;min-height:40px;padding:0 6px}
+.chk input{width:18px;height:18px;accent-color:var(--plum)}
+.btn{border:1px solid var(--rule);background:var(--bg);border-radius:999px;padding:0 14px;min-height:40px;font-size:14px;font-weight:600}
+.btn.pri{background:var(--copper);border-color:var(--copper);color:var(--bg)}
+.count{font-size:14px;color:var(--ink-2);margin-inline-start:auto;padding-inline:6px}
+.area{border-top:1px solid var(--rule);padding-block:22px}
+.area-h{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin-bottom:10px}
+.area-h h3{font-size:22px;font-weight:800}
+.area-h code{font-size:13px}
+details.works{margin-bottom:12px;font-size:14.5px}
+details.works summary{cursor:pointer;color:var(--ok);font-weight:600;min-height:32px;display:flex;align-items:center}
+details.works ul{margin:6px 0 0;padding-inline-start:20px;color:var(--ink-2);columns:2 280px;column-gap:28px}
+.f{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;margin-top:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px}
+.f.done{opacity:.55}
+.f.done h4{text-decoration:line-through}
+.f.picked{border-color:var(--copper);box-shadow:inset 3px 0 0 var(--copper)}
+.f h4{margin:0;font-size:16.5px;font-weight:700;line-height:1.4;grid-column:1}
+.f .body{grid-column:1/-1;display:grid;gap:6px;font-size:15px}
+.f .body b{font-weight:700;color:var(--ink)}
+.f .acts{grid-column:2;grid-row:1/3;display:flex;gap:6px;align-items:start}
+.f .acts button{min-height:40px;min-width:64px;border:1px solid var(--rule);background:var(--bg);border-radius:999px;font-size:13.5px;font-weight:600;padding:0 12px}
+.f .acts button[aria-pressed=true]{background:var(--plum);color:var(--plum-ink);border-color:var(--plum)}
+.f .acts .dn[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.refs{display:flex;gap:6px;flex-wrap:wrap}
+.tag.st-fixed{background:var(--ok-bg);color:var(--ok)}.tag.st-partial{background:var(--med-bg);color:var(--med)}
+.f .note{grid-column:1/-1;font-size:14.5px;background:var(--med-bg);border-radius:8px;padding:6px 10px}
+.f .note b{color:var(--med)}
+.empty{padding:28px;text-align:center;color:var(--ink-2);border:1px dashed var(--rule);border-radius:12px}
+/* Prior */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--mono);font-size:13px;padding:4px 9px;border-radius:6px;background:var(--ok-bg);color:var(--ok);white-space:nowrap}
+.chip.open{background:var(--med-bg);color:var(--med)}
+.open-list{display:grid;gap:10px;margin-top:16px}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;color:var(--ink-2)}
+.howto b{color:var(--ink)}
+.copybox{display:none;margin-top:10px}
+.copybox.show{display:block}
+.copybox textarea{width:100%;min-height:180px;font:13px/1.5 var(--mono);padding:10px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:900px){.top .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.trow{grid-template-columns:7.5em minmax(0,1fr) 2em;font-size:13px}.f{grid-template-columns:minmax(0,1fr)}.f .acts{grid-column:1;grid-row:auto}.count{margin-inline-start:0;width:100%}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1>136 fixes across 29 screens, and December’s list is almost cleared</h1>
+      <p class="lede">Every storefront route and every admin page, read in code on 7 December 2026. 62 of the 64 storefront findings from 2 December are fixed. The admin had never been audited, so its 78 findings are all new.</p>
+      <div class="figs">
+        <div class="fig1"><b id="fNew">136</b><span>new findings</span></div>
+        <div class="fig1"><b id="fHigh">7</b><span>high: can lose an order or data</span></div>
+        <div class="fig1"><b id="fPrior">62 / 64</b><span>December findings fixed</span></div>
+        <div class="fig1"><b id="fSmall">—</b><span>fixed on 7 Dec, all of them</span></div>
+      </div>
+    </div>
+    <div class="tally" aria-label="Findings per screen">
+      <h2>Findings per screen. Select a row to jump to it.</h2>
+      <div id="tally"></div>
+      <div class="key"><span><i class="s-h"></i>High</span><span><i class="s-m"></i>Medium</span><span><i class="s-l"></i>Low</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Sections"><div class="wrap">
+  <a href="#first">Fix first</a><a href="#moves">Six moves</a><a href="#ledger">All findings</a><a href="#since">Since December</a><a href="#method">How this was checked</a>
+</div></nav>
+
+<main>
+<section class="band" id="first"><div class="wrap">
+  <div class="sh"><h2>Fix these seven first</h2><p class="muted">Each one loses an order, saves wrong data, or changes something that can’t be taken back. I checked all seven in the code myself as well.</p></div>
+  <div class="grid" id="highs"></div>
+</div></section>
+
+<section class="band moves" id="moves" style="background:var(--surface-2)"><div class="wrap">
+  <div class="sh"><h2>Six moves that cover most of the rest</h2><p class="muted">Many findings come from the same few patterns. Fixing a pattern once clears several findings and makes both apps feel more deliberate.</p></div>
+  <div class="grid">
+    <div class="card"><span class="tag app">Storefront</span><h3>Make the shopper choose before adding</h3><p>The card’s quick add, the wishlist’s «افزودن همه» and the shared list all skip size or colour. Route every add through one check: does this piece have more than one variant? If so, open a small picker sheet. Stop pre-selecting ring sizes, and let sold-out sizes ask for a restock alert.</p><div class="ids" data-ids="S-13 PD-12 WL-02 WL-03"></div></div>
+    <div class="card"><span class="tag app">Storefront</span><h3>A checkout that accepts every address</h3><p>Let shoppers type a city that isn’t in the list, normalise phone numbers once the input is complete instead of on each keystroke, offer Snapp only in Tehran city, and check stock at the cart step, not the payment step. Keep the form when the cart is opened from checkout.</p><div class="ids" data-ids="CO-05 CO-06 CO-07 CO-09 CA-02 CO-08 CO-10"></div></div>
+    <div class="card"><span class="tag app">Storefront</span><h3>A faster first screen</h3><p>Split the home page into smaller islands and send only the products it shows. Stop fading in the first row of cards. Give blog images sizes and lazy loading, and use the reviews the server already loaded.</p><div class="ids" data-ids="HM-07 S-15 BL-03 PD-11"></div></div>
+    <div class="card"><span class="tag app">Admin</span><h3>Safe by default</h3><p>Anything that can’t be undone, such as paid → processing, an AI rewrite or a theme save, asks for confirmation or keeps a version to restore. Delete dialogs say what will block the delete before offering «حذف». Failed undos say so.</p><div class="ids" data-ids="AO-01 AG-03 AT-02 AK-01 AK-02 AP-03 AQ-01"></div></div>
+    <div class="card"><span class="tag app">Admin</span><h3>Previews that match the store</h3><p>Banner, theme, collection and category previews should use the storefront’s real components or a faithful copy, with the same line limits and colour roles. Staff should see exactly what customers will see.</p><div class="ids" data-ids="AB-01 AT-01 AX-01 AK-03"></div></div>
+    <div class="card"><span class="tag app">Admin</span><h3>Complete on a keyboard and a phone</h3><p>Fix the date picker’s focus. Make Back close sheets on phones. Show wide tables as cards on small screens, and keep the deep link through sign-in. Write blog articles right-to-left in an editor, not as raw HTML.</p><div class="ids" data-ids="AS-01 AO-03 AX-04 AO-04 AL-01 AG-01 AG-02"></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="ledger"><div class="wrap">
+  <div class="sh"><h2>All findings, screen by screen</h2><p class="muted">Pick the findings you want fixed, then use <b>Copy picked</b> and paste the list back to Claude. Pick and Done are saved in this browser only.</p></div>
+  <div class="tools" role="group" aria-label="Filters">
+    <div class="seg" id="appSeg"><button aria-pressed="true" data-v="">Both apps</button><button aria-pressed="false" data-v="Storefront">Storefront</button><button aria-pressed="false" data-v="Admin">Admin</button></div>
+    <div class="seg" id="sevSeg"><button aria-pressed="true" data-v="">Any</button><button aria-pressed="false" data-v="high">High</button><button aria-pressed="false" data-v="medium">Medium</button><button aria-pressed="false" data-v="low">Low</button></div>
+    <input type="search" id="q" placeholder="Search titles, files, IDs" aria-label="Search findings">
+    <label class="chk"><input type="checkbox" id="small"> Small effort</label>
+    <label class="chk"><input type="checkbox" id="pickedOnly"> Picked only</label>
+    <label class="chk"><input type="checkbox" id="hideDone"> Hide done</label>
+    <button class="btn pri" id="copy">Copy picked</button>
+    <button class="btn" id="clear">Clear picks</button>
+    <span class="count" id="count" aria-live="polite"></span>
+  </div>
+  <div class="copybox" id="copybox"><p class="muted">The clipboard was blocked. Copy the list from here:</p><textarea id="copyText" readonly aria-label="Picked findings"></textarea></div>
+  <div id="list"><p class="empty">Loading findings…</p></div>
+</div></section>
+
+<section class="band" id="since" style="background:var(--surface-2)"><div class="wrap">
+  <div class="sh"><h2>62 of December’s 64 findings are fixed</h2><p class="muted">Each was checked against the current code. The two still open are data problems, not code problems.</p></div>
+  <div class="chips" id="chips"></div>
+  <div class="open-list" id="openList"></div>
+</div></section>
+
+<section class="band" id="method"><div class="wrap">
+  <div class="sh"><h2>How this was checked</h2></div>
+  <div class="howto">
+    <p><b>Scope.</b> All storefront routes in <code>luxera/src/pages</code> (home, category, product, search, collections, blog, gift, 404, cart, checkout, payment, account, wishlist, six static pages) and every admin page in <code>admin/src/pages</code>, plus the shared shells.</p>
+    <p><b>Method.</b> Read in code, nothing run in a browser this time. Every finding cites a file and line checked against the current code. The seven high findings were checked a second time. Two need a live check before work starts: CT-06 (Back behaviour with Astro’s ClientRouter) and S-13 (whether the backend fills in a variant).</p>
+    <p><b>Lens.</b> Accessibility and contrast, touch targets, performance, consistency with each app’s own tokens, layout at 390px, Persian digits and RTL, motion, forms, navigation, and empty, loading and error states. Admin was also checked for destructive-action safety and for how faithful its previews are.</p>
+  </div>
+</div></section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const picked=new Set(store.get('lx-audit-1207-picked'));
+const done=new Set(store.get('lx-audit-1207-done'));
+const st={app:'',sev:'',q:'',small:false,partialOnly:false,pickedOnly:false,hideDone:false};
+let areas=[],all=[],byId={};
+const sevRank={high:0,medium:1,low:2};
+const typeName={bug:'Bug',ux:'UX',a11y:'Accessibility',visual:'Visual',content:'Content',perf:'Performance'};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800)};
+const refHtml=r=>(r||[]).map(x=>`<code>${esc(x)}</code>`).join('');
+const fCard=f=>`<div class="card"><div class="tags"><a class="id" href="#${esc(f.id)}">${esc(f.id)}</a><span class="tag high">High</span><span class="tag">${esc(typeName[f.type]||f.type)}</span><span class="tag app">${esc(f.app)} · ${esc(f.area)}</span></div><h3>${esc(f.title)}</h3><p class="muted">${esc(f.fix)}</p></div>`;
+
+function tally(){
+  let out='',last='';
+  for(const a of areas){
+    if(a.app!==last){out+=`<div class="tg">${esc(a.app)}</div>`;last=a.app}
+    const c={high:0,medium:0,low:0};a.findings.forEach(f=>c[f.severity]++);
+    const n=a.findings.length,max=Math.max(...areas.map(x=>x.findings.length));
+    const seg=k=>c[k]?`<i class="s-${k[0]}" style="width:${c[k]/max*100}%"></i>`:'';
+    out+=`<button class="trow" data-go="${esc(a.key)}" aria-label="${esc(a.name)}: ${n} findings, ${c.high} high, ${c.medium} medium"><span>${esc(a.name.replace('Admin · ','').split(' (')[0])}</span><span class="bar">${seg('high')}${seg('medium')}${seg('low')}</span><span class="n">${n}</span></button>`;
+  }
+  $('tally').innerHTML=out;
+}
+
+function match(f){
+  if(st.app&&f.app!==st.app)return false;
+  if(st.sev&&f.severity!==st.sev)return false;
+  if(st.small&&f.effort!=='S')return false;
+  if(st.partialOnly&&f.status!=='partial')return false;
+  if(st.pickedOnly&&!picked.has(f.id))return false;
+  if(st.hideDone&&done.has(f.id))return false;
+  if(st.q){const h=(f.id+' '+f.title+' '+f.detail+' '+f.fix+' '+(f.refs||[]).join(' ')).toLowerCase();if(!h.includes(st.q))return false}
+  return true;
+}
+
+function render(){
+  let html='',n=0;
+  for(const a of areas){
+    const fs=a.findings.filter(match).sort((x,y)=>sevRank[x.severity]-sevRank[y.severity]);
+    if(!fs.length)continue;n+=fs.length;
+    html+=`<section class="area" id="${esc(a.key)}"><div class="area-h"><h3>${esc(a.name)}</h3><span class="tag app">${esc(a.app)}</span><code>${esc(a.route||'')}</code></div>`;
+    if(a.works&&a.works.length)html+=`<details class="works"><summary>What already works (${a.works.length})</summary><ul>${a.works.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></details>`;
+    html+=fs.map(f=>`<article class="f${picked.has(f.id)?' picked':''}${done.has(f.id)?' done':''}" id="${esc(f.id)}"><div class="tags"><code>${esc(f.id)}</code><span class="tag ${esc(f.severity)}">${esc(f.severity[0].toUpperCase()+f.severity.slice(1))}</span><span class="tag">${esc(typeName[f.type]||f.type)}</span><span class="tag">Effort ${esc(f.effort)}</span>${f.status==='fixed'?'<span class="tag st-fixed">Fixed 7 Dec</span>':f.status==='partial'?'<span class="tag st-partial">Partly fixed</span>':''}</div><h4>${esc(f.title)}</h4>${f.note?`<p class="note"><b>${f.status==='partial'?'What’s left.':'How it was fixed.'}</b> ${esc(f.note)}</p>`:''}<div class="acts"><button class="pk" data-id="${esc(f.id)}" aria-pressed="${picked.has(f.id)}">Pick</button><button class="dn" data-id="${esc(f.id)}" aria-pressed="${done.has(f.id)}">Done</button></div><div class="body"><p class="muted">${esc(f.detail)}</p><p><b>Fix.</b> ${esc(f.fix)}</p><div class="refs">${refHtml(f.refs)}</div></div></article>`).join('');
+    html+=`</section>`;
+  }
+  $('list').innerHTML=html||'<p class="empty">No findings match these filters.</p>';
+  $('count').textContent=`${n} shown · ${picked.size} picked · ${done.size} done`;
+}
+
+function seg(id,key){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[key]=b.dataset.v;for(const x of $(id).querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);render()})}
+seg('appSeg','app');seg('sevSeg','sev');
+$('q').addEventListener('input',e=>{st.q=e.target.value.trim().toLowerCase();render()});
+for(const k of ['small','pickedOnly','hideDone'])$(k).addEventListener('change',e=>{st[k]=e.target.checked;render()});
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-id]');if(!b)return;
+  const id=b.dataset.id,set=b.classList.contains('pk')?picked:done;
+  set.has(id)?set.delete(id):set.add(id);
+  store.set('lx-audit-1207-picked',[...picked]);store.set('lx-audit-1207-done',[...done]);
+  const art=b.closest('article');b.setAttribute('aria-pressed',set.has(id));
+  art.classList.toggle(set===picked?'picked':'done',set.has(id));
+  $('count').textContent=$('count').textContent.replace(/\d+ picked · \d+ done/,`${picked.size} picked · ${done.size} done`);
+});
+$('tally').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const el=$(b.dataset.go);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});else toast('Filters hide that screen')});
+$('clear').addEventListener('click',()=>{picked.clear();store.set('lx-audit-1207-picked',[]);render();toast('Picks cleared')});
+$('copy').addEventListener('click',async()=>{
+  const fs=all.filter(f=>picked.has(f.id));
+  if(!fs.length){toast('Pick a few findings first');return}
+  const txt='Fix these UI/UX findings from the 7 Dec 2026 audit:\n\n'+fs.map(f=>`- [ ] ${f.id} (${f.app}, ${f.severity}) ${f.title}\n  Fix: ${f.fix}\n  Files: ${(f.refs||[]).join(', ')}`).join('\n');
+  try{await navigator.clipboard.writeText(txt);toast(`Copied ${fs.length} findings`);$('copybox').classList.remove('show')}
+  catch(err){$('copyText').value=txt;$('copybox').classList.add('show');$('copyText').select()}
+});
+
+function boot(d){
+  areas=d.areas;
+  for(const a of areas)for(const f of a.findings){f.app=a.app;f.area=a.name.replace('Admin · ','');all.push(f);byId[f.id]=f}
+  const highs=all.filter(f=>f.severity==='high');
+  $('fNew').textContent=all.length;$('fHigh').textContent=highs.length;
+  $('fSmall').textContent=all.filter(f=>f.status==='fixed').length;
+  const fixed=d.prior.filter(p=>p.status==='fixed');
+  $('fPrior').textContent=`${fixed.length} / ${d.prior.length}`;
+  $('highs').innerHTML=highs.map(fCard).join('');
+  for(const el of document.querySelectorAll('[data-ids]'))el.innerHTML=el.dataset.ids.split(' ').map(id=>{const f=byId[id];return `<a class="tag ${f?esc(f.severity):''}" href="#${esc(id)}" style="text-decoration:none">${esc(id)}</a>`}).join('');
+  $('chips').innerHTML=d.prior.map(p=>`<span class="chip ${p.status==='fixed'?'':'open'}" title="${esc(p.evidence)}">${esc(p.id)} ${p.status==='fixed'?'✓':'open'}</span>`).join('');
+  $('openList').innerHTML=d.prior.filter(p=>p.status!=='fixed').map(p=>`<div class="card"><div class="tags"><code>${esc(p.id)}</code><span class="tag medium">Still open</span></div><p>${esc(p.evidence)}</p><div class="refs">${refHtml(p.refs)}</div></div>`).join('');
+  tally();render();
+  if(location.hash){const el=document.querySelector(location.hash.replace(/[^#\w-]/g,''));if(el)el.scrollIntoView()}
+}
+fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(boot).catch(e=>{$('list').innerHTML=`<p class="empty">The findings data didn’t load (${esc(e.message)}). Reload the page to try again.</p>`});
+}
+</script>
+</body>
+</html>
