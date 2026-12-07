@@ -13,6 +13,7 @@ import {
   rememberPendingPayment,
   unpaidPendingOrder,
 } from '../utils/pendingPayment'
+import { clearCheckoutDraft, readCheckoutDraft, saveCheckoutDraft } from '../utils/checkoutDraft'
 import { SHIPPING, type ShippingId } from '../data/shipping'
 import {
   STEP_LABELS,
@@ -80,8 +81,10 @@ const CheckoutPage: FC = () => {
   const [payAfterLogin, setPayAfterLogin] = useState(false)
   const isLoginOpen = useUIStore((s) => s.isLoginOpen)
 
+  // A guest's form from before a reload (client:only, so storage is readable on first render).
+  const [draft] = useState(() => (useAuthStore.getState().isLoggedIn ? null : readCheckoutDraft()))
   const [selectedAdr, setSelectedAdr] = useState<string | null>(null)
-  const [addr, setAddr] = useState<AddressForm>(DEFAULT_ADDRESS_FORM)
+  const [addr, setAddr] = useState<AddressForm>(() => draft?.addr ?? DEFAULT_ADDRESS_FORM)
   const [addrMode, setAddrMode] = useState<AddressMode>('new')
   const [saveDefault, setSaveDefault] = useState(false)
   const [savingEdit, setSavingEdit] = useState(false)
@@ -89,7 +92,7 @@ const CheckoutPage: FC = () => {
   const updateAddress = useAuthStore((s) => s.updateAddress)
   // The default address is picked once; afterwards the shopper's choice stands.
   const autoPicked = useRef(false)
-  const [orderNotes, setOrderNotes] = useState('')
+  const [orderNotes, setOrderNotes] = useState(() => draft?.orderNotes ?? '')
 
   const [deliveryOptions, setDeliveryOptions] = useState<ApiDeliverySlot[]>([])
   const [slotsLoaded, setSlotsLoaded] = useState(false)
@@ -213,7 +216,12 @@ const CheckoutPage: FC = () => {
 
   // Until the shopper picks one, the fastest method the address can use is selected
   // (SHIPPING is ordered fastest first); every method is پس‌کرایه, so it adds nothing to pay.
-  const [shipping, setShipping] = useState<ShippingId | null>(null)
+  const [shipping, setShipping] = useState<ShippingId | null>(() => draft?.shipping ?? null)
+
+  // Keep a guest's form across reloads; signed-in shoppers have their address book.
+  useEffect(() => {
+    if (!isLoggedIn) saveCheckoutDraft({ addr, orderNotes, shipping })
+  }, [isLoggedIn, addr, orderNotes, shipping])
 
   const [coupon, setCoupon] = useState('')
   const [couponState, setCouponState] = useState<CouponState>('idle')
@@ -575,6 +583,7 @@ const CheckoutPage: FC = () => {
         items.map((it) => it.key),
         placedOrder.current?.id === orderId ? placedOrder.current.key : undefined,
       )
+      clearCheckoutDraft()
       // Stays busy while the browser leaves for the gateway.
       window.location.href = payment.redirect_url
     } catch (err) {

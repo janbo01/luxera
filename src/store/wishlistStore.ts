@@ -35,6 +35,12 @@ export function batchItemToProduct(b: ApiBatchItem): Product {
   }
 }
 
+/** Today's values for a saved piece, from the batch endpoint. */
+export type LiveFields = { price: number; stockCount?: number } & Pick<
+  Product,
+  'hasSizes' | 'variantCount' | 'soleVariantId'
+>
+
 interface WishlistState {
   items: Product[]
   toggle: (product: Product) => void
@@ -43,8 +49,9 @@ interface WishlistState {
   restore: (product: Product, index: number) => void
   has: (id: string) => boolean
   clear: () => void
-  /** Updates current price and stock (keeps the saved price) so drops and sell-outs show. */
-  refreshLive: (live: Record<string, { price: number; stockCount?: number }>) => void
+  /** Updates current price, stock and quick-add fields (keeps the saved price), so drops,
+   *  sell-outs and variant changes since saving show. */
+  refreshLive: (live: Record<string, LiveFields>) => void
   syncFromServer: () => Promise<void>
 }
 
@@ -100,6 +107,11 @@ export const useWishlistStore = create<WishlistState>()(
                   ...x,
                   price: live[x.id].price,
                   stockCount: live[x.id].stockCount ?? x.stockCount,
+                  // Replaced, not merged: a variant saved weeks ago may be sold or deleted,
+                  // and quick add must not put it in the cart.
+                  hasSizes: live[x.id].hasSizes,
+                  variantCount: live[x.id].variantCount,
+                  soleVariantId: live[x.id].soleVariantId,
                   savedPrice: x.savedPrice ?? x.price,
                 }
               : x,

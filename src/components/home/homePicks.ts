@@ -46,15 +46,27 @@ function poolKeep(pool: Product[], now: Date): Set<string> {
 
 /**
  * Splits the SSR lists between the home islands and trims each to what it can render: the
- * pool to the pieces its rails can pick, each category row to its first RAIL_SIZE in-stock
- * pieces not already shown above. The full lists used to ride along as props (~180 products)
+ * pool to the pieces its rails can pick, each category row to its first in-stock pieces not
+ * already shown above (plus spares; see below). The full lists used to ride along as props (~180 products)
  * for about 30 visible cards.
  */
 export function splitHomeLists(data: HomeInitialData | null | undefined, now: Date = new Date()) {
   const rawPool = data?.carousels?.[POOL_KEY] ?? []
   const pool = adaptPool(rawPool)
   const keep = poolKeep(pool, now)
-  const { shownAbove } = homePicks(pool, yaldaOn(now), now)
+  // The islands decide whether the Yalda edit runs with the visitor's clock, which can differ
+  // from the server's near the cutoff (or on a cached page). Trim the category rows only by
+  // what the rails above show either way, and keep a few spares, so the lower island can skip
+  // whatever is actually shown above (homePicks again, in the browser) and still fill a rail.
+  // Only around the switch (a day either side, for clock skew and cached pages) can the
+  // browser disagree with this render; otherwise both lists are the same and there are no spares.
+  const DAY = 24 * 60 * 60 * 1000
+  const states = [-DAY, 0, DAY].map((d) => yaldaOn(new Date(now.getTime() + d)))
+  const near = states.some((on) => on !== states[1])
+  const shownOn = homePicks(pool, near ? true : states[1], now).shownAbove
+  const shownOff = near ? homePicks(pool, false, now).shownAbove : shownOn
+  const shownBoth = new Set([...shownOn].filter((id) => shownOff.has(id)))
+  const spares = new Set([...shownOn, ...shownOff]).size - shownBoth.size
 
   const upper: HomeInitialData | null = rawPool.length
     ? { carousels: { [POOL_KEY]: rawPool.filter((p) => !!p.id && keep.has(p.id)) } }
@@ -64,8 +76,8 @@ export function splitHomeLists(data: HomeInitialData | null | undefined, now: Da
   for (const [key, list] of Object.entries(data?.carousels ?? {})) {
     if (key === POOL_KEY) continue
     const trimmed = list
-      .filter((p) => !(p.id && shownAbove.has(p.id)) && p.stock_count !== 0)
-      .slice(0, RAIL_SIZE)
+      .filter((p) => !(p.id && shownBoth.has(p.id)) && p.stock_count !== 0)
+      .slice(0, RAIL_SIZE + spares)
     // Nothing left: leave the key out, so the rail fetches on the client as before.
     if (trimmed.length) rows[key] = trimmed
   }
@@ -77,5 +89,6 @@ export function splitHomeLists(data: HomeInitialData | null | undefined, now: Da
         }
       : null
 
-  return { upper, lower, exclude: [...shownAbove] }
+  // What the rails above show with and without the Yalda edit; HomeLower picks one by its clock.
+  return { upper, lower, exclude: { seasonal: [...shownOn], plain: [...shownOff] } }
 }

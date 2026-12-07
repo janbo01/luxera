@@ -1,6 +1,6 @@
 import { usePageMeta } from '../hooks/usePageMeta'
 import { useEffect, useState, type FC } from 'react'
-import { batchProducts } from '../api/product'
+import { adaptChoiceFields, batchProducts } from '../api/product'
 import { StockNotifyForm } from '../components/product/StockNotifyForm'
 import { useWishlistStore } from '../store/wishlistStore'
 import { useCartStore } from '../store/cartStore'
@@ -64,7 +64,10 @@ const OwnWishlist: FC = () => {
       .then((rows) =>
         refreshLive(
           Object.fromEntries(
-            rows.map((r) => [r.id, { price: parseFloat(r.price), stockCount: r.stock_count }]),
+            rows.map((r) => [
+              r.id,
+              { price: parseFloat(r.price), stockCount: r.stock_count, ...adaptChoiceFields(r) },
+            ]),
           ),
         ),
       )
