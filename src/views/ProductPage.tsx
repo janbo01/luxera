@@ -18,6 +18,7 @@ import {
   getProduct,
   adaptProduct,
   type ApiCommentResponse,
+  type ApiProduct,
   type ApiProductDetail,
 } from '../api/product'
 import { productSeoTitle, productSeoDescription } from '../lib/productSeo'
@@ -90,10 +91,15 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
     productCategorySlug,
     productComments,
     productCommentsTotal,
+    productRelated,
+    productLook,
   } = initialData ?? {}
   const initialApiDetail = getInitialApiDetail(id, serverProduct)
   // The server's first page of reviews, when it belongs to this product.
   const seededComments = initialApiDetail ? productCommentsTotal : undefined
+  // The server's rails, only while they belong to the product being shown.
+  const seededRelated = initialApiDetail ? (productRelated as ApiProduct[] | undefined) : undefined
+  const seededLook = initialApiDetail ? (productLook as ApiProduct[] | undefined) : undefined
 
   // Initialise from server-provided data so SSR and first client render match
   const [product, setProduct] = useState<ProductDetail | null>(() =>
@@ -237,6 +243,7 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
           categoryName={category?.fa}
           excludeId={apiDetail?.id ?? id}
           soldOut
+          initialItems={seededRelated}
         />
       )}
       <Tabs product={product} />
@@ -247,13 +254,18 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
         initialComments={productComments as ApiCommentResponse[] | undefined}
         initialTotal={seededComments}
       />
-      <CompleteTheLook categoryId={product.catId} excludeId={apiDetail?.id ?? id} />
+      <CompleteTheLook
+        categoryId={product.catId}
+        excludeId={apiDetail?.id ?? id}
+        initialPicks={seededLook}
+      />
       {!soldOut && (
         <Related
           categoryId={product.catId}
           categorySlug={category?.id}
           categoryName={category?.fa}
           excludeId={apiDetail?.id ?? id}
+          initialItems={seededRelated}
         />
       )}
       <RecentlyViewed excludeId={apiDetail?.id ?? id} />

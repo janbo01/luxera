@@ -54,13 +54,14 @@ function birthdateValue(ymd: string): DateObject | '' {
 const AVATAR_MAX_BYTES = 2 * 1024 * 1024
 const AVATAR_TYPES = ['image/jpeg', 'image/png']
 
-/** The API keeps one full name; it is split at the first space for the two fields and joined
- *  back on save, so the stored name round-trips unchanged. */
+/** First and last name as the API stores them. A profile cached before the API had separate
+ *  fields falls back to splitting the full name at the first space. */
 function formFromProfile(profile: UserProfile | null) {
   const parts = profile?.name?.trim().split(/\s+/) ?? []
+  const split = profile?.firstName === undefined && profile?.lastName === undefined
   return {
-    name: parts[0] ?? '',
-    family: parts.slice(1).join(' '),
+    name: split ? (parts[0] ?? '') : (profile?.firstName ?? ''),
+    family: split ? parts.slice(1).join(' ') : (profile?.lastName ?? ''),
     email: profile?.email ?? '',
     phone: profile?.phone ?? '',
     birthdate: profile?.birthDate ?? '',
@@ -114,6 +115,8 @@ const ProfilePane: FC = () => {
     updateProfile({
       ...profile,
       name: `${form.name.trim()} ${form.family.trim()}`.trim(),
+      firstName: form.name.trim(),
+      lastName: form.family.trim(),
       email: form.email.trim(),
       phone: form.phone,
       birthDate: form.birthdate,

@@ -31,6 +31,8 @@ interface AuthState {
 function adaptProfile(p: userApi.ApiProfile): UserProfile {
   return {
     name: p.full_name,
+    firstName: p.first_name,
+    lastName: p.last_name,
     phone: userApi.fromE164(p.phone),
     email: p.email,
     createdAt: p.created_at,
@@ -86,6 +88,8 @@ export const useAuthStore = create<AuthState>()(
       updateProfile: async (profile) => {
         const updated = await userApi.updateProfile({
           fullName: profile.name,
+          firstName: profile.firstName,
+          lastName: profile.lastName,
           email: profile.email,
           birthDate: profile.birthDate,
           gender: profile.gender,

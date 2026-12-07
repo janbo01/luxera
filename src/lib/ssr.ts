@@ -5,6 +5,7 @@
 import { createHash } from 'node:crypto'
 import { deriveThemeCSS } from '../utils/themeTokens'
 import { CATEGORIES } from '../data/categories'
+import { lookSlugs } from '../data/lookPairs'
 import { CLAIMS } from '../data/claims'
 import { imgSet, HERO_LCP } from '../utils/cdnImage'
 import { hasPrice, isApiSoldOut, POOL_FETCH, POOL_KEY, RAIL_FETCH } from '../utils/stock'
@@ -374,6 +375,10 @@ interface SlimProduct {
   review_count?: number
   colors?: { id: string; name: string; hex_code?: string }[]
   created_at?: string
+  /** Quick-add hints for cards (has real sizes / the one in-stock variant). */
+  has_sizes?: boolean
+  variant_count?: number
+  sole_variant_id?: string
 }
 
 function slimProduct(p: Record<string, unknown>): SlimProduct {
@@ -396,7 +401,47 @@ function slimProduct(p: Record<string, unknown>): SlimProduct {
     review_count: p.review_count as number | undefined,
     colors: p.colors as SlimProduct['colors'],
     created_at: p.created_at as string | undefined,
+    has_sizes: p.has_sizes as boolean | undefined,
+    variant_count: p.variant_count as number | undefined,
+    sole_variant_id: p.sole_variant_id as string | undefined,
   }
+}
+
+/** One page of a category's products, slimmed for cards; [] on any failure. */
+async function fetchCategoryPage(categoryId: string, limit: number): Promise<SlimProduct[]> {
+  try {
+    const r = await fetch(`${productApiBase}/products?category_id=${categoryId}&limit=${limit}`, {
+      signal: AbortSignal.timeout(3000),
+    })
+    if (!r.ok) return []
+    const data = unwrap(await r.json()) as { items?: Array<Record<string, unknown>> }
+    return (data.items ?? []).map(slimProduct).filter(hasPrice)
+  } catch {
+    return []
+  }
+}
+
+/** The product page's lower rails, so they're in the HTML instead of 4–5 client requests:
+ *  the category list for «محصولات مشابه» and one in-stock piece per paired category for
+ *  «با این قطعه ست کنید». Undefined (not []) when unavailable, so the islands fetch on their own. */
+async function fetchProductRails(
+  productId: string,
+  categoryId: string | undefined,
+  cats: Array<{ id: string; name: string }>,
+  categorySlug: string | null,
+): Promise<{ related?: SlimProduct[]; look?: SlimProduct[] }> {
+  if (!categoryId) return {}
+  const lookIds = lookSlugs(categorySlug ?? '')
+    .map((slug) => cats.find((c) => c.name === CATEGORIES.find((l) => l.id === slug)?.fa)?.id)
+    .filter((id): id is string => !!id)
+  const [related, ...lookPages] = await Promise.all([
+    fetchCategoryPage(categoryId, 16),
+    ...lookIds.map((id) => fetchCategoryPage(id, 4)),
+  ])
+  const look = lookPages
+    .map((items) => items.find((p) => p.id !== productId && p.stock_count !== 0))
+    .filter((p): p is SlimProduct => !!p)
+  return { related: related.length ? related : undefined, look: look.length ? look : undefined }
 }
 
 async function loadHomeLists(): Promise<HomeInitialData | null> {
@@ -611,7 +656,8 @@ export async function fetchProductData(idOrSlug: string) {
     // Only set when the request succeeded: undefined tells Reviews to fetch on its own.
     let productCommentsTotal: number | undefined
     const productId = product?.id as string | undefined
-    if (productId) {
+    const loadComments = async () => {
+      if (!productId) return
       try {
         const commentsRes = await fetch(`${productApiBase}/products/${productId}/comments?limit=8`)
         if (commentsRes.ok) {
@@ -626,13 +672,26 @@ export async function fetchProductData(idOrSlug: string) {
     // Category routes use local slugs (/category/rings); the API only gives a UUID, which
     // maps to a local slug by name — same rule as fetchCategoryData.
     const categoryId = product?.category_id as string | undefined
-    const apiCategory = categoryId
-      ? (await fetchCategories()).find((c) => c.id === categoryId)
-      : undefined
-    const productCategorySlug =
-      (apiCategory && CATEGORIES.find((c) => c.fa === apiCategory.name)?.id) ?? null
+    const loadRails = async () => {
+      const cats = categoryId ? await fetchCategories() : []
+      const apiCategory = cats.find((c) => c.id === categoryId)
+      const slug = (apiCategory && CATEGORIES.find((c) => c.fa === apiCategory.name)?.id) ?? null
+      const rails = productId ? await fetchProductRails(productId, categoryId, cats, slug) : {}
+      return { slug, rails }
+    }
+    const [, { slug: productCategorySlug, rails }] = await Promise.all([
+      loadComments(),
+      loadRails(),
+    ])
     return {
-      initialData: { product, productComments, productCommentsTotal, productCategorySlug },
+      initialData: {
+        product,
+        productComments,
+        productCommentsTotal,
+        productCategorySlug,
+        productRelated: rails.related,
+        productLook: rails.look,
+      },
       initialScript: jsonIsland('__PRODUCT_INITIAL__', product),
       // React already emits a preload for the gallery's first <img> (fetchPriority="high")
       // with the exact imgproxy srcset it will use. A plain href here would download the

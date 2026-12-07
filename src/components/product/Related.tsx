@@ -1,9 +1,9 @@
-import { useState, useEffect, memo, type FC } from 'react'
+import { useState, useEffect, useMemo, memo, type FC } from 'react'
 
 import SectionHeader from '../shared/SectionHeader'
 import ViewAllLink from '../shared/ViewAllLink'
 import { useCartStore } from '../../store/cartStore'
-import { listProducts, adaptProduct } from '../../api/product'
+import { listProducts, adaptProduct, type ApiProduct } from '../../api/product'
 import ProductCard from './ProductCard'
 import { isApiSoldOut } from '../../utils/stock'
 import type { Product } from '../../types'
@@ -16,7 +16,15 @@ interface RelatedProps {
   excludeId?: string
   /** The current piece is sold: lead with that, and offer what can still be bought. */
   soldOut?: boolean
+  /** The category's list loaded on the server for this product; skips the client request. */
+  initialItems?: ApiProduct[]
 }
+
+const pickRelated = (items: ApiProduct[], excludeId?: string) =>
+  items
+    .filter((p) => p.id !== excludeId && !isApiSoldOut(p))
+    .slice(0, 4)
+    .map((p) => adaptProduct(p))
 
 const Related: FC<RelatedProps> = ({
   categoryId,
@@ -24,16 +32,23 @@ const Related: FC<RelatedProps> = ({
   categoryName,
   excludeId,
   soldOut = false,
+  initialItems,
 }) => {
   const addItem = useCartStore((s) => s.addItem)
-  const [products, setProducts] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
+  const [fetched, setProducts] = useState<Product[]>([])
+  const [fetching, setLoading] = useState(true)
+  const seeded = useMemo(
+    () => (initialItems ? pickRelated(initialItems, excludeId) : null),
+    [initialItems, excludeId],
+  )
+  const products = seeded ?? fetched
+  const loading = seeded ? false : fetching
 
   useEffect(() => {
+    if (initialItems) return
     listProducts({ categoryId, limit: 16 })
       .then(({ items }) => {
-        const buyable = items.filter((p) => p.id !== excludeId && !isApiSoldOut(p))
-        setProducts(buyable.slice(0, 4).map((p) => adaptProduct(p)))
+        setProducts(pickRelated(items, excludeId))
       })
       .catch(() => {
         setProducts([])
@@ -41,7 +56,7 @@ const Related: FC<RelatedProps> = ({
       .finally(() => {
         setLoading(false)
       })
-  }, [categoryId, excludeId])
+  }, [categoryId, excludeId, initialItems])
 
   // On a sold-out page this row sits right under the buy box, so it holds its place while
   // loading instead of landing later and pushing the tabs below it down.

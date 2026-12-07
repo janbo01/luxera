@@ -1,8 +1,5 @@
-import { usePageMeta } from '../../hooks/usePageMeta'
-import { STATIC_META } from './meta'
-import { useEffect, useRef, useState, type FC, type SyntheticEvent } from 'react'
+import { useEffect, useRef, useState, type FC, type ReactNode, type SyntheticEvent } from 'react'
 import { BTN_CLS } from '../../components/ui/Button'
-import { useSettingsStore } from '../../store/settingsStore'
 import type { SocialSettings } from '../../lib/ssr'
 import { sendContactMessage } from '../../api/store'
 import { HttpError } from '../../api/client'
@@ -28,7 +25,7 @@ const WHATSAPP_GREETING = 'سلام، از سایت لوکسرا پیام می�
  * The clock is the visitor's, so the open/closed state appears after hydration; the server
  * renders the plain hours.
  */
-const SupportHoursPill: FC = () => {
+export const SupportHoursPill: FC = () => {
   const hydrated = useHydrated()
   const open = hydrated && isSupportOpen()
   const closed = hydrated && !open
@@ -89,23 +86,21 @@ const fieldEdge = (bad: boolean) => (bad ? 'border-sale' : 'border-field')
 type ContactErrors = { name?: string; phone?: string; message?: string }
 
 interface ContactPageProps {
-  /** Store settings from SSR. The settings store only fills on the client, so without
-   *  these the social links and phone appeared after hydration and pushed the page. */
+  /** Store settings from SSR; the page renders as static HTML. */
   initialSettings?: SocialSettings
+  /** Islands passed in from contact.astro as named slots. */
+  hours?: ReactNode
+  form?: ReactNode
 }
 
-const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
-  usePageMeta(STATIC_META.contact)
-  const instagramUrl = useSettingsStore((s) => s.instagram_url) || initialSettings?.instagram_url
-  const whatsappRaw =
-    useSettingsStore((s) => s.whatsapp_number) || initialSettings?.whatsapp_number || ''
-  const baleLink = useSettingsStore((s) => s.bale_link) || initialSettings?.bale_link
-  const supportPhone =
-    useSettingsStore((s) => s.support_phone) || initialSettings?.support_phone || FALLBACK_PHONE
-  const supportLandline =
-    useSettingsStore((s) => s.support_landline) || initialSettings?.support_landline || ''
-  const supportEmail =
-    useSettingsStore((s) => s.support_email) || initialSettings?.support_email || ''
+/** Static page shell: rendered on the server only; `hours` and `form` hydrate on their own. */
+const ContactPage: FC<ContactPageProps> = ({ initialSettings, hours, form }) => {
+  const instagramUrl = initialSettings?.instagram_url
+  const whatsappRaw = initialSettings?.whatsapp_number || ''
+  const baleLink = initialSettings?.bale_link
+  const supportPhone = initialSettings?.support_phone || FALLBACK_PHONE
+  const supportLandline = initialSettings?.support_landline || ''
+  const supportEmail = initialSettings?.support_email || ''
 
   // The support mobile answers on WhatsApp when no separate WhatsApp number is set.
   const whatsappUrl = `https://wa.me/${waNumber(whatsappRaw || supportPhone)}?text=${encodeURIComponent(WHATSAPP_GREETING)}`
@@ -114,75 +109,6 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
     { label: 'اینستاگرام', href: instagramUrl, Icon: IconInstagram },
     { label: 'بله', href: baleLink, Icon: IconBale },
   ].filter((s) => s.href)
-
-  const [form, setForm] = useState({ name: '', phone: '', subject: SUBJECTS[0], message: '' })
-  const [submitted, setSubmitted] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState('')
-  const [fieldErrors, setFieldErrors] = useState<ContactErrors>({})
-  const nameRef = useRef<HTMLInputElement>(null)
-  const phoneRef = useRef<HTMLInputElement>(null)
-  const messageRef = useRef<HTMLTextAreaElement>(null)
-  // The form is swapped for the confirmation; move focus there so it isn't dropped on <body>
-  // and the result is read out.
-  const successRef = useRef<HTMLHeadingElement>(null)
-  useEffect(() => {
-    if (submitted) successRef.current?.focus()
-  }, [submitted])
-
-  const handleSubmit = async (e: SyntheticEvent) => {
-    e.preventDefault()
-    const contact = toLatinDigits(form.phone.trim())
-    const isEmail = EMAIL_RE.test(contact)
-    const digits = contact.replace(/\D/g, '')
-    const next: ContactErrors = {}
-    if (!form.name.trim()) next.name = 'نام و نام خانوادگی‌تان را بنویسید.'
-    if (!isEmail && digits.length < 10) {
-      next.phone = 'یک شماره‌ی تلفن یا ایمیل معتبر بنویسید تا بتوانیم پاسخ بدهیم.'
-    }
-    if (!form.message.trim()) next.message = 'متن پیام را بنویسید.'
-    setFieldErrors(next)
-    const first = next.name ? nameRef : next.phone ? phoneRef : next.message ? messageRef : null
-    if (first) {
-      first.current?.focus()
-      return
-    }
-    setError('')
-    setSubmitting(true)
-    try {
-      await sendContactMessage({
-        name: form.name.trim(),
-        phone: isEmail ? undefined : digits,
-        email: isEmail ? contact : undefined,
-        subject: form.subject,
-        message: form.message.trim(),
-      })
-      setSubmitted(true)
-    } catch (err) {
-      setError(
-        err instanceof HttpError && err.status === 429
-          ? 'فعلاً نمی‌توانید پیام دیگری بفرستید. کمی بعد دوباره امتحان کنید یا با پشتیبانی تماس بگیرید.'
-          : 'پیام ارسال نشد. دوباره امتحان کنید یا در واتس‌اپ به پشتیبانی پیام بدهید.',
-      )
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  const set =
-    (field: keyof typeof form) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      setForm((f) => ({ ...f, [field]: e.target.value }))
-      if (field === 'name' || field === 'phone' || field === 'message') {
-        setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev))
-      }
-    }
-
-  const resetForm = () => {
-    setSubmitted(false)
-    setForm({ name: '', phone: '', subject: SUBJECTS[0], message: '' })
-    requestAnimationFrame(() => nameRef.current?.focus())
-  }
 
   return (
     <div className="pb-[clamp(48px,6vw,88px)]">
@@ -199,7 +125,7 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
             برای راهنمایی خرید یا پیگیری سفارش، در واتس‌اپ پیام بدهید، تلفنی تماس بگیرید یا فرم این
             صفحه را پر کنید.
           </p>
-          <SupportHoursPill />
+          {hours}
         </div>
       </header>
 
@@ -328,159 +254,7 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
         aria-labelledby="cf-title"
         className={`${SECTION} pt-[clamp(40px,5vw,72px)] grid grid-cols-[1.45fr_1fr] gap-[clamp(20px,3vw,40px)] items-start max-[900px]:grid-cols-1`}
       >
-        <div className="bg-surface ring-1 ring-rule rounded-[var(--radius-xl)] p-[clamp(22px,3.4vw,48px)] shadow-[var(--shadow-soft)]">
-          {submitted ? (
-            <div className="flex flex-col items-center text-center py-10 gap-4 animate-rise">
-              <span
-                className="w-16 h-16 bg-ok/10 text-ok grid place-items-center rounded-full"
-                aria-hidden="true"
-              >
-                <Icon name="check" size={28} strokeWidth={2} />
-              </span>
-              <h2
-                id="cf-title"
-                ref={successRef}
-                tabIndex={-1}
-                className="font-heading font-bold text-[24px] m-0 text-ink focus:outline-none"
-              >
-                پیام شما ارسال شد
-              </h2>
-              <p className="text-[15px] text-ink-2 m-0 max-w-[40ch] leading-[1.8]">
-                از طریق شماره‌ی تلفن یا ایمیلی که وارد کردید، به شما پاسخ می‌دهیم.
-              </p>
-              <button className={`${BTN_CLS} mt-2`} onClick={resetForm}>
-                ارسال پیام جدید
-              </button>
-            </div>
-          ) : (
-            <form className="flex flex-col gap-5" onSubmit={handleSubmit} noValidate>
-              <div className="flex flex-col gap-2 mb-2">
-                <h2
-                  id="cf-title"
-                  className="font-heading font-bold text-[clamp(24px,2.4vw,30px)] text-ink m-0"
-                >
-                  ارسال پیام
-                </h2>
-                <p className="m-0 text-[14px] text-muted">
-                  همه‌ی بخش‌های فرم را پر کنید. معمولاً همان روز پاسخ می‌دهیم.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4 max-[640px]:grid-cols-1">
-                <div className={FIELD}>
-                  <label htmlFor="cf-name" className={LABEL}>
-                    نام و نام خانوادگی
-                  </label>
-                  <input
-                    ref={nameRef}
-                    id="cf-name"
-                    type="text"
-                    value={form.name}
-                    onChange={set('name')}
-                    autoComplete="name"
-                    required
-                    aria-invalid={fieldErrors.name ? true : undefined}
-                    aria-describedby={fieldErrors.name ? 'cf-name-err' : undefined}
-                    className={`${INPUT} ${fieldEdge(!!fieldErrors.name)}`}
-                  />
-                  {fieldErrors.name ? (
-                    <span id="cf-name-err" className={ERR}>
-                      {fieldErrors.name}
-                    </span>
-                  ) : null}
-                </div>
-                <div className={FIELD}>
-                  <label htmlFor="cf-phone" className={LABEL}>
-                    تلفن یا ایمیل
-                  </label>
-                  <input
-                    ref={phoneRef}
-                    id="cf-phone"
-                    type="text"
-                    dir="auto"
-                    value={form.phone}
-                    onChange={set('phone')}
-                    placeholder="برای پاسخ‌دادن به شما"
-                    autoComplete="tel"
-                    required
-                    aria-invalid={fieldErrors.phone ? true : undefined}
-                    aria-describedby={fieldErrors.phone ? 'cf-phone-err' : undefined}
-                    className={`${INPUT} ${fieldEdge(!!fieldErrors.phone)}`}
-                  />
-                  {fieldErrors.phone ? (
-                    <span id="cf-phone-err" className={ERR}>
-                      {fieldErrors.phone}
-                    </span>
-                  ) : null}
-                </div>
-              </div>
-
-              <fieldset className="m-0 p-0 border-0 flex flex-col gap-2.5">
-                <legend className={`${LABEL} mb-2.5`}>موضوع</legend>
-                <div className="flex flex-wrap gap-2">
-                  {SUBJECTS.map((s) => (
-                    <label
-                      key={s}
-                      className="relative inline-flex items-center min-h-11 px-4 rounded-full ring-1 ring-field bg-bg text-[14px] text-ink-2 cursor-pointer transition-colors duration-[var(--dur-fast)] hover:ring-ink has-[:checked]:bg-ink has-[:checked]:text-bg has-[:checked]:ring-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-plum"
-                    >
-                      <input
-                        type="radio"
-                        name="cf-subject"
-                        value={s}
-                        checked={form.subject === s}
-                        onChange={set('subject')}
-                        className="sr-only"
-                      />
-                      {s}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-
-              <div className={FIELD}>
-                <label htmlFor="cf-message" className={LABEL}>
-                  پیام
-                </label>
-                <textarea
-                  ref={messageRef}
-                  id="cf-message"
-                  value={form.message}
-                  onChange={set('message')}
-                  placeholder="اگر درباره‌ی سفارشتان می‌پرسید، شماره‌ی سفارش را هم بنویسید."
-                  rows={6}
-                  maxLength={3000}
-                  required
-                  aria-invalid={fieldErrors.message ? true : undefined}
-                  aria-describedby={fieldErrors.message ? 'cf-message-err' : undefined}
-                  className={`${INPUT} resize-y ${fieldEdge(!!fieldErrors.message)}`}
-                />
-                {fieldErrors.message ? (
-                  <span id="cf-message-err" className={ERR}>
-                    {fieldErrors.message}
-                  </span>
-                ) : null}
-              </div>
-
-              {error && (
-                <p role="alert" className="m-0 text-[14px] text-sale">
-                  {error}
-                </p>
-              )}
-              <button
-                type="submit"
-                className={`${BTN_CLS} self-start max-[640px]:w-full max-[640px]:justify-center`}
-                disabled={submitting}
-              >
-                {submitting ? 'در حال ارسال…' : 'ارسال پیام'}
-                {!submitting && (
-                  <span className="arr">
-                    <Icon name="arrow-left" size={16} />
-                  </span>
-                )}
-              </button>
-            </form>
-          )}
-        </div>
+        {form}
 
         <aside className="sticky top-[120px] max-[900px]:static flex flex-col gap-[clamp(14px,1.6vw,20px)]">
           <div className="section-band ring-1 ring-rule rounded-[var(--radius-lg)] p-[clamp(22px,2.4vw,32px)] flex flex-col gap-4">
@@ -523,6 +297,234 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
           </div>
         </aside>
       </section>
+    </div>
+  )
+}
+
+/** The message form: the only part of the page besides the hours pill that needs JS. */
+export const ContactForm: FC = () => {
+  const [form, setForm] = useState({ name: '', phone: '', subject: SUBJECTS[0], message: '' })
+  const [submitted, setSubmitted] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<ContactErrors>({})
+  const nameRef = useRef<HTMLInputElement>(null)
+  const phoneRef = useRef<HTMLInputElement>(null)
+  const messageRef = useRef<HTMLTextAreaElement>(null)
+  // The form is swapped for the confirmation; move focus there so it isn't dropped on <body>
+  // and the result is read out.
+  const successRef = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (submitted) successRef.current?.focus()
+  }, [submitted])
+
+  const handleSubmit = async (e: SyntheticEvent) => {
+    e.preventDefault()
+    const contact = toLatinDigits(form.phone.trim())
+    const isEmail = EMAIL_RE.test(contact)
+    const digits = contact.replace(/\D/g, '')
+    const next: ContactErrors = {}
+    if (!form.name.trim()) next.name = 'نام و نام خانوادگی‌تان را بنویسید.'
+    if (!isEmail && digits.length < 10) {
+      next.phone = 'یک شماره‌ی تلفن یا ایمیل معتبر بنویسید تا بتوانیم پاسخ بدهیم.'
+    }
+    if (!form.message.trim()) next.message = 'متن پیام را بنویسید.'
+    setFieldErrors(next)
+    const first = next.name ? nameRef : next.phone ? phoneRef : next.message ? messageRef : null
+    if (first) {
+      first.current?.focus()
+      return
+    }
+    setError('')
+    setSubmitting(true)
+    try {
+      await sendContactMessage({
+        name: form.name.trim(),
+        phone: isEmail ? undefined : digits,
+        email: isEmail ? contact : undefined,
+        subject: form.subject,
+        message: form.message.trim(),
+      })
+      setSubmitted(true)
+    } catch (err) {
+      setError(
+        err instanceof HttpError && err.status === 429
+          ? 'فعلاً نمی‌توانید پیام دیگری بفرستید. کمی بعد دوباره امتحان کنید یا با پشتیبانی تماس بگیرید.'
+          : 'پیام ارسال نشد. دوباره امتحان کنید یا در واتس‌اپ به پشتیبانی پیام بدهید.',
+      )
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const set =
+    (field: keyof typeof form) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      setForm((f) => ({ ...f, [field]: e.target.value }))
+      if (field === 'name' || field === 'phone' || field === 'message') {
+        setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev))
+      }
+    }
+
+  const resetForm = () => {
+    setSubmitted(false)
+    setForm({ name: '', phone: '', subject: SUBJECTS[0], message: '' })
+    requestAnimationFrame(() => nameRef.current?.focus())
+  }
+
+  return (
+    <div className="bg-surface ring-1 ring-rule rounded-[var(--radius-xl)] p-[clamp(22px,3.4vw,48px)] shadow-[var(--shadow-soft)]">
+      {submitted ? (
+        <div className="flex flex-col items-center text-center py-10 gap-4 animate-rise">
+          <span
+            className="w-16 h-16 bg-ok/10 text-ok grid place-items-center rounded-full"
+            aria-hidden="true"
+          >
+            <Icon name="check" size={28} strokeWidth={2} />
+          </span>
+          <h2
+            id="cf-title"
+            ref={successRef}
+            tabIndex={-1}
+            className="font-heading font-bold text-[24px] m-0 text-ink focus:outline-none"
+          >
+            پیام شما ارسال شد
+          </h2>
+          <p className="text-[15px] text-ink-2 m-0 max-w-[40ch] leading-[1.8]">
+            از طریق شماره‌ی تلفن یا ایمیلی که وارد کردید، به شما پاسخ می‌دهیم.
+          </p>
+          <button className={`${BTN_CLS} mt-2`} onClick={resetForm}>
+            ارسال پیام جدید
+          </button>
+        </div>
+      ) : (
+        <form className="flex flex-col gap-5" onSubmit={handleSubmit} noValidate>
+          <div className="flex flex-col gap-2 mb-2">
+            <h2
+              id="cf-title"
+              className="font-heading font-bold text-[clamp(24px,2.4vw,30px)] text-ink m-0"
+            >
+              ارسال پیام
+            </h2>
+            <p className="m-0 text-[14px] text-muted">
+              همه‌ی بخش‌های فرم را پر کنید. معمولاً همان روز پاسخ می‌دهیم.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4 max-[640px]:grid-cols-1">
+            <div className={FIELD}>
+              <label htmlFor="cf-name" className={LABEL}>
+                نام و نام خانوادگی
+              </label>
+              <input
+                ref={nameRef}
+                id="cf-name"
+                type="text"
+                value={form.name}
+                onChange={set('name')}
+                autoComplete="name"
+                required
+                aria-invalid={fieldErrors.name ? true : undefined}
+                aria-describedby={fieldErrors.name ? 'cf-name-err' : undefined}
+                className={`${INPUT} ${fieldEdge(!!fieldErrors.name)}`}
+              />
+              {fieldErrors.name ? (
+                <span id="cf-name-err" className={ERR}>
+                  {fieldErrors.name}
+                </span>
+              ) : null}
+            </div>
+            <div className={FIELD}>
+              <label htmlFor="cf-phone" className={LABEL}>
+                تلفن یا ایمیل
+              </label>
+              <input
+                ref={phoneRef}
+                id="cf-phone"
+                type="text"
+                dir="auto"
+                value={form.phone}
+                onChange={set('phone')}
+                placeholder="برای پاسخ‌دادن به شما"
+                autoComplete="tel"
+                required
+                aria-invalid={fieldErrors.phone ? true : undefined}
+                aria-describedby={fieldErrors.phone ? 'cf-phone-err' : undefined}
+                className={`${INPUT} ${fieldEdge(!!fieldErrors.phone)}`}
+              />
+              {fieldErrors.phone ? (
+                <span id="cf-phone-err" className={ERR}>
+                  {fieldErrors.phone}
+                </span>
+              ) : null}
+            </div>
+          </div>
+
+          <fieldset className="m-0 p-0 border-0 flex flex-col gap-2.5">
+            <legend className={`${LABEL} mb-2.5`}>موضوع</legend>
+            <div className="flex flex-wrap gap-2">
+              {SUBJECTS.map((s) => (
+                <label
+                  key={s}
+                  className="relative inline-flex items-center min-h-11 px-4 rounded-full ring-1 ring-field bg-bg text-[14px] text-ink-2 cursor-pointer transition-colors duration-[var(--dur-fast)] hover:ring-ink has-[:checked]:bg-ink has-[:checked]:text-bg has-[:checked]:ring-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-plum"
+                >
+                  <input
+                    type="radio"
+                    name="cf-subject"
+                    value={s}
+                    checked={form.subject === s}
+                    onChange={set('subject')}
+                    className="sr-only"
+                  />
+                  {s}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className={FIELD}>
+            <label htmlFor="cf-message" className={LABEL}>
+              پیام
+            </label>
+            <textarea
+              ref={messageRef}
+              id="cf-message"
+              value={form.message}
+              onChange={set('message')}
+              placeholder="اگر درباره‌ی سفارشتان می‌پرسید، شماره‌ی سفارش را هم بنویسید."
+              rows={6}
+              maxLength={3000}
+              required
+              aria-invalid={fieldErrors.message ? true : undefined}
+              aria-describedby={fieldErrors.message ? 'cf-message-err' : undefined}
+              className={`${INPUT} resize-y ${fieldEdge(!!fieldErrors.message)}`}
+            />
+            {fieldErrors.message ? (
+              <span id="cf-message-err" className={ERR}>
+                {fieldErrors.message}
+              </span>
+            ) : null}
+          </div>
+
+          {error && (
+            <p role="alert" className="m-0 text-[14px] text-sale">
+              {error}
+            </p>
+          )}
+          <button
+            type="submit"
+            className={`${BTN_CLS} self-start max-[640px]:w-full max-[640px]:justify-center`}
+            disabled={submitting}
+          >
+            {submitting ? 'در حال ارسال…' : 'ارسال پیام'}
+            {!submitting && (
+              <span className="arr">
+                <Icon name="arrow-left" size={16} />
+              </span>
+            )}
+          </button>
+        </form>
+      )}
     </div>
   )
 }

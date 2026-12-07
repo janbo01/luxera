@@ -20,6 +20,9 @@ export interface ApiProfile {
   id: string
   phone: string
   full_name: string
+  /** Separate name parts; absent from user-service builds before the split. */
+  first_name?: string
+  last_name?: string
   email: string
   created_at: string
   updated_at: string
@@ -90,6 +93,9 @@ export async function getProfile(): Promise<ApiProfile> {
 }
 
 export async function updateProfile(data: {
+  firstName?: string
+  lastName?: string
+  /** Sent too, so a user service without the split still saves the name. */
   fullName?: string
   email?: string
   birthDate?: string
@@ -100,6 +106,8 @@ export async function updateProfile(data: {
     method: 'PUT',
     body: JSON.stringify({
       full_name: data.fullName,
+      first_name: data.firstName,
+      last_name: data.lastName,
       email: data.email,
       birth_date: data.birthDate,
       gender: data.gender,

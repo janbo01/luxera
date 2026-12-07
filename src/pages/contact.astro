@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
-import ContactPage from '../views/static/ContactPage'
+import ContactPage, { ContactForm, SupportHoursPill } from '../views/static/ContactPage'
 import { fetchSocialSettings, safeJson } from '../lib/ssr'
 import { organizationNode } from '../lib/organization'
 import AboutBlock from '../components/shared/AboutBlock.astro'
@@ -26,7 +26,11 @@ const contactJsonLd = safeJson({
   canonical="/contact"
   jsonLd={contactJsonLd}
 >
-  <ContactPage client:load initialSettings={socialSettings} />
+  {/* Static HTML; only the hours pill and the form hydrate. */}
+  <ContactPage initialSettings={socialSettings}>
+    <SupportHoursPill client:load slot="hours" />
+    <ContactForm client:visible slot="form" />
+  </ContactPage>
   <AboutBlock
     id="contact-about"
     title="پیش از تماس"

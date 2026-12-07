@@ -149,6 +149,9 @@ export interface Order {
 
 export interface UserProfile {
   name: string
+  /** From the API's separate name fields; undefined on profiles cached before them. */
+  firstName?: string
+  lastName?: string
   phone: string
   email: string
   createdAt?: string

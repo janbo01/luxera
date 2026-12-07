@@ -2,15 +2,73 @@ import type { FC } from 'react'
 import Icon from '../components/icons/Icon'
 import { BTN_CLS, BTN_GHOST_CLS } from '../components/ui/Button'
 import { CATEGORIES } from '../data/categories'
+import { imgSet } from '../utils/cdnImage'
+import { formatToman } from '../utils/format'
+
+/** A current piece for the «removed product» rail (from the server's newest list). */
+export interface NotFoundPick {
+  id: string
+  slug?: string
+  title: string
+  title_fa?: string
+  price: string
+  image_url?: string
+}
 
 interface NotFoundPageProps {
   /** What was asked for: 'product' when /product/<slug> matched no piece (set by that route). */
   gone?: 'product'
+  /** In-stock pieces to offer instead of the removed one. */
+  picks?: NotFoundPick[]
 }
+
+/** Plain link cards: the page ships no JS, so no cart or wishlist buttons here. */
+const PickRail: FC<{ picks: NotFoundPick[] }> = ({ picks }) => (
+  <section aria-labelledby="nf-picks" className="w-full max-w-[880px] mt-10 text-start">
+    <h2 id="nf-picks" className="font-heading font-bold text-[20px] text-ink m-0 mb-4 text-center">
+      تازه‌ترین‌های فروشگاه
+    </h2>
+    <ul className="m-0 p-0 list-none grid grid-cols-4 max-[720px]:grid-cols-2 gap-[clamp(12px,1.6vw,20px)]">
+      {picks.map((p) => {
+        const name = p.title_fa || p.title
+        const img = p.image_url
+          ? imgSet(p.image_url, {
+              widths: [240, 360, 480],
+              ratio: 1,
+              sizes: '(max-width: 720px) 45vw, 200px',
+            })
+          : null
+        return (
+          <li key={p.id}>
+            <a href={`/product/${p.slug || p.id}`} className="group flex flex-col gap-2">
+              <span className="block aspect-square overflow-hidden rounded-[var(--radius)] bg-bg-2">
+                {img && (
+                  <img
+                    {...img}
+                    alt={name}
+                    width={240}
+                    height={240}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover transition-transform duration-[var(--dur-panel)] group-hover:scale-[1.04]"
+                  />
+                )}
+              </span>
+              <span className="text-[14px] leading-[1.6] text-ink line-clamp-2 group-hover:text-plum">
+                {name}
+              </span>
+              <span className="text-[13.5px] text-ink-2">{formatToman(Number(p.price))}</span>
+            </a>
+          </li>
+        )
+      })}
+    </ul>
+  </section>
+)
 
 /** Rendered on the server only (no client directive in 404.astro): no state, no handlers.
  *  The title and noindex come from BaseLayout. */
-const NotFoundPage: FC<NotFoundPageProps> = ({ gone }) => {
+const NotFoundPage: FC<NotFoundPageProps> = ({ gone, picks }) => {
   const isProduct = gone === 'product'
   return (
     <div className="flex flex-col items-center justify-center gap-4 px-[clamp(20px,4vw,56px)] py-[100px] text-center min-h-[60vh]">
@@ -78,6 +136,7 @@ const NotFoundPage: FC<NotFoundPageProps> = ({ gone }) => {
           دیدن تازه‌ترین مدل‌ها
         </a>
       </div>
+      {isProduct && picks && picks.length > 0 && <PickRail picks={picks} />}
     </div>
   )
 }

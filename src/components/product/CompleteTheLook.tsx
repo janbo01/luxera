@@ -1,39 +1,36 @@
-import { useEffect, useState, memo, type FC } from 'react'
+import { useEffect, useMemo, useState, memo, type FC } from 'react'
 
 import SectionHeader from '../shared/SectionHeader'
 import ProductCard from './ProductCard'
 import { useCartStore } from '../../store/cartStore'
 import { CATEGORIES } from '../../data/categories'
-import { listCategories, listProducts, adaptProduct } from '../../api/product'
+import { listCategories, listProducts, adaptProduct, type ApiProduct } from '../../api/product'
+import { lookSlugs } from '../../data/lookPairs'
 import type { Product } from '../../types'
 
 interface CompleteTheLookProps {
   categoryId: string
   excludeId?: string
+  /** Picks loaded on the server for this product; skips the client requests. */
+  initialPicks?: ApiProduct[]
 }
-
-/** Which other categories pair naturally with the one being viewed. */
-const PAIRS: Record<string, string[]> = {
-  necklaces: ['earrings', 'bracelets'],
-  earrings: ['necklaces', 'rings'],
-  rings: ['bracelets', 'earrings'],
-  bracelets: ['rings', 'necklaces'],
-}
-const DEFAULT_PAIRS = ['necklaces', 'earrings']
 
 /** One in-stock piece from each paired category, so a single product page can build an outfit. */
-const CompleteTheLook: FC<CompleteTheLookProps> = ({ categoryId, excludeId }) => {
+const CompleteTheLook: FC<CompleteTheLookProps> = ({ categoryId, excludeId, initialPicks }) => {
   const addItem = useCartStore((s) => s.addItem)
-  const [picks, setPicks] = useState<Product[]>([])
+  const [fetched, setPicks] = useState<Product[]>([])
+  const seeded = useMemo(() => initialPicks?.map((p) => adaptProduct(p)), [initialPicks])
+  const picks = seeded ?? fetched
 
   useEffect(() => {
+    if (initialPicks) return
     let cancelled = false
     void (async () => {
       try {
         const cats = await listCategories()
         const current = cats.find((c) => c.id === categoryId)
         const currentSlug = CATEGORIES.find((c) => c.fa === current?.name)?.id ?? ''
-        const wanted = (PAIRS[currentSlug] ?? DEFAULT_PAIRS).filter((slug) => slug !== currentSlug)
+        const wanted = lookSlugs(currentSlug)
         const results = await Promise.all(
           wanted.map(async (slug) => {
             const fa = CATEGORIES.find((c) => c.id === slug)?.fa
@@ -52,7 +49,7 @@ const CompleteTheLook: FC<CompleteTheLookProps> = ({ categoryId, excludeId }) =>
     return () => {
       cancelled = true
     }
-  }, [categoryId, excludeId])
+  }, [categoryId, excludeId, initialPicks])
 
   if (picks.length === 0) return null
 

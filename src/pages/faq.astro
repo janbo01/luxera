@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
-import FaqPage, { FAQ_JSON_LD } from '../views/static/FaqPage'
+import FaqPage, { FAQ_JSON_LD, FaqCta } from '../views/static/FaqPage'
+import Breadcrumb from '../components/shared/Breadcrumb'
 import { safeJson } from '../lib/ssr'
 import { STATIC_META } from '../views/static/meta'
 const { title, description } = STATIC_META.faq
@@ -15,5 +16,12 @@ const faqJsonLd = safeJson(FAQ_JSON_LD)
   canonical="/faq"
   jsonLd={faqJsonLd}
 >
-  <FaqPage client:load />
+  {/* Breadcrumb and CTA are static HTML; only the search and questions hydrate. */}
+  <div class="pb-[clamp(56px,7vw,100px)]">
+    <Breadcrumb items={[{ label: 'خانه', to: '/' }, { label: 'پرسش‌های متداول' }]} />
+    <div class="max-w-[var(--maxw)] mx-auto px-[var(--pad)]">
+      <FaqPage client:load />
+      <FaqCta />
+    </div>
+  </div>
 </BaseLayout>
