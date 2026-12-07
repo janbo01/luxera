@@ -136,8 +136,8 @@ const SearchOverlay: FC = () => {
 
       {/* Panel */}
       <div className="relative w-full max-w-[720px] bg-surface rounded-b-[var(--radius-lg)] sm:rounded-[var(--radius-lg)] sm:mt-[8vh] overflow-hidden shadow-[0_24px_64px_color-mix(in_srgb,var(--color-ink)_26%,transparent)] animate-panel-drop max-h-[90dvh] flex flex-col">
-        {/* Input row */}
-        <div className="flex items-center gap-3 px-6 py-5 border-b border-rule">
+        {/* Input row: a plum underline while the field has focus (the input itself has no outline) */}
+        <div className="flex items-center gap-3 px-6 py-5 border-b border-rule transition-shadow duration-[var(--dur-fast)] has-[input:focus-visible]:shadow-[inset_0_-2px_0_var(--color-plum)]">
           <Icon name="search" size={18} className="text-muted flex-shrink-0" />
           <input
             ref={inputRef}

@@ -50,6 +50,52 @@ export const PRICE_PRESETS = PRICE_BUCKETS.map((b) => ({
   max: Number.isFinite(b.max) ? b.max : MAX_PRICE,
 }))
 
+/**
+ * A price box that edits a local draft and applies it on blur or Enter, so typing «۵۰۰۰۰۰»
+ * doesn't filter by ۵, ۵۰, … on the way, and separators are added only once the field is left
+ * (re-formatting while typing would move the caret mid-number).
+ */
+const PriceInput: FC<{
+  label: string
+  placeholder: string
+  value: number
+  /** The value shown as an empty field (no bound). */
+  empty: number
+  onCommit: (v: number) => void
+  className: string
+}> = ({ label, placeholder, value, empty, onCommit, className }) => {
+  const shown = value !== empty ? formatNumber(value) : ''
+  const [draft, setDraft] = useState<string | null>(null)
+  const commit = () => {
+    if (draft === null) return
+    setDraft(null)
+    onCommit(parseAmount(draft))
+  }
+  return (
+    <label className="flex-1 min-w-0">
+      <span className="sr-only">{label}</span>
+      <input
+        type="text"
+        inputMode="numeric"
+        enterKeyHint="done"
+        placeholder={placeholder}
+        value={draft ?? shown}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') commit()
+          else if (e.key === 'Escape' && draft !== null) {
+            // Undo the draft; stop here so an open sheet doesn't close as well.
+            e.stopPropagation()
+            setDraft(null)
+          }
+        }}
+        className={className}
+      />
+    </label>
+  )
+}
+
 interface SectionProps {
   id: string
   title: string
@@ -146,7 +192,7 @@ const FilterPanel: FC<FilterPanelProps> = ({
     })
 
   const inputCls =
-    'w-full h-11 bg-bg rounded-sm ring-1 ring-inset ring-rule px-3 text-[14px] text-ink text-start outline-none transition-shadow duration-[var(--dur-fast)] focus:ring-2 focus:ring-plum [font-feature-settings:"tnum"]'
+    'w-full h-11 bg-bg rounded-sm ring-1 ring-inset ring-field px-3 text-[14px] text-ink text-start outline-none transition-shadow duration-[var(--dur-fast)] focus:ring-2 focus:ring-plum [font-feature-settings:"tnum"]'
 
   const activePreset = PRICE_PRESETS.find((p) => p.min === priceMin && p.max === priceMax)
   const priceChanged = priceMin > 0 || priceMax < MAX_PRICE
@@ -253,34 +299,27 @@ const FilterPanel: FC<FilterPanelProps> = ({
             })}
           </div>
           <div className="flex items-center gap-2">
-            <label className="flex-1 min-w-0">
-              <span className="sr-only">حداقل قیمت</span>
-              <input
-                type="text"
-                inputMode="numeric"
-                placeholder="از"
-                value={priceMin > 0 ? formatNumber(priceMin) : ''}
-                onChange={(e) => onPriceMinChange(Math.min(parseAmount(e.target.value), priceMax))}
-                className={inputCls}
-              />
-            </label>
+            <PriceInput
+              label="حداقل قیمت"
+              placeholder="از"
+              value={priceMin}
+              empty={0}
+              onCommit={(v) => onPriceMinChange(Math.min(v, priceMax))}
+              className={inputCls}
+            />
             <span className="text-muted text-[13px]" aria-hidden>
               تا
             </span>
-            <label className="flex-1 min-w-0">
-              <span className="sr-only">حداکثر قیمت</span>
-              <input
-                type="text"
-                inputMode="numeric"
-                placeholder={formatNumber(MAX_PRICE)}
-                value={priceMax < MAX_PRICE ? formatNumber(priceMax) : ''}
-                onChange={(e) => {
-                  const v = parseAmount(e.target.value)
-                  onPriceMaxChange(v === 0 ? MAX_PRICE : Math.max(v, priceMin))
-                }}
-                className={inputCls}
-              />
-            </label>
+            <PriceInput
+              label="حداکثر قیمت"
+              placeholder={formatNumber(MAX_PRICE)}
+              value={priceMax}
+              empty={MAX_PRICE}
+              onCommit={(v) =>
+                onPriceMaxChange(v === 0 ? MAX_PRICE : Math.min(MAX_PRICE, Math.max(v, priceMin)))
+              }
+              className={inputCls}
+            />
           </div>
         </Section>
 

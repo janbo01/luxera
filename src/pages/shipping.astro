@@ -21,5 +21,6 @@ const shippingJsonLd = JSON.stringify({
   canonical="/shipping"
   jsonLd={shippingJsonLd}
 >
-  <ShippingPage client:load />
+  {/* Plain text and links: rendered as static HTML, no hydration. */}
+  <ShippingPage />
 </BaseLayout>

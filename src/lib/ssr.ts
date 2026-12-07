@@ -547,6 +547,49 @@ export async function fetchHomeListsData(): Promise<{ data: HomeInitialData | nu
   }
 }
 
+// ── Gift finder (/gift): the pool its recommendations are ranked from ────────────
+
+/** Same request the gift page makes in the browser (listProducts({ limit: 120 })). */
+const GIFT_POOL_LIMIT = 120
+
+export interface GiftInitialData {
+  products: SlimProduct[]
+  categories: { id: string; name: string }[]
+}
+
+let _giftCache: GiftInitialData | null = null
+let _giftExpiry = 0
+
+/**
+ * The gift finder's product pool and category ids, so the first paint — including a shared
+ * «کپی لینک» link — already shows the recommendations instead of skeletons. Slim rows only
+ * (the fields cards and ranking read); null when the API is unreachable (the page then
+ * fetches on the client, as before).
+ */
+export async function fetchGiftData(): Promise<GiftInitialData | null> {
+  if (!productApiBase) return null
+  const now = Date.now()
+  if (_giftCache && now < _giftExpiry) return _giftCache
+  try {
+    const [r, cats] = await Promise.all([
+      fetch(`${productApiBase}/products?limit=${GIFT_POOL_LIMIT}`, {
+        signal: AbortSignal.timeout(5000),
+      }),
+      fetchCategories(),
+    ])
+    if (!r.ok || !cats.length) return _giftCache
+    const data = unwrap(await r.json()) as { items?: Array<Record<string, unknown>> }
+    _giftCache = {
+      products: (data.items ?? []).map(slimProduct).filter((p) => !isApiSoldOut(p) && hasPrice(p)),
+      categories: cats.map((c) => ({ id: c.id, name: c.name })),
+    }
+    _giftExpiry = now + 3 * 60 * 1000
+    return _giftCache
+  } catch {
+    return _giftCache
+  }
+}
+
 export async function fetchProductData(idOrSlug: string) {
   if (!productApiBase) return { initialData: {}, lcpPreload: '', initialScript: '' }
   try {
@@ -562,15 +605,19 @@ export async function fetchProductData(idOrSlug: string) {
     const product = unwrap(await productRes.json()) as Record<string, unknown>
     // The comments endpoint only accepts the product UUID (a slug returns 400), so it must
     // be fetched after we've resolved the product — pages are reached by slug. Seeding these
-    // server-side lets the SSR JSON-LD include `review` for Google.
+    // server-side lets the SSR JSON-LD include `review` for Google, and gives the Reviews
+    // island its first page (one STEP in Reviews.tsx) so review text is in the HTML.
     let productComments: unknown[] = []
+    // Only set when the request succeeded: undefined tells Reviews to fetch on its own.
+    let productCommentsTotal: number | undefined
     const productId = product?.id as string | undefined
     if (productId) {
       try {
-        const commentsRes = await fetch(`${productApiBase}/products/${productId}/comments?limit=5`)
+        const commentsRes = await fetch(`${productApiBase}/products/${productId}/comments?limit=8`)
         if (commentsRes.ok) {
-          const raw = unwrap(await commentsRes.json()) as { items?: unknown[] }
+          const raw = unwrap(await commentsRes.json()) as { items?: unknown[]; total?: number }
           productComments = raw?.items ?? []
+          productCommentsTotal = raw?.total ?? productComments.length
         }
       } catch {
         // Comments are non-critical for the page; ignore fetch failures.
@@ -585,7 +632,7 @@ export async function fetchProductData(idOrSlug: string) {
     const productCategorySlug =
       (apiCategory && CATEGORIES.find((c) => c.fa === apiCategory.name)?.id) ?? null
     return {
-      initialData: { product, productComments, productCategorySlug },
+      initialData: { product, productComments, productCommentsTotal, productCategorySlug },
       initialScript: jsonIsland('__PRODUCT_INITIAL__', product),
       // React already emits a preload for the gallery's first <img> (fetchPriority="high")
       // with the exact imgproxy srcset it will use. A plain href here would download the
@@ -981,6 +1028,8 @@ export function resetSsrCaches(): void {
   _homeListsCache = undefined
   _homeListsExpiry = 0
   _homeListsRefreshInflight = null
+  _giftCache = null
+  _giftExpiry = 0
   _blogListCache = null
   _blogListExpiry = 0
   _blogListRefreshInflight = null

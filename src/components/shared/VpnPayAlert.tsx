@@ -1,6 +1,6 @@
 import { useEffect, useState, type FC } from 'react'
 import Icon from '../icons/Icon'
-import { useNetStore } from '../../store/netStore'
+import { useNetStore, type NetStatus } from '../../store/netStore'
 
 interface VpnPayAlertProps {
   /** `pay`: before the gateway (checkout). `retry`: after a failed or cancelled payment. */
@@ -13,7 +13,8 @@ const VpnPayAlert: FC<VpnPayAlertProps> = ({ context = 'pay', className = '' }) 
   const status = useNetStore((s) => s.status)
   const check = useNetStore((s) => s.check)
   const [rechecking, setRechecking] = useState(false)
-  const [fixed, setFixed] = useState(false)
+  /** The re-check's answer once it no longer reads as abroad. */
+  const [fixed, setFixed] = useState<NetStatus | null>(null)
 
   useEffect(() => {
     void check()
@@ -26,7 +27,9 @@ const VpnPayAlert: FC<VpnPayAlertProps> = ({ context = 'pay', className = '' }) 
         className={`m-0 flex items-center gap-2.5 rounded-[var(--radius)] border border-ok/30 bg-ok/[.06] px-4 py-3 text-[14px] leading-[1.8] text-ink-2 ${className}`}
       >
         <Icon name="check" size={16} strokeWidth={2.2} className="text-ok shrink-0" />
-        بررسی اتصال به پایان رسید.
+        {fixed === 'iran'
+          ? 'اتصال شما درست است؛ حالا می‌توانید پرداخت کنید.'
+          : 'اتصال بررسی شد. اگر فیلترشکن خاموش است، می‌توانید پرداخت کنید.'}
       </p>
     )
   }
@@ -37,7 +40,7 @@ const VpnPayAlert: FC<VpnPayAlertProps> = ({ context = 'pay', className = '' }) 
     setRechecking(true)
     const next = await check(true)
     setRechecking(false)
-    if (next !== 'abroad') setFixed(true)
+    if (next !== 'abroad') setFixed(next)
   }
 
   return (

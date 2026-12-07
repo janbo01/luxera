@@ -56,7 +56,6 @@ export default function NazarkadeBadge({ onFail }: { onFail?: () => void }) {
       title="نظرات مشتریان لوکسرا در نظرکده"
       width={110}
       height={height}
-      scrolling="no"
       onError={() => setState('failed')}
       className="block border-0 overflow-hidden transition-opacity duration-300"
       style={{ width: 110, height, opacity: state === 'ready' ? 1 : 0 }}

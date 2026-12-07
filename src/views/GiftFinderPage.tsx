@@ -7,7 +7,7 @@ import LoadError from '../components/shared/LoadError'
 import { BTN_GHOST_CLS } from '../components/ui/Button'
 import { useCartStore } from '../store/cartStore'
 import { CATEGORIES } from '../data/categories'
-import { listCategories, listProducts, adaptProduct } from '../api/product'
+import { listCategories, listProducts, adaptProduct, type ApiProduct } from '../api/product'
 import { formatToman, toFa } from '../utils/format'
 import { isRedTone } from '../utils/colorSwatch'
 import { GIFT_WRAP_PRICE } from '../data/checkout'
@@ -95,9 +95,29 @@ const Group: FC<{
 interface GiftFinderPageProps {
   /** The request's query string from SSR, so a shared link renders its answers on the server. */
   search?: string
+  /** The product pool and API categories fetched during SSR (fetchGiftData in lib/ssr.ts), so
+   *  the first paint already shows the recommendations. Missing → fetched after hydration. */
+  initialData?: {
+    products: Partial<ApiProduct>[]
+    categories: { id: string; name: string }[]
+  } | null
 }
 
-const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
+function adaptPool(items: Partial<ApiProduct>[]): Product[] {
+  return items.filter((p) => p.stock_count !== 0).map((p) => adaptProduct(p as ApiProduct))
+}
+
+function catIdMap(cats: { id: string; name: string }[]): Record<string, string> {
+  const byName = new Map(cats.map((c) => [c.name, c.id]))
+  const map: Record<string, string> = {}
+  for (const c of CATEGORIES) {
+    const id = byName.get(c.fa)
+    if (id) map[c.id] = id
+  }
+  return map
+}
+
+const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '', initialData }) => {
   usePageMeta({
     title: 'راهنمای انتخاب هدیه',
     description:
@@ -108,26 +128,27 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
   const giftWrapOn = useCartStore((s) => s.gift.wrap)
   const setGift = useCartStore((s) => s.setGift)
   const [answers, setAnswers] = useState<Answers>(() => readAnswers(search))
-  const [pool, setPool] = useState<Product[]>([])
-  const [catIdBySlug, setCatIdBySlug] = useState<Record<string, string>>({})
-  const [loading, setLoading] = useState(true)
+  const seeded = !!initialData?.products.length
+  const [pool, setPool] = useState<Product[]>(() =>
+    seeded ? adaptPool(initialData!.products) : [],
+  )
+  const [catIdBySlug, setCatIdBySlug] = useState<Record<string, string>>(() =>
+    seeded ? catIdMap(initialData!.categories) : {},
+  )
+  const [loading, setLoading] = useState(!seeded)
   const [failed, setFailed] = useState(false)
+  // 0 = the server's pool; a retry bumps it and fetches in the browser.
   const [reloadKey, setReloadKey] = useState(0)
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
+    if (seeded && reloadKey === 0) return
     let cancelled = false
     void Promise.all([listProducts({ limit: 120 }), listCategories()])
       .then(([{ items }, cats]) => {
         if (cancelled) return
-        setPool(items.filter((p) => p.stock_count !== 0).map((p) => adaptProduct(p)))
-        const byName = new Map(cats.map((c) => [c.name, c.id]))
-        const map: Record<string, string> = {}
-        for (const c of CATEGORIES) {
-          const id = byName.get(c.fa)
-          if (id) map[c.id] = id
-        }
-        setCatIdBySlug(map)
+        setPool(adaptPool(items))
+        setCatIdBySlug(catIdMap(cats))
         setFailed(false)
       })
       .catch(() => !cancelled && setFailed(true))
@@ -135,6 +156,8 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '' }) => {
     return () => {
       cancelled = true
     }
+    // `seeded` is fixed for the page's life.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reloadKey])
 
   const retry = () => {

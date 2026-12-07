@@ -7,10 +7,14 @@ import type { Product } from '../../types'
 
 /**
  * Sold pieces, folded away at the end of a listing instead of greying out the grid. Each
- * links to its page, which keeps the «موجود شد خبرم کن» form and similar pieces.
+ * links to its page, which keeps the «موجود شد خبرم کن» form and similar pieces. Starts open
+ * when the grid above is empty, since the page then points the shopper here.
  */
-const SoldStrip: FC<{ products: Product[] }> = ({ products }) => (
-  <details className="group mt-14 border-t border-rule pt-6">
+const SoldStrip: FC<{
+  products: Product[]
+  /** Start unfolded (nothing else is in stock). */ open?: boolean
+}> = ({ products, open = false }) => (
+  <details open={open} className="group mt-14 border-t border-rule pt-6">
     <summary className="flex items-center justify-between gap-3 min-h-12 cursor-pointer list-none">
       <span className="flex flex-col gap-0.5">
         <span className="font-heading text-[17px] font-semibold text-ink">محصولات ناموجود</span>

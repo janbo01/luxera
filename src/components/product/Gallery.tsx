@@ -38,11 +38,12 @@ const Gallery: FC<GalleryProps> = ({ images, productName = 'محصول' }) => {
     <div
       className={`lg:sticky lg:top-[96px] rounded-[var(--radius)] overflow-hidden bg-surface ring-1 ring-inset ring-rule text-ink isolate grid max-lg:relative max-lg:flex max-lg:flex-col ${multiple ? '[grid-template-columns:100px_1fr]' : 'grid-cols-1'}`}
     >
-      {/* Main image — 1:1 square */}
+      {/* Main image — 1:1 square at every width: the photos are square, and a shorter box on
+          phones would crop the clasp or the foot of a pendant. */}
       {/* Swipe to page through, tap (or click) to open the zoom; the buttons below do the
           same for keyboard users. */}
       <div
-        className={`relative z-[1] aspect-square max-sm:aspect-[4/3] lg:row-start-1 touch-pan-y ${multiple ? 'lg:col-start-2' : ''} ${hasApiImages ? 'cursor-zoom-in' : ''}`}
+        className={`relative z-[1] aspect-square lg:row-start-1 touch-pan-y ${multiple ? 'lg:col-start-2' : ''} ${hasApiImages ? 'cursor-zoom-in' : ''}`}
         data-vt-hero
         style={{ viewTransitionName: HERO_NAME }}
         {...swipeHandlers}

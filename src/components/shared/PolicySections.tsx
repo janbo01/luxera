@@ -1,7 +1,8 @@
-import { useEffect, useState, type FC, type ReactNode } from 'react'
+import type { FC, ReactNode } from 'react'
 import { toFa } from '../../utils/format'
 import Breadcrumb from './Breadcrumb'
 import Icon from '../icons/Icon'
+import { SUPPORT_HOURS_FA } from '../../data/support'
 
 export interface PolicySection {
   id: string
@@ -29,45 +30,13 @@ export const MailLink: FC<{ email: string }> = ({ email }) => (
   </a>
 )
 
-/** The section whose top has most recently scrolled past the header, for the contents list. */
-function useActiveSection(ids: string[]): string {
-  const [active, setActive] = useState(ids[0] ?? '')
-  // A string key, so a fresh array on each render doesn't re-subscribe.
-  const key = ids.join('|')
-  useEffect(() => {
-    const ids = key.split('|')
-    let frame = 0
-    const update = () => {
-      frame = 0
-      let current = ids[0]
-      for (const id of ids) {
-        const el = document.getElementById(`sec-${id}`)
-        if (el && el.getBoundingClientRect().top <= 160) current = id
-      }
-      // At the very bottom the last short sections can never reach the line; mark the last one.
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
-        current = ids[ids.length - 1]
-      }
-      setActive(current)
-    }
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update)
-    }
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      if (frame) cancelAnimationFrame(frame)
-    }
-  }, [key])
-  return active
-}
-
-/** Numbered legal sections beside a contents list that stays in view on wide screens. */
+/**
+ * Numbered legal sections beside a contents list that stays in view on wide screens.
+ * Static markup: the pages render without hydrating. PolicyTocSpy (a small island next to the
+ * page) moves aria-current through the list as you scroll, and the styles key off it; the
+ * first entry is current in the HTML, as it is at the top of the page.
+ */
 const PolicySections: FC<{ sections: PolicySection[] }> = ({ sections }) => {
-  const ids = sections.map((s) => s.id)
-  const active = useActiveSection(ids)
-
   return (
     <div className="grid grid-cols-[280px_minmax(0,1fr)] gap-[clamp(24px,4vw,64px)] items-start max-[960px]:grid-cols-1">
       <nav
@@ -82,31 +51,20 @@ const PolicySections: FC<{ sections: PolicySection[] }> = ({ sections }) => {
           فهرست مطالب
         </h2>
         <ol className="m-0 p-0 list-none flex flex-col max-[960px]:grid max-[960px]:grid-cols-2 max-[480px]:grid-cols-1 max-[960px]:gap-x-4">
-          {sections.map((s, i) => {
-            const on = active === s.id
-            return (
-              <li key={s.id}>
-                <a
-                  href={`#${s.id}`}
-                  aria-current={on ? 'location' : undefined}
-                  className={`flex items-center gap-3 min-h-11 px-2.5 -mx-2.5 rounded-[var(--radius-sm)] text-[14px] leading-[1.5] transition-colors duration-[var(--dur-fast)] ${
-                    on
-                      ? 'bg-copper/10 text-ink font-medium'
-                      : 'text-ink-2 hover:text-ink hover:bg-bg'
-                  }`}
-                >
-                  <span
-                    className={`w-6 h-6 shrink-0 rounded-full grid place-items-center text-[12px] [font-feature-settings:'tnum'] transition-colors duration-[var(--dur-fast)] ${
-                      on ? 'bg-copper-dark text-bg' : 'bg-bg ring-1 ring-rule text-muted'
-                    }`}
-                  >
-                    {toFa(i + 1)}
-                  </span>
-                  {s.title}
-                </a>
-              </li>
-            )
-          })}
+          {sections.map((s, i) => (
+            <li key={s.id}>
+              <a
+                href={`#${s.id}`}
+                aria-current={i === 0 ? 'location' : undefined}
+                className="group flex items-center gap-3 min-h-11 px-2.5 -mx-2.5 rounded-[var(--radius-sm)] text-[14px] leading-[1.5] transition-colors duration-[var(--dur-fast)] text-ink-2 hover:text-ink hover:bg-bg aria-[current=location]:bg-copper/10 aria-[current=location]:text-ink aria-[current=location]:font-medium"
+              >
+                <span className="w-6 h-6 shrink-0 rounded-full grid place-items-center text-[12px] [font-feature-settings:'tnum'] transition-colors duration-[var(--dur-fast)] bg-bg ring-1 ring-rule text-muted group-aria-[current=location]:bg-copper-dark group-aria-[current=location]:text-bg group-aria-[current=location]:ring-0">
+                  {toFa(i + 1)}
+                </span>
+                {s.title}
+              </a>
+            </li>
+          ))}
         </ol>
       </nav>
 
@@ -207,7 +165,7 @@ export const PolicyPage: FC<PolicyPageProps> = ({
             توضیح بیشتری می‌خواهید؟
           </h2>
           <p className="m-0 text-[14.5px] leading-[1.8] opacity-75">
-            تیم پشتیبانی لوکسرا هر روز از ۱۰ تا ۲۲ پاسخگوی شماست.
+            تیم پشتیبانی لوکسرا هر روز از {SUPPORT_HOURS_FA} پاسخگوی شماست.
           </p>
         </div>
         <a

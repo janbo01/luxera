@@ -5,7 +5,7 @@ import { useCartStore } from '../store/cartStore'
 import { useAuthStore } from '../store/authStore'
 import { useUIStore } from '../store/uiStore'
 import { HttpError } from '../api/client'
-import { formatSlot, formatToman, relativeDayLabel, toFa } from '../utils/format'
+import { formatSlot, formatToman, normalizeQuery, relativeDayLabel, toFa } from '../utils/format'
 import { variantLabel } from '../utils/variant'
 import { scrollBehavior } from '../utils/motion'
 import {
@@ -38,7 +38,7 @@ import type { Address, CheckoutStep, CouponState, PaymentGateway, AddressForm } 
 import Icon from '../components/icons/Icon'
 import OrderSummary from '../components/checkout/OrderSummary'
 import AddressStep, { type AddressMode } from '../components/checkout/AddressStep'
-import { addressIssues } from '../components/checkout/AddressFields'
+import { addressIssues, applyAddressField } from '../components/checkout/AddressFields'
 import ShippingStep from '../components/checkout/ShippingStep'
 import PaymentStep from '../components/checkout/PaymentStep'
 import PromoFields from '../components/checkout/PromoFields'
@@ -100,6 +100,9 @@ const CheckoutPage: FC = () => {
   const [gateway, setGateway] = useState<PaymentGateway>('zarinpal')
   // The order created by the last Pay click, reused if only the gateway step failed.
   const placedOrder = useRef<{ id: string; key: string } | null>(null)
+  // The address saved by a Pay click, reused by a retry while the form is unchanged, so a
+  // failed checkout doesn't leave a new copy in the address book each time.
+  const createdAddr = useRef<{ id: string; key: string } | null>(null)
 
   const [loyaltyBalance, setLoyaltyBalance] = useState(0)
   const [loyaltyPointValue, setLoyaltyPointValue] = useState(0)
@@ -221,7 +224,9 @@ const CheckoutPage: FC = () => {
   const giftMessage = useCartStore((s) => s.gift.message)
   const setGift = useCartStore((s) => s.setGift)
 
-  const isTehran = addr.city.trim() === 'تهران' || addr.province === 'تهران'
+  // Snapp Box serves Tehran city only, not the whole province (Damavand, Pakdasht…). The city
+  // is free text, so compare it spelled the catalogue's way and without a leading «شهر».
+  const isTehran = normalizeQuery(addr.city).replace(/^شهر\s*/, '') === 'تهران'
   // Snapp Box can't be booked without a delivery slot to send with the order.
   const availableShipping = SHIPPING.filter(
     (o) => (!o.teheranOnly || isTehran) && (o.id !== 'snapp_box' || deliveryOptions.length > 0),
@@ -388,7 +393,7 @@ const CheckoutPage: FC = () => {
         fullName: addr.name,
         phone: addr.phone,
         province: addr.province,
-        city: addr.city,
+        city: addr.city.trim(),
         street: addr.street,
         postalCode: addr.postal,
       })
@@ -402,7 +407,7 @@ const CheckoutPage: FC = () => {
   }
 
   const handleAddrChange = (field: keyof AddressForm, value: string) => {
-    setAddr((prev) => ({ ...prev, [field]: value, ...(field === 'province' && { city: '' }) }))
+    setAddr((prev) => applyAddressField(prev, field, value))
   }
 
   const handleApplyCoupon = async () => {
@@ -422,8 +427,24 @@ const CheckoutPage: FC = () => {
       setAppliedCoupon(data)
       setAppliedCode(code)
       setCouponState('applied')
-    } catch {
-      setCouponError('این کد نامعتبر است یا اعتبارش تمام شده است.')
+    } catch (err) {
+      // Only a 4xx answer says the code itself is wrong; a timeout or a 5xx says nothing
+      // about it, so don't tell the shopper a valid code is invalid.
+      const rejected =
+        err instanceof HttpError &&
+        err.status >= 400 &&
+        err.status < 500 &&
+        err.status !== 401 &&
+        err.status !== 429
+      // Codes are checked against the signed-in customer, so a guest gets 401.
+      const signedOut = err instanceof HttpError && err.status === 401
+      setCouponError(
+        rejected
+          ? 'این کد نامعتبر است یا اعتبارش تمام شده است.'
+          : signedOut
+            ? 'برای استفاده از کد تخفیف، اول وارد حساب خود شوید.'
+            : 'بررسی کد انجام نشد. دوباره تلاش کنید.',
+      )
       setCouponState('error')
     }
   }
@@ -470,11 +491,13 @@ const CheckoutPage: FC = () => {
     let addressId: string
     if (selectedAdr && addresses.some((a) => a.id === selectedAdr)) {
       addressId = selectedAdr
+    } else if (createdAddr.current?.key === JSON.stringify(addr)) {
+      addressId = createdAddr.current.id
     } else {
       const savedAddr = await createAddress({
         title: addr.label || 'آدرس سفارش',
         full_address: addr.street,
-        city: addr.city,
+        city: addr.city.trim(),
         province: addr.province,
         postal_code: addr.postal,
         is_default: saveDefault || addresses.length === 0,
@@ -482,6 +505,12 @@ const CheckoutPage: FC = () => {
         recipient_phone: addr.phone,
       })
       addressId = savedAddr.id
+      createdAddr.current = { id: savedAddr.id, key: JSON.stringify(addr) }
+      // Keep the account's address book current (the cap of five counts this one). Mark
+      // auto-pick as done first: otherwise the refreshed list would switch the form to
+      // saved mode mid-payment and change the retry key, placing a second order.
+      autoPicked.current = true
+      void fetchAddresses().catch(() => {})
     }
 
     const order = await checkout({
@@ -687,6 +716,25 @@ const CheckoutPage: FC = () => {
                 )}
               </div>
             )}
+          </div>
+        )}
+
+        {soldOutLines.length > 0 && (
+          <div
+            className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] border border-sale/30 bg-sale/[.06] px-4 py-3 text-[14px] leading-[1.8] text-ink-2"
+            role="alert"
+          >
+            <p className="m-0 flex items-start gap-2.5 min-w-0">
+              <Icon name="info" size={16} className="text-sale shrink-0 mt-1" />
+              {`${soldOutLines.map((it) => `«${it.fa}»`).join('، ')} دیگر موجود نیست. برای ثبت سفارش، آن را از سبد حذف کنید.`}
+            </p>
+            <button
+              type="button"
+              className="min-h-11 px-4 rounded-full border border-ink text-[13.5px] font-medium text-ink hover:bg-ink hover:text-bg transition-colors duration-[var(--dur-fast)]"
+              onClick={() => useCartStore.getState().openCart()}
+            >
+              ویرایش سبد
+            </button>
           </div>
         )}
 

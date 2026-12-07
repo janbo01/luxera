@@ -5,6 +5,8 @@ import Breadcrumb from '../../components/shared/Breadcrumb'
 import Icon from '../../components/icons/Icon'
 import { formatToman, normalizeQuery, toFa } from '../../utils/format'
 import { CLAIMS, FAQ_AUTHENTIC_ANSWER, RETURN_DAYS } from '../../data/claims'
+import { SUPPORT_HOURS_FA } from '../../data/support'
+import { RETURN_EXCLUDED } from '../../data/returns'
 import { GIFT_WRAP_PRICE } from '../../data/checkout'
 import { DELIVERY_PROMISE, SHIPPING_NOTE } from '../../data/shipping'
 
@@ -103,7 +105,8 @@ const SECTIONS: FaqSection[] = [
       },
       {
         q: 'چه مواردی شامل بازگشت نمی‌شود؟',
-        a: 'قطعاتی که استفاده شده‌اند (آثار سایش، عطر، یا آسیب فیزیکی)، محصولاتی که پلاک آن‌ها جدا شده، و قطعاتی که به‌درخواست مشتری سفارشی‌سازی شده‌اند.',
+        // Read from the same list as the Shipping page and the Terms, so the three can't drift.
+        a: `${RETURN_EXCLUDED.slice(0, -1).join('، ')} و ${RETURN_EXCLUDED[RETURN_EXCLUDED.length - 1]}.`,
       },
       {
         q: 'بعد از بازگشت کالا، چه زمانی پولم را پس می‌گیرم؟',
@@ -321,7 +324,7 @@ const FaqPage: FC = () => {
                 به راهنمایی بیشتری نیاز دارید؟
               </span>
               <span className="text-[13.5px] leading-[1.75] text-ink-2">
-                تیم پشتیبانی هر روز از ۱۰ تا ۲۲ در واتس‌اپ و تلفن پاسخگوست.
+                تیم پشتیبانی هر روز از {SUPPORT_HOURS_FA} در واتس‌اپ و تلفن پاسخگوست.
               </span>
               <span className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-plum mt-1">
                 تماس با ما

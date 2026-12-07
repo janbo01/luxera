@@ -1,5 +1,3 @@
-import { usePageMeta } from '../../hooks/usePageMeta'
-import { STATIC_META } from './meta'
 import type { FC } from 'react'
 import {
   PolicyPage,
@@ -164,8 +162,8 @@ const HIGHLIGHTS: PolicyHighlight[] = [
   },
 ]
 
+// Static HTML: pages/privacy.astro renders this without hydrating; title and meta come from there.
 const PrivacyPage: FC = () => {
-  usePageMeta(STATIC_META.privacy)
   return (
     <PolicyPage
       crumb="حریم خصوصی"

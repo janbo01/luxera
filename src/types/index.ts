@@ -20,6 +20,13 @@ export interface Product {
   reviewCount?: number
   /** Colors currently in stock; `hex` may hold several comma-separated stops. */
   colors?: { id: string; name: string; hex?: string }[]
+  /** The piece comes in real sizes (rings, bracelets), so a size must be picked on its page.
+   *  Undefined when the API didn't say. See utils/productChoice. */
+  hasSizes?: boolean
+  /** In-stock variants. With exactly one, `soleVariantId` names it so a quick add matches
+   *  the product page's cart line. */
+  variantCount?: number
+  soleVariantId?: string
   /** Wishlist only: the price when the shopper saved it, used to flag price drops. */
   savedPrice?: number
   /** ISO timestamp the piece was listed; groups the weekly drop. */

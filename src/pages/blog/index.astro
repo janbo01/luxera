@@ -19,6 +19,15 @@ const [{ initialData }, footerData] = await Promise.all([
   fetchFooterData(),
 ])
 
+// Past the last page: send it to the last real one (as the category pages do) rather than
+// answering 200 with an empty page under a self-canonical — a soft 404.
+const blogList = (initialData as { blogList?: { posts?: unknown[]; total?: number; page_size?: number } })
+  .blogList
+if (page > 1 && blogList && !blogList.posts?.length && typeof blogList.total === 'number') {
+  const lastPage = Math.max(1, Math.ceil(blogList.total / (blogList.page_size || 12)))
+  if (page > lastPage) return Astro.redirect(lastPage > 1 ? `/blog?page=${lastPage}` : '/blog', 301)
+}
+
 const footerScript = buildFooterScript(footerData)
 
 const blogJsonLd = JSON.stringify({

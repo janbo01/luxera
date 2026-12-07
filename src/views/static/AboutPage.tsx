@@ -1,19 +1,17 @@
-import { usePageMeta } from '../../hooks/usePageMeta'
-import { STATIC_META } from './meta'
-import { useCallback, useState, type FC } from 'react'
+import type { FC } from 'react'
 import whyLuxera from '../../assets/images/why-luxera.webp'
-import NazarkadeBadge from '../../components/shared/NazarkadeBadge'
 import { BTN_CLS, BTN_GHOST_CLS } from '../../components/ui/Button'
 import Breadcrumb from '../../components/shared/Breadcrumb'
 import Icon from '../../components/icons/Icon'
 import { CLAIMS, RETURN_DAYS } from '../../data/claims'
+import { SUPPORT_HOURS_FA } from '../../data/support'
 
 const HERO_IMG = typeof whyLuxera === 'string' ? whyLuxera : whyLuxera.src
 
 const STATS = [
   { value: '۳ آزمون', label: 'آب، عرق و عطر، پیش از ورود هر طرح' },
   { value: RETURN_DAYS, label: 'بازگشت رایگان' },
-  { value: '۱۰ تا ۲۲', label: 'پشتیبانی هر روز هفته' },
+  { value: SUPPORT_HOURS_FA, label: 'پشتیبانی هر روز هفته' },
   { value: 'سراسر ایران', label: 'ارسال با تیپاکس و پست پیشتاز' },
 ]
 
@@ -58,13 +56,14 @@ const SECTION = 'max-w-[var(--maxw)] mx-auto px-[var(--pad)]'
 const H2 =
   'font-heading font-bold text-[clamp(26px,3vw,40px)] leading-[1.25] m-0 text-ink [text-wrap:balance] [&_em]:not-italic [&_em]:font-normal [&_em]:text-copper-dark'
 
+/**
+ * Rendered as static HTML (no hydration) by pages/about.astro, which places the reviews island
+ * (AboutReviews) and AboutCta after it inside the page's bottom padding. Title and meta come
+ * from the Astro page.
+ */
 const AboutPage: FC = () => {
-  usePageMeta(STATIC_META.about)
-  const [showReviews, setShowReviews] = useState(true)
-  const hideReviews = useCallback(() => setShowReviews(false), [])
-
   return (
-    <div className="pb-[clamp(56px,7vw,100px)]">
+    <>
       <Breadcrumb items={[{ label: 'خانه', to: '/' }, { label: 'درباره‌ی ما' }]} />
 
       {/* ── Hero ─────────────────────────────────────────── */}
@@ -221,65 +220,47 @@ const AboutPage: FC = () => {
           ))}
         </div>
       </section>
-
-      {/* ── Reviews (Nazarkade) — the whole block disappears if the badge can't load ── */}
-      {showReviews && (
-        <section className={`${SECTION} pt-[clamp(40px,5vw,72px)]`}>
-          <div className="flex items-center justify-between gap-10 section-band ring-1 ring-rule rounded-[var(--radius-lg)] py-9 px-[clamp(24px,4vw,48px)] max-[640px]:flex-col max-[640px]:text-center max-[640px]:gap-6">
-            <div className="max-w-[560px] flex flex-col gap-3 max-[640px]:items-center">
-              <span className="kicker">نظر مشتریان</span>
-              <h2 className="font-heading font-bold text-[clamp(22px,2.4vw,30px)] m-0 text-ink">
-                تجربه‌ی خرید از لوکسرا، از زبان مشتریان
-              </h2>
-              <p className="text-sm leading-[1.85] text-ink-2 m-0">
-                نظرات مشتریان لوکسرا در نظرکده، سایت مستقل ثبت نظر، منتشر می‌شود. اگر از ما خرید
-                کرده‌اید، خوشحال می‌شویم تجربه‌تان را آنجا بنویسید.
-              </p>
-            </div>
-            <div className="shrink-0">
-              <NazarkadeBadge onFail={hideReviews} />
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ── CTA ─────────────────────────────────────────── */}
-      <section className={`${SECTION} pt-[clamp(40px,5vw,72px)]`}>
-        <div className="relative overflow-hidden rounded-[var(--radius-xl)] bg-ink text-bg text-center py-[clamp(44px,6vw,80px)] px-[clamp(20px,4vw,56px)]">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 pointer-events-none bg-[radial-gradient(50%_70%_at_85%_0%,var(--lx-glow-1),transparent_70%),radial-gradient(45%_60%_at_10%_100%,color-mix(in_srgb,var(--color-plum)_35%,transparent),transparent_70%)]"
-          />
-          <div className="relative flex flex-col items-center gap-4">
-            <h2 className="font-heading font-bold text-[clamp(28px,3.4vw,46px)] leading-[1.2] m-0">
-              برای انتخاب زیورآلات راهنمایی می‌خواهید؟
-            </h2>
-            <p className="m-0 text-[15.5px] leading-[1.9] max-w-[52ch] opacity-80">
-              لوکسرا از تهران به سراسر ایران ارسال می‌کند و تیم پشتیبانی روزانه از ساعت ۱۰ تا ۲۲
-              پاسخگوی شماست.
-            </p>
-            <div className="flex gap-3 justify-center flex-wrap mt-3">
-              <a
-                href="/contact"
-                className={`${BTN_CLS} !bg-bg !text-ink !border-bg hover:!bg-copper-2 hover:!text-bg hover:!border-copper-2`}
-              >
-                تماس با ما
-                <span className="arr">
-                  <Icon name="arrow-left" size={16} />
-                </span>
-              </a>
-              <a
-                href="/faq"
-                className={`${BTN_GHOST_CLS} !text-bg !border-bg/40 hover:!bg-bg hover:!text-ink hover:!border-bg`}
-              >
-                پرسش‌های متداول
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+    </>
   )
 }
+
+/** Closing call to action, after the reviews island (see pages/about.astro). */
+export const AboutCta: FC = () => (
+  // ── CTA ──
+  <section className={`${SECTION} pt-[clamp(40px,5vw,72px)]`}>
+    <div className="relative overflow-hidden rounded-[var(--radius-xl)] bg-ink text-bg text-center py-[clamp(44px,6vw,80px)] px-[clamp(20px,4vw,56px)]">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none bg-[radial-gradient(50%_70%_at_85%_0%,var(--lx-glow-1),transparent_70%),radial-gradient(45%_60%_at_10%_100%,color-mix(in_srgb,var(--color-plum)_35%,transparent),transparent_70%)]"
+      />
+      <div className="relative flex flex-col items-center gap-4">
+        <h2 className="font-heading font-bold text-[clamp(28px,3.4vw,46px)] leading-[1.2] m-0">
+          برای انتخاب زیورآلات راهنمایی می‌خواهید؟
+        </h2>
+        <p className="m-0 text-[15.5px] leading-[1.9] max-w-[52ch] opacity-80">
+          لوکسرا از تهران به سراسر ایران ارسال می‌کند و تیم پشتیبانی روزانه از ساعت{' '}
+          {SUPPORT_HOURS_FA} پاسخگوی شماست.
+        </p>
+        <div className="flex gap-3 justify-center flex-wrap mt-3">
+          <a
+            href="/contact"
+            className={`${BTN_CLS} !bg-bg !text-ink !border-bg hover:!bg-copper-2 hover:!text-bg hover:!border-copper-2`}
+          >
+            تماس با ما
+            <span className="arr">
+              <Icon name="arrow-left" size={16} />
+            </span>
+          </a>
+          <a
+            href="/faq"
+            className={`${BTN_GHOST_CLS} !text-bg !border-bg/40 hover:!bg-bg hover:!text-ink hover:!border-bg`}
+          >
+            پرسش‌های متداول
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+)
 
 export default AboutPage

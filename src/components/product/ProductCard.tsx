@@ -11,6 +11,7 @@ import Badge from '../shared/Badge'
 import Stars from './Stars'
 import { hexToSwatch } from '../../utils/colorSwatch'
 import { hasPrice, isSoldOut } from '../../utils/stock'
+import { choiceLabel, needsChoice as needsChoiceFor } from '../../utils/productChoice'
 import type { Product } from '../../types'
 
 interface ProductCardProps {
@@ -103,9 +104,11 @@ const ProductCard: FC<ProductCardProps> = ({
   const moreColors = (product.colors?.length ?? 0) - swatches.length
 
   const href = `/product/${product.slug ?? product.id}`
-  // The card can't pick a colour, so a multi-colour piece is chosen on its page instead.
-  const needsChoice = (product.colors?.length ?? 0) > 1
-  const quickLabel = needsChoice ? `انتخاب رنگ ${product.fa}` : `افزودن ${product.fa} به سبد`
+  // The card can't pick a colour or a size, so such a piece is chosen on its page instead.
+  const choice = needsChoiceFor(product)
+  const needsChoice = choice !== null
+  const choiceText = choice ? choiceLabel(choice) : ''
+  const quickLabel = choice ? `${choiceText} ${product.fa}` : `افزودن ${product.fa} به سبد`
 
   // "Stretched link" card: the title's link covers the whole card via ::after, so the
   // wishlist / add-to-cart buttons can be real siblings instead of buttons nested inside
@@ -191,7 +194,7 @@ const ProductCard: FC<ProductCardProps> = ({
         {!isList && !soldOut && needsChoice && (
           <a href={href} onClick={handleOpen} className={QUICK_BAR_CLS} aria-label={quickLabel}>
             <Icon name="bag" size={16} strokeWidth={1.7} />
-            انتخاب رنگ
+            {choiceText}
           </a>
         )}
         {!isList && !soldOut && !needsChoice && (
@@ -283,7 +286,7 @@ const ProductCard: FC<ProductCardProps> = ({
           {/* List rows have room beside the price, so the action is always shown there. */}
           {isList && !soldOut && (
             <ListAction
-              needsChoice={needsChoice}
+              choiceText={choiceText}
               href={href}
               label={quickLabel}
               onOpen={handleOpen}
@@ -308,18 +311,19 @@ const ProductCard: FC<ProductCardProps> = ({
 const LIST_ACTION_CLS =
   'relative z-[2] shrink-0 inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-full bg-ink text-bg text-[13px] font-medium cursor-pointer transition-transform duration-[var(--dur-fast)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum'
 
-/** The list row's action: «افزودن» for a single-colour piece, «انتخاب رنگ» (to its page) otherwise. */
+/** The list row's action: «افزودن», or «انتخاب رنگ/سایز» (to its page) when a choice is needed. */
 const ListAction: FC<{
-  needsChoice: boolean
+  /** Empty when nothing needs choosing. */
+  choiceText: string
   href: string
   label: string
   onOpen: (e: React.MouseEvent) => void
   onAdd: (e: React.MouseEvent) => void
-}> = ({ needsChoice, href, label, onOpen, onAdd }) =>
-  needsChoice ? (
+}> = ({ choiceText, href, label, onOpen, onAdd }) =>
+  choiceText ? (
     <a href={href} onClick={onOpen} className={LIST_ACTION_CLS} aria-label={label}>
       <Icon name="bag" size={15} strokeWidth={1.7} />
-      <span className="max-[480px]:sr-only">انتخاب رنگ</span>
+      <span className="max-[480px]:sr-only">{choiceText}</span>
     </a>
   ) : (
     <button type="button" onClick={onAdd} className={LIST_ACTION_CLS} aria-label={label}>

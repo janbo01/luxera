@@ -58,6 +58,38 @@ function withHeadingIds(body: string): { html: string; toc: { id: string; text: 
   return { html, toc }
 }
 
+const BODY_IMG = {
+  widths: [480, 720, 960, 1440],
+  // The article column is 780px less its side padding; phones get the full width less 40px.
+  sizes: '(max-width: 780px) calc(100vw - 40px), 700px',
+}
+
+const attrOf = (attrs: string, name: string) =>
+  new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i').exec(attrs)
+
+/** CMS images arrive as bare <img src>: full-size originals, all fetched on load. Gives each
+ *  one lazy loading, async decoding and — when the image host can be resized — a srcset, so a
+ *  phone downloads a picture sized to the column. Plain string work, like withHeadingIds, so
+ *  server and browser produce the same markup. Width/height stay whatever the CMS wrote. */
+function withBodyImages(html: string): string {
+  return html.replace(/<img\b([^>]*?)\s*\/?>/gi, (_, attrs: string) => {
+    let extra = ''
+    if (!attrOf(attrs, 'loading')) extra += ' loading="lazy"'
+    if (!attrOf(attrs, 'decoding')) extra += ' decoding="async"'
+    const srcMatch = attrOf(attrs, 'src')
+    const src = (srcMatch?.[1] ?? srcMatch?.[2] ?? '').replace(/&amp;/g, '&')
+    if (src && !attrOf(attrs, 'srcset')) {
+      const set = imgSet(src, BODY_IMG)
+      if (set.srcSet && set.sizes) {
+        const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+        attrs = attrs.replace(srcMatch![0], ` src="${esc(set.src)}"`)
+        extra += ` srcset="${esc(set.srcSet)}" sizes="${esc(set.sizes)}"`
+      }
+    }
+    return `<img${attrs}${extra}>`
+  })
+}
+
 /** Words that tie an article to a category; the specific ones (bridal, men's) are tried first. */
 const CATEGORY_WORDS: [slug: string, words: string[]][] = [
   ['bridal', ['عروس', 'نامزدی']],
@@ -115,7 +147,7 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
   }, [post?.slug])
 
   const date = useMemo(() => (post?.published_at ? formatFaDate(post.published_at) : null), [post])
-  const article = useMemo(() => (post ? withHeadingIds(post.body) : null), [post])
+  const article = useMemo(() => (post ? withHeadingIds(withBodyImages(post.body)) : null), [post])
   const shopCategory = useMemo(() => (post ? articleCategory(post) : null), [post])
   // Shown only when the post was revised on a later day than it was published.
   const updatedDate = useMemo(() => {

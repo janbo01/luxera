@@ -255,8 +255,11 @@ const LoginModal: FC<Props> = ({ onClose, message, initialPhone }) => {
                 value={toFa(digit)}
                 onChange={(e) => handleOtpChange(i, e.target.value)}
                 onKeyDown={(e) => handleOtpKeyDown(i, e)}
-                className="w-16 h-[68px] text-center text-[26px] [font-feature-settings:'tnum'] border-[1.5px] border-field rounded-[var(--radius)] bg-bg text-plum outline-none transition-[border-color,box-shadow] duration-[var(--dur-fast)] font-semibold disabled:opacity-40 focus:border-plum focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-plum)_14%,transparent)] max-[640px]:w-14 max-[640px]:h-[60px] max-[640px]:text-[22px]"
-                disabled={loading}
+                className={`w-16 h-[68px] text-center text-[26px] [font-feature-settings:'tnum'] border-[1.5px] border-field rounded-[var(--radius)] bg-bg text-plum outline-none transition-[border-color,box-shadow] duration-[var(--dur-fast)] font-semibold focus:border-plum focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-plum)_14%,transparent)] max-[640px]:w-14 max-[640px]:h-[60px] max-[640px]:text-[22px]${loading ? ' opacity-40' : ''}`}
+                // readOnly, not disabled: a wrong code can put focus (and the phone keyboard)
+                // straight back in the first box.
+                readOnly={loading}
+                aria-busy={loading || undefined}
                 dir="ltr"
               />
             ))}
@@ -301,8 +304,15 @@ const LoginModal: FC<Props> = ({ onClose, message, initialPhone }) => {
 
       <p className="text-[13px] text-muted mt-6 mb-0 leading-[1.8]">
         با ورود،{' '}
-        <a href="/terms" onClick={onClose} className="text-plum underline underline-offset-4">
+        {/* A new tab: opened from checkout's Pay, leaving would drop the form and the payment. */}
+        <a
+          href="/terms"
+          target="_blank"
+          rel="noopener"
+          className="text-plum underline underline-offset-4"
+        >
           قوانین و مقررات لوکسرا
+          <span className="sr-only"> (در زبانه‌ی جدید)</span>
         </a>{' '}
         را می‌پذیرید.
       </p>

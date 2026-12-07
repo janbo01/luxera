@@ -7,7 +7,7 @@ const GiftBanner: FC = () => (
   <section className="page-section page-section--compact cv-auto" aria-label="راهنمای انتخاب هدیه">
     <div className="rounded-[var(--radius-lg)] bg-plum-2 text-[var(--color-petal)] px-[clamp(20px,4vw,56px)] py-[clamp(24px,3.4vw,44px)] grid grid-cols-[1fr_auto] max-md:grid-cols-1 gap-5 md:gap-8 items-center">
       <div className="flex flex-col gap-2">
-        <span className="text-[13px] font-medium opacity-80">راهنمای هدیه</span>
+        <span className="text-[13px] font-medium">راهنمای هدیه</span>
         <h2 className="font-heading font-bold text-[clamp(22px,2.6vw,34px)] leading-[1.2] m-0">
           برای چه کسی هدیه می‌گیرید؟
         </h2>

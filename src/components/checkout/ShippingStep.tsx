@@ -305,7 +305,7 @@ const ShippingStep: FC<ShippingStepProps> = ({
             value={giftMessage}
             onChange={(e) => onGiftMessageChange(e.target.value)}
             placeholder="مثلاً: تولدت مبارک، با عشق"
-            className="w-full resize-none bg-surface border border-rule rounded-sm px-3.5 py-2.5 text-[14px] text-ink outline-none focus:border-ink"
+            className="w-full resize-none bg-surface border border-field rounded-sm px-3.5 py-2.5 text-[14px] text-ink placeholder:text-muted focus:border-ink"
           />
           <span className="text-[12px] text-muted self-end [font-variant-numeric:tabular-nums]">
             {toFa(giftMessage.length)} / {toFa(GIFT_MESSAGE_MAX)}

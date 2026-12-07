@@ -4,6 +4,7 @@ import { useCartStore } from '../../store/cartStore'
 import { initiatePayment, paymentErrorMessage, preferredProvider } from '../../api/payment'
 import { adaptProduct, getProduct, type ApiProductDetail } from '../../api/product'
 import { rememberPendingPayment } from '../../utils/pendingPayment'
+import { scrollBehavior } from '../../utils/motion'
 import { hasPrice } from '../../utils/stock'
 import { imgUrl } from '../../utils/cdnImage'
 import { formatNumber, formatToman, toFa, toLatinDigits, UNIT_SPACE } from '../../utils/format'
@@ -106,14 +107,27 @@ interface OrdersPaneProps {
   /** Where the order list stands; until it's ready the pane must not say «no orders». */
   state: 'loading' | 'ready' | 'error'
   onRetry: () => void
+  /** Open with this order expanded (from the overview). */
+  focusOrderId?: string | null
 }
 
 // ─── Orders Pane ──────────────────────────────────────────────────────────────
-const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry }) => {
+const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry, focusOrderId }) => {
   const orders = useAuthStore((s) => s.orders)
   const addItem = useCartStore((s) => s.addItem)
   const openCart = useCartStore((s) => s.openCart)
-  const [expanded, setExpanded] = useState<string | null>(orders[0]?.id ?? null)
+  // undefined until the shopper opens or closes one: until then the asked-for order (or the
+  // newest) is open, even when the list arrives after the pane mounted.
+  const [picked, setExpanded] = useState<string | null | undefined>(undefined)
+  const expanded = picked === undefined ? (focusOrderId ?? orders[0]?.id ?? null) : picked
+  const focusShown = useRef(false)
+  useEffect(() => {
+    if (!focusOrderId || focusShown.current || !orders.some((o) => o.id === focusOrderId)) return
+    focusShown.current = true
+    document
+      .getElementById(`order-${focusOrderId}-head`)
+      ?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })
+  }, [focusOrderId, orders])
   const [filter, setFilter] = useState<string>('all')
   const [search, setSearch] = useState('')
   const [dateRange, setDateRange] = useState('all')
@@ -248,7 +262,7 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry }) => {
           {chips.map((c) => (
             <button
               key={c.key}
-              className={`px-[13px] py-[7px] rounded-full text-[13px] border transition-all cursor-pointer inline-flex items-center gap-1.5 font-body ${
+              className={`min-h-11 px-[15px] py-2 rounded-full text-[13px] border transition-all cursor-pointer inline-flex items-center gap-1.5 font-body ${
                 filter === c.key
                   ? 'bg-ink text-bg border-ink'
                   : 'bg-bg text-ink-2 border-rule hover:border-ink'
@@ -298,6 +312,7 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry }) => {
               {/* Head */}
               <button
                 type="button"
+                id={`${bodyId}-head`}
                 aria-expanded={isOpen}
                 aria-controls={bodyId}
                 className="w-full text-start grid grid-cols-[auto_1fr_auto_auto_auto] gap-[18px] items-center px-[22px] py-[18px] cursor-pointer transition-colors hover:bg-surface-2 max-[1100px]:grid-cols-[1fr_auto_auto]"
@@ -362,6 +377,26 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry }) => {
                   <IcoChevDown />
                 </span>
               </button>
+
+              {/* Unpaid and collapsed: Pay stays visible without opening the order. */}
+              {!isOpen && order.status === 'pending' && (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-[22px] pb-4 -mt-1">
+                  <button
+                    className={`${BTN_PRIMARY} ${BTN_SM} min-h-11 [&_svg]:w-[13px] [&_svg]:h-[13px]`}
+                    onClick={() => void payOrder(order)}
+                    disabled={payingId !== null}
+                    aria-busy={payingId === order.id || undefined}
+                  >
+                    <IcoCard />
+                    {payingId === order.id ? 'در حال انتقال به درگاه…' : 'پرداخت'}
+                  </button>
+                  {payError && payErrorFor === order.id && (
+                    <p className="m-0 text-[13px] text-sale" role="alert">
+                      {payError}
+                    </p>
+                  )}
+                </div>
+              )}
 
               {/* Body */}
               {isOpen && (

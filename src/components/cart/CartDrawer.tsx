@@ -6,6 +6,7 @@ import { BTN_GHOST_CLS } from '../ui/Button'
 import { formatToman, toFa } from '../../utils/format'
 import { useDialog } from '../../hooks/useDialog'
 import { useCart } from '../../hooks/useCart'
+import { usePathname } from '../../hooks/usePathname'
 import QuantityStepper from '../shared/QuantityStepper'
 import CartGift from './CartGift'
 import CartLineNotice from './CartLineNotice'
@@ -19,6 +20,9 @@ import { variantLabel } from '../../utils/variant'
 const CartDrawer: FC = () => {
   const { items, isOpen, subtotal, totalQty, increment, decrement, remove, closeCart } = useCart()
 
+  // On /checkout the drawer is opened over the form («ویرایش سبد»): navigating to /checkout
+  // again would remount the client-only page and wipe the address, shipping and coupon.
+  const onCheckout = usePathname().replace(/\/+$/, '') === '/checkout'
   const restore = useCartStore((s) => s.restore)
   const giftWrap = useCartStore((s) => s.gift.wrap)
   const lineNotes = useCartStore((s) => s.lineNotes)
@@ -31,6 +35,9 @@ const CartDrawer: FC = () => {
   const drawerRef = useRef<HTMLDivElement>(null)
   const overlayRef = useRef<HTMLDivElement>(null)
   const touchStartX = useRef(0)
+  const touchStartY = useRef(0)
+  /** null until the gesture's axis is known; false = vertical scroll, leave the drawer alone. */
+  const swiping = useRef<boolean | null>(null)
   const touchStartMs = useRef(0)
   const dragX = useRef(0)
   const drawerW = useRef(0)
@@ -54,15 +61,24 @@ const CartDrawer: FC = () => {
 
   const onTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX
+    touchStartY.current = e.touches[0].clientY
     touchStartMs.current = e.timeStamp
     dragX.current = 0
+    swiping.current = null
     // Cache drawer width once — avoids reading window.innerWidth after style writes (forced reflow)
     drawerW.current = Math.min(440, window.innerWidth)
   }
 
   const onTouchMove = (e: React.TouchEvent) => {
     const dx = e.touches[0].clientX - touchStartX.current
-    if (dx <= 0) return
+    const dy = e.touches[0].clientY - touchStartY.current
+    // Lock the axis once: only a clearly horizontal, rightward drag moves the drawer,
+    // so a fast diagonal scroll through a long cart never closes it.
+    if (swiping.current === null) {
+      if (Math.abs(dx) <= 10 && Math.abs(dy) <= 10) return
+      swiping.current = dx > 10 && Math.abs(dx) > Math.abs(dy) * 1.5
+    }
+    if (!swiping.current || dx <= 0) return
     dragX.current = dx
     const el = drawerRef.current
     const ov = overlayRef.current
@@ -77,7 +93,8 @@ const CartDrawer: FC = () => {
   }
 
   const onTouchEnd = (e: React.TouchEvent) => {
-    const dx = dragX.current
+    const dx = swiping.current ? dragX.current : 0
+    swiping.current = null
     const dt = e.timeStamp - touchStartMs.current
     const velocity = dt > 0 ? dx / dt : 0
     const w = drawerW.current
@@ -226,6 +243,7 @@ const CartDrawer: FC = () => {
                   <QuantityStepper
                     value={item.qty}
                     max={item.stockCount}
+                    itemName={item.fa}
                     onDecrement={() => decrement(item.key)}
                     onIncrement={() => increment(item.key)}
                     className="inline-flex items-center gap-1 mt-2.5 border border-rule rounded-full p-0.5 text-[14px] [font-feature-settings:'tnum'] [&>button]:w-11 [&>button]:h-11 [&>button]:rounded-full [&>button]:flex [&>button]:items-center [&>button]:justify-center [&>button]:text-muted hover:[&>button]:text-ink"
@@ -276,13 +294,23 @@ const CartDrawer: FC = () => {
                 <span>{formatToman(subtotal + (giftWrap ? GIFT_WRAP_PRICE : 0))}</span>
               </div>
             </div>
-            <a
-              href="/checkout"
-              className="block w-full text-center bg-plum text-bg py-4 text-sm font-medium border border-plum rounded-full transition-colors duration-[var(--dur-fast)] hover:bg-plum-dark hover:border-plum-dark"
-              onClick={closeCart}
-            >
-              تکمیل سفارش
-            </a>
+            {onCheckout ? (
+              <button
+                type="button"
+                className="block w-full text-center bg-plum text-bg py-4 text-sm font-medium border border-plum rounded-full transition-colors duration-[var(--dur-fast)] hover:bg-plum-dark hover:border-plum-dark"
+                onClick={closeCart}
+              >
+                بازگشت به پرداخت
+              </button>
+            ) : (
+              <a
+                href="/checkout"
+                className="block w-full text-center bg-plum text-bg py-4 text-sm font-medium border border-plum rounded-full transition-colors duration-[var(--dur-fast)] hover:bg-plum-dark hover:border-plum-dark"
+                onClick={closeCart}
+              >
+                تکمیل سفارش
+              </a>
+            )}
             <button
               className="block text-center w-full mt-2 min-h-11 text-[13px] text-muted underline underline-offset-4 transition-colors duration-[var(--dur-fast)] hover:text-ink"
               onClick={closeCart}

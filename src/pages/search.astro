@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
-import SearchResultsPage from '../views/SearchResultsPage'
+import SearchResultsPage, { parseSearchSort } from '../views/SearchResultsPage'
 const q = Astro.url.searchParams.get('q') ?? ''
+const sort = parseSearchSort(Astro.url.searchParams.get('sort'))
 const BASE_TITLE = 'Luxera · لوکسرا'
 ---
 
@@ -10,5 +11,5 @@ const BASE_TITLE = 'Luxera · لوکسرا'
   noIndex
   canonical="/search"
 >
-  <SearchResultsPage client:load q={q} />
+  <SearchResultsPage client:load q={q} sort={sort} />
 </BaseLayout>

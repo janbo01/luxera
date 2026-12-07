@@ -2,6 +2,7 @@ import { usePageMeta } from '../hooks/usePageMeta'
 import { useEffect, useState, useRef, useMemo, type FC } from 'react'
 import ProductCard from '../components/product/ProductCard'
 import PageIntro from '../components/shared/PageIntro'
+import LoadError from '../components/shared/LoadError'
 import Breadcrumb from '../components/shared/Breadcrumb'
 import { toFa } from '../utils/format'
 import { isSoldOut, soldOutLast } from '../utils/stock'
@@ -56,7 +57,9 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
     initial ? initial.products.map((p) => adaptProduct(p)) : [],
   )
   const [loading, setLoading] = useState(!initial)
-  const [error, setError] = useState('')
+  // 'missing' = the API said 404; 'failed' = anything else, which a retry may fix.
+  const [error, setError] = useState<'' | 'missing' | 'failed'>('')
+  const [reload, setReload] = useState(0)
   const seededSlugRef = useRef<string | null>(initial?.slug ?? null)
 
   const collectionJsonLd = useMemo(() => {
@@ -108,16 +111,12 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
         setCollection(col)
         setProducts(col.products.map((p) => adaptProduct(p)))
       } catch (e) {
-        setError(
-          (e as { status?: number })?.status === 404
-            ? 'این کالکشن پیدا نشد.'
-            : 'این کالکشن نمایش داده نشد. صفحه را دوباره باز کنید.',
-        )
+        setError((e as { status?: number })?.status === 404 ? 'missing' : 'failed')
       } finally {
         setLoading(false)
       }
     })()
-  }, [slug])
+  }, [slug, reload])
 
   if (loading) {
     return (
@@ -140,9 +139,19 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
   }
 
   if (error || !collection) {
+    const failed = error === 'failed'
     return (
-      <div className="py-[88px] px-[clamp(20px,4vw,56px)] text-center text-muted font-body text-lg">
-        <p>{error || 'این کالکشن پیدا نشد.'}</p>
+      <div className="max-w-[var(--maxw)] mx-auto px-[var(--pad)] py-[88px] text-center flex flex-col items-center">
+        <h1 className="font-heading font-bold text-[clamp(24px,3vw,34px)] leading-[1.3] m-0 text-ink">
+          {failed ? 'کالکشن نمایش داده نشد' : 'این کالکشن پیدا نشد'}
+        </h1>
+        {failed ? (
+          <LoadError what="کالکشن" onRetry={() => setReload((n) => n + 1)} className="!pt-4" />
+        ) : (
+          <p className="m-0 mt-3 text-[15px] text-ink-2 leading-[1.8]">
+            شاید نشانی تغییر کرده باشد؛ کالکشن‌های دیگر را ببینید.
+          </p>
+        )}
         <a href="/collections" className="text-plum underline mt-4 inline-block">
           بازگشت به کالکشن‌ها
         </a>
@@ -250,10 +259,11 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
         {products.length > 0 ? (
           <div className={GRID_CLS}>
             {sortedProducts.map((p, i) => (
+              // Priority (first-row) cards must paint at once for LCP; only the rest rise in.
               <div
                 key={p.id}
-                className="animate-rise"
-                style={{ animationDelay: `${Math.min(i, 7) * 60}ms` } as React.CSSProperties}
+                className={i < 4 ? undefined : 'animate-rise'}
+                style={i < 4 ? undefined : { animationDelay: `${Math.min(i - 4, 3) * 60}ms` }}
               >
                 <ProductCard product={p} onAdd={addItem} priority={i < 4} />
               </div>

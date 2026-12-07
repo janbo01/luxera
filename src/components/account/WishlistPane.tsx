@@ -4,6 +4,7 @@ import { useCartStore } from '../../store/cartStore'
 import { useWishlistUndo } from '../../hooks/useWishlistUndo'
 import { toFa } from '../../utils/format'
 import { isSoldOut, soldOutLast } from '../../utils/stock'
+import { needsChoice } from '../../utils/productChoice'
 import ProductCard from '../product/ProductCard'
 import UndoToast from '../shared/UndoToast'
 import { BTN_MUTE, BTN_SM, CARD, IC_SECT, IcoHeart, SECTION_B, SECTION_H } from './shared'
@@ -13,7 +14,10 @@ const WishlistPane: FC = () => {
   const addToCart = useCartStore((s) => s.addItem)
   const openCart = useCartStore((s) => s.openCart)
   const undo = useWishlistUndo()
-  const buyable = items.filter((p) => !isSoldOut(p))
+  const inStock = items.filter((p) => !isSoldOut(p))
+  // Pieces that need a colour or size go through their page, same as their card's button.
+  const buyable = inStock.filter((p) => !needsChoice(p))
+  const toChoose = inStock.length - buyable.length
 
   return (
     <div className="flex flex-col gap-[18px]">
@@ -32,16 +36,25 @@ const WishlistPane: FC = () => {
             </p>
           </div>
           {buyable.length > 0 && (
-            <button
-              type="button"
-              className={`${BTN_MUTE} ${BTN_SM} min-h-11`}
-              onClick={() => {
-                buyable.forEach((p) => addToCart(p))
-                openCart()
-              }}
-            >
-              افزودن همه قطعه‌های موجود به سبد
-            </button>
+            <div className="flex flex-col items-end gap-1">
+              <button
+                type="button"
+                className={`${BTN_MUTE} ${BTN_SM} min-h-11`}
+                onClick={() => {
+                  buyable.forEach((p) => addToCart(p))
+                  openCart()
+                }}
+              >
+                {toChoose > 0
+                  ? `افزودن ${toFa(buyable.length)} قطعه‌ی آماده به سبد`
+                  : 'افزودن همه قطعه‌های موجود به سبد'}
+              </button>
+              {toChoose > 0 && (
+                <span className="text-[12.5px] text-muted">
+                  {toFa(toChoose)} قطعه نیاز به انتخاب رنگ یا سایز دارد
+                </span>
+              )}
+            </div>
           )}
         </div>
         <div className={SECTION_B}>

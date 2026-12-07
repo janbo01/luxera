@@ -90,6 +90,10 @@ export function usePageMeta({
     }
 
     return () => {
+      // On a ClientRouter navigation islands unmount after the new page's <head> is swapped
+      // in; resetting then would overwrite the next page's own title and canonical (static,
+      // unhydrated pages never set them again). The title no longer being ours means that.
+      if (document.title !== fullTitle) return
       document.title = BASE_TITLE
       if (canonicalEl) canonicalEl.href = `${SITE_URL}/`
       if (robotsEl) robotsEl.content = 'index, follow'

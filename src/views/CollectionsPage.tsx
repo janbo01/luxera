@@ -157,8 +157,9 @@ const CollectionCard: FC<CollectionCardProps> = ({ col, index }) => {
   return (
     <a
       href={`/collections/${col.slug}`}
-      className="group flex flex-col animate-rise"
-      style={{ animationDelay: `${Math.min(index, 6) * 80}ms` }}
+      // First-screen cards carry the LCP image, so they paint immediately; only later ones rise in.
+      className={`group flex flex-col${eager ? '' : ' animate-rise'}`}
+      style={eager ? undefined : { animationDelay: `${Math.min(index - 3, 3) * 80}ms` }}
     >
       <div
         className={[

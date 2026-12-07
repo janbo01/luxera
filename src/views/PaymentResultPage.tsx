@@ -8,6 +8,7 @@ import { HttpError } from '../api/client'
 import { getOrder, type ApiOrder } from '../api/order'
 import {
   getPayment,
+  getPaymentProviders,
   initiatePayment,
   paymentErrorMessage,
   ALREADY_PAID_MESSAGE,
@@ -141,6 +142,11 @@ const PaymentResultPage: FC = () => {
   const [orderClosed, setOrderClosed] = useState(false)
   const [copied, setCopied] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
+  // Set once any answer has arrived: a later failed poll then retries instead of stalling.
+  const havePayment = useRef(false)
+  // Gateways a retry may use; the one that just failed is the default.
+  const [retryOptions, setRetryOptions] = useState<typeof ALL_PAYMENT_OPTS>([])
+  const [retryProvider, setRetryProvider] = useState('')
 
   const canLoad = isLoggedIn && Boolean(query.id)
   const loading = canLoad && !payment && !notFound && !loadFailed
@@ -170,17 +176,24 @@ const PaymentResultPage: FC = () => {
       try {
         const p = await getPayment(id)
         if (cancelled) return
+        havePayment.current = true
         setPayment(p)
         setLoadFailed(false)
         if (p.status !== 'pending') return
-        attempt += 1
-        if (attempt >= MAX_POLLS) setPollExhausted(true)
-        else timer = window.setTimeout(load, pollDelay(attempt))
+        next()
       } catch (err) {
         if (cancelled) return
-        if (err instanceof HttpError && err.status === 404) setNotFound(true)
+        // A poll that fails after the payment was read keeps polling (slower), so the page
+        // never sits on «خودکار به‌روز می‌شود» with nothing left to update it.
+        if (havePayment.current) next()
+        else if (err instanceof HttpError && err.status === 404) setNotFound(true)
         else setLoadFailed(true)
       }
+    }
+    const next = () => {
+      attempt += 1
+      if (attempt >= MAX_POLLS) setPollExhausted(true)
+      else timer = window.setTimeout(load, pollDelay(attempt))
     }
     void load()
     return () => {
@@ -212,6 +225,28 @@ const PaymentResultPage: FC = () => {
     headingRef.current?.focus({ preventScroll: true })
   }, [])
 
+  const retryable = payment?.status === 'failed' || payment?.status === 'canceled'
+  const failedProvider = payment?.provider
+  useEffect(() => {
+    if (!retryable || !failedProvider) return
+    let cancelled = false
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setRetryProvider(failedProvider)
+    getPaymentProviders()
+      .then((providers) => {
+        if (cancelled) return
+        const ids = new Set(providers.map((p) => p.id))
+        const options = ALL_PAYMENT_OPTS.filter((o) => ids.has(o.id))
+        setRetryOptions(options)
+        // The gateway that failed may no longer be offered: default to one that is.
+        if (options.length > 0 && !ids.has(failedProvider)) setRetryProvider(options[0].id)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [retryable, failedProvider])
+
   const copyRef = () => {
     navigator.clipboard
       ?.writeText(refId)
@@ -237,7 +272,10 @@ const PaymentResultPage: FC = () => {
     setRetrying(true)
     setRetryError('')
     try {
-      const res = await initiatePayment({ order_id: payment.order_id, provider: payment.provider })
+      const provider = retryOptions.some((o) => o.id === retryProvider)
+        ? retryProvider
+        : payment.provider
+      const res = await initiatePayment({ order_id: payment.order_id, provider })
       window.location.href = res.redirect_url
     } catch (err) {
       setRetrying(false)
@@ -435,6 +473,37 @@ const PaymentResultPage: FC = () => {
         )}
 
         {canRetry && <VpnPayAlert context="retry" className="mx-8 mb-4 max-sm:mx-5" />}
+
+        {canRetry && isLoggedIn && retryOptions.length > 1 && (
+          <fieldset className="mx-8 mb-4 p-0 border-0 max-sm:mx-5">
+            <legend className="mb-2 p-0 text-[13px] text-muted">درگاه پرداخت</legend>
+            <div className="flex flex-wrap gap-2">
+              {retryOptions.map((o) => (
+                <label
+                  key={o.id}
+                  className={`inline-flex items-center gap-2 min-h-11 px-4 rounded-full border text-[13.5px] cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink ${
+                    retryProvider === o.id
+                      ? 'border-ink bg-ink text-bg'
+                      : 'border-rule bg-surface text-ink-2 hover:border-ink'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="retry-gateway"
+                    className="sr-only"
+                    value={o.id}
+                    checked={retryProvider === o.id}
+                    onChange={() => setRetryProvider(o.id)}
+                  />
+                  {o.name}
+                  {o.id === payment?.provider && (
+                    <span className="text-[12px] opacity-75">(پرداخت قبلی)</span>
+                  )}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
 
         {retryError && (
           <p

@@ -39,7 +39,7 @@ function pageWindow(page: number, total: number): (number | null)[] {
   return out
 }
 
-/* ─── Featured hero card (first post on each page) ─────────── */
+/* ─── Featured hero card (newest post, page 1 only) ─────────── */
 const FeaturedPostCard = memo(function FeaturedPostCard({ post }: { post: ApiBlogPost }) {
   const date = post.published_at
     ? new Date(post.published_at).toLocaleDateString('fa-IR', {
@@ -53,7 +53,7 @@ const FeaturedPostCard = memo(function FeaturedPostCard({ post }: { post: ApiBlo
   return (
     <a
       href={`/blog/${post.slug}`}
-      className="group flex flex-col-reverse md:grid md:grid-cols-[1fr_1.15fr] rounded-[var(--radius-lg)] ring-1 ring-inset ring-rule bg-surface overflow-hidden transition-shadow duration-[var(--dur-fast)] hover:shadow-[var(--shadow-lift)] animate-rise mb-12 max-[640px]:mb-10"
+      className="group flex flex-col-reverse md:grid md:grid-cols-[1fr_1.15fr] rounded-[var(--radius-lg)] ring-1 ring-inset ring-rule bg-surface overflow-hidden transition-shadow duration-[var(--dur-fast)] hover:shadow-[var(--shadow-lift)] mb-12 max-[640px]:mb-10"
     >
       {/* Text side — first in DOM = right side in RTL grid */}
       <div className="p-6 sm:p-10 lg:p-14 flex flex-col justify-center gap-8">
@@ -109,7 +109,16 @@ const FeaturedPostCard = memo(function FeaturedPostCard({ post }: { post: ApiBlo
 })
 
 /* ─── Standard grid card ────────────────────────────────────── */
-const PostCard = memo(function PostCard({ post, index }: { post: ApiBlogPost; index: number }) {
+const PostCard = memo(function PostCard({
+  post,
+  index,
+  lead = false,
+}: {
+  post: ApiBlogPost
+  index: number
+  /** First row of a page without the featured card: its images are the first screen. */
+  lead?: boolean
+}) {
   const date = post.published_at
     ? new Date(post.published_at).toLocaleDateString('fa-IR', {
         year: 'numeric',
@@ -122,8 +131,9 @@ const PostCard = memo(function PostCard({ post, index }: { post: ApiBlogPost; in
   return (
     <a
       href={`/blog/${post.slug}`}
-      className="group flex flex-col animate-rise"
-      style={{ animationDelay: `${index * 65}ms` }}
+      // The first row can be the first screen (pages 2+ have no featured card), so it paints at once.
+      className={`group flex flex-col${index < 3 ? '' : ' animate-rise'}`}
+      style={index < 3 ? undefined : { animationDelay: `${Math.min(index - 3, 5) * 65}ms` }}
     >
       <div className="aspect-[3/2] overflow-hidden bg-plate flex-shrink-0 rounded-[var(--radius)] ring-1 ring-inset ring-rule transition-shadow duration-[var(--dur-fast)] group-hover:shadow-[var(--shadow-lift)]">
         {post.featured_image_url ? (
@@ -137,7 +147,8 @@ const PostCard = memo(function PostCard({ post, index }: { post: ApiBlogPost; in
             alt=""
             width={640}
             height={427}
-            loading="lazy"
+            loading={lead ? 'eager' : 'lazy'}
+            fetchPriority={lead && index === 0 ? 'high' : 'auto'}
             decoding="async"
             className="w-full h-full object-cover transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] group-hover:scale-[1.04]"
           />
@@ -307,14 +318,15 @@ const BlogListPage: FC<BlogListPageProps> = ({ initialData, page = 1 }) => {
         )
       ) : data ? (
         <div>
-          {/* Featured card */}
-          <FeaturedPostCard post={data.posts[0]} />
+          {/* Featured card: page 1 only — the newest post. On later pages «مقاله‌ی ویژه»
+              would stamp whichever older post happened to come first. */}
+          {page === 1 && <FeaturedPostCard post={data.posts[0]} />}
 
-          {/* Remaining posts grid */}
-          {data.posts.length > 1 && (
+          {/* Remaining posts grid (every post on later pages) */}
+          {data.posts.length > (page === 1 ? 1 : 0) && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10 md:gap-y-12">
-              {data.posts.slice(1).map((post, i) => (
-                <PostCard key={post.id} post={post} index={i} />
+              {data.posts.slice(page === 1 ? 1 : 0).map((post, i) => (
+                <PostCard key={post.id} post={post} index={i} lead={page > 1 && i < 3} />
               ))}
             </div>
           )}

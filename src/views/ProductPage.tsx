@@ -14,7 +14,12 @@ import RecentlyViewed from '../components/product/RecentlyViewed'
 import SizeGuideModal from '../components/product/SizeGuideModal'
 import { useCartStore } from '../store/cartStore'
 import { useRecentStore } from '../store/recentStore'
-import { getProduct, adaptProduct, type ApiProductDetail } from '../api/product'
+import {
+  getProduct,
+  adaptProduct,
+  type ApiCommentResponse,
+  type ApiProductDetail,
+} from '../api/product'
 import { productSeoTitle, productSeoDescription } from '../lib/productSeo'
 import type { ServerInitialData } from '../context/initialData'
 import type { ProductDetail } from '../types'
@@ -80,8 +85,15 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
   const handleSizeGuide = useCallback(() => setSizeGuideOpen(true), [])
   const handleCloseSizeGuide = useCallback(() => setSizeGuideOpen(false), [])
 
-  const { product: serverProduct, productCategorySlug } = initialData ?? {}
+  const {
+    product: serverProduct,
+    productCategorySlug,
+    productComments,
+    productCommentsTotal,
+  } = initialData ?? {}
   const initialApiDetail = getInitialApiDetail(id, serverProduct)
+  // The server's first page of reviews, when it belongs to this product.
+  const seededComments = initialApiDetail ? productCommentsTotal : undefined
 
   // Initialise from server-provided data so SSR and first client render match
   const [product, setProduct] = useState<ProductDetail | null>(() =>
@@ -143,7 +155,7 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
         aria-label="در حال بارگذاری محصول"
       >
         <div className="grid grid-cols-1 lg:grid-cols-[52%_1fr] gap-8 lg:gap-12 items-start animate-pulse">
-          <div className="aspect-square max-sm:aspect-[4/3] rounded-[var(--radius)] bg-plate" />
+          <div className="aspect-square rounded-[var(--radius)] bg-plate" />
           <div className="flex flex-col gap-4 pt-2">
             <div className="h-4 w-24 rounded-xs bg-plate" />
             <div className="h-9 w-4/5 rounded-xs bg-plate" />
@@ -232,6 +244,8 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
         productId={apiDetail?.id ?? id!}
         rating={product.rating}
         reviewCount={product.reviewCount}
+        initialComments={productComments as ApiCommentResponse[] | undefined}
+        initialTotal={seededComments}
       />
       <CompleteTheLook categoryId={product.catId} excludeId={apiDetail?.id ?? id} />
       {!soldOut && (

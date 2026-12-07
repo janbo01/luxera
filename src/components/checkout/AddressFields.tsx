@@ -1,4 +1,4 @@
-import type { FC, ReactNode } from 'react'
+import type { FC, ReactNode, Ref } from 'react'
 import Icon from '../icons/Icon'
 import {
   isValidMobile,
@@ -37,7 +37,7 @@ export function addressIssues(addr: AddressForm): AddressIssue[] {
         : 'شماره‌ی موبایل گیرنده را بنویسید.',
     },
     !addr.province && { field: 'province', label: 'استان', message: 'استان را انتخاب کنید.' },
-    !addr.city.trim() && { field: 'city', label: 'شهر', message: 'شهر را انتخاب کنید.' },
+    !addr.city.trim() && { field: 'city', label: 'شهر', message: 'نام شهر را بنویسید.' },
     !addr.street.trim() && {
       field: 'street',
       label: 'آدرس دقیق',
@@ -50,6 +50,23 @@ export function addressIssues(addr: AddressForm): AddressIssue[] {
     },
   ]
   return issues.filter((x): x is AddressIssue => Boolean(x))
+}
+
+/** One field change. A new province clears a city picked from the old province's list, but
+ *  keeps a typed or autofilled one (autofill may set the city before the province). */
+export function applyAddressField(
+  prev: AddressForm,
+  field: keyof AddressForm,
+  value: string,
+): AddressForm {
+  const next = { ...prev, [field]: value }
+  if (
+    field === 'province' &&
+    (CITIES_BY_PROVINCE[prev.province] ?? []).includes(prev.city.trim())
+  ) {
+    next.city = ''
+  }
+  return next
 }
 
 /** Scrolls to and focuses the first field with a problem. */
@@ -84,6 +101,8 @@ interface AddressFieldsProps {
   errors?: Partial<Record<AddressField, string>>
   /** The optional label («خانه»): only when the address is saved to an account. */
   showLabel?: boolean
+  /** The name input, for a dialog that opens focused on it. */
+  nameRef?: Ref<HTMLInputElement>
   className?: string
 }
 
@@ -93,12 +112,12 @@ const AddressFields: FC<AddressFieldsProps> = ({
   onChange,
   errors = {},
   showLabel = false,
+  nameRef,
   className = 'grid grid-cols-2 gap-[18px] max-sm:grid-cols-1',
 }) => {
   const id = (f: string) => `${idPrefix}-${f}`
+  // Suggestions only: towns outside the list are typed in.
   const cities = CITIES_BY_PROVINCE[addr.province] ?? []
-  // A saved city outside today's list still shows instead of reading as unpicked.
-  const cityOptions = addr.city && !cities.includes(addr.city) ? [addr.city, ...cities] : cities
   const a11y = (f: AddressField) => ({
     id: id(f),
     'aria-invalid': errors[f] ? true : undefined,
@@ -120,6 +139,7 @@ const AddressFields: FC<AddressFieldsProps> = ({
         </label>
         <input
           {...a11y('name')}
+          ref={nameRef}
           autoComplete="name"
           className={`${inputCls} ${edge(!!errors.name)}`}
           value={addr.name}
@@ -187,22 +207,22 @@ const AddressFields: FC<AddressFieldsProps> = ({
         <label htmlFor={id('city')} className={labelCls}>
           شهر {reqSpan}
         </label>
-        <select
+        <input
           {...a11y('city')}
           autoComplete="address-level2"
-          className={`${selectCls} ${edge(!!errors.city)}`}
-          style={{ backgroundImage: SELECT_BG }}
+          list={cities.length ? id('city-list') : undefined}
+          className={`${inputCls} ${edge(!!errors.city)}`}
           value={addr.city}
           onChange={(e) => onChange('city', e.target.value)}
-          disabled={!addr.province}
-        >
-          <option value="">{addr.province ? 'انتخاب شهر' : 'ابتدا استان را انتخاب کنید'}</option>
-          {cityOptions.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
+          placeholder={addr.province ? 'انتخاب یا نوشتن نام شهر' : 'نام شهر'}
+        />
+        {cities.length > 0 && (
+          <datalist id={id('city-list')}>
+            {cities.map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
+        )}
         {message('city')}
       </div>
 

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
-import AboutPage from '../views/static/AboutPage'
+import AboutPage, { AboutCta } from '../views/static/AboutPage'
+import AboutReviews from '../views/static/AboutReviews'
 import { fetchSocialSettings, safeJson } from '../lib/ssr'
 import { organizationNode } from '../lib/organization'
 import { STATIC_META } from '../views/static/meta'
@@ -24,5 +25,10 @@ const aboutJsonLd = safeJson({
   canonical="/about"
   jsonLd={aboutJsonLd}
 >
-  <AboutPage client:load />
+  {/* Static HTML; only the reviews badge hydrates. */}
+  <div class="pb-[clamp(56px,7vw,100px)]">
+    <AboutPage />
+    <AboutReviews client:load />
+    <AboutCta />
+  </div>
 </BaseLayout>

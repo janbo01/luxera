@@ -2,6 +2,14 @@ import { useEffect } from 'react'
 import type { TransitionBeforePreparationEvent } from 'astro:transitions/client'
 import { isProductMorphActive } from '../../utils/productMorph'
 
+/** The ClientRouter's type for the latest in-app navigation; undefined after a full page load. */
+let lastNavType: TransitionBeforePreparationEvent['navigationType'] | undefined
+/**
+ * Lets a page tell an in-app Back/Forward ('traverse') from a link, which
+ * performance.getEntriesByType('navigation') can't: the router creates no navigation entry.
+ */
+export const lastNavigationType = () => lastNavType
+
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
@@ -60,6 +68,7 @@ export default function ScrollToTop() {
     }
     const onPrepare = (e: Event) => {
       const ev = e as TransitionBeforePreparationEvent
+      lastNavType = ev.navigationType
       traverse = ev.navigationType === 'traverse'
       toHash = ev.to.hash !== ''
       leftAt = null

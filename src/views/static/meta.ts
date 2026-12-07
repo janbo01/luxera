@@ -1,4 +1,5 @@
 import { ABOUT_DESCRIPTION, RETURN_DAYS } from '../../data/claims'
+import { SUPPORT_HOURS_FA } from '../../data/support'
 
 // The Astro response and the hydrated page publish the same Persian search copy.
 export const STATIC_META = {
@@ -8,8 +9,7 @@ export const STATIC_META = {
   },
   contact: {
     title: 'تماس با لوکسرا و پشتیبانی فروشگاه',
-    description:
-      'برای راهنمایی خرید، پیگیری سفارش، ارسال یا بازگشت کالا با پشتیبانی لوکسرا تماس بگیرید. هر روز از ساعت ۱۰ تا ۲۲ از طریق تلفن، واتس‌اپ و فرم تماس پاسخ می‌دهیم.',
+    description: `برای راهنمایی خرید، پیگیری سفارش، ارسال یا بازگشت کالا با پشتیبانی لوکسرا تماس بگیرید. هر روز از ساعت ${SUPPORT_HOURS_FA} از طریق تلفن، واتس‌اپ و فرم تماس پاسخ می‌دهیم.`,
   },
   faq: {
     title: 'پرسش‌های متداول | راهنمای خرید از لوکسرا',

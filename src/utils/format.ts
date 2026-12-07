@@ -20,13 +20,15 @@ export function normalizeQuery(raw: string): string {
 }
 
 /** Strip non-digits, remove leading 0098, +98 or 0, clamp to 10 chars (Iranian mobile format).
+ *  The country code goes as soon as the digit after it shows a mobile number (98 then 9, or
+ *  98 then 09): inputs normalise on every keystroke, so «98912…» typed digit by digit never
+ *  has 12 digits at once. No local mobile number starts with 98, so this can't eat one.
  *  Phone inputs must not set maxLength: the browser cuts a pasted «09…» before this runs. */
 export function normalizePhoneInput(raw: string): string {
-  const d = toLatinDigits(raw).replace(/\D/g, '')
-  let local = d
+  let local = toLatinDigits(raw).replace(/\D/g, '')
   if (local.startsWith('0098')) local = local.slice(4)
-  else if (local.startsWith('98') && local.length >= 12) local = local.slice(2)
-  else if (local.startsWith('0')) local = local.slice(1)
+  else if (/^98(?=0?9)/.test(local)) local = local.slice(2)
+  if (local.startsWith('0')) local = local.slice(1)
   return local.slice(0, 10)
 }
 

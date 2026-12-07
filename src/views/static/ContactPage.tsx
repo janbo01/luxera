@@ -10,11 +10,45 @@ import Breadcrumb from '../../components/shared/Breadcrumb'
 import { IconBale, IconInstagram, IconWhatsApp } from '../../components/icons/BrandIcons'
 import { groupPhone, toLatinDigits } from '../../utils/format'
 import Icon from '../../components/icons/Icon'
+import { useHydrated } from '../../hooks/useHydrated'
+import {
+  isSupportOpen,
+  SUPPORT_HOURS_FA,
+  SUPPORT_HOURS_SPOKEN,
+  SUPPORT_OPENS_SPOKEN,
+} from '../../data/support'
 
 /** Used when the admin has not set a support number in store settings. */
 const FALLBACK_PHONE = '+989128494308'
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const WHATSAPP_GREETING = 'سلام، از سایت لوکسرا پیام می‌دهم.'
+
+/**
+ * The hours, with a live green dot only while support is actually answering (Tehran time).
+ * The clock is the visitor's, so the open/closed state appears after hydration; the server
+ * renders the plain hours.
+ */
+const SupportHoursPill: FC = () => {
+  const hydrated = useHydrated()
+  const open = hydrated && isSupportOpen()
+  const closed = hydrated && !open
+  return (
+    <span
+      className={`inline-flex items-center gap-2 min-h-9 px-3.5 rounded-full text-[13px] font-medium ${closed ? 'bg-bg-2 text-ink-2' : 'bg-ok/10 text-ok'}`}
+    >
+      {open && (
+        <span aria-hidden="true" className="relative flex w-2 h-2">
+          <span className="absolute inset-0 rounded-full bg-ok opacity-60 animate-ping motion-reduce:hidden" />
+          <span className="relative w-2 h-2 rounded-full bg-ok" />
+        </span>
+      )}
+      {closed && <Icon name="clock" size={14} />}
+      {closed
+        ? `پاسخ از ساعت ${SUPPORT_OPENS_SPOKEN} · هر روز ${SUPPORT_HOURS_FA}`
+        : `پاسخگویی هر روز، ساعت ${SUPPORT_HOURS_FA}`}
+    </span>
+  )
+}
 
 const telHref = (phone: string) => `tel:${toLatinDigits(phone).replace(/[^\d+]/g, '')}`
 
@@ -165,13 +199,7 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
             برای راهنمایی خرید یا پیگیری سفارش، در واتس‌اپ پیام بدهید، تلفنی تماس بگیرید یا فرم این
             صفحه را پر کنید.
           </p>
-          <span className="inline-flex items-center gap-2 min-h-9 px-3.5 rounded-full bg-ok/10 text-ok text-[13px] font-medium">
-            <span aria-hidden="true" className="relative flex w-2 h-2">
-              <span className="absolute inset-0 rounded-full bg-ok opacity-60 animate-ping motion-reduce:hidden" />
-              <span className="relative w-2 h-2 rounded-full bg-ok" />
-            </span>
-            پاسخگویی هر روز، ساعت ۱۰ تا ۲۲
-          </span>
+          <SupportHoursPill />
         </div>
       </header>
 
@@ -220,7 +248,9 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
             </span>
             <span className="flex flex-col gap-1">
               <span className="font-heading font-bold text-[22px] text-ink">تماس تلفنی</span>
-              <span className="text-[14px] text-muted leading-[1.7]">هر روز از ۱۰ تا ۲۲</span>
+              <span className="text-[14px] text-muted leading-[1.7]">
+                هر روز از {SUPPORT_HOURS_FA}
+              </span>
             </span>
             <span className="mt-auto flex flex-col">
               <a href={telHref(supportPhone)} className={CONTACT_LINK}>
@@ -486,8 +516,8 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings }) => {
             <div className="flex flex-col gap-1.5">
               <h2 className="font-heading font-bold text-[18px] m-0 text-ink">ساعات پاسخگویی</h2>
               <p className="m-0 text-[14px] leading-[1.85] text-ink-2">
-                هر روز هفته، ۱۰ صبح تا ۱۰ شب. پیام‌هایی که بیرون از این ساعت‌ها برسند، روز بعد پاسخ
-                داده می‌شوند.
+                هر روز هفته، {SUPPORT_HOURS_SPOKEN}. پیام‌هایی که بیرون از این ساعت‌ها برسند، روز
+                بعد پاسخ داده می‌شوند.
               </p>
             </div>
           </div>

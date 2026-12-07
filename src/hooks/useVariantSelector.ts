@@ -16,10 +16,15 @@ function apiSizesToOptions(apiSizes: ApiProductSize[]): SizeOption[] {
   return apiSizes.map((s) => ({ id: s.id, label: s.value, disabled: false }))
 }
 
+/**
+ * @param requireSize Start with no size and wait for the shopper to pick one (sized pieces in
+ *   a category with a size guide: a silently pre-picked ring size is an easy wrong order).
+ */
 export function useVariantSelector(
   apiColors?: ApiProductColor[],
   apiSizes?: ApiProductSize[],
   apiVariants?: ApiProductVariant[],
+  requireSize = false,
 ) {
   const hasVariants = !!apiVariants?.length
 
@@ -44,9 +49,16 @@ export function useVariantSelector(
       allColorOptions[0]?.id ??
       '',
   )
-  const [size, setSize] = useState(
-    allSizeOptions.find((s) => !s.disabled)?.id ?? allSizeOptions[0]?.id ?? '',
+  const [size, setSizeState] = useState(() =>
+    requireSize ? '' : (allSizeOptions.find((s) => !s.disabled)?.id ?? allSizeOptions[0]?.id ?? ''),
   )
+  // A size the shopper picked themselves is kept even when sold out (so its restock form shows,
+  // as for colours); a pre-picked one moves to an available size when the colour changes.
+  const [sizePicked, setSizePicked] = useState(false)
+  const setSize = (id: string) => {
+    setSizeState(id)
+    setSizePicked(true)
+  }
 
   const colorOptions = useMemo((): ColorOption[] => {
     if (!hasVariants) return allColorOptions
@@ -68,12 +80,17 @@ export function useVariantSelector(
   }, [hasVariants, apiVariants, allSizeOptions, color])
 
   const selectedSizeAvailable = sizeOptions.find((s) => s.id === size && !s.disabled)
-  const effectiveSize = selectedSizeAvailable
-    ? size
-    : (sizeOptions.find((s) => !s.disabled)?.id ?? size)
+  const effectiveSize =
+    selectedSizeAvailable || (sizePicked && sizeOptions.some((s) => s.id === size))
+      ? size
+      : requireSize
+        ? ''
+        : (sizeOptions.find((s) => !s.disabled)?.id ?? size)
+  /** Sizes exist but none is chosen yet: adding has to ask for one first. */
+  const sizePending = requireSize && sizeOptions.length > 0 && effectiveSize === ''
 
   const selectedVariant = useMemo(() => {
-    if (!hasVariants) return null
+    if (!hasVariants || sizePending) return null
     return (
       apiVariants!.find((v) => v.color_id === color && v.size_id === effectiveSize) ??
       apiVariants!.find((v) => v.color_id === color && v.size_id === null) ??
@@ -81,16 +98,23 @@ export function useVariantSelector(
       apiVariants!.find((v) => v.color_id === null && v.size_id === null) ??
       null
     )
-  }, [hasVariants, apiVariants, color, effectiveSize])
+  }, [hasVariants, sizePending, apiVariants, color, effectiveSize])
 
   const selectedSize = sizeOptions.find((s) => s.id === effectiveSize)
   const selectedColor = colorOptions.find((c) => c.id === color)
-  const variantQuantity = hasVariants ? (selectedVariant?.quantity ?? 0) : undefined
+  const variantQuantity = hasVariants && !sizePending ? (selectedVariant?.quantity ?? 0) : undefined
+  // Some size of the picked colour can still be bought.
+  const colorInStock =
+    hasVariants &&
+    apiVariants!.some((v) => v.quantity > 0 && (v.color_id === color || v.color_id === null))
   // Stock lives on variants (the order service sums their quantities), so a product
-  // with no variants has nothing to sell.
-  const outOfStock = hasVariants ? variantQuantity === 0 : true
+  // with no variants has nothing to sell. With no size chosen yet, the colour decides.
+  const outOfStock = !hasVariants || (sizePending ? !colorInStock : variantQuantity === 0)
+  // Only the picked size is gone; another size of this colour can still be bought.
+  const sizeSoldOut = outOfStock && !sizePending && colorInStock && !!effectiveSize
   // Only the picked colour is gone; another one can still be bought.
-  const colorSoldOut = outOfStock && hasVariants && apiVariants!.some((v) => v.quantity > 0)
+  const colorSoldOut =
+    outOfStock && !sizeSoldOut && hasVariants && apiVariants!.some((v) => v.quantity > 0)
 
   return {
     color,
@@ -106,5 +130,7 @@ export function useVariantSelector(
     variantQuantity,
     outOfStock,
     colorSoldOut,
+    sizeSoldOut,
+    sizePending,
   }
 }

@@ -3,11 +3,14 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import NotFoundPage from '../views/NotFoundPage'
 Astro.response.status = 404
 const BASE_TITLE = 'Luxera · لوکسرا'
+// Set by /product/[id] when the slug matched no piece (locals survive Astro.rewrite).
+const gone = (Astro.locals as { notFound?: string }).notFound === 'product' ? 'product' : undefined
 ---
 
 <BaseLayout
-  title={`صفحه پیدا نشد | ${BASE_TITLE}`}
+  title={`${gone ? 'محصول پیدا نشد' : 'صفحه پیدا نشد'} | ${BASE_TITLE}`}
   noIndex
 >
-  <NotFoundPage client:load />
+  {/* Static HTML: the page has no state or handlers, so it ships no React. */}
+  <NotFoundPage gone={gone} />
 </BaseLayout>

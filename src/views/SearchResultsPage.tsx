@@ -21,11 +21,13 @@ import type { Product } from '../types'
 const RESULTS_GRID_CLS = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[18px]'
 const RESULT_SKELETON_CARDS = skeletonCards(8)
 
+type SortKey = 'relevance' | 'price-asc' | 'price-desc'
+
 interface SearchResultsPageProps {
   q?: string
+  /** ?sort= read on the server (pages/search.astro), so Back from a product keeps the order. */
+  sort?: string
 }
-
-type SortKey = 'relevance' | 'price-asc' | 'price-desc'
 
 const SORTS: { key: SortKey; label: string }[] = [
   { key: 'relevance', label: 'مرتبط‌ترین' },
@@ -36,7 +38,10 @@ const SORTS: { key: SortKey; label: string }[] = [
 /** The whole catalogue is about a hundred pieces, so one request returns every match. */
 const RESULT_LIMIT = 100
 
-const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp }) => {
+export const parseSearchSort = (raw: string | null | undefined): SortKey =>
+  SORTS.some((s) => s.key === raw) ? (raw as SortKey) : 'relevance'
+
+const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp, sort: sortProp }) => {
   usePageMeta({ title: 'نتایج جست‌وجو', noIndex: true })
   const q =
     qProp ??
@@ -52,7 +57,23 @@ const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp }) => {
   // "no results" block for a frame, then the skeleton, then the results — each swap a jump.
   const [loading, setLoading] = useState(canSearch)
   const [failed, setFailed] = useState(false)
-  const [sort, setSort] = useState<SortKey>('relevance')
+  const [sort, setSort] = useState<SortKey>(() =>
+    parseSearchSort(
+      sortProp ??
+        (typeof window !== 'undefined'
+          ? new URLSearchParams(window.location.search).get('sort')
+          : null),
+    ),
+  )
+  // The order lives in ?sort= (replaceState, no new history entry), as on category pages.
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    if (sort === 'relevance') url.searchParams.delete('sort')
+    else url.searchParams.set('sort', sort)
+    if (url.href !== window.location.href) {
+      window.history.replaceState(window.history.state, '', url)
+    }
+  }, [sort])
   const [draft, setDraft] = useState(q)
 
   const load = useCallback(async (query: string) => {
@@ -102,7 +123,7 @@ const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp }) => {
         onChange={(e) => setDraft(e.target.value)}
         placeholder="جست‌وجو در فروشگاه…"
         enterKeyHint="search"
-        className="flex-1 min-w-0 min-h-12 px-4 rounded-full bg-surface border border-rule text-[15px] text-ink outline-none focus:border-ink"
+        className="flex-1 min-w-0 min-h-12 px-4 rounded-full bg-surface border border-field text-[15px] text-ink outline-none focus:border-ink"
       />
       <button
         type="submit"

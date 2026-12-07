@@ -54,10 +54,13 @@ function birthdateValue(ymd: string): DateObject | '' {
 const AVATAR_MAX_BYTES = 2 * 1024 * 1024
 const AVATAR_TYPES = ['image/jpeg', 'image/png']
 
+/** The API keeps one full name; it is split at the first space for the two fields and joined
+ *  back on save, so the stored name round-trips unchanged. */
 function formFromProfile(profile: UserProfile | null) {
+  const parts = profile?.name?.trim().split(/\s+/) ?? []
   return {
-    name: profile?.name?.split(' ')[0] ?? '',
-    family: profile?.name?.split(' ').slice(1).join(' ') ?? '',
+    name: parts[0] ?? '',
+    family: parts.slice(1).join(' '),
     email: profile?.email ?? '',
     phone: profile?.phone ?? '',
     birthdate: profile?.birthDate ?? '',
@@ -72,6 +75,14 @@ const ProfilePane: FC = () => {
   const uploadAvatar = useAuthStore((s) => s.uploadAvatar)
   const deleteAvatar = useAuthStore((s) => s.deleteAvatar)
   const [form, setForm] = useState(() => formFromProfile(profile))
+  // The profile often arrives after the pane opens (right after sign-in): refill the form
+  // from it unless the shopper has already started editing.
+  const [formBase, setFormBase] = useState(profile)
+  if (profile !== formBase) {
+    const untouched = JSON.stringify(form) === JSON.stringify(formFromProfile(formBase))
+    setFormBase(profile)
+    if (untouched) setForm(formFromProfile(profile))
+  }
   const [saved, setSaved] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
@@ -80,20 +91,29 @@ const ProfilePane: FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const nationalIdBad = form.nationalId !== '' && !/^\d{10}$/.test(form.nationalId)
+  const nameMissing = !form.name.trim()
+  const familyMissing = !form.family.trim()
   const [tried, setTried] = useState(false)
 
   const handleSave = () => {
     if (!profile) return
-    if (nationalIdBad) {
+    const firstBad = nameMissing
+      ? 'pf-name'
+      : familyMissing
+        ? 'pf-family'
+        : nationalIdBad
+          ? 'pf-national-id'
+          : null
+    if (firstBad) {
       setTried(true)
-      document.getElementById('pf-national-id')?.focus()
+      document.getElementById(firstBad)?.focus()
       return
     }
     setSaveError('')
     setSaving(true)
     updateProfile({
       ...profile,
-      name: `${form.name} ${form.family}`.trim(),
+      name: `${form.name.trim()} ${form.family.trim()}`.trim(),
       email: form.email.trim(),
       phone: form.phone,
       birthDate: form.birthdate,
@@ -210,10 +230,18 @@ const ProfilePane: FC = () => {
               <input
                 id="pf-name"
                 autoComplete="given-name"
-                className={INPUT_CLS}
+                className={`${INPUT_CLS} ${tried && nameMissing ? 'border-sale' : ''}`}
                 value={form.name}
+                aria-required
+                aria-invalid={(tried && nameMissing) || undefined}
+                aria-describedby={tried && nameMissing ? 'pf-name-err' : undefined}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
               />
+              {tried && nameMissing && (
+                <span id="pf-name-err" className="text-[12.5px] text-sale">
+                  نام را بنویسید.
+                </span>
+              )}
             </div>
             <div className={F_FIELD}>
               <label htmlFor="pf-family" className={F_LABEL}>
@@ -222,10 +250,18 @@ const ProfilePane: FC = () => {
               <input
                 id="pf-family"
                 autoComplete="family-name"
-                className={INPUT_CLS}
+                className={`${INPUT_CLS} ${tried && familyMissing ? 'border-sale' : ''}`}
                 value={form.family}
+                aria-required
+                aria-invalid={(tried && familyMissing) || undefined}
+                aria-describedby={tried && familyMissing ? 'pf-family-err' : undefined}
                 onChange={(e) => setForm((f) => ({ ...f, family: e.target.value }))}
               />
+              {tried && familyMissing && (
+                <span id="pf-family-err" className="text-[12.5px] text-sale">
+                  نام خانوادگی را بنویسید.
+                </span>
+              )}
             </div>
             <div className={F_FIELD}>
               <label htmlFor="pf-email" className={F_LABEL}>

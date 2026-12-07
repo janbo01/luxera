@@ -3,6 +3,7 @@ import Icon from '../icons/Icon'
 import { DELIVERY_PROMISE, SHIPPING, SHIPPING_LABEL, SHIPPING_NOTE } from '../../data/shipping'
 import { PRODUCT_DETAIL } from '../../data/productDetail'
 import { CLAIMS } from '../../data/claims'
+import { scrollBehavior } from '../../utils/motion'
 import type { ProductDetail } from '../../types'
 
 interface TabsProps {
@@ -32,7 +33,9 @@ const Tabs: FC<TabsProps> = ({ product }) => {
     const showDesc = () => {
       setActiveTab('desc')
       requestAnimationFrame(() =>
-        document.getElementById('details')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+        document
+          .getElementById('details')
+          ?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }),
       )
     }
     const onHash = () => {
@@ -281,8 +284,7 @@ const Tabs: FC<TabsProps> = ({ product }) => {
                   <span className="w-[22px] h-[22px] rounded-full bg-bg-2 grid place-items-center text-copper flex-shrink-0 mt-0.5">
                     <Icon name="check" size={11} strokeWidth={2.4} />
                   </span>
-                  {o.name} · {o.teheranOnly ? 'فقط تهران' : 'سراسر ایران'} ·{' '}
-                  {o.teheranOnly ? 'همان روز یا روز بعد' : o.etaLabel}
+                  {o.name} · {o.teheranOnly ? 'فقط تهران' : 'سراسر ایران'} · {o.etaLabel}
                 </li>
               ))}
             </ul>

@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { STORAGE_KEYS } from '../utils/constants'
 import { hasPrice } from '../utils/stock'
+import { quickAddVariant } from '../utils/productChoice'
 import type { CartItem, CartVariant, Product } from '../types'
 
 export const cartLineKey = (productId: string, variant?: CartVariant): string =>
@@ -92,9 +93,12 @@ export const useCartStore = create<CartState>()(
 
       setGift: (gift) => set((state) => ({ gift: { ...state.gift, ...gift } })),
 
-      addItem: (product, variant) =>
+      addItem: (product, chosen) =>
         set((state) => {
           if (!hasPrice(product)) return state
+          // A quick add (card, wishlist, gift finder) passes no variant: use the sole in-stock
+          // one when the API names it, so the line matches an add from the product page.
+          const variant = chosen ?? quickAddVariant(product)
           const key = cartLineKey(product.id, variant)
           const existing = state.items.find((x) => x.key === key)
           if (typeof navigator !== 'undefined' && navigator.vibrate) {

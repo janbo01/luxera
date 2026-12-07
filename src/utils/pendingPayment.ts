@@ -92,11 +92,13 @@ function check(fresh: boolean): Promise<PendingCheck> {
 
 /** Checks the remembered order once per page load; callers share the same answer.
  *  `fresh` re-checks, e.g. after the payment result page sees the payment settle. */
-export function reconcilePendingPayment({ fresh = false } = {}): Promise<PendingOutcome> {
-  return check(fresh).then((c) => c.outcome)
+export async function reconcilePendingPayment({ fresh = false } = {}): Promise<PendingOutcome> {
+  const c = await check(fresh)
+  return c.outcome
 }
 
 /** The remembered order when it is still waiting for payment, with checkout's fingerprint. */
-export function unpaidPendingOrder(): Promise<{ order: ApiOrder; key?: string } | null> {
-  return check(false).then((c) => (c.order ? { order: c.order, key: c.key } : null))
+export async function unpaidPendingOrder(): Promise<{ order: ApiOrder; key?: string } | null> {
+  const c = await check(false)
+  return c.order ? { order: c.order, key: c.key } : null
 }

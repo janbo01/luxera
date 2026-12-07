@@ -1,5 +1,3 @@
-import { usePageMeta } from '../../hooks/usePageMeta'
-import { STATIC_META } from './meta'
 import type { FC } from 'react'
 import { SHIPPING, SHIPPING_LABEL, SHIPPING_NOTE, type ShippingId } from '../../data/shipping'
 import Breadcrumb from '../../components/shared/Breadcrumb'
@@ -60,8 +58,8 @@ const RETURN_STEPS = [
   },
 ]
 
+// Static HTML: pages/shipping.astro renders this without hydrating; title and meta come from there.
 const ShippingPage: FC = () => {
-  usePageMeta(STATIC_META.shipping)
   return (
     <div className="pb-[clamp(56px,7vw,100px)]">
       <Breadcrumb items={[{ label: 'خانه', to: '/' }, { label: 'ارسال و بازگشت' }]} />

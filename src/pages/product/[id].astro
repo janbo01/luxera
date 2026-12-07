@@ -19,6 +19,9 @@ const [{ initialData, lcpPreload, notFound }, footerData] = await Promise.all([
 if (notFound) {
   const replacement = legacyProductSlug(id!)
   if (replacement) return Astro.redirect(`/product/${replacement}`, 301)
+  // Tell the 404 page a product was asked for, so it can say the piece is gone.
+  const locals = Astro.locals as { notFound?: string }
+  locals.notFound = 'product'
   return Astro.rewrite('/404')
 }
 
@@ -115,18 +118,20 @@ if (reviewCount > 0) {
   }
 }
 
-if (productComments.length > 0) {
-  productNode.review = productComments.slice(0, 5).map((c, i) => ({
+// Only comments with stars are reviews: an unrated comment must not be marked up as a rating.
+// Comments carry no public name, so every author is «خریدار» (never a user-id fragment).
+const ratedComments = productComments.filter(
+  (c) => typeof c.rating === 'number' && (c.rating as number) > 0,
+)
+if (ratedComments.length > 0) {
+  productNode.review = ratedComments.slice(0, 5).map((c) => ({
     '@type': 'Review',
-    author: {
-      '@type': 'Person',
-      name: `کاربر ${(c.user_id as string | undefined)?.slice(0, 4) || String(i + 1)}`,
-    },
+    author: { '@type': 'Person', name: 'خریدار' },
     datePublished: (c.created_at as string | undefined)?.slice(0, 10),
     reviewBody: c.content,
     reviewRating: {
       '@type': 'Rating',
-      ratingValue: String((c.rating as number | undefined) || 5),
+      ratingValue: String(c.rating),
       bestRating: '5',
       worstRating: '1',
     },

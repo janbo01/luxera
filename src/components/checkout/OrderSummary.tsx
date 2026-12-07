@@ -139,6 +139,12 @@ const OrderSummary: FC<OrderSummaryProps> = ({
               <span>جمع قیمت کالاها</span>
               <span className="font-body text-ink">{formatToman(subtotal)}</span>
             </div>
+            {giftWrap && (
+              <div className="flex justify-between items-center text-[13px] text-ink-2">
+                <span>بسته‌بندی هدیه</span>
+                <span className="font-body text-ink">{formatToman(GIFT_WRAP_PRICE)}</span>
+              </div>
+            )}
             <div className="flex justify-between items-center gap-3 text-[13px] text-ink-2">
               <span className="shrink-0">هزینه‌ی ارسال</span>
               <span className="font-body text-ink text-left">
@@ -156,12 +162,6 @@ const OrderSummary: FC<OrderSummaryProps> = ({
               <div className="flex justify-between items-center text-[13px] text-ink-2">
                 <span>تخفیف با امتیاز</span>
                 <span className="font-body text-ok">−{formatToman(loyaltyDiscount)}</span>
-              </div>
-            )}
-            {giftWrap && (
-              <div className="flex justify-between items-center text-[13px] text-ink-2">
-                <span>بسته‌بندی هدیه</span>
-                <span className="font-body text-ink">{formatToman(GIFT_WRAP_PRICE)}</span>
               </div>
             )}
           </div>

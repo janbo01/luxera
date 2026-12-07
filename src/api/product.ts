@@ -1,6 +1,7 @@
 import { apiFetch } from './client'
 import { cachedFetch, invalidateCacheByPrefix } from './cache'
 import { hasPrice } from '../utils/stock'
+import { isRealSize } from '../utils/productChoice'
 import type { Product } from '../types'
 
 const TTL = {
@@ -39,6 +40,12 @@ export interface ApiProduct {
   rating?: number
   review_count?: number
   colors?: { id: string; name: string; hex_code?: string }[]
+  /** Card extras for quick add (list + batch endpoints; optional until the API sends them):
+   *  whether the piece has real sizes, how many variants are in stock, and the id of the
+   *  only in-stock variant when there is exactly one. */
+  has_sizes?: boolean
+  variant_count?: number
+  sole_variant_id?: string
 }
 
 export interface ApiProductImage {
@@ -100,6 +107,9 @@ export interface ApiBatchItem {
   image_url: string
   slug?: string
   stock_count?: number
+  has_sizes?: boolean
+  variant_count?: number
+  sole_variant_id?: string
 }
 
 export interface ApiCategory {
@@ -197,6 +207,7 @@ export function adaptProduct(api: ApiProduct, categoryName?: string): Product {
     (detail.variants ? detail.variants.reduce((sum, v) => sum + v.quantity, 0) : undefined)
   const rating = api.rating && api.review_count ? api.rating : undefined
   const colors = api.colors?.map((c) => ({ id: c.id, name: c.name, hex: c.hex_code }))
+  const choice = adaptChoiceFields(detail)
 
   return {
     id: api.id,
@@ -219,6 +230,30 @@ export function adaptProduct(api: ApiProduct, categoryName?: string): Product {
     reviewCount: api.review_count || undefined,
     colors: colors?.length ? colors : undefined,
     createdAt: api.created_at || undefined,
+    ...choice,
+  }
+}
+
+/**
+ * hasSizes / variantCount / soleVariantId (see utils/productChoice). List and batch rows carry
+ * them as card extras; a detail row is worked out from its sizes and variants.
+ */
+export function adaptChoiceFields(
+  api: Pick<ApiProduct, 'has_sizes' | 'variant_count' | 'sole_variant_id'> &
+    Partial<Pick<ApiProductDetail, 'sizes' | 'variants'>>,
+): Pick<Product, 'hasSizes' | 'variantCount' | 'soleVariantId'> {
+  if (api.variants) {
+    const inStock = api.variants.filter((v) => v.quantity > 0)
+    return {
+      hasSizes: (api.sizes ?? []).some((s) => isRealSize(s.value)),
+      variantCount: inStock.length,
+      soleVariantId: inStock.length === 1 ? inStock[0].id : undefined,
+    }
+  }
+  return {
+    hasSizes: api.has_sizes,
+    variantCount: api.variant_count,
+    soleVariantId: api.variant_count === 1 ? api.sole_variant_id || undefined : undefined,
   }
 }
 

@@ -187,4 +187,6 @@ export const IcoInfo = () => <Info size={18} strokeWidth={SW} />
 
 export interface PaneProps {
   setTab: (t: Tab) => void
+  /** Opens the Orders tab with this order expanded. */
+  openOrder?: (id: string) => void
 }

@@ -300,7 +300,6 @@ const HeroSlider: FC<HeroSliderProps> = ({ onSlide, banners, held = false, swipe
               className="hero-slider__arrow"
               onClick={() => setStopped((v) => !v)}
               aria-label={stopped ? 'پخش خودکار اسلایدها' : 'توقف پخش خودکار اسلایدها'}
-              aria-pressed={stopped}
             >
               {stopped ? (
                 <Play size={15} strokeWidth={1.8} />

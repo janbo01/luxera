@@ -27,6 +27,7 @@ import SoldStrip from '../components/category/SoldStrip'
 import LoadError from '../components/shared/LoadError'
 import { Modal } from '../components/ui/Modal'
 import { LayoutGrid, Grid3x3, List, Columns4 } from 'lucide-react'
+import { lastNavigationType } from '../components/layout/ScrollToTop'
 
 declare global {
   interface Window {
@@ -320,10 +321,16 @@ const CategoryPage: FC<CategoryPageProps> = ({
   const deferredPriceMin = useDeferredValue(priceMin)
   const deferredPriceMax = useDeferredValue(priceMax)
 
-  const filtered = useMemo(
-    () => allProducts.filter((p) => p.price >= deferredPriceMin && p.price <= deferredPriceMax),
-    [allProducts, deferredPriceMin, deferredPriceMax],
-  )
+  // A preset band («زیر ۲۵۰ هزار») stops before its max, as in the gift finder (inBucket); a
+  // typed «تا» keeps its max. The top of the range means no upper bound at all.
+  const filtered = useMemo(() => {
+    const band = PRICE_PRESETS.some(
+      (b) => b.min === deferredPriceMin && b.max === deferredPriceMax && b.max < MAX_PRICE,
+    )
+    const underMax = (price: number) =>
+      deferredPriceMax >= MAX_PRICE || (band ? price < deferredPriceMax : price <= deferredPriceMax)
+    return allProducts.filter((p) => p.price >= deferredPriceMin && underMax(p.price))
+  }, [allProducts, deferredPriceMin, deferredPriceMax])
 
   // Whatever the sort, sold-out products go to the end of the loaded list.
   const sorted = useMemo(() => {
@@ -366,8 +373,14 @@ const CategoryPage: FC<CategoryPageProps> = ({
 
   // Sort, filters and view live in the query string (replaceState, no new history entries), so a
   // refresh, a shared link or coming back from a product reopens the same list. ?budget= from the
-  // gift finder was already folded into min/max on the server; ?page= stays as the server set it
-  // and is dropped once the list starts over from the first batch.
+  // gift finder was already folded into min/max on the server. ?page= records how many batches
+  // are revealed, so Back from a product gets a server render of the same length and the
+  // router's saved scroll lands on the same card. It's capped at what the server's first page
+  // can render (past that, the .astro page redirects to its last batch).
+  const seedLastPage = useMemo(() => {
+    const n = initial?.products.filter((p) => !isSoldOut(p)).length ?? 0
+    return n ? Math.max(1, Math.ceil(n / PER_PAGE)) : Infinity
+  }, [initial])
   useEffect(() => {
     const t = window.setTimeout(() => {
       const url = new URL(window.location.href)
@@ -380,13 +393,14 @@ const CategoryPage: FC<CategoryPageProps> = ({
       put('max', priceMax < MAX_PRICE ? String(priceMax) : null)
       put('view', viewMode || null)
       q.delete('budget')
-      if (page === 1) q.delete('page')
+      const urlPage = Math.min(page, seedLastPage)
+      put('page', urlPage > 1 ? String(urlPage) : null)
       if (url.href !== window.location.href) {
         window.history.replaceState(window.history.state, '', url)
       }
     }, 250)
     return () => window.clearTimeout(t)
-  }, [sort, colorKey, priceMin, priceMax, viewMode, page])
+  }, [sort, colorKey, priceMin, priceMax, viewMode, page, seedLastPage])
 
   const handlePriceMin = useCallback((v: number) => {
     setPriceMin(v)
@@ -471,14 +485,21 @@ const CategoryPage: FC<CategoryPageProps> = ({
     await fetchProducts(match?.id, apiSort, activeColors)
   }, [id, apiSort, activeColors, fetchProducts])
 
-  // Coming back from a product (browser back) restores how far the shopper had scrolled.
+  // Coming back from a product (browser back) restores how far the shopper had scrolled — also
+  // past what ?page= can server-render, or when the list is fetched on the client.
   // Keyed by the list itself (sort, filters, view), so an offset saved for one list never
   // lands on another.
   const restoreKey = `lx-cat:${id}?${sort}|${colorKey}|${priceMin}-${priceMax}|${viewMode}`
   const restoredRef = useRef(false)
   const sortRefs = useRef<Partial<Record<SortKey, HTMLButtonElement | null>>>({})
   useEffect(() => {
+    // Once a navigation away starts, ScrollToTop may glide the page up: keep the last real offset.
+    let leaving = false
+    const onLeave = () => {
+      leaving = true
+    }
     const onScroll = () => {
+      if (leaving) return
       try {
         sessionStorage.setItem(restoreKey, JSON.stringify({ page, y: window.scrollY }))
       } catch {
@@ -491,18 +512,24 @@ const CategoryPage: FC<CategoryPageProps> = ({
       raf = requestAnimationFrame(onScroll)
     }
     window.addEventListener('scroll', throttled, { passive: true })
+    document.addEventListener('astro:before-preparation', onLeave)
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('scroll', throttled)
+      document.removeEventListener('astro:before-preparation', onLeave)
     }
   }, [restoreKey, page])
 
   useEffect(() => {
     if (restoredRef.current || loading || allProducts.length === 0) return
     restoredRef.current = true
+    // In-app Back goes through the ClientRouter, which creates no navigation entry: ScrollToTop
+    // records its navigationType. Only a full page load falls back to the navigation entry.
+    const routed = lastNavigationType()
     const nav = performance.getEntriesByType('navigation')[0] as
       PerformanceNavigationTiming | undefined
-    if (nav?.type !== 'back_forward') return
+    const isBack = routed ? routed === 'traverse' : nav?.type === 'back_forward'
+    if (!isBack) return
     try {
       const saved = JSON.parse(sessionStorage.getItem(restoreKey) ?? 'null') as {
         page: number
@@ -783,7 +810,10 @@ const CategoryPage: FC<CategoryPageProps> = ({
                 )}
               </div>
             )}
-            {!loading && soldList.length > 0 && <SoldStrip products={soldList} />}
+            {!loading && soldList.length > 0 && (
+              // Open when nothing is buyable: the message above points to this list.
+              <SoldStrip products={soldList} open={paginated.length === 0} />
+            )}
           </section>
         </div>
       </section>

@@ -63,8 +63,10 @@ const QUICK_LINKS: QuickLink[] = [
 const ROW_CLS =
   'flex items-center gap-3 w-full min-h-14 px-3.5 py-2.5 rounded-sm text-start transition-colors hover:bg-bg-2'
 
-const OverviewPane: FC<PaneProps> = ({ setTab }) => {
+const OverviewPane: FC<PaneProps> = ({ setTab, openOrder }) => {
   const orders = useAuthStore((s) => s.orders)
+  const showOrder = (id: string) => (openOrder ? openOrder(id) : setTab('orders'))
+  const unpaid = orders.filter((o) => o.status === 'pending')
   const wishCount = useWishlistStore((s) => s.items.length)
   const [loyaltyBalance, setLoyaltyBalance] = useState<number | null>(null)
 
@@ -100,6 +102,27 @@ const OverviewPane: FC<PaneProps> = ({ setTab }) => {
 
   return (
     <div className="flex flex-col gap-5">
+      {/* Unpaid orders are easy to forget; their Pay button is one tap away. */}
+      {unpaid.length > 0 && (
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] border border-copper/30 bg-copper/[.06] px-4 py-3 text-[14px] leading-[1.8] text-ink-2"
+          role="status"
+        >
+          <p className="m-0 flex items-start gap-2.5 min-w-0 [&_svg]:w-4 [&_svg]:h-4 [&_svg]:shrink-0 [&_svg]:mt-1 [&_svg]:text-copper-dark">
+            <IcoClock />
+            {unpaid.length === 1
+              ? `سفارش ${orderLabel(unpaid[0])} (${formatToman(unpaid[0].total)}) هنوز پرداخت نشده است.`
+              : `${toFa(unpaid.length)} سفارش شما هنوز پرداخت نشده است.`}
+          </p>
+          <button
+            type="button"
+            className="inline-flex items-center gap-2 min-h-11 px-5 rounded-full bg-ink text-bg text-[14px] font-medium hover:bg-plum"
+            onClick={() => showOrder(unpaid[0].id)}
+          >
+            {unpaid.length === 1 ? 'پرداخت سفارش' : 'دیدن و پرداخت'}
+          </button>
+        </div>
+      )}
       {/* Stats: tappable where there is somewhere to go */}
       <ul className="list-none m-0 p-0 grid grid-cols-4 gap-3 max-[1100px]:grid-cols-2">
         {stats.map((s) => {
@@ -180,7 +203,7 @@ const OverviewPane: FC<PaneProps> = ({ setTab }) => {
                 <li key={order.id}>
                   <button
                     type="button"
-                    onClick={() => setTab('orders')}
+                    onClick={() => showOrder(order.id)}
                     className="w-full text-start grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3.5 gap-y-1.5 items-center p-3.5 rounded-sm transition-colors hover:bg-bg-2"
                   >
                     <span className="row-span-2 max-sm:row-span-3 w-12 h-12 rounded-sm bg-bg-2 grid place-items-center text-ink-2 [&_svg]:w-9 [&_svg]:h-9">

@@ -5,6 +5,7 @@ import { fetchSocialSettings, safeJson } from '../lib/ssr'
 import { organizationNode } from '../lib/organization'
 import AboutBlock from '../components/shared/AboutBlock.astro'
 import { STATIC_META } from '../views/static/meta'
+import { SUPPORT_HOURS_FA } from '../data/support'
 const { title, description } = STATIC_META.contact
 const BASE_TITLE = 'Luxera · لوکسرا'
 const socialSettings = await fetchSocialSettings()
@@ -31,7 +32,7 @@ const contactJsonLd = safeJson({
     title="پیش از تماس"
     paragraphs={[
       'برای پیگیری ارسال، شماره‌ی سفارش یا کد رهگیری را آماده کنید. اگر می‌خواهید کالایی را برگردانید، پیش از فرستادن بسته با پشتیبانی هماهنگ کنید تا درخواست بازگشت و بازپرداخت مبلغ ثبت شود.',
-      'پیش از خرید هم می‌توانید درباره‌ی سایز، جنس و روکش زیورآلات، انتخاب هدیه، خرید عمده یا همکاری بپرسید. واتس‌اپ سریع‌ترین راه ارتباط است و می‌توانید عکس محصول را هم بفرستید. هر روز از ساعت ۱۰ تا ۲۲ پاسخ می‌دهیم؛ پاسخ پیام‌های خارج از این بازه را روز بعد می‌فرستیم.',
+      `پیش از خرید هم می‌توانید درباره‌ی سایز، جنس و روکش زیورآلات، انتخاب هدیه، خرید عمده یا همکاری بپرسید. واتس‌اپ سریع‌ترین راه ارتباط است و می‌توانید عکس محصول را هم بفرستید. هر روز از ساعت ${SUPPORT_HOURS_FA} پاسخ می‌دهیم؛ پاسخ پیام‌های خارج از این بازه را روز بعد می‌فرستیم.`,
     ]}
     class="pb-[100px]"
   />

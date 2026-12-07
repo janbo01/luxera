@@ -12,11 +12,17 @@ interface ReviewsProps {
   productId?: string
   rating?: number
   reviewCount?: number
+  /** The first page of comments, fetched on the server (lib/ssr fetchProductData), so review
+   *  text is in the first paint. Ignored unless `initialTotal` is set. */
+  initialComments?: ApiCommentResponse[]
+  /** Total comments; set only when the server's request succeeded. */
+  initialTotal?: number
 }
 
 interface ReviewItem {
   id: string
-  rating: number
+  /** Null for a comment left without stars: it is shown, but not counted as a rating. */
+  rating: number | null
   body: string
   createdAt: string
 }
@@ -31,8 +37,8 @@ const STEP = 8
 
 const FILTERS: { key: FilterKey; label: string; test: (r: ReviewItem) => boolean }[] = [
   { key: 'all', label: 'همه', test: () => true },
-  { key: 'positive', label: '۴ و ۵ ستاره', test: (r) => r.rating >= 4 },
-  { key: 'critical', label: '۱ تا ۳ ستاره', test: (r) => r.rating <= 3 },
+  { key: 'positive', label: '۴ و ۵ ستاره', test: (r) => r.rating != null && r.rating >= 4 },
+  { key: 'critical', label: '۱ تا ۳ ستاره', test: (r) => r.rating != null && r.rating <= 3 },
 ]
 
 const SORTS: { key: SortKey; label: string }[] = [
@@ -43,7 +49,7 @@ const SORTS: { key: SortKey; label: string }[] = [
 
 const toItem = (c: ApiCommentResponse): ReviewItem => ({
   id: c.id,
-  rating: c.rating ?? 5,
+  rating: c.rating && c.rating > 0 ? c.rating : null,
   body: c.content,
   createdAt: c.created_at,
 })
@@ -51,13 +57,32 @@ const toItem = (c: ApiCommentResponse): ReviewItem => ({
 const faDate = (iso: string) =>
   new Date(iso).toLocaleDateString('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' })
 
-const Reviews: FC<ReviewsProps> = ({ productId, rating, reviewCount }) => {
+/** Sorting puts unrated comments after rated ones either way. */
+const byRating = (dir: 1 | -1) => (a: ReviewItem, b: ReviewItem) =>
+  a.rating == null
+    ? b.rating == null
+      ? 0
+      : 1
+    : b.rating == null
+      ? -1
+      : dir * (a.rating - b.rating)
+
+const Reviews: FC<ReviewsProps> = ({
+  productId,
+  rating,
+  reviewCount,
+  initialComments,
+  initialTotal,
+}) => {
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
   const openLogin = useUIStore((s) => s.openLogin)
 
-  const [reviews, setReviews] = useState<ReviewItem[]>([])
-  const [total, setTotal] = useState(reviewCount ?? 0)
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const seeded = initialTotal !== undefined
+  const [reviews, setReviews] = useState<ReviewItem[]>(() =>
+    seeded ? (initialComments ?? []).map(toItem) : [],
+  )
+  const [total, setTotal] = useState(seeded ? initialTotal : (reviewCount ?? 0))
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(seeded ? 'ready' : 'loading')
   const [loadingMore, setLoadingMore] = useState(false)
   const [filter, setFilter] = useState<FilterKey>('all')
   const [sort, setSort] = useState<SortKey>('newest')
@@ -66,23 +91,33 @@ const Reviews: FC<ReviewsProps> = ({ productId, rating, reviewCount }) => {
   const [wantsForm, setWantsForm] = useState(false)
   const [thanks, setThanks] = useState(false)
 
-  const load = useCallback(() => {
-    if (!productId) return
-    setStatus('loading')
-    listComments(productId, { limit: PAGE_SIZE })
-      .then((res) => {
-        setReviews(res.items.map(toItem))
-        setTotal(res.total ?? res.items.length)
-        setStatus('ready')
-      })
-      .catch(() => setStatus('error'))
-  }, [productId])
+  /** `quiet`: the server's first page is already showing, so keep it (no skeleton, and no
+   *  error state if the rest fails — the shown reviews stay). */
+  const load = useCallback(
+    (quiet = false) => {
+      if (!productId) return
+      if (!quiet) setStatus('loading')
+      listComments(productId, { limit: PAGE_SIZE })
+        .then((res) => {
+          setReviews(res.items.map(toItem))
+          setTotal(res.total ?? res.items.length)
+          setStatus('ready')
+        })
+        .catch(() => {
+          if (!quiet) setStatus('error')
+        })
+    },
+    [productId],
+  )
 
+  // Seeded from the server: fetch the rest (for the star breakdown) only when there is more.
+  const needsRest = !seeded || (initialTotal ?? 0) > (initialComments?.length ?? 0)
   useEffect(() => {
+    if (!needsRest) return
     // load() sets state after the request resolves.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    load()
-  }, [load])
+    load(seeded)
+  }, [load, needsRest, seeded])
 
   const fetchMore = async () => {
     if (!productId) return
@@ -110,20 +145,26 @@ const Reviews: FC<ReviewsProps> = ({ productId, rating, reviewCount }) => {
   const formOpen = wantsForm && isLoggedIn && !!productId
   const allLoaded = reviews.length >= total
 
+  // Only comments with stars count towards the score and the breakdown.
+  const rated = useMemo(
+    () => reviews.filter((r): r is ReviewItem & { rating: number } => r.rating != null),
+    [reviews],
+  )
+
   // The product's own rating is the store-wide figure; fall back to the loaded reviews.
   const average = useMemo(() => {
     if (rating && rating > 0) return rating
-    if (!reviews.length) return 0
-    return reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
-  }, [rating, reviews])
+    if (!rated.length) return 0
+    return rated.reduce((s, r) => s + r.rating, 0) / rated.length
+  }, [rating, rated])
 
   const breakdown = useMemo(
     () =>
       [5, 4, 3, 2, 1].map((stars) => {
-        const count = reviews.filter((r) => r.rating === stars).length
-        return { stars, count, pct: reviews.length ? (count / reviews.length) * 100 : 0 }
+        const count = rated.filter((r) => r.rating === stars).length
+        return { stars, count, pct: rated.length ? (count / rated.length) * 100 : 0 }
       }),
-    [reviews],
+    [rated],
   )
 
   const counts = useMemo(
@@ -134,8 +175,8 @@ const Reviews: FC<ReviewsProps> = ({ productId, rating, reviewCount }) => {
   const visible = useMemo(() => {
     const test = FILTERS.find((f) => f.key === filter)!.test
     const list = reviews.filter(test)
-    if (sort === 'highest') return [...list].sort((a, b) => b.rating - a.rating)
-    if (sort === 'lowest') return [...list].sort((a, b) => a.rating - b.rating)
+    if (sort === 'highest') return [...list].sort(byRating(-1))
+    if (sort === 'lowest') return [...list].sort(byRating(1))
     return list
   }, [reviews, filter, sort])
 
@@ -230,7 +271,7 @@ const Reviews: FC<ReviewsProps> = ({ productId, rating, reviewCount }) => {
             <p className="m-0 text-[14px] text-ink-2">نظرها نمایش داده نشدند.</p>
             <button
               type="button"
-              onClick={load}
+              onClick={() => load()}
               className="min-h-11 px-5 rounded-full border border-rule text-[13px] text-ink hover:border-ink"
             >
               تلاش دوباره
@@ -263,13 +304,17 @@ const Reviews: FC<ReviewsProps> = ({ productId, rating, reviewCount }) => {
               aria-label="خلاصه‌ی امتیازها"
             >
               <div className="flex items-center gap-4">
-                <span className="font-heading text-[44px] font-bold text-ink leading-none [font-variant-numeric:tabular-nums]">
-                  {formatDecimal(average)}
-                </span>
-                <div className="flex flex-col gap-1">
-                  <span className="text-copper inline-flex">
-                    <Stars value={average} size={16} />
+                {average > 0 && (
+                  <span className="font-heading text-[44px] font-bold text-ink leading-none [font-variant-numeric:tabular-nums]">
+                    {formatDecimal(average)}
                   </span>
+                )}
+                <div className="flex flex-col gap-1">
+                  {average > 0 && (
+                    <span className="text-copper inline-flex">
+                      <Stars value={average} size={16} />
+                    </span>
+                  )}
                   <span className="text-[12px] text-muted">از {toFa(total)} نظر</span>
                 </div>
               </div>
@@ -357,9 +402,13 @@ const Reviews: FC<ReviewsProps> = ({ productId, rating, reviewCount }) => {
                   <li key={r.id} className="p-5 md:p-6">
                     <article className="flex flex-col gap-2.5">
                       <div className="flex items-center justify-between gap-3">
-                        <span className="text-copper inline-flex">
-                          <Stars value={r.rating} size={14} />
-                        </span>
+                        {r.rating != null ? (
+                          <span className="text-copper inline-flex">
+                            <Stars value={r.rating} size={14} />
+                          </span>
+                        ) : (
+                          <span className="text-[12px] text-muted">بدون امتیاز</span>
+                        )}
                         <time dateTime={r.createdAt} className="text-[12px] text-muted">
                           {faDate(r.createdAt)}
                         </time>

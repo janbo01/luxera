@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware'
 import { STORAGE_KEYS } from '../utils/constants'
 import type { Product } from '../types'
 import * as userApi from '../api/user'
-import { batchProducts, type ApiBatchItem } from '../api/product'
+import { adaptChoiceFields, batchProducts, type ApiBatchItem } from '../api/product'
 
 function isLoggedIn(): boolean {
   try {
@@ -31,6 +31,7 @@ export function batchItemToProduct(b: ApiBatchItem): Product {
     meta: [],
     imageUrl: b.image_url || undefined,
     stockCount: b.stock_count,
+    ...adaptChoiceFields(b),
   }
 }
 

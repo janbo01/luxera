@@ -71,6 +71,15 @@ const AccountPage: FC = () => {
     window.location.hash = t === 'overview' ? '' : t
     setTabState(t)
   }, [])
+  // An order to open expanded when the Orders tab is reached from the overview.
+  const [focusOrder, setFocusOrder] = useState<string | null>(null)
+  const openOrder = useCallback(
+    (id: string) => {
+      setFocusOrder(id)
+      setTab('orders')
+    },
+    [setTab],
+  )
   useEffect(() => {
     const onHash = () => setTabState(readTabFromHash())
     window.addEventListener('hashchange', onHash)
@@ -170,7 +179,10 @@ const AccountPage: FC = () => {
                     className={`flex items-center gap-3 px-[13px] py-[11px] rounded-sm text-sm transition-[background,color] cursor-pointer w-full text-start font-body max-[1100px]:w-auto max-[1100px]:flex-none max-[1100px]:whitespace-nowrap max-[1100px]:py-2 max-[1100px]:gap-2 ${
                       tab === id ? 'bg-ink text-bg' : 'text-ink-2 hover:bg-bg-2 hover:text-ink'
                     }`}
-                    onClick={() => setTab(id as Tab)}
+                    onClick={() => {
+                      setFocusOrder(null)
+                      setTab(id as Tab)
+                    }}
                   >
                     <span
                       className={`w-8 h-8 rounded-lg grid place-items-center shrink-0 transition-[color,background] [&_svg]:w-[15px] [&_svg]:h-[15px] ${
@@ -192,8 +204,10 @@ const AccountPage: FC = () => {
                   </button>
                 ))}
                 <hr className="h-px bg-rule border-0 my-2 max-[1100px]:hidden" />
+                {/* Phones: the strip scrolls sideways and a mis-tap here would sign out at once,
+                    so sign-out lives only in «ورود و دستگاه‌ها» there. */}
                 <button
-                  className="flex items-center gap-3 px-[13px] py-[11px] rounded-sm text-sm text-sale transition-[background,color] cursor-pointer w-full text-start font-body max-[1100px]:w-auto max-[1100px]:flex-none max-[1100px]:whitespace-nowrap max-[1100px]:py-2 max-[1100px]:gap-2 hover:bg-bg-2"
+                  className="max-[1100px]:hidden flex items-center gap-3 px-[13px] py-[11px] rounded-sm text-sm text-sale transition-[background,color] cursor-pointer w-full text-start font-body max-[1100px]:w-auto max-[1100px]:flex-none max-[1100px]:whitespace-nowrap max-[1100px]:py-2 max-[1100px]:gap-2 hover:bg-bg-2"
                   onClick={() => logout()}
                 >
                   <span className="w-8 h-8 rounded-lg bg-sale/[.08] grid place-items-center text-sale shrink-0 [&_svg]:w-[15px] [&_svg]:h-[15px]">
@@ -207,9 +221,11 @@ const AccountPage: FC = () => {
             {/* Panes */}
             <div>
               <Suspense fallback={<PaneFallback />}>
-                {tab === 'overview' && <OverviewPane setTab={setTab} />}
+                {tab === 'overview' && <OverviewPane setTab={setTab} openOrder={openOrder} />}
                 {tab === 'profile' && <ProfilePane />}
-                {tab === 'orders' && <OrdersPane state={ordersState} onRetry={retryOrders} />}
+                {tab === 'orders' && (
+                  <OrdersPane state={ordersState} onRetry={retryOrders} focusOrderId={focusOrder} />
+                )}
                 {tab === 'addresses' && <AddressesPane />}
                 {tab === 'wishlist' && <WishlistPane />}
                 {tab === 'security' && <SecurityPane />}

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import PrivacyPage from '../views/static/PrivacyPage'
+import PolicyTocSpy from '../components/shared/PolicyTocSpy'
 import { STATIC_META } from '../views/static/meta'
 const { title, description } = STATIC_META.privacy
 const BASE_TITLE = 'Luxera · لوکسرا'
@@ -21,5 +22,7 @@ const privacyJsonLd = JSON.stringify({
   canonical="/privacy"
   jsonLd={privacyJsonLd}
 >
-  <PrivacyPage client:load />
+  {/* Static HTML; the contents highlight is the only script. */}
+  <PrivacyPage />
+  <PolicyTocSpy client:idle />
 </BaseLayout>

@@ -1,6 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import HomePage from '../views/HomePage'
+import Hero from '../components/home/Hero'
+import TrustStrip from '../components/home/TrustStrip'
+import HomeLower from '../components/home/HomeLower'
+import GiftBanner from '../components/home/GiftBanner'
+import RecentlyViewed from '../components/product/RecentlyViewed'
+import { splitHomeLists } from '../components/home/homePicks'
 import Feature from '../components/home/Feature'
 import BlogCarousel from '../components/home/BlogCarousel'
 import {
@@ -23,6 +29,9 @@ const [{ lcpPreload, banners }, homeLists, footerData, socialSettings] =
   ])
 
 const footerScript = buildFooterScript(footerData)
+
+// Each island gets only the rows it renders (the full lists were ~180 products of props).
+const homeSplit = splitHomeLists(homeLists.data)
 
 const BASE_TITLE = 'Luxera · لوکسرا'
 
@@ -53,7 +62,18 @@ const homeJsonLd = safeJson([
   {/* Page data reaches the island as props (serialized by Astro), so it isn't
       written a second time as a JSON script; only the footer data is. */}
   <Fragment set:html={footerScript} />
-  <HomePage client:load banners={banners} lists={homeLists.data} />
+  {/* Split by what needs JavaScript: the hero (slider) and the pool rails hydrate at once;
+      the trust strip and gift banner are plain HTML; the category tiles and tabbed rail
+      wait until scrolled near; recently viewed (on-device only, rendered after hydration)
+      sits low so its late arrival can't push browsing content. */}
+  <Hero client:load banners={banners} />
+  <TrustStrip />
+  {/* First paint waits for this (BaseLayout foldId): hero and trust strip land whole. */}
+  <div id="lx-fold" hidden></div>
+  <HomePage client:load lists={homeSplit.upper} />
+  <HomeLower client:visible lists={homeSplit.lower} exclude={homeSplit.exclude} />
+  <GiftBanner />
+  <RecentlyViewed client:idle min={3} />
   <Feature />
   <BlogCarousel client:visible initial={homeLists.data?.blog} />
 </BaseLayout>

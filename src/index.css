@@ -360,8 +360,14 @@
       radial-gradient(60% 50% at 92% -6%, var(--lx-glow-1), transparent 70%),
       radial-gradient(50% 55% at 4% 30%, var(--lx-glow-2), transparent 70%),
       radial-gradient(70% 55% at 55% 110%, var(--lx-glow-3), transparent 70%);
-    animation: lx-atmos-drift 60s ease-in-out infinite alternate;
-    will-change: transform;
+  }
+  /* The drift is desktop-only: on phones a forever-animating viewport-sized layer costs frame
+     time and battery while scrolling product grids, so there the glows stay still. */
+  @media (hover: hover) and (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    body::before {
+      animation: lx-atmos-drift 60s ease-in-out infinite alternate;
+      will-change: transform;
+    }
   }
   body::after {
     background-color: var(--lx-ink);
@@ -371,6 +377,7 @@
   /* Checkout keeps its page plain: nothing should compete with the form. */
   html[data-focus] body::before {
     animation: none;
+    will-change: auto;
   }
 
   a {

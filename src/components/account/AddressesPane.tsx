@@ -4,7 +4,11 @@ import { toFa, toLocalPhone } from '../../utils/format'
 import Icon from '../icons/Icon'
 import type { Address, AddressForm } from '../../types'
 import { Modal } from '../ui/Modal'
-import AddressFields, { addressIssues, focusFirstIssue } from '../checkout/AddressFields'
+import AddressFields, {
+  addressIssues,
+  applyAddressField,
+  focusFirstIssue,
+} from '../checkout/AddressFields'
 import UndoToast from '../shared/UndoToast'
 import {
   BTN_MUTE,
@@ -23,6 +27,9 @@ import {
   IcoTrash,
   SECTION_H,
 } from './shared'
+
+/** Footer actions keep the full-size buttons (14px, 44px+), not the compact BTN_SM. */
+const FOOT_BTN = 'min-h-11 justify-center'
 
 interface AddressModalProps {
   initial?: Address
@@ -45,11 +52,12 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const isEdit = !!initial
+  const nameRef = useRef<HTMLInputElement>(null)
   const issues = addressIssues(form)
   const errors = tried ? Object.fromEntries(issues.map((i) => [i.field, i.message])) : {}
 
   const handleChange = (field: keyof AddressForm, value: string) =>
-    setForm((f) => ({ ...f, [field]: value, ...(field === 'province' && { city: '' }) }))
+    setForm((f) => applyAddressField(f, field, value))
 
   const handleSubmit = async () => {
     // Checkout rejects anything less, so an address saved here must already pass its rules.
@@ -65,7 +73,7 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
       fullName: form.name.trim(),
       phone: form.phone,
       province: form.province,
-      city: form.city,
+      city: form.city.trim(),
       street: form.street.trim(),
       postalCode: form.postal,
       isDefault,
@@ -82,8 +90,13 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
   }
 
   return (
-    <Modal onClose={onClose} ariaLabel={isEdit ? 'ویرایش آدرس' : 'آدرس جدید'}>
-      <div className="flex flex-col">
+    <Modal
+      onClose={onClose}
+      ariaLabel={isEdit ? 'ویرایش آدرس' : 'آدرس جدید'}
+      sheetOnPhone
+      initialFocus={nameRef}
+    >
+      <div className="flex flex-col min-h-0">
         {/* Head */}
         <div className="flex items-center justify-between px-6 py-5 pb-[18px] border-b border-rule">
           <div className="flex items-center gap-2.5">
@@ -104,9 +117,10 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
         </div>
 
         {/* Body */}
-        <div className="px-6 py-5 overflow-y-auto max-h-[calc(90vh-148px)] flex flex-col gap-[22px]">
+        <div className="px-6 py-5 overflow-y-auto min-h-0 flex-1 max-h-[calc(90vh-148px)] flex flex-col gap-[22px]">
           <AddressFields
             idPrefix="am"
+            nameRef={nameRef}
             addr={form}
             onChange={handleChange}
             errors={errors}
@@ -142,10 +156,14 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
 
         {/* Foot */}
         <div className="flex gap-2 flex-row-reverse justify-start px-6 py-4 border-t border-rule">
-          <button className={`${BTN_MUTE} ${BTN_SM}`} onClick={onClose} disabled={loading}>
+          <button className={`${BTN_MUTE} ${FOOT_BTN}`} onClick={onClose} disabled={loading}>
             لغو
           </button>
-          <button className={`${BTN_PRIMARY} ${BTN_SM}`} onClick={handleSubmit} disabled={loading}>
+          <button
+            className={`${BTN_PRIMARY} ${FOOT_BTN}`}
+            onClick={handleSubmit}
+            disabled={loading}
+          >
             {loading ? 'در حال ذخیره…' : isEdit ? 'ذخیره‌ی تغییرات' : 'افزودن آدرس'}
           </button>
         </div>
@@ -287,12 +305,12 @@ const AddressesPane: FC = () => {
                 </div>
                 <div className="flex justify-between items-center gap-2.5 pt-3 border-t border-rule">
                   {addr.isDefault ? (
-                    <button className="text-[13px] text-copper bg-transparent border-0 p-[7px_0] cursor-default opacity-45 font-body">
+                    <span className="inline-flex items-center min-h-11 text-[13px] text-muted font-body">
                       آدرس پیش‌فرض
-                    </button>
+                    </span>
                   ) : (
                     <button
-                      className="text-[13px] text-copper bg-transparent border-0 p-[7px_0] cursor-pointer font-body hover:underline hover:underline-offset-[3px]"
+                      className="min-h-11 text-[13px] text-copper bg-transparent border-0 px-0 cursor-pointer font-body hover:underline hover:underline-offset-[3px]"
                       onClick={() => setDefaultAddress(addr.id)}
                     >
                       تنظیم به‌عنوان پیش‌فرض
@@ -300,14 +318,14 @@ const AddressesPane: FC = () => {
                   )}
                   <div className="flex gap-1.5">
                     <button
-                      className="inline-flex items-center gap-1.5 px-3 py-[7px] rounded-lg text-[13px] bg-bg text-ink-2 border border-rule transition-all cursor-pointer font-body hover:bg-ink hover:text-bg hover:border-ink [&_svg]:w-3 [&_svg]:h-3"
+                      className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-lg text-[13px] bg-bg text-ink-2 border border-rule transition-all cursor-pointer font-body hover:bg-ink hover:text-bg hover:border-ink [&_svg]:w-3 [&_svg]:h-3"
                       onClick={() => setModal({ open: true, address: addr })}
                     >
                       <IcoEdit />
                       ویرایش
                     </button>
                     <button
-                      className="inline-flex items-center gap-1.5 px-3 py-[7px] rounded-lg text-[13px] bg-bg text-ink-2 border border-rule transition-all cursor-pointer font-body hover:bg-sale hover:text-bg hover:border-sale [&_svg]:w-3 [&_svg]:h-3"
+                      className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-lg text-[13px] bg-bg text-ink-2 border border-rule transition-all cursor-pointer font-body hover:bg-sale hover:text-bg hover:border-sale [&_svg]:w-3 [&_svg]:h-3"
                       onClick={() => startRemoval(addr)}
                       aria-label={`حذف آدرس ${addr.label || addr.street}`}
                     >

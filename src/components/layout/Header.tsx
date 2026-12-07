@@ -130,7 +130,6 @@ function AnnouncementBar() {
             type="button"
             className="absolute end-1 top-1/2 -translate-y-1/2 w-11 h-11 grid place-items-center rounded-full text-petal/80 transition-colors duration-[var(--dur-fast)] hover:text-petal hover:bg-white/10"
             onClick={() => setStopped((v) => !v)}
-            aria-pressed={stopped}
             aria-label={stopped ? 'پخش اعلان‌ها' : 'توقف اعلان‌ها'}
           >
             {stopped ? <Play size={14} strokeWidth={1.8} /> : <Pause size={14} strokeWidth={1.8} />}
@@ -367,6 +366,12 @@ const Header: FC = () => {
   // The server has no pathname for this persisted island, so active state only
   // appears after hydration — otherwise SSR and the first client render disagree.
   const activePath = hydrated ? pathname : ''
+  // Where BottomNav steps aside (listings, in-stock product pages) its search tab goes with it;
+  // the phone header then carries a search button so search stays one tap away. Mirrors
+  // BottomNav's own condition.
+  const buyBarActive = useUIStore((s) => s.buyBarActive)
+  const phoneSearch =
+    activePath.startsWith('/category/') || (activePath.startsWith('/product/') && buyBarActive)
   const [menuOpen, setMenuOpen] = useState(false)
   // Compact header once the visitor scrolls. Two thresholds (hysteresis) stop it flickering
   // between sizes when the scroll position sits right on the boundary.
@@ -510,6 +515,18 @@ const Header: FC = () => {
                   ))}
                 </kbd>
               </button>
+
+              {/* Search — phones, only where BottomNav (and its search tab) is hidden */}
+              {phoneSearch && (
+                <button
+                  type="button"
+                  className={`${ICON_BTN} min-[721px]:hidden`}
+                  onClick={openSearch}
+                  aria-label="جست‌وجو"
+                >
+                  <Icon name="search" size={18} strokeWidth={1.6} />
+                </button>
+              )}
 
               {/* Account — hidden on mobile (in BottomNav) */}
               <button

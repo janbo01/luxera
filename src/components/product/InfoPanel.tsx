@@ -9,6 +9,8 @@ import { useWishlist } from '../../hooks/useWishlist'
 import { useVariantSelector } from '../../hooks/useVariantSelector'
 import { hexToSwatch } from '../../utils/colorSwatch'
 import { hasPrice } from '../../utils/stock'
+import { scrollBehavior } from '../../utils/motion'
+import { isRealSize } from '../../utils/productChoice'
 import { StockNotifyForm } from './StockNotifyForm'
 import { ShareRow } from './ShareRow'
 import { cartLineKey, useCartStore } from '../../store/cartStore'
@@ -76,7 +78,19 @@ const InfoPanel: FC<InfoPanelProps> = ({
     variantQuantity,
     outOfStock: stockOut,
     colorSoldOut,
-  } = useVariantSelector(apiColors, apiSizes, apiVariants)
+    sizeSoldOut,
+    sizePending,
+  } = useVariantSelector(
+    apiColors,
+    apiSizes,
+    apiVariants,
+    // Any piece with real sizes (rings, bracelets, necklace lengths): no size is pre-picked,
+    // so «افزودن» can't silently order the first one, with or without a size guide.
+    !!apiSizes?.some((s) => isRealSize(s.value)),
+  )
+  // Shown after «افزودن» with no size chosen.
+  const [sizePrompt, setSizePrompt] = useState(false)
+  const sizeGroupRef = useRef<HTMLDivElement>(null)
   const priced = hasPrice(p)
   const outOfStock = stockOut || !priced
 
@@ -111,12 +125,19 @@ const InfoPanel: FC<InfoPanelProps> = ({
   const { wishlisted, toggle } = useWishlist(p)
   // One-size products are stored with a placeholder size ("-"); a picker showing a
   // lone dash is noise, so only render it when a size has a real label.
-  const hasRealSizes = sizeOptions.some((s) => /[\p{L}\p{N}]/u.test(s.label))
+  const hasRealSizes = sizeOptions.some((s) => isRealSize(s.label))
 
   const hasDiscount = p.oldPrice != null && Number.isFinite(p.price) && p.oldPrice > p.price
   const discountPct = hasDiscount ? Math.round((1 - p.price / p.oldPrice!) * 100) : 0
 
   const handleAdd = () => {
+    if (sizePending) {
+      setSizePrompt(true)
+      const group = sizeGroupRef.current
+      group?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' })
+      group?.querySelector('button')?.focus({ preventScroll: true })
+      return
+    }
     const safeQty = Math.min(qty, effectiveStock)
     const variant: CartVariant | undefined = selectedVariant
       ? {
@@ -226,7 +247,11 @@ const InfoPanel: FC<InfoPanelProps> = ({
           {priced && stockOut && (
             <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-bg-2 text-ink-2 text-[12.5px] font-medium leading-none">
               <span className="w-1.5 h-1.5 rounded-full bg-muted" aria-hidden="true" />
-              {colorSoldOut ? 'این رنگ موجود نیست' : 'ناموجود'}
+              {sizeSoldOut
+                ? 'این سایز موجود نیست'
+                : colorSoldOut
+                  ? 'این رنگ موجود نیست'
+                  : 'ناموجود'}
             </span>
           )}
         </div>
@@ -261,7 +286,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
               <span className="text-copper-dark font-body text-[14px]">{selectedColor?.fa}</span>
             </span>
           </div>
-          <div className="flex gap-2.5 items-center flex-wrap">
+          <div className="flex gap-2.5 items-center flex-wrap" role="group" aria-label="انتخاب رنگ">
             {/* A sold-out colour stays selectable so its restock form can be reached. */}
             {colorOptions.map((c) => (
               <button
@@ -290,7 +315,11 @@ const InfoPanel: FC<InfoPanelProps> = ({
           <div className="flex items-center justify-between mb-1">
             <span className="text-[13px] text-ink font-medium flex items-center gap-2">
               <b className="font-heading font-semibold">سایز:</b>
-              <span className="text-copper-dark font-body text-[14px]">{selectedSize?.label}</span>
+              {selectedSize ? (
+                <span className="text-copper-dark font-body text-[14px]">{selectedSize.label}</span>
+              ) : (
+                <span className="text-muted font-body text-[13px] font-normal">انتخاب نشده</span>
+              )}
             </span>
             {onSizeGuide && (
               <button
@@ -302,19 +331,44 @@ const InfoPanel: FC<InfoPanelProps> = ({
               </button>
             )}
           </div>
-          <div className="flex gap-2 flex-wrap" role="group" aria-label="انتخاب سایز">
+          {/* A sold-out size stays selectable (struck through) so its restock form can be
+              reached, as with colours. */}
+          <div
+            ref={sizeGroupRef}
+            className="flex gap-2 flex-wrap"
+            role="group"
+            aria-label="انتخاب سایز"
+            aria-describedby={sizePrompt && sizePending ? 'size-prompt' : undefined}
+          >
             {sizeOptions.map((s) => (
               <button
                 key={s.id}
-                className={`min-w-[54px] min-h-[48px] px-3.5 inline-flex items-center justify-center border rounded-sm font-body text-[13.5px] transition-colors duration-[var(--dur-fast)] text-center ${s.id === effectiveSize ? 'bg-ink text-bg border-ink' : 'bg-surface border-rule hover:border-ink-2'} ${s.disabled ? 'opacity-[0.4] cursor-not-allowed line-through' : 'cursor-pointer'}`}
-                disabled={s.disabled}
+                type="button"
+                className={`min-w-[54px] min-h-[48px] px-3.5 inline-flex items-center justify-center border rounded-sm font-body text-[13.5px] transition-colors duration-[var(--dur-fast)] text-center cursor-pointer ${s.id === effectiveSize ? 'bg-ink text-bg border-ink' : `bg-surface hover:border-ink-2 ${sizePrompt && sizePending ? 'border-sale' : 'border-rule'}`} ${
+                  // Sold-out sizes are selectable (they open the restock form), so their label
+                  // needs full text contrast: muted ink plus a strike-through, not a fade.
+                  s.disabled
+                    ? s.id === effectiveSize
+                      ? 'line-through'
+                      : 'text-muted line-through border-dashed'
+                    : ''
+                }`}
                 aria-pressed={s.id === effectiveSize}
-                onClick={() => !s.disabled && setSize(s.id)}
+                aria-label={s.disabled ? `${s.label}، ناموجود` : undefined}
+                onClick={() => {
+                  setSize(s.id)
+                  setSizePrompt(false)
+                }}
               >
                 {s.label}
               </button>
             ))}
           </div>
+          {sizePrompt && sizePending && (
+            <p id="size-prompt" role="alert" className="m-0 mt-2 text-[13px] text-sale">
+              سایز را انتخاب کنید
+            </p>
+          )}
         </div>
       )}
 
@@ -338,8 +392,15 @@ const InfoPanel: FC<InfoPanelProps> = ({
         <div className="mb-3 mt-[22px]">
           <StockNotifyForm
             productId={p.id}
-            colorId={selectedVariant?.color_id ?? undefined}
-            sizeId={hasRealSizes ? (selectedVariant?.size_id ?? undefined) : undefined}
+            // A sold-out size may have no variant row: fall back to what is picked.
+            colorId={selectedVariant ? (selectedVariant.color_id ?? undefined) : color || undefined}
+            sizeId={
+              !hasRealSizes
+                ? undefined
+                : selectedVariant
+                  ? (selectedVariant.size_id ?? undefined)
+                  : effectiveSize || undefined
+            }
           />
         </div>
       ) : (
