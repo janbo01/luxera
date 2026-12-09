@@ -16,7 +16,10 @@ const GiftBanner: FC = () => (
           بفرستید.
         </p>
       </div>
-      <a href="/gift" className={`${BTN_CLS} !bg-bg !text-ink justify-self-start`}>
+      <a
+        href="/gift"
+        className={`${BTN_CLS} !bg-bg !text-ink justify-self-start focus-visible:outline-[var(--color-petal)]`}
+      >
         دیدن پیشنهادهای هدیه
         <span className="arr">
           <Icon name="gift" size={16} />

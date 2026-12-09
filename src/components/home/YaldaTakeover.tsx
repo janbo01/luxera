@@ -39,7 +39,7 @@ const YaldaTakeover: FC = () => {
             </p>
             <a
               href="/gift?occasion=yalda"
-              className={`${BTN_CLS} !bg-bg !text-ink self-start mt-1 max-sm:self-stretch max-sm:justify-center`}
+              className={`${BTN_CLS} !bg-bg !text-ink self-start focus-visible:outline-[var(--color-petal)] mt-1 max-sm:self-stretch max-sm:justify-center`}
             >
               هدیه‌ی یلدا را پیدا کنید
               <span className="arr">
