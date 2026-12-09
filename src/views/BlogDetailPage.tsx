@@ -1,5 +1,6 @@
 import { useState, useEffect, useTransition, useMemo, useRef, type FC } from 'react'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { BLOG_AUTHOR } from '../data/authors'
 import type { ServerInitialData } from '../context/initialData'
 import { getBlogPostBySlug, getBlogPosts, type ApiBlogPost } from '../api/blog'
 import Icon from '../components/icons/Icon'
@@ -275,6 +276,11 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
         <header className="mb-10 pb-10 border-b border-rule">
           <div className="flex items-center flex-wrap gap-x-3 gap-y-2 mb-6 text-[12.5px] text-muted">
             <span className="kicker">مجله‌ی لوکسرا</span>
+            {BLOG_AUTHOR && (
+              <span className="text-ink-2">
+                نوشته‌ی <a href={BLOG_AUTHOR.url}>{BLOG_AUTHOR.name}</a>، {BLOG_AUTHOR.jobTitle}
+              </span>
+            )}
             {date !== null && (
               <time dateTime={post.published_at ?? undefined} className="text-ink-2">
                 {date}

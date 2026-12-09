@@ -5,6 +5,7 @@ import { fetchBlogPostData, fetchFooterData, buildFooterScript, safeJson } from 
 import type { ServerInitialData } from '../../context/initialData'
 import { legacyBlogSlug } from '../../lib/legacyRedirects'
 import { extractBlogFaq } from '../../lib/blogFaq'
+import { BLOG_AUTHOR } from '../../data/authors'
 
 const { slug } = Astro.params
 const BASE_TITLE = 'Luxera · لوکسرا'
@@ -52,7 +53,15 @@ const blogPosting = post && {
   image: ogImage || undefined,
   datePublished: post.published_at ?? post.created_at,
   dateModified: post.updated_at,
-  author: { '@type': 'Organization', name: 'لوکسرا', url: 'https://luxera.ir/about' },
+  author: BLOG_AUTHOR
+    ? {
+        '@type': 'Person',
+        name: BLOG_AUTHOR.name,
+        jobTitle: BLOG_AUTHOR.jobTitle,
+        url: `https://luxera.ir${BLOG_AUTHOR.url}`,
+        worksFor: { '@type': 'Organization', name: 'لوکسرا', url: 'https://luxera.ir' },
+      }
+    : { '@type': 'Organization', name: 'لوکسرا', url: 'https://luxera.ir/about' },
   publisher: { '@type': 'Organization', name: 'لوکسرا', url: 'https://luxera.ir' },
   mainEntityOfPage: {
     '@type': 'WebPage',

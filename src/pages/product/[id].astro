@@ -3,11 +3,17 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
 import ProductPage from '../../views/ProductPage'
 import { fetchProductData, fetchFooterData, buildFooterScript, safeJson } from '../../lib/ssr'
 import { legacyProductSlug } from '../../lib/legacyRedirects'
-import { productSeoTitle, productSeoDescription, tomanToRial } from '../../lib/productSeo'
+import {
+  productSeoTitle,
+  productSeoDescription,
+  productSpecSchema,
+  tomanToRial,
+} from '../../lib/productSeo'
 import { CATEGORIES } from '../../data/categories'
 import { STORE_PROMISE_PARAGRAPH } from '../../data/storeCopy'
 import AboutBlock from '../../components/shared/AboutBlock.astro'
 import { SHIPPING } from '../../data/shipping'
+import { PUBLISH_REVIEW_MARKUP } from '../../data/seo'
 
 const { id } = Astro.params
 
@@ -56,9 +62,8 @@ const productAboutText =
     : ''
 const productUrl = `https://luxera.ir/product/${productSlug}`
 
-// Reviews/rating for structured data — mirrors the client JSON-LD in ProductPage so the
-// SSR markup Google crawls already carries aggregateRating + review (fixes GSC "Missing
-// field review"). Built from real, on-page customer comments; only emitted when they exist.
+// Reviews/rating for structured data, from the on-page customer comments. Emitted only
+// while PUBLISH_REVIEW_MARKUP is on (see data/seo.ts): Google requires real buyer reviews.
 const productComments = ((initialData as { productComments?: Array<Record<string, unknown>> })
   .productComments ?? [])
 const reviewCount = typeof product?.review_count === 'number' ? (product.review_count as number) : 0
@@ -89,6 +94,7 @@ const productNode: Record<string, unknown> = {
   url: productUrl,
   sku: productSlug,
   brand: { '@type': 'Brand', name: 'لوکسرا' },
+  ...productSpecSchema(product?.specs, product?.colors),
   offers: {
     '@type': 'Offer',
     priceCurrency: 'IRR',
@@ -108,7 +114,7 @@ const productNode: Record<string, unknown> = {
   },
 }
 
-if (reviewCount > 0) {
+if (PUBLISH_REVIEW_MARKUP && reviewCount > 0) {
   productNode.aggregateRating = {
     '@type': 'AggregateRating',
     ratingValue: String(Math.max(ratingValue, 1)),
@@ -123,7 +129,7 @@ if (reviewCount > 0) {
 const ratedComments = productComments.filter(
   (c) => typeof c.rating === 'number' && (c.rating as number) > 0,
 )
-if (ratedComments.length > 0) {
+if (PUBLISH_REVIEW_MARKUP && ratedComments.length > 0) {
   productNode.review = ratedComments.slice(0, 5).map((c) => ({
     '@type': 'Review',
     author: { '@type': 'Person', name: 'خریدار' },

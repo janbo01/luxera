@@ -22,9 +22,14 @@ const BLOG_RULES: Array<[RegExp, string]> = [
     /^(best-jewelry-gifts|best-fancy-jewelry-gifts|jewelry-gift-selection|jewelry-gift-guide)/,
     'jewelry-gift-guide-occasion-recipient',
   ],
+  // The trends post is rewritten each season, so it lives at one undated slug. Its old
+  // slug, jewelry-trends-fall-2023, matches this rule and redirects once the post is
+  // renamed to jewelry-trends in admin. Until then the old slug still resolves (rules only
+  // run on a 404), and /blog/jewelry-trends stays a 404, because a rule never redirects a
+  // slug to itself.
   [
     /^(\d{4}-fancy-jewelry-trends|fancy-jewelry-trends|jewelry-trends|this-season-fancy-jewelry-trends)/,
-    'jewelry-trends-fall-2023',
+    'jewelry-trends',
   ],
 ]
 

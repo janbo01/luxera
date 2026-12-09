@@ -62,3 +62,50 @@ export function tomanToRial(toman: number | string | null | undefined): string {
   const n = Number(toman)
   return Number.isFinite(n) ? String(Math.round(n * 10)) : ''
 }
+
+const MATERIAL_LABEL = /^(جنس|متریال|فلز|آلیاژ|جنس بدنه|جنس پایه)$/
+const WEIGHT_LABEL = /^وزن/
+const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹'
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩'
+
+function latinDigits(s: string): string {
+  return s
+    .replace(/[۰-۹]/g, (d) => String(FA_DIGITS.indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)))
+    .replace(/[٫/]/g, '.')
+}
+
+/** «۴٫۵ گرم» → 4.5 grams; null when the value isn't a plain gram figure. */
+function gramsOf(value: string): number | null {
+  const m = latinDigits(value).match(/^\s*(\d+(?:\.\d+)?)\s*(گرم|gr?)(?=$|[\s)،,.])/i)
+  return m ? Number(m[1]) : null
+}
+
+/**
+ * Schema.org fields from the admin-entered spec rows (the «مشخصات» tab), so the markup
+ * carries the same attributes shoppers see: material, weight and colour get their own
+ * Product fields, and every row is also listed as an additionalProperty.
+ */
+export function productSpecSchema(specs: unknown, colors: unknown): Record<string, unknown> {
+  const rows = (Array.isArray(specs) ? specs : [])
+    .map((r) => (Array.isArray(r) ? [String(r[0] ?? '').trim(), String(r[1] ?? '').trim()] : []))
+    .filter((r): r is [string, string] => r.length === 2 && !!r[0] && !!r[1])
+  const out: Record<string, unknown> = {}
+  const material = rows.find(([k]) => MATERIAL_LABEL.test(k))
+  if (material) out.material = material[1]
+  const weightRow = rows.find(([k]) => WEIGHT_LABEL.test(k))
+  const grams = weightRow ? gramsOf(weightRow[1]) : null
+  if (grams !== null) out.weight = { '@type': 'QuantitativeValue', value: grams, unitCode: 'GRM' }
+  const colorNames = (Array.isArray(colors) ? colors : [])
+    .map((c) => (c && typeof c === 'object' ? String((c as { name?: unknown }).name ?? '') : ''))
+    .filter(Boolean)
+  if (colorNames.length) out.color = colorNames.join('، ')
+  if (rows.length) {
+    out.additionalProperty = rows.map(([name, value]) => ({
+      '@type': 'PropertyValue',
+      name,
+      value,
+    }))
+  }
+  return out
+}
