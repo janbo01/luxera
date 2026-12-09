@@ -172,6 +172,49 @@ const InfoPanel: FC<InfoPanelProps> = ({
         {p.fa}
       </h1>
 
+      {/* Price block: straight under the name, so a phone shows it in the first screen */}
+      <div className="mt-3 flex flex-col gap-1">
+        {hasDiscount && (
+          <div className="inline-flex items-center gap-2.5">
+            <span className="text-[16px] line-through text-muted [font-feature-settings:'tnum']">
+              {formatToman(p.oldPrice!)}
+            </span>
+            {discountPct > 0 && (
+              <span className="px-2.5 py-1 bg-sale text-bg rounded-full text-[12.5px] font-medium leading-none">
+                {toFa(discountPct)}٪ تخفیف
+              </span>
+            )}
+          </div>
+        )}
+        <div
+          className={`${hasDiscount ? 'mt-1.5' : ''} flex items-center justify-between gap-3 flex-wrap`}
+        >
+          <span className="font-heading text-[clamp(30px,3vw,38px)] font-bold text-ink leading-none flex items-baseline gap-2 [font-feature-settings:'tnum']">
+            {priced ? formatNumber(p.price) : '—'}
+            {priced && (
+              <small className="font-body text-[13px] font-normal text-muted">
+                {UNIT_SPACE}تومان
+              </small>
+            )}
+          </span>
+          {priced && stockOut && (
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-bg-2 text-ink-2 text-[12.5px] font-medium leading-none">
+              <span className="w-1.5 h-1.5 rounded-full bg-muted" aria-hidden="true" />
+              {sizeSoldOut
+                ? 'این سایز موجود نیست'
+                : colorSoldOut
+                  ? 'این رنگ موجود نیست'
+                  : 'ناموجود'}
+            </span>
+          )}
+        </div>
+        {hasDiscount && (
+          <span className="text-[12.5px] text-ok mt-1">
+            تخفیف این محصول: {formatToman(p.oldPrice! - p.price)}
+          </span>
+        )}
+      </div>
+
       {/* Short description */}
       {/* A two-line summary; the full text is in the description tab, so it isn't shown twice. */}
       {p.shortDescription && (
@@ -218,47 +261,6 @@ const InfoPanel: FC<InfoPanelProps> = ({
             <Stars value={0} size={14} />
             اولین نظر را شما بنویسید
           </a>
-        )}
-      </div>
-
-      {/* Price block */}
-      <div className="mt-[22px] flex flex-col gap-1">
-        {hasDiscount && (
-          <div className="inline-flex items-center gap-2.5">
-            <span className="text-[16px] line-through text-muted [font-feature-settings:'tnum']">
-              {formatToman(p.oldPrice!)}
-            </span>
-            {discountPct > 0 && (
-              <span className="px-2.5 py-1 bg-sale text-bg rounded-full text-[12.5px] font-medium leading-none">
-                {toFa(discountPct)}٪ تخفیف
-              </span>
-            )}
-          </div>
-        )}
-        <div className="mt-3.5 flex items-center justify-between gap-3 flex-wrap">
-          <span className="font-heading text-[clamp(30px,3vw,38px)] font-bold text-ink leading-none flex items-baseline gap-2 [font-feature-settings:'tnum']">
-            {priced ? formatNumber(p.price) : '—'}
-            {priced && (
-              <small className="font-body text-[13px] font-normal text-muted">
-                {UNIT_SPACE}تومان
-              </small>
-            )}
-          </span>
-          {priced && stockOut && (
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-bg-2 text-ink-2 text-[12.5px] font-medium leading-none">
-              <span className="w-1.5 h-1.5 rounded-full bg-muted" aria-hidden="true" />
-              {sizeSoldOut
-                ? 'این سایز موجود نیست'
-                : colorSoldOut
-                  ? 'این رنگ موجود نیست'
-                  : 'ناموجود'}
-            </span>
-          )}
-        </div>
-        {hasDiscount && (
-          <span className="text-[12.5px] text-ok mt-1">
-            تخفیف این محصول: {formatToman(p.oldPrice! - p.price)}
-          </span>
         )}
       </div>
 
@@ -427,15 +429,15 @@ const InfoPanel: FC<InfoPanelProps> = ({
                   max={effectiveStock - (hydrated ? inCartQty : 0)}
                   onDecrement={() => setQty(Math.max(1, qty - 1))}
                   onIncrement={() => setQty(Math.max(1, Math.min(effectiveStock, qty + 1)))}
-                  className="inline-flex items-center bg-surface border border-rule rounded-full p-1 [&>button]:w-[48px] [&>button]:h-[48px] [&>button]:rounded-full [&>button]:grid [&>button]:place-items-center [&>button]:text-ink [&>button]:transition-colors [&>button]:duration-200 hover:[&>button]:bg-bg-2 [&>span]:min-w-8 [&>span]:text-center [&>span]:font-body [&>span]:font-medium [&>span]:text-[14px]"
+                  className="inline-flex items-center bg-surface border border-rule rounded-full p-1 [&>button]:w-11 [&>button]:h-11 sm:[&>button]:w-[48px] sm:[&>button]:h-[48px] [&>button]:rounded-full [&>button]:grid [&>button]:place-items-center [&>button]:text-ink [&>button]:transition-colors [&>button]:duration-200 hover:[&>button]:bg-bg-2 [&>span]:min-w-8 [&>span]:text-center [&>span]:font-body [&>span]:font-medium [&>span]:text-[14px]"
                 />
               )}
               <button
-                className="flex-1 min-w-0 bg-plum text-bg px-5 sm:px-[26px] flex items-center justify-center sm:justify-between gap-3 rounded-full transition-all duration-[var(--dur-fast)] hover:bg-plum-2 active:scale-[0.99] min-h-[56px] shadow-[0_10px_24px_-12px_var(--color-plum)]"
+                className="flex-1 min-w-0 bg-plum text-bg px-4 sm:px-[26px] flex items-center justify-center sm:justify-between gap-3 rounded-full transition-all duration-[var(--dur-fast)] hover:bg-plum-2 active:scale-[0.99] min-h-[56px] shadow-[0_10px_24px_-12px_var(--color-plum)]"
                 onClick={handleAdd}
               >
                 <span className="font-medium text-[14.5px] inline-flex items-center gap-2.5 whitespace-nowrap">
-                  <Icon name="bag" size={16} />
+                  <Icon name="bag" size={16} className="shrink-0" />
                   افزودن به سبد خرید
                 </span>
                 <span className="font-body text-[13px] opacity-90 whitespace-nowrap max-sm:hidden">
@@ -510,7 +512,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
               onClick={handleAdd}
               tabIndex={ctaOffscreen ? 0 : -1}
             >
-              <Icon name="bag" size={16} />
+              <Icon name="bag" size={16} className="shrink-0" />
               افزودن به سبد خرید
             </button>
           )}
