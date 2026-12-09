@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luxera UX Audit</title>
+<meta name="claude:search" content="A UI/UX audit of every page of the Luxera Persian jewellery storefront, from 8 December 2026. Findings, five of them already fixed, are drawn as coloured dots per page by severity, then listed with detail, fix and file references, and can be filtered and ticked off. Looks like a jeweller's tally card in aubergine and blush.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an audit read by the team that will fix it
+   IDEA a jeweller's tally card: each issue a stone set on its page's row
+   PICTURE the tally: one row per page, one dot per finding, coloured by severity, click to jump
+   COLOUR blush ground, aubergine ink, pepper red (high), gold (medium), mauve (low)
+   TYPE Cormorant Garamond italic (the Luxera wordmark) + Inter, Vazirmatn for Persian strings
+   LAYOUT laptop: title + figures across top, tally full width, fix-first list, then filtered findings; phone: stacked */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7efea,#1a1014);--bg2:light-dark(#efe2da,#24161c);--card:light-dark(#fffaf7,#21141a);
+--ink:light-dark(#2a1520,#f3e6e0);--ink2:light-dark(#6b4f5b,#c7b0b8);--rule:light-dark(#e2cfc6,#3a2830);
+--plum:light-dark(#5a2440,#e7a9c4);--hi:light-dark(#b3262e,#ff6b6b);--md:light-dark(#a9741c,#e8b85a);--lo:light-dark(#8c7a88,#a898a4);
+--fa:'Vazirmatn',Tahoma,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--plum);color:light-dark(#fbeef2,#2a1520)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:end}
+.brand{font:italic 600 20px/1 'Cormorant Garamond',serif;opacity:.85;margin:0 0 14px}
+h1{font:600 clamp(32px,4.4vw,50px)/1.05 Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lede{margin:16px 0 0;max-width:62ch;font-size:17px;opacity:.92}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:color-mix(in srgb,currentColor 25%,transparent);border-radius:14px;overflow:hidden}
+.figs div{background:var(--plum);padding:14px 16px}
+.figs b{display:block;font:600 clamp(28px,3.4vw,40px)/1 Inter,system-ui,sans-serif;letter-spacing:-.02em}
+.figs span{font-size:13.5px;opacity:.85}
+h2{font:600 26px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 6px}
+.sub{color:var(--ink2);margin:0 0 20px;max-width:70ch}
+.tally{display:grid;gap:2px}
+.row{display:grid;grid-template-columns:170px minmax(0,1fr) 44px;align-items:center;gap:14px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.row:last-child{border-bottom:0}
+.row .nm{font-weight:600;font-size:15px}
+.row .ct{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:14px}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dot{width:22px;height:22px;border-radius:50%;border:0;padding:0;cursor:pointer;position:relative;box-shadow:inset 0 -3px 0 rgb(0 0 0/.18),inset 0 2px 0 rgb(255 255 255/.35)}
+.dot::after{content:"";position:absolute;inset:-11px}
+.dot.high{background:var(--hi)}.dot.medium{background:var(--md)}.dot.low{background:var(--lo)}
+.dot:focus-visible,.btn:focus-visible,.chip:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;font-size:14px;color:var(--ink2)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.first{background:var(--bg2)}
+.fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;list-style:none;padding:0;margin:0;counter-reset:n}
+.fx li{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:18px;display:grid;gap:6px;align-content:start}
+.fx a{color:inherit;text-decoration:none;font-weight:600;font-size:16.5px;line-height:1.35}
+.fx a:hover{text-decoration:underline}
+.fx p{margin:0;color:var(--ink2);font-size:14.5px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--ink2);align-items:center}
+.sev{font-weight:600;padding:2px 9px;border-radius:99px;color:#fff;font-size:12.5px}
+.sev.high{background:var(--hi)}.sev.medium{background:var(--md)}.sev.low{background:var(--lo)}
+:root:not([data-theme=light]) .sev{color:light-dark(#fff,#1a1014)}
+.tag{border:1px solid var(--rule);padding:1px 8px;border-radius:99px}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule);padding:10px max(5vw,16px)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font:500 14px Inter,system-ui,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar input[type=search]{flex:1 1 200px;min-height:40px;border-radius:99px;border:1px solid var(--ink2);background:var(--card);color:var(--ink);padding:0 14px;font:16px Inter,system-ui,sans-serif}
+.shown{font-size:14px;color:var(--ink2);margin-left:auto;white-space:nowrap}
+.area{margin-top:36px}
+.area h3{font:600 20px/1.2 Inter,system-ui,sans-serif;margin:0 0 12px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.area h3 small{font-weight:400;color:var(--ink2);font-size:14px}
+.f{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:18px 20px;margin-bottom:12px;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 14px}
+.f.done{opacity:.6}
+.f.picked{border-color:var(--plum);box-shadow:0 0 0 1px var(--plum)}
+.f .fx{width:22px;height:22px;margin-top:2px;border-radius:50%;background:var(--plum);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.pick{position:sticky;bottom:0;z-index:6;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-top:1px solid var(--rule);padding:10px max(5vw,16px)}
+.pick .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pick .ids{flex:1 1 220px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink2);overflow-wrap:anywhere}
+.cta{min-height:44px;padding:0 20px;border-radius:99px;border:0;background:var(--plum);color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+.cta:disabled{opacity:.45;cursor:not-allowed}
+.cta:focus-visible,.chip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.f input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--plum);cursor:pointer}
+.f .t{font-weight:600;font-size:16.5px;line-height:1.35;margin:0}
+.f .body{grid-column:2;display:grid;gap:8px;font-size:15px}
+.f .body p{margin:0}
+.f .lbl{font-weight:600;color:var(--plum)}
+.f:target{outline:2px solid var(--plum);outline-offset:2px}
+.refs{display:flex;flex-wrap:wrap;gap:6px}
+.refs code{font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg2);padding:2px 8px;border-radius:6px;overflow-wrap:anywhere;cursor:pointer;border:0;color:var(--ink)}
+.refs code:hover{background:var(--rule)}
+[lang=fa]{font-family:var(--fa);font-size:.97em}
+details.ok{margin-top:6px;font-size:14.5px;color:var(--ink2)}
+details.ok summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
+details.ok ul{margin:4px 0 0;padding-left:20px}
+.method{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;font-size:15px;color:var(--ink2)}
+.method h3{color:var(--ink);font:600 17px Inter,system-ui,sans-serif;margin:0 0 6px}
+.method p{margin:0}
+.empty{padding:40px 0;color:var(--ink2);display:none}
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .18s}
+.toast.on{opacity:1}
+@media(max-width:820px){.top .wrap{grid-template-columns:1fr}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 36px}.row .nm{grid-column:1/-1;margin-bottom:-4px}.f{grid-template-columns:24px minmax(0,1fr);padding:16px}.shown{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <p class="brand">Luxera · UX audit · 8 December 2026</p>
+      <h1>Search misses multi-word queries, and 53 more fixes across every page</h1>
+      <p class="lede">All 136 findings from the 7 December audit are still fixed. One was only half done (account overview). This pass found 54 new issues, three of them high severity; most of the rest are small, one-file changes. The top five were fixed in code on 8 December (marked fixed below).</p>
+    </div>
+    <div class="figs" id="figs"></div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Where the issues are</h2>
+    <p class="sub">One dot per finding, by page. Click a dot to jump to it.</p>
+    <div class="tally" id="tally"></div>
+    <div class="legend"><span><i style="background:var(--hi)"></i>High: blocks a task or loses sales</span><span><i style="background:var(--md)"></i>Medium: real friction or a WCAG failure</span><span><i style="background:var(--lo)"></i>Low: polish and consistency</span></div>
+  </div>
+</section>
+
+<section class="band first">
+  <div class="wrap">
+    <h2>Fixed first</h2>
+    <p class="sub">These five had the biggest effect on sales or access for the least work, and are now fixed in the working tree (not yet deployed). F-01 from the first version was dropped because the store sells no men's pieces.</p>
+    <ol class="fx" id="fx"></ol>
+  </div>
+</section>
+
+<nav class="bar" aria-label="Filter findings">
+  <div class="wrap" id="bar">
+    <button class="chip" data-sev="all" aria-pressed="true">All</button>
+    <button class="chip" data-sev="high" aria-pressed="false">High</button>
+    <button class="chip" data-sev="medium" aria-pressed="false">Medium</button>
+    <button class="chip" data-sev="low" aria-pressed="false">Low</button>
+    <button class="chip" id="hideDone" aria-pressed="false">Hide fixed</button>
+    <button class="chip" id="onlyPicked" aria-pressed="false">Only checked</button>
+    <label for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search findings</label>
+    <input type="search" id="q" placeholder="Search title, file or type…">
+    <span class="shown" id="shown" role="status"></span>
+  </div>
+</nav>
+
+<main class="band" style="padding-top:8px">
+  <div class="wrap" id="list"></div>
+  <p class="wrap empty" id="empty">No findings match these filters.</p>
+</main>
+<div class="pick" role="region" aria-label="Checked findings">
+  <div class="wrap">
+    <span class="ids" id="pickIds" aria-live="polite">Tick the box before any finding you want fixed.</span>
+    <button class="chip" id="pickClear" disabled>Clear</button>
+    <button class="cta" id="pickCopy" disabled>Copy checked</button>
+  </div>
+</div>
+
+<section class="band first">
+  <div class="wrap method">
+    <div><h3>How this was checked</h3><p>Every page on luxera.ir was opened at 375px and 1440px: home, category, product, cart, checkout, search, 404. Those findings are marked <b>live</b>. The whole storefront source was then read page by page, including account, wishlist, collections, blog, gift finder and the info pages. Line numbers were checked against the code on 8 December.</p></div>
+    <div><h3>Against the last audit</h3><p>All 136 findings from 7 December were compared with the current code. None is listed again. A-01 is the one partial regression: the orders loading and error states never reached the Overview tab.</p></div>
+    <div><h3>Sending work to Claude</h3><p>Tick the box before each finding you want fixed, then press <b>Copy checked</b> at the bottom and paste the line into the Claude session. Your ticks are saved in this browser only. Click a file reference to copy it.</p></div>
+  </div>
+</section>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const AREAS=[
+["site","Site-wide"],["home","Home"],["category","Category"],["product","Product"],["search","Search"],["cart","Cart drawer"],["checkout","Checkout"],["payment","Payment result"],["account","Account & login"],["wishlist","Wishlist"],["collections","Collections"],["blog","Blog"],["gift","Gift finder"],["notfound","404"],["static","Info pages"]];
+const F=[
+// id, area, sev, type, effort, src, title, detail, fix, refs
+["LV-1","search","high","conversion","M","live","Search only matches the whole phrase, so «گوشواره نقره» returns 0 results","Search runs one <code>ILIKE '%q%'</code> on the full query. «گردنبند» returns 30 results, but «گوشواره نقره» returns none, even though «گوشواره حلقه‌ای نقره‌ای» is in stock. Any two-word query that isn't a substring of a title fails. The empty state then offers only category chips.","Split the query into words and require each one to match (AND of ILIKEs), after normalising ZWNJ, ی/ي and ک/ك. Better still, use Postgres full-text search or pg_trgm with a similarity fallback. When there are 0 results, rerun the query with the last word dropped and say «نتایج برای …».",["backend/product/db/queries/products.sql:50-52","backend/product/db/queries/products.sql:161","src/views/SearchResultsPage.tsx"]],
+["G-01","home","high","a11y","S","code","Keyboard focus is invisible on the CTAs in the Yalda and Gift banners","The global focus ring is a plum outline offset 3px, so it sits on the plum-dark (Yalda) or plum-2 (Gift) background, at about 1.2–1.5:1. The hero already fixes this with a white outline.","Add an <code>.on-dark</code> utility that sets outline-color to white or petal, and apply it to both banner CTAs.",["src/index.css:611-615","src/components/home/GiftBanner.tsx:19","src/components/home/YaldaTakeover.tsx:40-42","src/components/home/Hero.tsx:71"]],
+["A-01","account","high","ux","S","code","The Overview tab says «هنوز سفارشی ثبت نکرده‌اید» while orders are still loading or have failed","AC-03 gave OrdersPane loading and error states, but Overview (the default tab) gets no <code>ordersState</code>. It checks only <code>orders.length === 0</code>. The intro line «۰ سفارش» and the stat tile show the same false zero.","Pass <code>ordersState</code> and <code>onRetry</code> to OverviewPane. Show a skeleton or «–» while loading, and LoadError on failure.",["src/views/AccountPage.tsx:103","src/views/AccountPage.tsx:159","src/views/AccountPage.tsx:224","src/components/account/OverviewPane.tsx:87","src/components/account/OverviewPane.tsx:189-199"]],
+["LV-2","product","medium","visual","S","live","On phones, the bag icon in «افزودن به سبد خرید» is squashed to 6×16px","When the quantity stepper is shown (stock > 1), the stepper and button overflow a 375px row. The label span is <code>whitespace-nowrap</code>, so the flex icon shrinks to fit. Measured on luxera.ir: SVG 6×16 inside a 175px button.","Add <code>shrink-0</code> to the icon. On phones, shrink the stepper buttons to 44px, or put the stepper on its own row above the CTA.",["src/components/product/InfoPanel.tsx:426-440","src/components/icons/Icon.tsx"]],
+["LV-3","product","medium","conversion","S","live","The price is below the fold on the product page on phones","At 375×812 the page shows the gallery, category, title and description first. The price starts at y≈820, so it is visible only in the sticky bar, in small type next to a truncated name.","Move the price (and stock line) directly under the h1, before the description. Clamp the description to 2 lines.",["src/components/product/InfoPanel.tsx"]],
+["G-02","site","medium","a11y","M","code","Text fields use outline-none, so focus shows only as a faint border change","Focus moves the border from field to ink with an 8% halo (about 1.1:1). The phone and restock wrappers only get <code>focus-within:border-ink</code>. FilterPanel shows the right pattern.","Remove <code>outline-none</code>, or use the same <code>focus-visible:ring-2 ring-plum</code> as FilterPanel.",["src/components/checkout/AddressFields.tsx:82-85","src/components/checkout/AddressStep.tsx:36","src/components/checkout/PromoFields.tsx:26","src/views/SearchResultsPage.tsx:126","src/components/product/StockNotifyForm.tsx:151","src/components/category/FilterPanel.tsx:195"]],
+["K-01","cart","medium","a11y","S","code","Removing a cart line sends keyboard focus to the page body","The trash button unmounts with its row, and focus doesn't move to the «بازگرداندن» undo button that appears. useDialog only restores focus when the dialog closes.","Focus the undo button after <code>removeLine</code>. If the cart is now empty, focus the close button.",["src/components/cart/CartDrawer.tsx:30-33","src/components/cart/CartDrawer.tsx:165-182","src/components/cart/CartDrawer.tsx:254-261"]],
+["K-02","cart","medium","a11y","S","code","The added-to-cart toast closes after 3.6s, even while it's hovered or focused","The toast holds an action («مشاهده‌ی سبد») but its timer never pauses, which fails WCAG 2.2.1. UndoToast already pauses. The undo verb also differs: «بازگرداندن» in one place, «بازگردانی» in the other.","Reuse UndoToast's pause logic and use one undo verb.",["src/components/cart/CartToast.tsx:23-35","src/components/shared/UndoToast.tsx:20-41","src/components/cart/CartDrawer.tsx:179"]],
+["K-03","checkout","medium","a11y","S","code","Applying a coupon drops focus, and success isn't announced","The input and button row is swapped for the applied row, so focus falls to the body. The applied row has no <code>role=status</code>, so the new total isn't announced. While a code is checked, the button label is just «…».","Add <code>role=status</code> to the applied row, focus «حذف کد», and label the pending state «در حال بررسی…».",["src/components/checkout/PromoFields.tsx:93-138","src/components/checkout/OrderSummary.tsx:222-230"]],
+["K-04","checkout","medium","a11y","S","code","The «ذخیره به‌عنوان آدرس پیش‌فرض» checkbox shows no focus","The input is <code>sr-only</code>, and neither the label nor the drawn box has a focus style. Its siblings in ShippingStep and CartGift do this correctly.","Add <code>has-[:focus-visible]:ring-2 ring-plum</code> to the label.",["src/components/checkout/AddressStep.tsx:238-250","src/components/checkout/ShippingStep.tsx:287"]],
+["P-01","product","medium","conversion","S","code","On phones, the all-in-cart CTA reads only «در سبد شماست»","It links to /checkout, but «تکمیل خرید» is <code>max-sm:hidden</code>, so the button's name is a status, not an action. The sticky bar gets it right.","Keep a short verb on phones: «در سبد · تکمیل خرید».",["src/components/product/InfoPanel.tsx:408-421"]],
+["P-02","product","medium","a11y","S","code","In the review form, empty stars and the textarea border are about 1.2:1","Unselected stars use <code>text-rule</code> (ink at 10%). The textarea uses <code>border-rule</code> plus <code>outline-none</code>, the hairline problem fixed elsewhere under S-14.","Use <code>text-field</code> for the stars and <code>border-field</code> for the textarea, and keep a visible focus ring.",["src/components/product/ReviewForm.tsx:69","src/components/product/ReviewForm.tsx:107"]],
+["A-02","account","medium","a11y","S","code","«ویرایش شماره» in the login sheet sends focus to the page body","The button switches the step and removes itself. initialFocus only runs when the dialog opens.","When the step becomes 'phone', focus the phone input and select its value.",["src/components/account/LoginModal.tsx:53-55","src/components/account/LoginModal.tsx:290-300"]],
+["A-03","account","medium","ux","S","code","A double tap on «ارسال مجدد کد» sends two SMS","handleResend sets no pending flag, and the countdown starts only after the request resolves. A second tap can hit the 429 limit.","Add a <code>resending</code> state that disables the button («در حال ارسال…»), and start the countdown optimistically.",["src/components/account/LoginModal.tsx:87-99","src/components/account/LoginModal.tsx:280-289"]],
+["A-04","account","medium","a11y","S","code","The order search field has no visible focus","The input uses <code>outline-none</code>, and its pill wrapper has no focus-within style.","Add <code>focus-within:ring-2</code> to the wrapper.",["src/components/account/OrdersPane.tsx:250-257"]],
+["A-05","account","medium","rtl","S","code","The order date select has its padding on the wrong side, and is 38px tall","Inline padding overrides the class, leaving 14px on the side where the chevron is, so the text runs into it. The control is under 44px tall.","Remove the inline padding and use <code>ps-[38px] pe-4 min-h-11</code>.",["src/components/account/OrdersPane.tsx:278-281","src/components/account/shared.tsx:89-90"]],
+["W-01","wishlist","medium","ux","S","code","«حذف همه» can't be undone, and its confirm step drops focus","Removing one piece has undo, but <code>clear()</code> is permanent. Each confirm button unmounts while focused.","Snapshot the list and offer an UndoToast. Move focus to «بله» when the confirm opens, and back to «حذف همه» on cancel.",["src/views/WishlistPage.tsx:186-218"]],
+["W-02","wishlist","medium","conversion","S","code","Guests aren't told that their wishlist lives only on this device","The list syncs only when signed in, while the account screen promises access from every device. The wishlist page never offers sign-in.","For guests with saved pieces, show a one-line banner that opens the login sheet.",["src/views/WishlistPage.tsx:51-124","src/store/wishlistStore.ts:8-12","src/views/AccountPage.tsx:243"]],
+["W-03","wishlist","medium","conversion","S","code","Adding from a shared gift list turns on paid gift wrap by itself","SharedWishlist calls <code>setGift({wrap:true})</code> on the first add. The gift finder makes wrap opt-in. A pre-ticked paid extra is a dark pattern and erodes trust.","Use the gift finder's pattern: offer «بسته‌بندی هدیه هم می‌خواهید؟» with the price.",["src/components/account/SharedWishlist.tsx:63-76","src/views/GiftFinderPage.tsx:238-253"]],
+["B-01","blog","medium","ux","S","code","Any error on a blog post shows «مقاله یافت نشد», with no h1 and no retry","The catch block marks every failure, including network errors, as not found. The fallback page has only an h2.","Check for status 404. Show LoadError with retry for anything else, and make the message an h1.",["src/views/BlogDetailPage.tsx:173-178","src/views/BlogDetailPage.tsx:223-251"]],
+["T-01","static","medium","ux","M","code","FAQ search matches answers but leaves them collapsed","<code>matches()</code> searches the answer text, but the matching items stay closed. A search for «کد رهگیری» shows questions that don't contain the phrase.","When 5 or fewer items match, open those that matched in their answer and highlight the term.",["src/views/static/FaqPage.tsx:116-117","src/views/static/FaqPage.tsx:230-248"]],
+["T-02","static","medium","ux","M","code","On phones, Privacy and Terms start their text about two screens down","Below 960px the contents list (9–10 items, 44px each) is static, comes after four stacked highlight cards, and isn't sticky.","Collapse the list into <code>&lt;details&gt;</code> or a chip scroller like on Shipping, and add «بازگشت به فهرست» after each section.",["src/components/shared/PolicySections.tsx:41-53","src/components/shared/PolicySections.tsx:139"]],
+["LV-4","home","low","a11y","S","live","The single-slide hero is still announced as «اسلاید ۱ از ۱» in a carousel","Today there is one slide. The region still has carousel semantics and a pause control in the top bar, which is noise for screen readers.","When <code>total === 1</code>, render a plain figure with no roledescription or controls.",["src/components/home/HeroSlider.tsx:231-240"]],
+["LV-5","home","low","visual","S","live","Prices in the home product rails don't line up across a row","In «جدیدترین محصولات» at 375px, a card with a two-line name places its price and cart button about 23px lower than its neighbour. Category grids line up because cards stretch; rail items don't.","Make rail items <code>h-full</code> with a flex column, so the price row's <code>mt-auto</code> takes effect, or clamp names to 2 lines with reserved height.",["src/components/product/ProductCard.tsx:265","src/components/home/ProductCarousel.tsx"]],
+["LV-6","search","low","conversion","S","live","The zero-result page offers no products","The empty state shows only category chips and «دیدن همه‌ی محصولات». It's a dead end for someone who came to buy.","Add a «پرفروش‌ها» or «تازه‌ها» rail of 4 cards under the chips.",["src/views/SearchResultsPage.tsx"]],
+["H-01","home","low","touch","S","code","Hero slider dots are 28×44px","This passes WCAG AA's 24px minimum, but is below the project's own 44px rule.","Use <code>min-width:44px</code> and keep the visible pip at 7/18px.",["src/index.css:846-849"]],
+["H-02","home","low","ux","S","code","The Yalda and Gift CTAs have no visible hover","<code>!bg-bg !text-ink</code> overrides the button's hover colour, leaving only a 1px lift.","Add <code>hover:!bg-bg-2</code>, or create a light button variant.",["src/components/home/YaldaTakeover.tsx:42","src/components/home/GiftBanner.tsx:19","src/components/ui/Button.tsx:14"]],
+["G-03","site","low","consistency","S","code","Many transitions are off the 180/320ms duration scale","<code>.card-lift</code> uses 350/280ms, <code>.link-draw</code> 200ms, and the stepper <code>duration-200</code>. About 45 transition utilities have no duration, so they fall back to Tailwind's 150ms.","Use <code>--dur-fast</code> and <code>--dur-panel</code> everywhere. A lint rule like the radius one would keep it that way.",["src/index.css:496-501","src/index.css:538","src/components/product/InfoPanel.tsx:430","src/components/product/Gallery.tsx:88"]],
+["G-04","checkout","low","rtl","S","code","Physical left/right utilities are back in checkout and payment","<code>mr-auto</code>, <code>-ml-2</code>, <code>-left-1.5</code> and <code>text-left</code> render correctly only because the site is always RTL.","Swap them for the logical forms: ms/me, start/end, text-end.",["src/views/CheckoutPage.tsx:793","src/components/checkout/PromoFields.tsx:131","src/components/checkout/OrderSummary.tsx:89","src/views/PaymentResultPage.tsx:118"]],
+["G-05","site","low","rtl","S","code","Letter-spacing is applied to Persian text","The house rule (index.css:478) says tracking breaks Persian joins, yet the hero h1 and the gateway names use <code>tracking-[-0.01em]</code>.","Remove the tracking.",["src/components/home/Hero.tsx:119","src/components/checkout/PaymentStep.tsx:114"]],
+["K-06","checkout","low","ux","S","code","The basket chevron on the phone checkout doesn't flip when opened","The <code>&lt;details&gt;</code> has no group-open rotation. SoldStrip does this correctly.","Add <code>group</code> to the details and <code>group-open:rotate-180</code> to the icon.",["src/views/CheckoutPage.tsx:666-675"]],
+["K-07","checkout","low","a11y","S","code","Order summary buttons share the generic names «تغییر» and «ویرایش»","These sit next to «ویرایش سبد», so out of context they are ambiguous. The street is also cut at 40 characters with no ellipsis.","Use «تغییر روش ارسال» and «ویرایش آدرس تحویل», and add «…» when the street is cut.",["src/components/checkout/OrderSummary.tsx:183-216"]],
+["K-08","checkout","low","rtl","S","code","The postal-code placeholder sits flush left, and the select chevron colour is hard-coded","The postal field is <code>dir=ltr</code>, so the Persian placeholder sits on the left. The select chevron is fixed to #7A6555, so it ignores the theme.","Use <code>dir={postal ? 'ltr' : 'rtl'}</code>, as PromoFields does, and draw the chevron with currentColor.",["src/components/checkout/AddressFields.tsx:80","src/components/checkout/AddressFields.tsx:249-260"]],
+["P-03","product","low","a11y","S","code","The gallery doesn't mark the selected thumbnail, and hidden slides are still read out","Thumbnails have no <code>aria-current</code>. Inactive slides are only <code>opacity-0</code>, so a screen reader reads every image's alt.","Add <code>aria-current</code> to the active thumbnail, and <code>inert</code> to inactive slides.",["src/components/product/Gallery.tsx:55-71","src/components/product/Gallery.tsx:136-158"]],
+["P-04","product","low","perf","S","code","The similar-pieces skeleton is a different shape from the cards","It renders four 280px blocks, so the row jumps when the real cards load.","Reuse the <code>skeletonCards</code> helper from CategoryPage.",["src/components/product/Related.tsx:63-75","src/views/CategoryPage.tsx:155"]],
+["C-01","category","low","ux","S","code","About 120px of dead space at the bottom of category pages on phones","The bottom padding of 200px is sized for two stacked bars, but BottomNav is hidden on /category/.","Use <code>max-[720px]:pb-[120px]</code>.",["src/views/CategoryPage.tsx:685","src/components/layout/BottomNav.tsx:27-32"]],
+["C-02","category","low","ux","S","code","The price filter never shows a unit","The placeholders are «از» and a bare number.","Add «(تومان)» to the section title.",["src/components/category/FilterPanel.tsx:302-322"]],
+["S-01","search","low","consistency","S","code","Search sorts and loads differently from the category page","The results page uses aria-pressed toggles, while category uses a radiogroup. The overlay shows a single line of loading text, so its height jumps.","Share one sort component, and use three skeleton rows in the overlay.",["src/views/SearchResultsPage.tsx:158-174","src/components/search/SearchOverlay.tsx:321-324"]],
+["R-01","payment","low","a11y","S","code","The copy button's name doesn't include its visible text","<code>aria-label</code> stays «کپی کد پیگیری» while the visible text changes to «کپی شد», which fails WCAG 2.5.3.","Drop the aria-label and let the visible text name the button.",["src/views/PaymentResultPage.tsx:404-412"]],
+["R-02","payment","low","conversion","M","code","The success receipt doesn't say what was bought or when it arrives","The page fetches the order but shows only the order number, followed by generic next steps.","Show the shipping method and ETA, the item count and the delivery address.",["src/views/PaymentResultPage.tsx:206-217","src/views/PaymentResultPage.tsx:340"]],
+["A-06","account","low","a11y","S","code","Account headings skip from h1 to h3","Overview and Orders use h3 card titles directly under the page h1.","Use h2 for pane and card titles, and h3 inside an expanded order.",["src/components/account/OverviewPane.tsx:171","src/components/account/OrdersPane.tsx:407"]],
+["A-07","account","low","conversion","M","code","A tracking code can be copied but not tracked","Shipped orders show the code and a copy button, but no link to the carrier.","Add «پیگیری مرسوله» linking to the Tipax or Post tracking page with the code filled in.",["src/components/account/OrdersPane.tsx:545-566"]],
+["W-04","wishlist","low","ux","S","code","Sharing gives weak feedback, and the account wishlist pane is a dead end","A copy only changes the button label, and the native share gives no feedback. The account pane's empty state has no CTA and no share action.","Add a <code>role=status</code> line that resets, plus a CTA and share button in the pane.",["src/views/WishlistPage.tsx:80-96","src/components/account/WishlistPane.tsx:38-64"]],
+["L-01","collections","low","ux","S","code","Collection sort is lost when coming back from a product","Sort is held in plain useState, while category pages keep it in <code>?sort=</code>.","Sync sort to <code>?sort=</code> with replaceState, using the category page's keys.",["src/views/CollectionDetailPage.tsx:82","src/views/CategoryPage.tsx:120"]],
+["L-02","collections","low","conversion","S","code","Collection pages end in a dead end","The grid ends with a collapsed About block. A sold-out collection offers no restock form or alternative, and the back link is under 44px.","Add an «کالکشن‌های دیگر» rail, a restock CTA and <code>min-h-11</code> links.",["src/views/CollectionDetailPage.tsx:155-183","src/views/CollectionDetailPage.tsx:272-278"]],
+["B-02","blog","low","a11y","S","code","Contents links in blog posts are about 37px tall and scroll away","With <code>py-1.5</code> at 14px they come out about 37px tall, and on long posts the contents list is gone after the first screen.","Use <code>min-h-11</code>. On wide screens, make it a sticky aside using PolicyTocSpy.",["src/views/BlogDetailPage.tsx:329-349"]],
+["B-03","blog","low","perf","S","code","The reading-progress bar animates width on every scroll","Changing width causes layout and paint on every scroll frame, and the bar uses a raw <code>z-50</code>.","Use <code>transform: scaleX()</code> and the header z-index token.",["src/views/BlogDetailPage.tsx:186-195","src/views/BlogDetailPage.tsx:257-262"]],
+["B-04","blog","low","a11y","S","code","The featured image's alt repeats the h1, and pagination states aren't announced","<code>aria-label</code> on a plain span isn't reliably read, so the current page is read as just «۲».","Use <code>alt=\"\"</code>, and put visually hidden «صفحه‌ی» text in the span.",["src/views/BlogDetailPage.tsx:319","src/views/BlogListPage.tsx:193-200"]],
+["F-02","gift","low","a11y","S","code","The link-copied message isn't announced, and there's no way to clear all answers","Only the button label changes when the link is copied. To start over, every chip has to be untapped one by one.","Announce the copy through the existing live line, and add «شروع دوباره».",["src/views/GiftFinderPage.tsx:267-274","src/views/GiftFinderPage.tsx:330"]],
+["N-01","notfound","low","rtl","S","code","«بازگشت به خانه» on the 404 page uses a forward arrow","<code>arrow-left</code> means forward in RTL. The blog's back links use arrow-right.","Use arrow-right, or no arrow, for every back action.",["src/views/NotFoundPage.tsx:129-134"]],
+["N-02","notfound","low","ux","S","code","On a removed product's 404, the «مدل‌های مشابه» picks are just the newest pieces","The picks are the newest four, whatever was removed, and each image alt repeats the name next to it.","Pick from the removed product's category, and use <code>alt=\"\"</code>.",["src/pages/404.astro:8-10","src/views/NotFoundPage.tsx:46-58"]],
+["T-03","static","low","a11y","S","code","Step lists on Shipping and About contain a non-li child","A decorative connector <code>&lt;span&gt;</code> inside an <code>&lt;ol&gt;</code> is invalid list content, and some screen readers miscount the steps.","Draw the connector with <code>ol::before</code>.",["src/views/static/ShippingPage.tsx:216-220","src/views/static/AboutPage.tsx:168-173"]],
+["T-04","static","low","visual","S","code","Static cards lift on hover as if they were links","<code>.card-lift</code> is applied to cards that aren't clickable.","Use card-lift only on link cards.",["src/views/static/AboutPage.tsx:177","src/views/static/ShippingPage.tsx:113","src/index.css:496-507"]],
+["T-05","site","low","consistency","M","code","Font sizes drift off the type scale","The scale is 12/13/14.5/18/24/32, but the code uses <code>text-[14px]</code> 33 times and <code>[15px]</code> 28 times, plus 12.5, 13.5, 15.5, 16, 17, 19 to 26. <code>--radius-xl</code> is used but isn't in the token doc.","Add type-role utilities and a lint rule like the radius one, then sweep the files.",["docs/design-tokens.md:26-31","src/views/static/ContactPage.tsx:78-83"]]
+].map(a=>({id:a[0],area:a[1],sev:a[2],type:a[3],effort:a[4],src:a[5],title:a[6],detail:a[7],fix:a[8],refs:a[9]}));
+const OK={
+home:["The hero headline and CTA are never animated, which protects LCP","The category bento turns into a snap row on phones","Rails reserve their progress-line row"],
+category:["Desktop sort is a radiogroup with roving tabindex","An honest «x of y available» count in a live region","Sold pieces are kept in a strip"],
+product:["A sticky buy bar that is inert while hidden","Sold-out sizes stay selectable, so the restock form can be reached","Lightbox arrow keys are mirrored for RTL"],
+search:["One always-mounted polite status line","Retry through LoadError"],
+checkout:["Phone and postal fields accept Persian digits and a pasted +98","City is a datalist, so any town can be typed","Inline errors, with focus on the first one","Shipping is stated as «پس‌کرایه» everywhere"],
+payment:["Polling backs off and keeps going after errors","Every unresolved state says «لطفاً دوباره پرداخت نکنید»"],
+account:["OTP has one-time-code autofill, Persian digits and a readOnly hold","Tabs live in the URL hash"],
+wishlist:["Single removes have undo, and price drops show the old price","Sold pieces get an inline restock form"],
+gift:["Answers live in the URL and render on the server","Gift wrap is opt-in, with a deadline for each occasion"],
+static:["FAQ uses hidden=until-found and opens from deep links","The contact form focuses the first invalid field"]};
+const FIRST=["LV-1","A-01","G-01","LV-2","LV-3"];
+const FIXED={"LV-1":"Each word now has to match on its own, with ZWNJ ignored and Arabic ی/ک folded (products.sql, service/product_search.go)","A-01":"Overview gets ordersState: «–» in the stats, a skeleton while loading, LoadError with retry on failure","G-01":"Both banner CTAs now draw a petal-coloured focus ring","LV-2":"The icon no longer shrinks (shrink-0), and the stepper is 44px on phones","LV-3":"The price now sits directly under the title, ending at y≈662 on a 375×812 screen"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fa=s=>s.replace(/«([^»]+)»/g,'«<span lang="fa">$1</span>»');
+let done={};try{done=JSON.parse(localStorage.getItem('lx-audit-1208-pick')||'{}')}catch(e){}
+Object.keys(FIXED).forEach(k=>delete done[k]);
+const save=()=>{try{localStorage.setItem('lx-audit-1208-pick',JSON.stringify(done))}catch(e){}};
+const picked=()=>F.filter(f=>done[f.id]&&!FIXED[f.id]).map(f=>f.id);
+const cnt=s=>F.filter(f=>f.sev===s).length;
+document.getElementById('figs').innerHTML=[[F.length,'new findings'],[cnt('high'),'high severity'],[F.filter(f=>f.effort==='S').length,'are one-file fixes (S)'],[Object.keys(FIXED).length,'already fixed in code']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
+const order={high:0,medium:1,low:2};
+document.getElementById('tally').innerHTML=AREAS.map(([k,n])=>{const fs=F.filter(f=>f.area===k).sort((a,b)=>order[a.sev]-order[b.sev]);return `<div class="row"><span class="nm">${n}</span><span class="dots">${fs.map(f=>`<button class="dot ${f.sev}" data-go="${f.id}" aria-label="${f.id} ${f.sev}: ${esc(f.title.replace(/[«»]/g,''))}" title="${f.id}: ${esc(f.title)}"></button>`).join('')}</span><span class="ct">${fs.length}</span></div>`}).join('');
+document.getElementById('fx').innerHTML=FIRST.map(id=>{const f=F.find(x=>x.id===id);return `<li><span class="meta"><span class="sev ${f.sev}">${f.sev}</span><span class="tag">${f.id}</span><span class="tag">effort ${f.effort}</span></span><a href="#${f.id}" data-go="${f.id}">${fa(esc(f.title))}</a><p>${FIXED[f.id]?'<b>Fixed:</b> '+fa(esc(FIXED[f.id])):fa(f.fix)}</p></li>`}).join('');
+const st={sev:'all',q:'',hide:false,only:false};
+function render(){
+  const q=st.q.trim().toLowerCase();let n=0;
+  const html=AREAS.map(([k,name])=>{
+    const fs=F.filter(f=>f.area===k&&(st.sev==='all'||f.sev===st.sev)&&(!st.hide||!FIXED[f.id])&&(!st.only||done[f.id])&&(!q||(f.id+f.title+f.detail+f.fix+f.type+f.refs.join(' ')).toLowerCase().includes(q))).sort((a,b)=>order[a.sev]-order[b.sev]);
+    n+=fs.length;if(!fs.length)return'';
+    const ok=OK[k]&&!q&&st.sev==='all'?`<details class="ok"><summary>What already works here</summary><ul>${OK[k].map(x=>`<li>${fa(esc(x))}</li>`).join('')}</ul></details>`:'';
+    return `<section class="area"><h3>${name}<small>${fs.length} finding${fs.length>1?'s':''}</small></h3>${fs.map(f=>`<article class="f${FIXED[f.id]?' done':done[f.id]?' picked':''}" id="${f.id}">${FIXED[f.id]?`<span class="fx" role="img" aria-label="${f.id} already fixed">✓</span>`:`<input type="checkbox" id="c-${f.id}" data-id="${f.id}" ${done[f.id]?'checked':''} aria-label="Ask Claude to fix ${f.id}">`}<div><span class="meta"><span class="sev ${f.sev}">${f.sev}</span><span class="tag">${f.id}</span><span class="tag">${f.type}</span><span class="tag">effort ${f.effort}</span><span class="tag">${f.src==='live'?'live':'code'}</span>${FIXED[f.id]?'<span class="tag" style="border-color:var(--plum);color:var(--plum);font-weight:600">fixed 8 Dec</span>':''}</span><h4 class="t" style="margin-top:6px">${fa(esc(f.title))}</h4></div><div class="body"><p>${fa(f.detail)}</p><p><span class="lbl">Fix · </span>${fa(f.fix)}</p>${FIXED[f.id]?`<p><span class="lbl">Done · </span>${fa(esc(FIXED[f.id]))}</p>`:''}<div class="refs">${f.refs.map(r=>`<code role="button" tabindex="0" data-copy="${esc(r)}">${esc(r)}</code>`).join('')}</div></div></article>`).join('')}${ok}</section>`}).join('');
+  document.getElementById('list').innerHTML=html;
+  document.getElementById('empty').style.display=n?'none':'block';
+  document.getElementById('shown').textContent=`${n} of ${F.length} shown · ${Object.keys(FIXED).length} fixed`;
+  syncPick();
+}
+function syncPick(){const ids=picked();document.getElementById('pickIds').textContent=ids.length?`${ids.length} checked: ${ids.join(', ')}`:'Tick the box before any finding you want fixed.';document.getElementById('pickCopy').disabled=!ids.length;document.getElementById('pickClear').disabled=!ids.length;document.getElementById('pickCopy').textContent=ids.length?`Copy checked (${ids.length})`:'Copy checked'}
+render();
+const toast=document.getElementById('toast');let tt;
+const say=m=>{toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),1600)};
+document.getElementById('bar').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+  if(b.id==='hideDone'){st.hide=!st.hide;b.setAttribute('aria-pressed',st.hide)}else if(b.id==='onlyPicked'){st.only=!st.only;b.setAttribute('aria-pressed',st.only)}else{st.sev=b.dataset.sev;document.querySelectorAll('[data-sev]').forEach(c=>c.setAttribute('aria-pressed',c===b))}render()});
+document.getElementById('q').addEventListener('input',e=>{st.q=e.target.value;render()});
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');
+  if(g){e.preventDefault();st.sev='all';st.q='';st.hide=false;st.only=false;document.getElementById('onlyPicked').setAttribute('aria-pressed','false');document.getElementById('q').value='';document.querySelectorAll('[data-sev]').forEach(c=>c.setAttribute('aria-pressed',c.dataset.sev==='all'));document.getElementById('hideDone').setAttribute('aria-pressed','false');render();const t=document.getElementById(g.dataset.go);if(t){location.hash=g.dataset.go;t.scrollIntoView({block:'center'});const i=t.querySelector('input');if(i)i.focus({preventScroll:true})}return}
+  const c=e.target.closest('[data-copy]');if(c)copy(c.dataset.copy)});
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('[data-copy]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();copy(c.dataset.copy)}});
+function fallback(t){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
+function copy(t,m){const done_=()=>say(m||('Copied '+t));if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done_,()=>fallback(t)?done_():say('Copy blocked: select the text instead'))}else{fallback(t)?done_():say('Copy blocked: select the text instead')}}
+document.getElementById('pickCopy').addEventListener('click',()=>{const ids=picked();if(!ids.length)return;copy(`Fix these Luxera UX audit findings: ${ids.join(', ')}`,`Copied ${ids.length} finding${ids.length>1?'s':''}. Paste it into Claude.`)});
+document.getElementById('pickClear').addEventListener('click',()=>{done={};save();render()});
+document.getElementById('list').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;if(e.target.checked)done[id]=true;else delete done[id];save();e.target.closest('.f').classList.toggle('picked',e.target.checked);syncPick()});
+}
+</script>
+</body>
+</html>
