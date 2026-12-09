@@ -190,3 +190,6 @@ export interface PaneProps {
   /** Opens the Orders tab with this order expanded. */
   openOrder?: (id: string) => void
 }
+
+/** Load state of the account's orders request, shared by the Overview and Orders tabs. */
+export type OrdersLoadState = 'loading' | 'ready' | 'error'

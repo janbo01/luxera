@@ -2,6 +2,7 @@ import { type FC, type ReactNode, useState, useEffect, useMemo } from 'react'
 import { useAuthStore } from '../../store/authStore'
 import { useWishlistStore } from '../../store/wishlistStore'
 import { formatToman, toFa } from '../../utils/format'
+import LoadError from '../shared/LoadError'
 import {
   CARD,
   CARD_H,
@@ -18,6 +19,7 @@ import {
   IcoTruck,
   PILL_BASE,
   PILL_COLORS,
+  type OrdersLoadState,
   type PaneProps,
   STATUS_FA,
   STATUS_PILL,
@@ -63,8 +65,28 @@ const QUICK_LINKS: QuickLink[] = [
 const ROW_CLS =
   'flex items-center gap-3 w-full min-h-14 px-3.5 py-2.5 rounded-sm text-start transition-colors hover:bg-bg-2'
 
-const OverviewPane: FC<PaneProps> = ({ setTab, openOrder }) => {
+const RECENT_SKELETON = (
+  <div
+    className="flex flex-col gap-2 p-3.5 animate-pulse"
+    aria-busy="true"
+    role="status"
+    aria-label="در حال بارگذاری سفارش‌ها"
+  >
+    {[0, 1, 2].map((i) => (
+      <div key={i} className="h-14 rounded-sm bg-plate" />
+    ))}
+  </div>
+)
+
+interface OverviewPaneProps extends PaneProps {
+  ordersState: OrdersLoadState
+  onRetryOrders: () => void
+}
+
+const OverviewPane: FC<OverviewPaneProps> = ({ setTab, openOrder, ordersState, onRetryOrders }) => {
   const orders = useAuthStore((s) => s.orders)
+  // Until the request settles, an empty list means "unknown", not "no orders".
+  const ordersKnown = ordersState === 'ready' || orders.length > 0
   const showOrder = (id: string) => (openOrder ? openOrder(id) : setTab('orders'))
   const unpaid = orders.filter((o) => o.status === 'pending')
   const wishCount = useWishlistStore((s) => s.items.length)
@@ -84,10 +106,15 @@ const OverviewPane: FC<PaneProps> = ({ setTab, openOrder }) => {
   }, [])
 
   const stats: Stat[] = [
-    { icon: <IcoBag />, value: toFa(orders.length), label: 'سفارش', tab: 'orders' },
+    {
+      icon: <IcoBag />,
+      value: ordersKnown ? toFa(orders.length) : '–',
+      label: 'سفارش',
+      tab: 'orders',
+    },
     {
       icon: <IcoTruck />,
-      value: toFa(inTransit),
+      value: ordersKnown ? toFa(inTransit) : '–',
       label: 'در راه',
       note: inTransit > 0 ? 'پیگیری' : null,
       tab: 'orders',
@@ -186,7 +213,13 @@ const OverviewPane: FC<PaneProps> = ({ setTab, openOrder }) => {
             )}
           </div>
 
-          {orders.length === 0 ? (
+          {!ordersKnown && ordersState === 'loading' ? (
+            RECENT_SKELETON
+          ) : !ordersKnown ? (
+            <div className="p-3.5">
+              <LoadError what="سفارش‌ها" onRetry={onRetryOrders} />
+            </div>
+          ) : orders.length === 0 ? (
             <div className="py-10 px-6 flex flex-col items-center text-center gap-3">
               <p className="m-0 text-[15px] text-ink">هنوز سفارشی ثبت نکرده‌اید.</p>
               <a

@@ -7,6 +7,7 @@ import { BTN_CLS } from '../components/ui/Button'
 import { toFa } from '../utils/format'
 import { User, MapPin, Heart, Truck } from 'lucide-react'
 import {
+  type OrdersLoadState,
   type Tab,
   AVA_MD,
   IcoBag,
@@ -100,7 +101,7 @@ const AccountPage: FC = () => {
     return new Date(createdAt).toLocaleDateString('fa-IR', { year: 'numeric', month: 'long' })
   }, [createdAt])
 
-  const [ordersState, setOrdersState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [ordersState, setOrdersState] = useState<OrdersLoadState>('loading')
   const loadOrders = useCallback(
     () =>
       fetchOrders()
@@ -156,7 +157,9 @@ const AccountPage: FC = () => {
                   <span aria-hidden="true">·</span>
                 </>
               )}
-              <span>{toFa(orders.length)} سفارش</span>
+              {(ordersState === 'ready' || orders.length > 0) && (
+                <span>{toFa(orders.length)} سفارش</span>
+              )}
             </p>
           </div>
         </div>
@@ -221,7 +224,14 @@ const AccountPage: FC = () => {
             {/* Panes */}
             <div>
               <Suspense fallback={<PaneFallback />}>
-                {tab === 'overview' && <OverviewPane setTab={setTab} openOrder={openOrder} />}
+                {tab === 'overview' && (
+                  <OverviewPane
+                    setTab={setTab}
+                    openOrder={openOrder}
+                    ordersState={ordersState}
+                    onRetryOrders={retryOrders}
+                  />
+                )}
                 {tab === 'profile' && <ProfilePane />}
                 {tab === 'orders' && (
                   <OrdersPane state={ordersState} onRetry={retryOrders} focusOrderId={focusOrder} />
