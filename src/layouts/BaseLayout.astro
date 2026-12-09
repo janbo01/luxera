@@ -5,6 +5,7 @@ import Header from '../components/layout/Header'
 import Footer from '../components/layout/Footer'
 import { fetchThemeStyleTag, fetchSocialSettings, fetchSettingsScript } from '../lib/ssr'
 import HydrateReader from '../components/shared/HydrateReader.astro'
+import IconSprite from '../components/icons/IconSprite'
 import { SITE_DESCRIPTION } from '../data/claims'
 import '../index.css'
 
@@ -134,6 +135,8 @@ const isErrorPage = (Astro.response.status ?? 200) >= 400
     <ClientRouter />
   </head>
   <body>
+    <!-- One copy of the icons drawn many times per page; Icon points at it with <use>. -->
+    <IconSprite />
     <!-- Skip link: the first focusable element on every page. Hidden until it takes
          keyboard focus; jumps past the announcement bar, header and nav to <main>. -->
     <a

@@ -17,6 +17,24 @@ export function adaptPool(raw: Partial<ApiProduct>[] | undefined): Product[] {
 }
 
 /**
+ * A row trimmed to what the home islands read, since every field rides along in the page's
+ * HTML as island props. adaptProduct falls back for what is left out: title_fa → title,
+ * title_en → title, a zero rating/review count → none. Nothing on the home page reads
+ * category_id (catId) or title_en (en), and only the pool's weekly drop reads created_at.
+ */
+function forHome(p: Partial<ApiProduct>, keepDate: boolean): Partial<ApiProduct> {
+  const { title_fa, title_en, category_id, created_at, rating, review_count, ...rest } = p
+  void title_en
+  void category_id
+  const out: Partial<ApiProduct> = rest
+  if (title_fa && title_fa !== p.title) out.title_fa = title_fa
+  if (review_count) out.review_count = review_count
+  if (rating && review_count) out.rating = rating
+  if (keepDate && created_at) out.created_at = created_at
+  return out
+}
+
+/**
  * What the rails above the category tabs take from the pool: the seasonal edit (when it runs),
  * the large editorial piece and the weekly drop. `shownAbove` is what the category rail skips.
  */
@@ -69,7 +87,11 @@ export function splitHomeLists(data: HomeInitialData | null | undefined, now: Da
   const spares = new Set([...shownOn, ...shownOff]).size - shownBoth.size
 
   const upper: HomeInitialData | null = rawPool.length
-    ? { carousels: { [POOL_KEY]: rawPool.filter((p) => !!p.id && keep.has(p.id)) } }
+    ? {
+        carousels: {
+          [POOL_KEY]: rawPool.filter((p) => !!p.id && keep.has(p.id)).map((p) => forHome(p, true)),
+        },
+      }
     : null
 
   const rows: Record<string, Partial<ApiProduct>[]> = {}
@@ -78,6 +100,7 @@ export function splitHomeLists(data: HomeInitialData | null | undefined, now: Da
     const trimmed = list
       .filter((p) => !(p.id && shownBoth.has(p.id)) && p.stock_count !== 0)
       .slice(0, RAIL_SIZE + spares)
+      .map((p) => forHome(p, false))
     // Nothing left: leave the key out, so the rail fetches on the client as before.
     if (trimmed.length) rows[key] = trimmed
   }

@@ -48,6 +48,7 @@ import {
   MessageCircle,
   type LucideProps,
 } from 'lucide-react'
+import { SPRITE_ICONS, spriteId } from './IconSprite'
 
 interface IconProps {
   name: string
@@ -120,6 +121,22 @@ const Icon: FC<IconProps> = ({ name, size = 18, strokeWidth = 1.6, className }) 
     const Comp = ICONS[key]
     if (!Comp) return null
     return <Comp size={size} strokeWidth={0} fill="currentColor" className={className} />
+  }
+
+  // Repeated icons point at the one copy in IconSprite (rendered by BaseLayout).
+  if (SPRITE_ICONS[name]) {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        strokeWidth={strokeWidth}
+        className={className}
+        aria-hidden="true"
+      >
+        <use href={`#${spriteId(name)}`} />
+      </svg>
+    )
   }
 
   const Comp = ICONS[name]
