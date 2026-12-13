@@ -6,7 +6,7 @@ import Icon from '../icons/Icon'
 import { CLAIMS } from '../../data/claims'
 
 const PILLARS = [
-  { icon: 'shield', title: 'بدون نیکل', desc: CLAIMS.skin },
+  { icon: 'shield', title: CLAIMS.material, desc: CLAIMS.skin },
   { icon: 'bag', title: 'آزمایش‌شده', desc: 'با آب، عرق و عطر، پیش از فروش' },
 ]
 

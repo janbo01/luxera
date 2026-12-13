@@ -7,7 +7,7 @@ const ITEMS = [
   { icon: 'truck', title: `ارسال ${SHIPPING_LABEL}`, desc: 'هزینه‌ی ارسال هنگام تحویل' },
   // The window lives in CLAIMS, so this band can't drift from the returns policy.
   { icon: 'refresh', title: CLAIMS.returns, desc: 'در بسته‌بندی اصلی' },
-  { icon: 'shield', title: 'روکش ماندگار', desc: `بدون نیکل، ${CLAIMS.skin}` },
+  { icon: 'shield', title: CLAIMS.material, desc: CLAIMS.skin },
   { icon: 'gift', title: 'بسته‌بندی هدیه', desc: 'با هزینه‌ی جداگانه' },
 ]
 

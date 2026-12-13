@@ -145,7 +145,7 @@ const PaymentStep: FC<PaymentStepProps> = ({
         },
         {
           icon: <CircleCheck size={18} strokeWidth={1.7} />,
-          title: 'بدون نیکل',
+          title: CLAIMS.material,
           sub: CLAIMS.testedShort,
         },
         {

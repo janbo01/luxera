@@ -10,7 +10,7 @@ export const RETURN_DAYS = '۴ روز'
 export const CLAIMS = {
   /** What the store sells, in a phrase. */
   kind: 'جواهرات فانتزی منتخب',
-  material: 'آلیاژ بدون نیکل با روکش ماندگار',
+  material: 'استیل ضدزنگ',
   skin: 'مناسب پوست حساس',
   tested: 'نمونه‌ی هر طرح پیش از ورود به فروشگاه با آب، عرق و عطر آزمایش می‌شود',
   testedShort: 'آزمایش‌شده با آب، عرق و عطر',
@@ -31,4 +31,4 @@ export const SITE_DESCRIPTION = `در لوکسرا گردنبند، گوشوار
 export const FAQ_AUTHENTIC_ANSWER = `لوکسرا جواهرات فانتزی می‌فروشد، نه طلا یا نقره‌ی عیاردار، و همین را صادقانه می‌گوییم. ${CLAIMS.curator} ${CLAIMS.tested}؛ طرحی که از این آزمون سربلند بیرون نیاید، به فروشگاه نمی‌آید.`
 
 // Kept under 160 characters so search results show it whole.
-export const ABOUT_DESCRIPTION = `داستان لوکسرا — فروشگاه ${CLAIMS.kind}. خودمان نمی‌سازیم؛ هر طرح را پیش از فروش با آب، عرق و عطر آزمایش می‌کنیم. آلیاژ بدون نیکل و ${CLAIMS.returns}.`
+export const ABOUT_DESCRIPTION = `داستان لوکسرا — فروشگاه ${CLAIMS.kind}. خودمان نمی‌سازیم؛ هر طرح را پیش از فروش با آب، عرق و عطر آزمایش می‌کنیم. ${CLAIMS.material} و ${CLAIMS.returns}.`
