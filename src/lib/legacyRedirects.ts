@@ -36,6 +36,10 @@ const BLOG_RULES: Array<[RegExp, string]> = [
 const PRODUCT_REDIRECTS: Record<string, string> = {
   'marina-starfish-necklaces': 'marina-starfish-necklace',
   'scarlet-horn-drop-earrings': 'long-red-pepper-drop-earrings',
+  // Renamed by their design, without the jewellery brand they resembled.
+  'van-cleef-bracelet': 'double-chain-clover-bracelet',
+  'van-cleef-clover-necklace': 'five-flower-station-necklace',
+  'van-cleef-necklace': 'green-clover-pendant-necklace',
 }
 
 /** Replacement slug for a blog post that no longer exists, or null. */
