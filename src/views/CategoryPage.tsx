@@ -682,7 +682,7 @@ const CategoryPage: FC<CategoryPageProps> = ({
         </div>
 
         {/* ── Grid: filter sidebar + product section ───────────────── */}
-        <div className="grid grid-cols-[272px_1fr] gap-10 pb-[88px] max-[1100px]:grid-cols-1 max-[1100px]:pb-[120px] max-[720px]:pb-[200px]">
+        <div className="grid grid-cols-[272px_1fr] gap-10 pb-[88px] max-[1100px]:grid-cols-1 max-[1100px]:pb-[120px]">
           <FilterPanel
             isOpen={filterOpen}
             onClose={() => setFilterOpen(false)}
@@ -820,7 +820,7 @@ const CategoryPage: FC<CategoryPageProps> = ({
 
       {/* ── Mobile sticky action bar ─────────────────────────────── */}
       <div
-        className={`hidden max-[1100px]:flex fixed bottom-0 inset-x-0 z-[var(--z-nav)] bg-bg/95 backdrop-blur-[10px] border-t border-rule px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom,0px))] gap-2 transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${filterOpen ? 'translate-y-full pointer-events-none' : ''}`}
+        className={`hidden max-[1100px]:flex fixed bottom-[var(--nav-bar)] inset-x-0 z-[var(--z-nav)] bg-bg/95 backdrop-blur-[10px] border-t border-rule px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom,0px))] max-[720px]:pb-2.5 gap-2 transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${filterOpen ? 'translate-y-[calc(100%+var(--nav-bar))] pointer-events-none' : ''}`}
       >
         {/* Filter button */}
         <button

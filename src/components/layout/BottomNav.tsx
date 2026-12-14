@@ -19,17 +19,10 @@ const BottomNav: FC = () => {
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
   const openSearch = useSearchStore((s) => s.open)
   const openLogin = useUIStore((s) => s.openLogin)
-  const buyBarActive = useUIStore((s) => s.buyBarActive)
 
-  // Checkout has its own flow; product pages swap this bar for the sticky buy bar (InfoPanel)
-  // and listings for the filter/sort bar, so a phone never shows two bars stacked. A sold-out
-  // piece has no buy bar, so it keeps this one.
-  if (
-    pathname === '/checkout' ||
-    (pathname.startsWith('/product/') && buyBarActive) ||
-    pathname.startsWith('/category/')
-  )
-    return null
+  // On every page but checkout, so a phone always has the same way around. Listing and product
+  // pages stack their own action bar on top of this one (bottom: var(--nav-bar)).
+  if (pathname === '/checkout') return null
 
   const homeActive = pathname === '/'
   const searchActive = pathname === '/search'

@@ -44,7 +44,7 @@ const UndoToast: FC<UndoToastProps> = ({ toast, onUndo, onExpire }) => {
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-x-0 bottom-6 z-[var(--z-toast)] flex justify-center px-4 pointer-events-none max-[720px]:bottom-[calc(56px+env(safe-area-inset-bottom)+12px)]"
+      className="fixed inset-x-0 bottom-6 z-[var(--z-toast)] flex justify-center px-4 pointer-events-none max-[720px]:bottom-[calc(var(--nav-bar)+12px)]"
     >
       {toast && (
         <div

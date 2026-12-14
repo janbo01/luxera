@@ -8,7 +8,6 @@ import { CATEGORIES } from '../../data/categories'
 import { LABELS } from '../../data/navigation'
 import { jalaliYear } from '../../utils/format'
 import { CLAIMS } from '../../data/claims'
-import { SHIPPING_LABEL } from '../../data/shipping'
 interface SocialSettings {
   instagram_url: string
   whatsapp_number: string
@@ -112,17 +111,17 @@ const Footer: FC<FooterProps> = ({ initialSettings }) => {
   // Every link is a full-height row (40px desktop / 44px touch) so they're easy to hit,
   // while the rows themselves provide the vertical rhythm instead of a gap.
   const colLink =
-    'inline-flex items-center min-h-10 max-md:min-h-11 text-[14.5px] text-ink-2 transition-colors duration-[var(--dur-fast)] hover:text-plum'
+    'inline-flex items-center min-h-10 max-md:min-h-11 text-[14.5px] text-bg/80 transition-colors duration-[var(--dur-fast)] hover:text-bg hover:underline underline-offset-4'
 
   return (
-    <footer className="mt-[clamp(32px,5vw,72px)] pt-[clamp(44px,5vw,72px)] pb-6 max-[720px]:pb-[calc(56px+env(safe-area-inset-bottom)+16px)] px-[var(--pad)] text-ink-2 bg-bg-2/60 border-t border-rule">
-      <div className="grid grid-cols-[1.6fr_repeat(3,1fr)] max-lg:grid-cols-2 max-md:grid-cols-2 gap-12 max-md:gap-8 pb-12 border-b border-rule max-w-[1480px] mx-auto">
+    // Dark, so the page visibly ends; the store's promises live in the announcement bar, not here.
+    <footer className="[&_:focus-visible]:outline-bg mt-[clamp(32px,5vw,72px)] pt-[clamp(44px,5vw,72px)] pb-6 max-[720px]:pb-[calc(var(--nav-bar)+16px)] px-[var(--pad)] text-bg/80 bg-ink">
+      <div className="grid grid-cols-[1.6fr_repeat(3,1fr)] max-lg:grid-cols-2 max-md:grid-cols-2 gap-12 max-md:gap-8 pb-12 border-b border-bg/15 max-w-[1480px] mx-auto">
         {/* Brand column */}
         <div className="flex flex-col gap-[18px] max-w-[34ch] max-md:col-span-2">
-          <Wordmark className="self-start text-[42px] text-ink" />
-          <p className="text-ink-2 text-[14.5px] leading-[1.9] m-0">
-            {CLAIMS.kind} از {CLAIMS.material} — با ارسال {SHIPPING_LABEL} به سراسر ایران و{' '}
-            {CLAIMS.returns}.
+          <Wordmark className="self-start text-[42px] text-bg" />
+          <p className="text-bg/75 text-[14.5px] leading-[1.9] m-0">
+            {CLAIMS.kind}؛ {CLAIMS.tested}.
           </p>
           {socialLinks.length > 0 && (
             <div className="flex gap-2 mt-1">
@@ -133,7 +132,7 @@ const Footer: FC<FooterProps> = ({ initialSettings }) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="w-11 h-11 rounded-full border border-rule bg-surface grid place-items-center text-ink-2 transition-colors duration-[var(--dur-fast)] hover:bg-ink hover:text-bg hover:border-ink [&>svg]:w-4 [&>svg]:h-4"
+                  className="w-11 h-11 rounded-full border border-bg/25 grid place-items-center text-bg transition-colors duration-[var(--dur-fast)] hover:bg-bg hover:text-ink hover:border-bg [&>svg]:w-4 [&>svg]:h-4"
                 >
                   {icon}
                 </a>
@@ -142,8 +141,8 @@ const Footer: FC<FooterProps> = ({ initialSettings }) => {
           )}
 
           {/* Trust badge */}
-          <div className="mt-1 pt-5 border-t border-rule">
-            <div className="inline-flex items-center gap-3 rounded-[var(--radius)] border border-rule bg-surface px-4 py-3">
+          <div className="mt-1 pt-5 border-t border-bg/15">
+            <div className="inline-flex items-center gap-3 rounded-[var(--radius)] bg-surface px-4 py-3">
               <EnamadLogo />
               <div className="flex flex-col gap-1.5">
                 <span className="text-[12.5px] font-semibold text-ink leading-none">
@@ -156,7 +155,7 @@ const Footer: FC<FooterProps> = ({ initialSettings }) => {
         </div>
 
         <div>
-          <h2 className="font-heading text-[16px] font-bold mb-2 text-ink m-0">فروشگاه</h2>
+          <h2 className="font-heading text-[16px] font-bold mb-2 text-bg m-0">فروشگاه</h2>
           <ul className={`list-none p-0 m-0 ${col}`}>
             {categoryLinks.map(({ label, to }) => (
               <li key={to}>
@@ -170,7 +169,7 @@ const Footer: FC<FooterProps> = ({ initialSettings }) => {
 
         {STATIC_COLS.map(({ title, links }) => (
           <div key={title}>
-            <h2 className="font-heading text-[16px] font-bold mb-2 text-ink m-0">{title}</h2>
+            <h2 className="font-heading text-[16px] font-bold mb-2 text-bg m-0">{title}</h2>
             <ul className={`list-none p-0 m-0 ${col}`}>
               {links.map(({ label, to }) => (
                 <li key={label}>
@@ -184,7 +183,7 @@ const Footer: FC<FooterProps> = ({ initialSettings }) => {
         ))}
       </div>
 
-      <div className="pt-6 flex justify-between items-center flex-wrap gap-x-4 gap-y-2 text-[13px] text-muted max-w-[1480px] mx-auto">
+      <div className="pt-6 flex justify-between items-center flex-wrap gap-x-4 gap-y-2 text-[13px] text-bg/65 max-w-[1480px] mx-auto">
         <span>© {jalaliYear()} لوکسرا — تمامی حقوق محفوظ است.</span>
         <span>لوکسرا · تهران</span>
       </div>

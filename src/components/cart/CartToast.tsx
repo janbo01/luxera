@@ -13,8 +13,8 @@ const VISIBLE_MS = 3600
 const CartToast: FC = () => {
   const isCartOpen = useCartStore((s) => s.isOpen)
   const pathname = usePathname()
-  // Sit above whichever bar owns the bottom of a phone screen: the buy bar on product
-  // pages, the filter/sort bar on listings, the bottom nav everywhere else.
+  // Sit above the bars at the bottom of a phone screen: the bottom nav everywhere, plus the
+  // buy bar on product pages and the filter/sort bar on listings, which stand on it.
   const ownBar = pathname.startsWith('/product/') || pathname.startsWith('/category/')
   const openCart = useCartStore((s) => s.openCart)
   const [shown, setShown] = useState<{ name: string; at: number; full?: boolean } | null>(null)
@@ -42,8 +42,8 @@ const CartToast: FC = () => {
       aria-live="polite"
       className={`fixed inset-x-0 z-[var(--z-toast)] flex justify-center px-4 pointer-events-none bottom-6 ${
         ownBar
-          ? 'max-[1100px]:bottom-[calc(80px+env(safe-area-inset-bottom))]'
-          : 'max-[720px]:bottom-[calc(56px+env(safe-area-inset-bottom)+12px)]'
+          ? 'max-[1100px]:bottom-[calc(80px+env(safe-area-inset-bottom))] max-[720px]:bottom-[calc(var(--nav-bar)+72px)]'
+          : 'max-[720px]:bottom-[calc(var(--nav-bar)+12px)]'
       }`}
     >
       {visible && (

@@ -9,7 +9,6 @@ import CartToast from '../cart/CartToast'
 import SearchOverlay from '../search/SearchOverlay'
 import LoginModal from '../account/LoginModal'
 import BottomNav from './BottomNav'
-import VpnNotice from '../shared/VpnNotice'
 import { installProductMorph } from '../../utils/productMorph'
 import { installProxyFallback } from '../../utils/cdnImage'
 import { reconcilePendingPayment } from '../../utils/pendingPayment'
@@ -73,7 +72,6 @@ export default function AppShell() {
       <ScrollToTop />
       <CartDrawer />
       <CartToast />
-      <VpnNotice />
       <SearchOverlay />
       <LoginModalContainer />
       <BottomNav />

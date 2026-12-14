@@ -1,6 +1,5 @@
 import { createPortal } from 'react-dom'
 import { type FC, Fragment, useState, useEffect, useRef, useCallback } from 'react'
-import { Pause, Play } from 'lucide-react'
 import { useNavigate } from '../../hooks/useNavigate'
 import Icon from '../icons/Icon'
 import CategoryIcon from '../icons/CategoryIcon'
@@ -22,119 +21,42 @@ import { CATEGORIES } from '../../data/categories'
 import { CLAIMS } from '../../data/claims'
 import { SHIPPING_LABEL } from '../../data/shipping'
 
-const ANNOUNCEMENTS = [`ارسال ${SHIPPING_LABEL} به سراسر ایران`, CLAIMS.returns, CLAIMS.material]
-
-/** One quiet line on every screen size. It rotates the store promises (once each, here only);
- *  the support phone sits at the start edge on wider screens. Rotation pauses while the
- *  pointer or keyboard is on the bar, and the pause control stops it for good. */
+/** One quiet, static line on every page: the store's three promises, said once for the whole
+ *  site (pages don't repeat them). Phones get the two that fit; the support numbers sit at the
+ *  start edge from lg up. Nothing rotates, so there is nothing to pause. */
 function AnnouncementBar() {
   const supportMobile = useSettingsStore((s) => s.support_phone)
   const supportLandline = useSettingsStore((s) => s.support_landline)
   const supportPhones = [supportLandline, supportMobile].filter(Boolean)
-  const [i, setI] = useState(0)
-  const [stopped, setStopped] = useState(false)
-  const [held, setHeld] = useState(false)
-  const [reducedMotion, setReducedMotion] = useState(false)
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const apply = () => setReducedMotion(mq.matches)
-    apply()
-    mq.addEventListener('change', apply)
-    return () => mq.removeEventListener('change', apply)
-  }, [])
-  const autoplay = !reducedMotion && !stopped && !held
-  useEffect(() => {
-    if (!autoplay) return
-    const t = window.setInterval(() => setI((n) => (n + 1) % ANNOUNCEMENTS.length), 4000)
-    return () => window.clearInterval(t)
-  }, [autoplay])
+  const dot = (
+    <span aria-hidden="true" className="mx-2.5 opacity-50">
+      ·
+    </span>
+  )
   return (
-    <div
-      className="focus-hide bg-plum-2 text-[var(--color-petal)] text-[13px]"
-      role="status"
-      aria-live="off"
-      onMouseEnter={() => setHeld(true)}
-      onMouseLeave={() => setHeld(false)}
-      onFocus={() => setHeld(true)}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld(false)
-      }}
-    >
-      <div
-        className={`relative flex items-center justify-center h-11 px-14 max-w-[1480px] mx-auto md:px-[var(--pad)] ${reducedMotion ? 'max-lg:pe-24 max-lg:ps-4' : ''}`}
-      >
+    <div className="focus-hide bg-ink text-petal text-[12.5px]">
+      <div className="relative flex items-center justify-center h-9 px-4 max-w-[1480px] mx-auto md:px-[var(--pad)]">
         {supportPhones.length ? (
-          <span className="absolute start-4 md:start-[var(--pad)] max-md:hidden">
+          <span className="absolute start-[var(--pad)] max-lg:hidden opacity-85">
             تماس:{' '}
             {supportPhones.map((p, n) => (
               <Fragment key={p}>
-                {n > 0 && (
-                  <span aria-hidden="true" className="mx-2 opacity-60 max-lg:hidden">
-                    ·
-                  </span>
-                )}
-                {/* Two numbers don't fit beside the centred promise until lg; md shows the first. */}
-                <span dir="ltr" className={n > 0 ? 'max-lg:hidden' : undefined}>
-                  {groupPhone(p)}
-                </span>
+                {n > 0 && dot}
+                <span dir="ltr">{groupPhone(p)}</span>
               </Fragment>
             ))}
           </span>
         ) : null}
-        {reducedMotion ? (
-          // No rotation: wide screens show every promise at once; narrower ones step
-          // through them with the buttons at the end edge.
-          <>
-            <span className="text-center max-lg:hidden">
-              {ANNOUNCEMENTS.map((a, n) => (
-                <Fragment key={a}>
-                  {n > 0 && (
-                    <span aria-hidden="true" className="mx-3 opacity-60">
-                      ·
-                    </span>
-                  )}
-                  {a}
-                </Fragment>
-              ))}
-            </span>
-            {/* Changes only when the visitor steps, so it may speak. */}
-            <span className="text-center lg:hidden truncate min-w-0" aria-live="polite">
-              {ANNOUNCEMENTS[i]}
-            </span>
-            <span className="lg:hidden absolute end-1 top-1/2 -translate-y-1/2 flex">
-              <button
-                type="button"
-                className="w-11 h-11 grid place-items-center rounded-full text-petal/80 transition-colors duration-[var(--dur-fast)] hover:text-petal hover:bg-white/10"
-                onClick={() => setI((n) => (n - 1 + ANNOUNCEMENTS.length) % ANNOUNCEMENTS.length)}
-                aria-label="اعلان قبلی"
-              >
-                <Icon name="chevron-right" size={14} />
-              </button>
-              <button
-                type="button"
-                className="w-11 h-11 grid place-items-center rounded-full text-petal/80 transition-colors duration-[var(--dur-fast)] hover:text-petal hover:bg-white/10"
-                onClick={() => setI((n) => (n + 1) % ANNOUNCEMENTS.length)}
-                aria-label="اعلان بعدی"
-              >
-                <Icon name="chevron-left" size={14} />
-              </button>
-            </span>
-          </>
-        ) : (
-          <span key={i} className="animate-overlay-in text-center">
-            {ANNOUNCEMENTS[i]}
+        <p className="m-0 text-center truncate min-w-0">
+          ارسال {SHIPPING_LABEL}
+          <span className="max-sm:hidden"> به سراسر ایران</span>
+          {dot}
+          {CLAIMS.returns}
+          <span className="max-sm:hidden">
+            {dot}
+            {CLAIMS.material}
           </span>
-        )}
-        {!reducedMotion && (
-          <button
-            type="button"
-            className="absolute end-1 top-1/2 -translate-y-1/2 w-11 h-11 grid place-items-center rounded-full text-petal/80 transition-colors duration-[var(--dur-fast)] hover:text-petal hover:bg-white/10"
-            onClick={() => setStopped((v) => !v)}
-            aria-label={stopped ? 'پخش اعلان‌ها' : 'توقف اعلان‌ها'}
-          >
-            {stopped ? <Play size={14} strokeWidth={1.8} /> : <Pause size={14} strokeWidth={1.8} />}
-          </button>
-        )}
+        </p>
       </div>
     </div>
   )
@@ -366,12 +288,6 @@ const Header: FC = () => {
   // The server has no pathname for this persisted island, so active state only
   // appears after hydration — otherwise SSR and the first client render disagree.
   const activePath = hydrated ? pathname : ''
-  // Where BottomNav steps aside (listings, in-stock product pages) its search tab goes with it;
-  // the phone header then carries a search button so search stays one tap away. Mirrors
-  // BottomNav's own condition.
-  const buyBarActive = useUIStore((s) => s.buyBarActive)
-  const phoneSearch =
-    activePath.startsWith('/category/') || (activePath.startsWith('/product/') && buyBarActive)
   const [menuOpen, setMenuOpen] = useState(false)
   // Compact header once the visitor scrolls. Two thresholds (hysteresis) stop it flickering
   // between sizes when the scroll position sits right on the boundary.
@@ -428,12 +344,11 @@ const Header: FC = () => {
         ref={headerRef}
         className={`vt-site-header sticky top-0 z-[var(--z-header)] bg-bg/86 backdrop-saturate-[160%] backdrop-blur-[14px] border-b border-rule overflow-x-clip transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${scrolled ? '-translate-y-[18px] max-[720px]:-translate-y-[8px]' : ''}`}
       >
-        {/* dir="ltr" keeps logo physically left, actions physically right regardless of page RTL */}
+        {/* Reading order: logo at the start (right), nav, then the actions at the end (left). */}
         <div
           className={`relative flex items-center justify-between px-[var(--pad)] gap-3 max-w-[1480px] mx-auto h-[78px] max-[720px]:h-[64px] transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${scrolled ? 'translate-y-[9px] max-[720px]:translate-y-[4px]' : ''}`}
-          dir="ltr"
         >
-          {/* Logo — left */}
+          {/* Logo — reading start */}
           <a
             href="/"
             className="flex items-center gap-2.5 shrink-0 min-h-[48px]"
@@ -449,10 +364,9 @@ const Header: FC = () => {
             </div>
           </a>
 
-          {/* Desktop nav — centered, RTL for Persian text */}
+          {/* Desktop nav — centred between logo and actions */}
           <nav
             className="focus-hide flex-1 flex justify-center max-[1100px]:hidden gap-[22px] items-center text-[14.5px] font-normal min-w-0"
-            dir="rtl"
             aria-label="منوی اصلی"
           >
             {DESKTOP_LINKS.map((link) => (
@@ -469,20 +383,16 @@ const Header: FC = () => {
             ))}
           </nav>
 
-          {/* Actions — right */}
+          {/* Actions — reading end */}
           <div className="flex items-center gap-1 shrink-0">
             {/* Checkout only: reassurance instead of navigation. */}
-            <span
-              className="focus-only items-center gap-2 h-11 px-3 max-sm:px-1.5 text-[13px] text-ink-2"
-              dir="rtl"
-            >
+            <span className="focus-only items-center gap-2 h-11 px-3 max-sm:px-1.5 text-[13px] text-ink-2">
               <Icon name="lock" size={15} />
               پرداخت امن
             </span>
             <a
               href="/"
               className="focus-only items-center gap-1.5 h-11 px-3 max-sm:px-2 rounded-full text-[13px] text-ink-2 hover:bg-bg-2 whitespace-nowrap"
-              dir="rtl"
             >
               <span className="max-sm:hidden">بازگشت به</span> فروشگاه
             </a>
@@ -493,7 +403,6 @@ const Header: FC = () => {
                 onClick={openSearch}
                 // No aria-label: the name comes from the visible text and shortcut hint, so
                 // voice-control users can say what they see (WCAG 2.5.3).
-                dir="rtl"
               >
                 <Icon name="search" size={16} strokeWidth={1.6} />
                 <span>جست‌وجو در فروشگاه…</span>
@@ -515,18 +424,6 @@ const Header: FC = () => {
                   ))}
                 </kbd>
               </button>
-
-              {/* Search — phones, only where BottomNav (and its search tab) is hidden */}
-              {phoneSearch && (
-                <button
-                  type="button"
-                  className={`${ICON_BTN} min-[721px]:hidden`}
-                  onClick={openSearch}
-                  aria-label="جست‌وجو"
-                >
-                  <Icon name="search" size={18} strokeWidth={1.6} />
-                </button>
-              )}
 
               {/* Account — hidden on mobile (in BottomNav) */}
               <button
@@ -562,7 +459,7 @@ const Header: FC = () => {
                 <CountBadge count={hydrated ? cartCount : 0} className="top-1.5 end-1.5" />
               </button>
             </div>
-            {/* Hamburger — mobile only, right side */}
+            {/* Hamburger — below 1100px, at the reading end */}
             <button
               className="focus-hide flex min-[1100px]:hidden items-center justify-center w-[48px] h-[48px] text-ink -me-1"
               onClick={() => setMenuOpen(true)}
@@ -593,10 +490,7 @@ const Header: FC = () => {
         aria-label="منوی ناوبری"
         aria-modal="true"
       >
-        <div
-          className="flex items-center justify-between px-6 pt-[22px] pb-[18px] border-b border-rule"
-          dir="ltr"
-        >
+        <div className="flex items-center justify-between px-6 pt-[22px] pb-[18px] border-b border-rule">
           <a
             href="/"
             className="flex items-center gap-2"
@@ -616,32 +510,6 @@ const Header: FC = () => {
         </div>
 
         <nav className="flex-1 flex flex-col overflow-y-auto" aria-label="منوی کشویی">
-          {/* Search and account first: the two things people open a menu for. */}
-          <div className="grid grid-cols-2 gap-2 px-6 py-4 border-b border-rule">
-            <button
-              type="button"
-              className="flex items-center justify-center gap-2 min-h-12 rounded-full bg-bg-2 border border-rule text-[14px] text-ink"
-              onClick={() => {
-                closeMenu()
-                openSearch()
-              }}
-            >
-              <Icon name="search" size={16} />
-              جست‌وجو
-            </button>
-            <button
-              type="button"
-              className="flex items-center justify-center gap-2 min-h-12 rounded-full bg-bg-2 border border-rule text-[14px] text-ink"
-              onClick={() => {
-                closeMenu()
-                handleAccountClick()
-              }}
-            >
-              <Icon name="user" size={16} />
-              {hydrated && isLoggedIn ? 'حساب من' : 'ورود'}
-            </button>
-          </div>
-
           {MENU_GROUPS.map((group) => (
             <Fragment key={group.label}>
               <span className="label-fa px-6 pt-5 pb-2">{group.label}</span>

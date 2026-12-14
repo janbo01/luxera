@@ -90,7 +90,7 @@ export function ShareRow({ productName }: ShareRowProps) {
 
       {toastVisible && (
         <div
-          className="fixed bottom-7 left-1/2 -translate-x-1/2 bg-ink text-bg font-body text-[13px] px-[22px] py-2.5 z-[var(--z-toast)] pointer-events-none animate-sg-fade rounded-full shadow-[var(--shadow-lift)] max-[720px]:bottom-[calc(72px+env(safe-area-inset-bottom))]"
+          className="fixed bottom-7 left-1/2 -translate-x-1/2 bg-ink text-bg font-body text-[13px] px-[22px] py-2.5 z-[var(--z-toast)] pointer-events-none animate-sg-fade rounded-full shadow-[var(--shadow-lift)] max-[720px]:bottom-[calc(var(--nav-bar)+80px)]"
           role="status"
           aria-live="polite"
         >

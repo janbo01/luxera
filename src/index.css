@@ -627,6 +627,9 @@
     --z-drawer: 120;
     --z-toast: 150;
     --z-dialog: 200;
+    /* Height of the phone bottom nav (BottomNav), 0 where it isn't shown. Bars and toasts that
+       sit at the bottom of the screen stand on it: bottom: var(--nav-bar). */
+    --nav-bar: 0px;
     --shadow-soft:
       0 1px 2px color-mix(in srgb, var(--color-ink) 4%, transparent),
       0 8px 24px -12px color-mix(in srgb, var(--color-ink) 12%, transparent);
@@ -1189,6 +1192,13 @@ html[data-focus] .focus-hide {
 }
 html[data-focus] .focus-only {
   display: inline-flex !important;
+}
+
+/* The phone bottom nav shows on every page but checkout; see --nav-bar. */
+@media (max-width: 720px) {
+  html:not([data-focus]) {
+    --nav-bar: calc(56px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* Lines up Latin digits in codes and counters. font-mono is IRANSans X, which has no

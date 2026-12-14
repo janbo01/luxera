@@ -15,7 +15,6 @@ import { StockNotifyForm } from './StockNotifyForm'
 import { ShareRow } from './ShareRow'
 import { cartLineKey, useCartStore } from '../../store/cartStore'
 import { useHydrated } from '../../hooks/useHydrated'
-import { useUIStore } from '../../store/uiStore'
 import type { CartVariant, Product, ProductDetail } from '../../types'
 import type { ApiProductColor, ApiProductSize, ApiProductVariant } from '../../api/product'
 import { RETURN_DAYS } from '../../data/claims'
@@ -111,17 +110,15 @@ const InfoPanel: FC<InfoPanelProps> = ({
   useEffect(() => {
     const el = ctaRef.current
     if (!el || typeof IntersectionObserver === 'undefined') return
+    // The buy bar (72px) covers the bottom of the screen, and on phones it stands on the 56px
+    // bottom nav: the CTA counts as off screen once it slips under both.
+    const covered = window.matchMedia('(max-width: 720px)').matches ? 128 : 72
     const io = new IntersectionObserver(([entry]) => setCtaOffscreen(!entry.isIntersecting), {
-      rootMargin: '0px 0px -72px 0px',
+      rootMargin: `0px 0px -${covered}px 0px`,
     })
     io.observe(el)
     return () => io.disconnect()
   }, [])
-  const setBuyBarActive = useUIStore((s) => s.setBuyBarActive)
-  useEffect(() => {
-    setBuyBarActive(!outOfStock)
-    return () => setBuyBarActive(false)
-  }, [outOfStock, setBuyBarActive])
   const { wishlisted, toggle } = useWishlist(p)
   // One-size products are stored with a placeholder size ("-"); a picker showing a
   // lone dash is noise, so only render it when a size has a real label.
@@ -477,10 +474,10 @@ const InfoPanel: FC<InfoPanelProps> = ({
 
       <ShareRow productName={p.fa} />
 
-      {/* Sticky buy bar — single-column layouts only; replaces the mobile bottom nav on product pages */}
+      {/* Sticky buy bar — single-column layouts only; stands on the phone bottom nav */}
       {!outOfStock && (
         <div
-          className={`lg:hidden fixed inset-x-0 bottom-0 z-[var(--z-nav)] bg-bg/95 backdrop-blur-[10px] border-t border-rule px-[var(--pad)] pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] flex items-center gap-3 transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${ctaOffscreen ? 'translate-y-0' : 'translate-y-[calc(100%+80px)]'}`}
+          className={`lg:hidden fixed inset-x-0 bottom-[var(--nav-bar)] z-[var(--z-nav)] bg-bg/95 backdrop-blur-[10px] border-t border-rule px-[var(--pad)] pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] max-[720px]:pb-2.5 flex items-center gap-3 transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${ctaOffscreen ? 'translate-y-0' : 'translate-y-[calc(100%+var(--nav-bar)+80px)]'}`}
           aria-hidden={!ctaOffscreen}
           inert={!ctaOffscreen}
         >
