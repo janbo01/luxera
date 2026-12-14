@@ -76,10 +76,7 @@ const PolicySections: FC<{ sections: PolicySection[] }> = ({ sections }) => {
             aria-labelledby={s.id}
             className="bg-surface ring-1 ring-rule rounded-[var(--radius-lg)] p-[clamp(20px,3vw,36px)]"
           >
-            <h2
-              id={s.id}
-              className="flex items-center gap-3.5 font-heading font-bold text-[clamp(18px,1.8vw,22px)] leading-[1.4] text-ink m-0 mb-4 scroll-mt-28"
-            >
+            <h2 id={s.id} className="flex items-center gap-3.5 t-h3 text-ink m-0 mb-4 scroll-mt-28">
               <span
                 aria-hidden="true"
                 className="w-9 h-9 shrink-0 rounded-full bg-copper/10 text-copper-dark grid place-items-center text-[14px] [font-feature-settings:'tnum']"
@@ -121,7 +118,7 @@ export const PolicyPage: FC<PolicyPageProps> = ({
     <div className="max-w-[var(--maxw)] mx-auto px-[var(--pad)]">
       <header className="pt-6 md:pt-10 pb-[clamp(28px,3.5vw,48px)] flex flex-col items-start gap-4 max-w-[760px] animate-rise">
         <span className="kicker">{kicker}</span>
-        <h1 className="font-heading font-bold text-[clamp(32px,4.4vw,54px)] leading-[1.15] m-0 text-ink [text-wrap:balance] [&_em]:not-italic [&_em]:font-normal [&_em]:text-copper-dark">
+        <h1 className="t-display m-0 text-ink [&_em]:not-italic [&_em]:font-normal [&_em]:text-copper-dark">
           {title}
         </h1>
         <p className="m-0 text-ink-2 text-[16px] leading-[1.95] max-w-[60ch]">{lead}</p>
@@ -161,9 +158,7 @@ export const PolicyPage: FC<PolicyPageProps> = ({
 
       <aside className="mt-[clamp(28px,3.5vw,48px)] rounded-[var(--radius-lg)] bg-ink text-bg p-[clamp(22px,3vw,36px)] flex items-center justify-between gap-6 max-[640px]:flex-col max-[640px]:items-start">
         <div className="flex flex-col gap-1.5">
-          <h2 className="font-heading font-bold text-[clamp(18px,2vw,22px)] m-0">
-            توضیح بیشتری می‌خواهید؟
-          </h2>
+          <h2 className="t-h3 m-0">توضیح بیشتری می‌خواهید؟</h2>
           <p className="m-0 text-[14.5px] leading-[1.8] opacity-75">
             تیم پشتیبانی لوکسرا هر روز از {SUPPORT_HOURS_FA} پاسخگوی شماست.
           </p>

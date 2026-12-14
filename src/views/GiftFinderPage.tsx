@@ -322,7 +322,7 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '', initialData }) =
         <section id="gift-results" className="pt-10 scroll-mt-24" aria-labelledby="gift-results-h">
           <div className="flex items-end justify-between gap-4 flex-wrap mb-8">
             <div className="min-w-0">
-              <h2 id="gift-results-h" className="font-heading font-bold text-[24px] m-0">
+              <h2 id="gift-results-h" className="t-h2 m-0">
                 {touched ? 'پیشنهادهایی برای شما' : 'پیشنهادهای هدیه'}
               </h2>
               {headline && <p className="m-0 mt-1.5 text-muted text-[14px]">{headline}</p>}

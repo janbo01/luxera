@@ -252,7 +252,7 @@ const FaqPage: FC = () => {
       {/* ── Header + search ── */}
       <header className="pt-6 md:pt-10 pb-[clamp(28px,3.5vw,48px)] flex flex-col items-start gap-4 max-w-[760px] animate-rise">
         <span className="kicker">پرسش‌های متداول</span>
-        <h1 className="font-heading font-bold text-[clamp(32px,4.4vw,54px)] leading-[1.15] m-0 text-ink [text-wrap:balance] [&_em]:not-italic [&_em]:font-normal [&_em]:text-copper-dark">
+        <h1 className="t-display m-0 text-ink [&_em]:not-italic [&_em]:font-normal [&_em]:text-copper-dark">
           راهنمای خرید <em>از لوکسرا</em>
         </h1>
         <p className="m-0 text-ink-2 text-[16px] leading-[1.95] max-w-[56ch]">
@@ -341,10 +341,7 @@ const FaqPage: FC = () => {
               aria-labelledby={`${sec.id}-title`}
               className={`scroll-mt-28 ${visible[i] ? '' : 'hidden'}`}
             >
-              <h2
-                id={`${sec.id}-title`}
-                className="flex items-center gap-3 font-heading font-bold text-[clamp(20px,2vw,24px)] m-0 mb-4 text-ink"
-              >
+              <h2 id={`${sec.id}-title`} className="flex items-center gap-3 t-h3 m-0 mb-4 text-ink">
                 <span className="w-10 h-10 shrink-0 rounded-full bg-copper/10 grid place-items-center text-copper-dark">
                   <Icon name={sec.icon} size={18} />
                 </span>
@@ -402,9 +399,7 @@ export const FaqCta: FC = () => (
       className="absolute inset-0 pointer-events-none bg-[radial-gradient(50%_80%_at_90%_0%,var(--lx-glow-1),transparent_70%)]"
     />
     <div className="relative flex flex-col gap-2">
-      <h2 className="font-heading font-bold text-[clamp(22px,2.6vw,32px)] m-0">
-        پاسخ پرسشتان را پیدا نکردید؟
-      </h2>
+      <h2 className="t-h2 m-0">پاسخ پرسشتان را پیدا نکردید؟</h2>
       <p className="m-0 text-[15px] leading-[1.8] opacity-75">
         تیم پشتیبانی ما در واتس‌اپ و تلفن پاسخگوست.
       </p>

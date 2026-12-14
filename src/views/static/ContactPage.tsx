@@ -118,7 +118,7 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings, hours, form }) => 
       <header className={`${SECTION} pt-6 md:pt-10 pb-[clamp(28px,3.5vw,48px)]`}>
         <div className="flex flex-col items-start gap-4 max-w-[720px] animate-rise">
           <span className="kicker">تماس با لوکسرا</span>
-          <h1 className="font-heading font-bold text-[clamp(34px,4.6vw,58px)] leading-[1.15] m-0 text-ink [text-wrap:balance] [&_em]:not-italic [&_em]:font-normal [&_em]:text-copper-dark">
+          <h1 className="t-display m-0 text-ink [&_em]:not-italic [&_em]:font-normal [&_em]:text-copper-dark">
             چطور با <em>پشتیبانی لوکسرا</em> تماس بگیرم؟
           </h1>
           <p className="m-0 text-ink-2 text-[16px] leading-[1.95] max-w-[56ch]">
@@ -400,10 +400,7 @@ export const ContactForm: FC = () => {
       ) : (
         <form className="flex flex-col gap-5" onSubmit={handleSubmit} noValidate>
           <div className="flex flex-col gap-2 mb-2">
-            <h2
-              id="cf-title"
-              className="font-heading font-bold text-[clamp(24px,2.4vw,30px)] text-ink m-0"
-            >
+            <h2 id="cf-title" className="t-h2 text-ink m-0">
               ارسال پیام
             </h2>
             <p className="m-0 text-[14px] text-muted">

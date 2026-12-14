@@ -108,10 +108,19 @@ const CollectionsPage: FC<CollectionsPageProps> = ({ initialData }) => {
             <p className="text-center text-muted py-20">فعلاً کالکشنی برای نمایش نیست.</p>
           ) : (
             <div
-              className={`grid sm:grid-cols-2 gap-x-5 gap-y-10 ${collections.length > 2 ? 'lg:grid-cols-3' : 'lg:max-w-[1000px]'}`}
+              className={
+                collections.length === 1
+                  ? 'grid'
+                  : `grid sm:grid-cols-2 gap-x-5 gap-y-10 ${collections.length > 2 ? 'lg:grid-cols-3' : ''}`
+              }
             >
               {collections.map((col, i) => (
-                <CollectionCard key={col.slug} col={col} index={i} />
+                <CollectionCard
+                  key={col.slug}
+                  col={col}
+                  index={i}
+                  featured={collections.length === 1}
+                />
               ))}
             </div>
           )}
@@ -124,11 +133,14 @@ const CollectionsPage: FC<CollectionsPageProps> = ({ initialData }) => {
 interface CollectionCardProps {
   col: ApiCollection
   index: number
+  /** The only collection: laid out wide (photo beside the text) so it doesn't sit in
+      one column of an otherwise empty grid. */
+  featured?: boolean
 }
 
 // Without a cover image, the card previews the collection's own products as a
 // 1 + 2 mosaic — fetched lazily per card, so the list itself stays one request.
-const CollectionCard: FC<CollectionCardProps> = ({ col, index }) => {
+const CollectionCard: FC<CollectionCardProps> = ({ col, index, featured = false }) => {
   // The server sends preview_images for the first page load, so the mosaic (often the
   // page's largest image) is in the initial HTML and can be fetched at high priority.
   const [previews, setPreviews] = useState<string[]>(() => col.preview_images ?? [])
@@ -158,7 +170,7 @@ const CollectionCard: FC<CollectionCardProps> = ({ col, index }) => {
     <a
       href={`/collections/${col.slug}`}
       // First-screen cards carry the LCP image, so they paint immediately; only later ones rise in.
-      className={`group flex flex-col${eager ? '' : ' animate-rise'}`}
+      className={`group flex flex-col${featured ? ' md:grid md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:gap-x-12 md:items-center' : ''}${eager ? '' : ' animate-rise'}`}
       style={eager ? undefined : { animationDelay: `${Math.min(index - 3, 3) * 80}ms` }}
     >
       <div
@@ -173,7 +185,9 @@ const CollectionCard: FC<CollectionCardProps> = ({ col, index }) => {
             {...imgSet(col.cover_image_url, {
               widths: [480, 640, 960],
               ratio: 4 / 3,
-              sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw',
+              sizes: featured
+                ? '(max-width: 768px) 100vw, 55vw'
+                : '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw',
             })}
             width={960}
             height={720}
@@ -196,7 +210,9 @@ const CollectionCard: FC<CollectionCardProps> = ({ col, index }) => {
                   {...imgSet(src, {
                     widths: [240, 480, 640],
                     ratio: 1,
-                    sizes: '(max-width: 640px) 60vw, 25vw',
+                    sizes: featured
+                      ? '(max-width: 768px) 60vw, 35vw'
+                      : '(max-width: 640px) 60vw, 25vw',
                   })}
                   width={640}
                   height={640}
@@ -225,15 +241,27 @@ const CollectionCard: FC<CollectionCardProps> = ({ col, index }) => {
         )}
       </div>
 
-      <div className="flex items-start justify-between gap-3 pt-4">
+      <div
+        className={`flex items-start justify-between gap-3 pt-4${featured ? ' md:flex-col md:items-start md:gap-6 md:pt-0' : ''}`}
+      >
         <div className="min-w-0">
-          <h3 className="font-heading text-[19px] md:text-[21px] font-bold leading-snug m-0 text-ink transition-colors duration-[var(--dur-fast)] group-hover:text-plum">
+          <h3
+            className={`${featured ? 't-h2' : 't-h3'} m-0 text-ink transition-colors duration-[var(--dur-fast)] group-hover:text-plum`}
+          >
             {col.name_fa}
           </h3>
           {/* No piece count: the list API's product_count includes sold-out pieces, so it
               promised more than a shopper could buy. */}
           {col.description ? (
-            <p className="text-[12.5px] text-muted m-0 mt-1 line-clamp-1">{col.description}</p>
+            <p
+              className={
+                featured
+                  ? 'text-[15px] leading-[1.9] text-ink-2 m-0 mt-3 max-w-[48ch] line-clamp-3'
+                  : 'text-[13px] text-muted m-0 mt-1 line-clamp-1'
+              }
+            >
+              {col.description}
+            </p>
           ) : null}
         </div>
         <span

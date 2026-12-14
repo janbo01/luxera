@@ -6,6 +6,7 @@ import { useWishlistStore } from '../store/wishlistStore'
 import { useCartStore } from '../store/cartStore'
 import { useHydrated } from '../hooks/useHydrated'
 import { toFa } from '../utils/format'
+import { CATEGORIES } from '../data/categories'
 import Icon from '../components/icons/Icon'
 import { BTN_CLS, BTN_GHOST_CLS } from '../components/ui/Button'
 import ProductCard from '../components/product/ProductCard'
@@ -129,9 +130,7 @@ const OwnWishlist: FC = () => {
           <div className="w-[88px] h-[88px] bg-plate rounded-full flex items-center justify-center text-muted mb-7 animate-[wishlist-pulse_3s_ease-in-out_infinite]">
             <Icon name="heart" size={48} />
           </div>
-          <h2 className="font-heading font-bold text-[26px] m-0 mb-3">
-            هنوز قطعه‌ای ذخیره نکرده‌اید
-          </h2>
+          <h2 className="t-h3 m-0 mb-3">هنوز قطعه‌ای ذخیره نکرده‌اید</h2>
           <p className="text-muted text-sm leading-[1.85] max-w-[36ch] m-0 mb-9">
             برای ذخیره کردن قطعه‌ای که دوست دارید، روی قلب کنار آن بزنید.
           </p>
@@ -141,6 +140,22 @@ const OwnWishlist: FC = () => {
               <Icon name="arrow-left" size={16} />
             </span>
           </a>
+          {/* A next step for shoppers who already know what they want, so the empty page
+              isn't a dead end. Same chips as the 404 page. */}
+          <nav
+            aria-label="دسته‌بندی‌ها"
+            className="flex flex-wrap gap-2 justify-center max-w-[520px] mt-8"
+          >
+            {CATEGORIES.filter((c) => !['new', 'bridal', 'mens'].includes(c.id)).map((c) => (
+              <a
+                key={c.id}
+                href={`/category/${c.id}`}
+                className="inline-flex items-center min-h-11 px-4 rounded-full border border-rule bg-surface text-[13.5px] text-ink-2 hover:border-ink hover:text-ink"
+              >
+                {c.fa}
+              </a>
+            ))}
+          </nav>
         </div>
       ) : !live ? (
         <div

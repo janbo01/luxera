@@ -28,7 +28,7 @@ const PageIntro: FC<PageIntroProps> = ({
     className="pt-4 md:pt-6 pb-2 grid md:grid-cols-[minmax(0,1fr)_auto] gap-5 md:gap-12 items-end"
   >
     <div className="min-w-0">
-      <Heading className="font-heading font-bold text-[clamp(28px,4vw,46px)] leading-[1.15] m-0 text-ink [text-wrap:balance] [&_em]:not-italic [&_em]:font-[inherit]">
+      <Heading className="t-h1 m-0 text-ink [&_em]:not-italic [&_em]:font-[inherit]">
         {title}
       </Heading>
       {description && (

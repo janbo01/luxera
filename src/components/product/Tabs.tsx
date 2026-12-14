@@ -118,9 +118,7 @@ const Tabs: FC<TabsProps> = ({ product }) => {
           {...panelProps('desc')}
         >
           <div>
-            <h2 className="font-heading text-[24px] font-bold m-0 mb-4 leading-[1.2] flex items-center gap-2.5">
-              درباره‌ی این محصول
-            </h2>
+            <h2 className="t-h3 m-0 mb-4 flex items-center gap-2.5">درباره‌ی این محصول</h2>
             {p.description.split('\n\n').map((para, i) => (
               <p key={i} className="m-0 mb-3.5 text-[15px] leading-[1.95] text-ink-2 max-w-[68ch]">
                 {para}
@@ -158,9 +156,7 @@ const Tabs: FC<TabsProps> = ({ product }) => {
           {...panelProps('specs')}
         >
           <div>
-            <h2 className="font-heading text-[24px] font-bold m-0 mb-4 leading-[1.2] flex items-center gap-2.5">
-              مشخصات فنی
-            </h2>
+            <h2 className="t-h3 m-0 mb-4 flex items-center gap-2.5">مشخصات فنی</h2>
             <div className="grid [grid-template-columns:auto_1fr] border-t border-rule text-[14px]">
               {specs.map(([k, v], i) => (
                 <Fragment key={i}>
@@ -211,9 +207,7 @@ const Tabs: FC<TabsProps> = ({ product }) => {
           {...panelProps('care')}
         >
           <div>
-            <h2 className="font-heading text-[24px] font-bold m-0 mb-4 leading-[1.2] flex items-center gap-2.5">
-              نگهداری
-            </h2>
+            <h2 className="t-h3 m-0 mb-4 flex items-center gap-2.5">نگهداری</h2>
             <p className="m-0 mb-3.5 text-[15px] leading-[1.95] text-ink-2 max-w-[55ch]">
               پیش از حمام، شنا یا ورزش زیورآلاتتان را دربیاورید. نگذارید عطر، اسپری مو یا مواد
               شوینده با آن‌ها تماس پیدا کند. پس از هر بار استفاده، با پارچه‌ای نرم تمیزشان کنید و در
@@ -256,9 +250,7 @@ const Tabs: FC<TabsProps> = ({ product }) => {
           {...panelProps('shipping')}
         >
           <div>
-            <h2 className="font-heading text-[24px] font-bold m-0 mb-4 leading-[1.2] flex items-center gap-2.5">
-              ارسال و بازگشت
-            </h2>
+            <h2 className="t-h3 m-0 mb-4 flex items-center gap-2.5">ارسال و بازگشت</h2>
             <p className="m-0 mb-3.5 text-[15px] leading-[1.95] text-ink-2 max-w-[55ch]">
               {DELIVERY_PROMISE.tehran}. {DELIVERY_PROMISE.iran}. ارسال {SHIPPING_LABEL} است.{' '}
               {SHIPPING_NOTE}

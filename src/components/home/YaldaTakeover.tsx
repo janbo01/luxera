@@ -23,10 +23,7 @@ const YaldaTakeover: FC = () => {
             <span className="text-[13px] font-medium opacity-80">
               یلدا · {formatFaDay(deadline.date)}
             </span>
-            <h2
-              id="yalda-title"
-              className="font-heading font-bold text-[clamp(24px,3vw,38px)] leading-[1.2] m-0"
-            >
+            <h2 id="yalda-title" className="t-h2 m-0">
               هدیه‌ی بلندترین شبِ سال
             </h2>
             <p className="m-0 text-[14.5px] leading-[1.85] opacity-90 max-w-[48ch]">

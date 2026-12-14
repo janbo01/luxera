@@ -652,9 +652,7 @@ const CheckoutPage: FC = () => {
     <div className="pb-20">
       <div className="max-w-[1480px] mx-auto px-[clamp(20px,4vw,56px)]">
         <div className="flex justify-between items-end gap-8 flex-wrap pt-9 pb-2">
-          <h1 className="font-heading text-[clamp(26px,3vw,36px)] font-bold m-0 leading-[1.15]">
-            تکمیل سفارش
-          </h1>
+          <h1 className="t-h1 m-0">تکمیل سفارش</h1>
           <div className="flex items-center gap-3 text-[13px] text-muted max-[1100px]:hidden [font-variant-numeric:tabular-nums]">
             <span>{toFa(items.reduce((n, it) => n + it.qty, 0))} قطعه</span>
             <span className="w-[5px] h-[5px] rounded-full bg-copper inline-block" />

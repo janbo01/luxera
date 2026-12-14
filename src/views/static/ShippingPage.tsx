@@ -32,8 +32,7 @@ const JUMP = [
 ]
 
 const SECTION_GAP = 'pt-[clamp(48px,6vw,88px)] scroll-mt-28'
-const H2 =
-  'font-heading font-bold text-[clamp(24px,2.6vw,34px)] leading-[1.25] m-0 text-ink [text-wrap:balance]'
+const H2 = 't-h2 m-0 text-ink'
 
 const RETURN_STEPS = [
   {
@@ -67,7 +66,7 @@ const ShippingPage: FC = () => {
         {/* ── Header ── */}
         <header className="pt-6 md:pt-10 flex flex-col items-start gap-4 max-w-[760px] animate-rise">
           <span className="kicker">ارسال و بازگشت</span>
-          <h1 className="font-heading font-bold text-[clamp(32px,4.4vw,54px)] leading-[1.15] m-0 text-ink [text-wrap:balance] [&_em]:not-italic [&_em]:font-normal [&_em]:text-copper-dark">
+          <h1 className="t-display m-0 text-ink [&_em]:not-italic [&_em]:font-normal [&_em]:text-copper-dark">
             راهنمای ارسال و <em>بازگشت کالا</em>
           </h1>
           <p className="m-0 text-ink-2 text-[16px] leading-[1.95] max-w-[56ch]">
@@ -295,9 +294,7 @@ const ShippingPage: FC = () => {
             className="absolute inset-0 pointer-events-none bg-[radial-gradient(50%_80%_at_90%_0%,var(--lx-glow-1),transparent_70%)]"
           />
           <div className="relative flex flex-col gap-2">
-            <h2 className="font-heading font-bold text-[clamp(22px,2.6vw,32px)] m-0">
-              برای بازگشت کالا راهنمایی می‌خواهید؟
-            </h2>
+            <h2 className="t-h2 m-0">برای بازگشت کالا راهنمایی می‌خواهید؟</h2>
             <p className="m-0 text-[15px] leading-[1.8] opacity-75">
               تیم پشتیبانی لوکسرا پاسخگوست.
             </p>

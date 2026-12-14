@@ -78,7 +78,7 @@ const NotFoundPage: FC<NotFoundPageProps> = ({ gone, picks }) => {
         className="font-heading font-bold text-[clamp(88px,16vw,160px)] text-copper/20 leading-none select-none before:content-['۴۰۴']"
         aria-hidden="true"
       />
-      <h1 className="font-heading font-bold text-[clamp(22px,3vw,30px)] text-ink m-0">
+      <h1 className="t-h1 text-ink m-0">
         {isProduct ? 'این محصول دیگر در فروشگاه نیست' : 'صفحه پیدا نشد'}
       </h1>
       <p className="text-[14.5px] text-muted max-w-[40ch] leading-[1.9] m-0">

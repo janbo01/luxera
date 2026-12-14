@@ -35,10 +35,7 @@ const EditorialFeature: FC<{ product: Product }> = ({ product }) => {
         </a>
         <div className="flex flex-col items-start gap-4 min-w-0 md:py-4">
           <span className="kicker">{product.cat || 'پیشنهاد لوکسرا'}</span>
-          <h2
-            id="editorial-title"
-            className="font-heading font-bold text-[clamp(26px,3vw,40px)] leading-[1.25] m-0 text-ink [text-wrap:balance]"
-          >
+          <h2 id="editorial-title" className="t-h2 m-0 text-ink">
             <a href={href} className="hover:text-plum transition-colors duration-[var(--dur-fast)]">
               {product.fa}
             </a>

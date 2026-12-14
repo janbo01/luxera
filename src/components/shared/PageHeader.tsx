@@ -37,9 +37,7 @@ const PageHeader: FC<PageHeaderProps> = ({
     {crumbs && <Breadcrumb items={[{ label: 'خانه', to: '/' }, ...crumbs]} />}
     <div className="max-w-[var(--maxw)] mx-auto px-[var(--pad)] pt-4 md:pt-6 pb-6 md:pb-8 grid md:grid-cols-[minmax(0,1fr)_auto] gap-x-10 gap-y-4 items-end">
       <div className="min-w-0">
-        <Heading className="font-heading font-bold text-[clamp(28px,4vw,46px)] leading-[1.15] m-0 text-ink [text-wrap:balance]">
-          {title}
-        </Heading>
+        <Heading className="t-h1 m-0 text-ink">{title}</Heading>
         {description && (
           <p className="max-w-[60ch] text-[15px] leading-[1.9] text-ink-2 mt-3 m-0">
             {description}
