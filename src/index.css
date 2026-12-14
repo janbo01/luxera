@@ -21,7 +21,9 @@
 
 /* ── Type roles ──────────────────────────────────────────────
    Four heading sizes carry every page, so titles read as one system instead of
-   a dozen hand-tuned clamps. Each sets family, weight, size and line-height;
+   a dozen hand-tuned clamps. Narengi's ascenders and dots are tall, so these
+   line-heights are looser than a Latin face would need; below ~1.35 a wrapped
+   title's lines crowd each other. Each sets family, weight, size and line-height;
    colour, margin and the [&_em] two-tone treatment stay on the element.
    t-display  editorial page titles (about, contact, FAQ, policies, an article)
    t-h1       every other page title (category, listing, checkout, account, 404)
@@ -31,28 +33,28 @@
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: clamp(32px, 4.4vw, 56px);
-  line-height: 1.15;
+  line-height: 1.4;
   text-wrap: balance;
 }
 @utility t-h1 {
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: clamp(28px, 3.4vw, 44px);
-  line-height: 1.2;
+  line-height: 1.4;
   text-wrap: balance;
 }
 @utility t-h2 {
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: clamp(22px, 2.6vw, 34px);
-  line-height: 1.25;
+  line-height: 1.45;
   text-wrap: balance;
 }
 @utility t-h3 {
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: clamp(18px, 1.6vw, 22px);
-  line-height: 1.4;
+  line-height: 1.55;
 }
 
 /* ── Design Tokens ─────────────────────────────────────────── */
