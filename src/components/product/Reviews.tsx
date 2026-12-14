@@ -212,10 +212,7 @@ const Reviews: FC<ReviewsProps> = ({
         {/* Header: title + the one action */}
         <div className="flex items-center justify-between gap-4 flex-wrap mb-8">
           <div>
-            <h2
-              id="reviews-title"
-              className="font-heading font-bold text-[clamp(26px,3.2vw,38px)] leading-[1.15] m-0 text-ink"
-            >
+            <h2 id="reviews-title" className="t-h2 m-0 text-ink">
               نظر خریداران
             </h2>
           </div>

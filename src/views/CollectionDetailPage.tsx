@@ -142,7 +142,7 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
     const failed = error === 'failed'
     return (
       <div className="max-w-[var(--maxw)] mx-auto px-[var(--pad)] py-[88px] text-center flex flex-col items-center">
-        <h1 className="font-heading font-bold text-[clamp(24px,3vw,34px)] leading-[1.3] m-0 text-ink">
+        <h1 className="t-h1 m-0 text-ink">
           {failed ? 'کالکشن نمایش داده نشد' : 'این کالکشن پیدا نشد'}
         </h1>
         {failed ? (

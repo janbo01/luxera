@@ -235,9 +235,7 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
         >
           404
         </p>
-        <h2 className="font-heading font-bold text-[clamp(22px,3vw,32px)] text-ink mb-4">
-          مقاله یافت نشد
-        </h2>
+        <h2 className="t-h2 text-ink mb-4">مقاله یافت نشد</h2>
         <p className="text-ink-2 mb-10 text-[15px] leading-[1.8]">
           مقاله‌ای با این آدرس منتشر نشده یا حذف شده است.
         </p>
@@ -305,9 +303,7 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
               </>
             )}
           </div>
-          <h1 className="font-heading font-bold text-[clamp(28px,4.5vw,52px)] leading-[1.18] text-ink mb-5">
-            {post.title}
-          </h1>
+          <h1 className="t-display text-ink mb-5">{post.title}</h1>
           {post.excerpt && (
             <p className="text-[17px] leading-[1.95] text-ink-2 max-w-[58ch]">{post.excerpt}</p>
           )}
@@ -402,9 +398,7 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
             <div className="flex items-end justify-between gap-4 mb-8 pb-5 border-b border-rule">
               <div>
                 <span className="kicker mb-3">ادامه‌ی مطالعه</span>
-                <h2 className="font-heading font-bold text-[clamp(24px,3vw,36px)] leading-tight m-0 text-ink">
-                  مطالب بیشتر از مجله
-                </h2>
+                <h2 className="t-h2 m-0 text-ink">مطالب بیشتر از مجله</h2>
               </div>
               <ViewAllLink href="/blog">همه‌ی مطالب مجله</ViewAllLink>
             </div>

@@ -16,7 +16,7 @@ const SectionHeader: FC<SectionHeaderProps> = ({ kicker, title, aside, headClass
   <div className={headClass ?? 'flex items-end justify-between gap-4 mb-6 sm:mb-8'}>
     <div className="min-w-0 flex flex-col items-start gap-2">
       {kicker && <span className="kicker">{kicker}</span>}
-      <h2 className="font-heading font-bold text-[clamp(22px,2.8vw,34px)] leading-[1.2] m-0 text-ink [text-wrap:balance] [&_em]:text-plum [&_em]:font-normal [&_em]:not-italic">
+      <h2 className="t-h2 m-0 text-ink [&_em]:text-plum [&_em]:font-normal [&_em]:not-italic">
         {title}
       </h2>
     </div>

@@ -102,6 +102,7 @@ const ProductCard: FC<ProductCardProps> = ({
   // A lone swatch is not a choice, so colours only show when there are two or more.
   const swatches = (product.colors?.length ?? 0) > 1 ? product.colors!.slice(0, 4) : []
   const moreColors = (product.colors?.length ?? 0) - swatches.length
+  const hasReviews = (product.reviewCount ?? 0) > 0
 
   const href = `/product/${product.slug ?? product.id}`
   // The card can't pick a colour or a size, so such a piece is chosen on its page instead.
@@ -224,43 +225,51 @@ const ProductCard: FC<ProductCardProps> = ({
           </a>
         </h3>
 
-        {/* Always present (empty when there's nothing to show), so prices line up across a row.
+        {/* Rating and colours, only when there is one: an always-present empty row left a dead
+            band above every price. Prices still line up across a row because the card
+            stretches to the row's height and the price row is pushed down with mt-auto.
             A star score needs a few reviews; one or two is a count, not a rating. */}
-        <div className="flex items-center justify-between gap-2 min-h-5">
-          {(product.reviewCount ?? 0) >= 3 && product.rating != null ? (
-            <span className="inline-flex items-center gap-1.5 text-[13px] text-muted">
-              <span className="text-copper">
-                <Stars value={product.rating} size={12} />
+        {(hasReviews || swatches.length > 0) && (
+          <div className="flex items-center justify-between gap-2 min-h-5">
+            {(product.reviewCount ?? 0) >= 3 && product.rating != null ? (
+              <span className="inline-flex items-center gap-1.5 text-[13px] text-muted">
+                <span className="text-copper">
+                  <Stars value={product.rating} size={12} />
+                </span>
+                <span className="[font-feature-settings:'tnum']">
+                  ({formatNumber(product.reviewCount ?? 0)})
+                </span>
               </span>
-              <span className="[font-feature-settings:'tnum']">
-                ({formatNumber(product.reviewCount ?? 0)})
+            ) : (product.reviewCount ?? 0) > 0 ? (
+              <span className="text-[13px] text-muted [font-feature-settings:'tnum']">
+                {formatNumber(product.reviewCount ?? 0)} نظر
               </span>
-            </span>
-          ) : (product.reviewCount ?? 0) > 0 ? (
-            <span className="text-[13px] text-muted [font-feature-settings:'tnum']">
-              {formatNumber(product.reviewCount ?? 0)} نظر
-            </span>
-          ) : (
-            <span />
-          )}
-          {swatches.length > 0 && (
-            <span className="inline-flex items-center gap-1" role="list" aria-label="رنگ‌های موجود">
-              {swatches.map((c) => (
-                <span
-                  key={c.id}
-                  role="listitem"
-                  title={c.name}
-                  aria-label={c.name}
-                  className="w-3.5 h-3.5 rounded-full ring-1 ring-inset ring-ink/20"
-                  style={{ background: hexToSwatch(c.hex) }}
-                />
-              ))}
-              {moreColors > 0 && (
-                <span className="text-[12px] text-muted ms-0.5">+{formatNumber(moreColors)}</span>
-              )}
-            </span>
-          )}
-        </div>
+            ) : (
+              <span />
+            )}
+            {swatches.length > 0 && (
+              <span
+                className="inline-flex items-center gap-1"
+                role="list"
+                aria-label="رنگ‌های موجود"
+              >
+                {swatches.map((c) => (
+                  <span
+                    key={c.id}
+                    role="listitem"
+                    title={c.name}
+                    aria-label={c.name}
+                    className="w-3.5 h-3.5 rounded-full ring-1 ring-inset ring-ink/20"
+                    style={{ background: hexToSwatch(c.hex) }}
+                  />
+                ))}
+                {moreColors > 0 && (
+                  <span className="text-[12px] text-muted ms-0.5">+{formatNumber(moreColors)}</span>
+                )}
+              </span>
+            )}
+          </div>
+        )}
 
         <div className="flex items-end justify-between gap-2 mt-auto">
           <div className="min-w-0 flex items-baseline gap-x-2 gap-y-1 flex-wrap [font-feature-settings:'tnum']">

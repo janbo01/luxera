@@ -41,9 +41,7 @@ const CategoryHero: FC<CategoryHeroProps> = ({ category, catId }) => {
       <Breadcrumb className="pt-3" items={[{ label: 'خانه', to: '/' }, { label: category.fa }]} />
 
       <header className="mt-4 md:mt-6">
-        <h1 className="font-heading font-bold text-[clamp(28px,3.4vw,44px)] leading-[1.15] m-0 text-ink">
-          {CATEGORY_HEADINGS[catId] ?? category.fa}
-        </h1>
+        <h1 className="t-h1 m-0 text-ink">{CATEGORY_HEADINGS[catId] ?? category.fa}</h1>
         {description && (
           <div className="mt-1.5 flex items-start gap-2 max-w-[72ch]">
             <p

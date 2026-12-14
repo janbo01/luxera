@@ -31,6 +31,21 @@ Use the 4px Tailwind scale. Page gutters come from `--pad`, section rhythm from 
 - IRANSans X has no tabular Persian digits; Narengi does (`tnum`)
 - Persian text sizes: 12 / 13 / 14.5 / 18 / 24 / 32+ with line-height 1.7 for running text
 
+### Heading roles
+
+Headings take one of four utilities from `src/index.css` instead of a hand-written
+`text-[clamp(...)]`. Each sets family, weight, size and line-height; colour and margins stay
+on the element.
+
+| Utility     | Size (375px → 1440px) | Use                                                   |
+| ----------- | --------------------- | ----------------------------------------------------- |
+| `t-display` | 32 → 56px             | editorial titles: about, contact, FAQ, policies, post |
+| `t-h1`      | 28 → 44px             | every other page title (PageHeader, PageIntro, etc.)  |
+| `t-h2`      | 22 → 34px             | section titles and rails (SectionHeader)              |
+| `t-h3`      | 18 → 22px             | titled panels: FAQ groups, checkout steps, PDP tabs   |
+
+The home hero h1, prices and the product name keep their own sizes.
+
 ## Motion
 
 - One easing curve: `--ease-lux`
