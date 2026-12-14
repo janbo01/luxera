@@ -24,16 +24,16 @@
 /* Static tokens: fonts, radii, animations — baked at build time, not per-theme */
 @theme {
   /* Fonts */
-  --font-heading: 'Yekan Bakh', 'Tahoma', sans-serif;
+  --font-heading: 'Narengi', 'Tahoma', sans-serif;
   --font-body: 'IRANSans X', 'Tahoma', sans-serif;
-  /* Two families carry the whole store: Yekan Bakh for headings and prices, IRANSans X
+  /* Two families carry the whole store: Narengi for headings and prices, IRANSans X
      for text. The "Luxera" wordmark is SVG outlines (Wordmark.tsx); font-wordmark
      (upright Cormorant) only draws the blog quote mark.
      font-display / font-mono are aliases, so older classes render in the Persian
      families. IRANSans X has no tabular Persian digits, so font-mono numbers are
-     proportional; Yekan Bakh's are tabular (tnum), which keeps heading-font prices aligned. */
+     proportional; Narengi's are tabular (tnum), which keeps heading-font prices aligned. */
   --font-wordmark: 'Cormorant Garamond', 'Times New Roman', serif;
-  --font-display: 'Yekan Bakh', 'Tahoma', sans-serif;
+  --font-display: 'Narengi', 'Tahoma', sans-serif;
   --font-mono: 'IRANSans X', 'Tahoma', sans-serif;
 
   /* Border radius */
@@ -89,27 +89,28 @@
 
 /* ── Font loading: optional, never swap ────────────────────── */
 /* Every face is font-display: optional. With swap, text first painted in Tahoma and
-   re-flowed when Yekan Bakh / IRANSans X arrived — their widths and metrics differ, so
+   re-flowed when Narengi / IRANSans X arrived — their widths and metrics differ, so
    headings, tables and whole page bodies jumped 10–30px (a layout shift on most first
    visits). optional never swaps: the faces BaseLayout preloads are almost always ready
    for the first paint (Chrome holds that paint up to ~100ms for preloaded optional
    fonts), and if one isn't, that page view keeps the fallback and the next full load
    gets the font from cache. Don't switch back to swap; preload a face instead. */
 
-/* ── Yekan Bakh (Persian Heading) ──────────────────────────── */
-/* Variable, one file for every weight. CSS weights map straight onto its wght axis,
-   but the font's own named styles sit lower on it (Regular 325, Bold 600), so
-   font-bold (700) draws a little heavier than the font's "Bold".
-   Its metrics (ascent 1.00 / descent 0.55) centre the line box 0.225em above the
-   baseline while digits and letters centre at ~0.28em, so text sat ~0.06em high next
-   to icons. The overrides keep the 1.55em box and move its centre onto the glyphs;
-   Safari ignores them. */
+/* ── Narengi (Persian Heading) ─────────────────────────────── */
+/* Variable, one file for every weight (100–900). CSS weights map straight onto its
+   wght axis; its named styles are Regular 330, Medium 450, SemiBold 600, Bold 700.
+   The vendor's DOTS axis is pinned to 0 at build time (scripts/subset_fonts.py).
+   Its own metrics (ascent 1.00 / descent 0.60 / gap 0.10) centre the line box 0.2em
+   above the baseline while digits and letters centre at ~0.3em, so text would sit
+   high next to icons. The overrides keep the 1.55em box the layout was tuned to and
+   move its centre onto the glyphs; Safari ignores them. */
 @font-face {
-  font-family: 'Yekan Bakh';
-  src: url('/fonts/YekanBakh-VF.woff2') format('woff2');
+  font-family: 'Narengi';
+  src: url('/fonts/Narengi-VF.woff2') format('woff2');
   ascent-override: 106%;
   descent-override: 49%;
-  font-weight: 1 1000;
+  line-gap-override: 0%;
+  font-weight: 100 900;
   font-style: normal;
   font-display: optional;
 }

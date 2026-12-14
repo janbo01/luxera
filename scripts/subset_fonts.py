@@ -18,7 +18,7 @@ LATIN_RANGE = (
     "U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
 )
 
-# Persian/Arabic fonts: Yekan Bakh & IRANSans X
+# Persian/Arabic fonts: Narengi & IRANSans X
 # Arabic block + Arabic Presentation Forms A & B + basic Latin + punctuation
 PERSIAN_RANGE = (
     "U+0000-00FF,"          # Basic Latin + Latin-1
@@ -36,14 +36,14 @@ FONT_UNICODE_MAP: dict[str, str] = {
     "JetBrainsMono-Regular.woff2":                        LATIN_RANGE,
     "CormorantGaramond-VariableFont_wght.woff2":           LATIN_RANGE,
     "CormorantGaramond-Italic-VariableFont_wght.woff2":    LATIN_RANGE,
-    "YekanBakh-VF.woff2":                                  PERSIAN_RANGE,
+    "Narengi-VF.woff2":                                    PERSIAN_RANGE,
     "IRANSansX-VF.woff2":                                  PERSIAN_RANGE,
 }
 
 # Variable fonts built from the vendor's file on every run, with the axes the site
 # never moves pinned (the dot-style axes), so the output carries only the weight axis.
 VARIABLE_SOURCES: dict[str, tuple[str, dict[str, float]]] = {
-    "YekanBakh-VF.woff2": ("YekanBakhFaNum-VF.woff", {"DOTS": 0}),
+    "Narengi-VF.woff2": ("NarengiVF.ttf", {"DOTS": 0}),
     "IRANSansX-VF.woff2": ("IRANSansXV.woff2", {"dots": 0}),
 }
 
