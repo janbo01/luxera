@@ -68,12 +68,12 @@ const Hero: FC<{ banners?: ApiBanner[] }> = ({ banners }) => {
               {slide.href ? (
                 <a
                   href={slide.href}
-                  className="pointer-events-auto block font-heading text-lg md:text-[24px] font-bold text-white leading-[1.35] line-clamp-2 underline-offset-[6px] decoration-1 hover:underline focus-visible:outline-white"
+                  className="pointer-events-auto block font-heading text-lg md:text-[24px] font-bold text-white leading-[1.5] line-clamp-2 underline-offset-[6px] decoration-1 hover:underline focus-visible:outline-white"
                 >
                   {slide.name}
                 </a>
               ) : (
-                <div className="font-heading text-lg md:text-[24px] font-bold text-white leading-[1.35] line-clamp-2">
+                <div className="font-heading text-lg md:text-[24px] font-bold text-white leading-[1.5] line-clamp-2">
                   {slide.name}
                 </div>
               )}
@@ -116,7 +116,7 @@ const Hero: FC<{ banners?: ApiBanner[] }> = ({ banners }) => {
 
           {/* The page's only H1. On phones it is one short line so the first products stay
               close to the top; the banner above only names a product, not the shop. */}
-          <h1 className="font-heading font-bold text-[22px] md:text-[clamp(28px,4.2vw,56px)] leading-[1.3] md:leading-[1.08] tracking-[-0.01em] m-0 mb-3 md:mb-6 text-ink">
+          <h1 className="font-heading font-bold text-[22px] md:text-[clamp(28px,4.2vw,56px)] leading-[1.5] md:leading-[1.3] tracking-[-0.01em] m-0 mb-3 md:mb-6 text-ink">
             زیورآلات فانتزی{' '}
             <span className="text-copper-dark relative inline-block after:absolute after:-inset-x-1 after:bottom-[0.16em] after:h-[0.3em] after:bg-copper/[0.16] after:-z-10 after:rounded-sm">
               لوکسرا

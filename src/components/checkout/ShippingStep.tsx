@@ -135,7 +135,7 @@ const ShippingStep: FC<ShippingStepProps> = ({
 
               {/* Info */}
               <span className="flex flex-col gap-1 min-w-0">
-                <span className="font-heading text-[16px] font-semibold leading-[1.2] flex items-center gap-2.5 flex-wrap">
+                <span className="font-heading text-[16px] font-semibold leading-[1.4] flex items-center gap-2.5 flex-wrap">
                   {opt.name}
                   {opt.id === 'snapp_box' && (
                     <span className="px-2 py-0.5 bg-copper/12 text-copper rounded-xs text-[13px] font-medium ">

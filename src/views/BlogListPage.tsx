@@ -64,7 +64,7 @@ const FeaturedPostCard = memo(function FeaturedPostCard({ post }: { post: ApiBlo
             </span>
             {date && <span className="label-fa">{date}</span>}
           </div>
-          <h2 className="font-heading font-bold text-[clamp(22px,3vw,40px)] leading-[1.25] m-0 text-ink group-hover:text-plum transition-colors duration-[var(--dur-fast)] max-w-[22ch]">
+          <h2 className="font-heading font-bold text-[clamp(22px,3vw,40px)] leading-[1.45] m-0 text-ink group-hover:text-plum transition-colors duration-[var(--dur-fast)] max-w-[22ch]">
             {post.title}
           </h2>
           {post.excerpt && (

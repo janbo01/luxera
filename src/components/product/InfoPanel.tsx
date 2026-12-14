@@ -168,7 +168,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
       </div>
 
       {/* Product name */}
-      <h1 className="font-heading font-bold leading-[1.3] text-[clamp(26px,2.7vw,40px)] m-0 text-ink text-balance">
+      <h1 className="font-heading font-bold leading-[1.45] text-[clamp(26px,2.7vw,40px)] m-0 text-ink text-balance">
         {p.fa}
       </h1>
 
