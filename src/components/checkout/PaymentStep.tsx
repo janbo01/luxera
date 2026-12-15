@@ -203,7 +203,7 @@ const PaymentStep: FC<PaymentStepProps> = ({
         ویرایش روش ارسال
       </button>
       <button
-        className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full font-medium text-sm bg-plum text-bg border-none cursor-pointer transition-[transform,background,opacity] duration-[var(--dur-fast)] hover:enabled:-translate-y-px hover:enabled:bg-plum-2 disabled:opacity-60 disabled:cursor-not-allowed max-[640px]:justify-center"
+        className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full font-medium text-sm bg-ink text-bg border-none cursor-pointer transition-[transform,background,opacity] duration-[var(--dur-fast)] hover:enabled:-translate-y-px hover:enabled:bg-plum disabled:opacity-60 disabled:cursor-not-allowed max-[640px]:justify-center"
         onClick={onPay}
         disabled={paying || gatewaysUnavailable || Boolean(blockedReason)}
         aria-busy={paying || undefined}

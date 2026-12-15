@@ -290,14 +290,14 @@ const CartDrawer: FC = () => {
                 </div>
               )}
               <div className="flex justify-between text-ink pt-3 mt-1.5 border-t border-rule text-base font-medium [font-feature-settings:'tnum']">
-                <span>قابل پرداخت</span>
+                <span>جمع سبد</span>
                 <span>{formatToman(subtotal + (giftWrap ? GIFT_WRAP_PRICE : 0))}</span>
               </div>
             </div>
             {onCheckout ? (
               <button
                 type="button"
-                className="block w-full text-center bg-plum text-bg py-4 text-sm font-medium border border-plum rounded-full transition-colors duration-[var(--dur-fast)] hover:bg-plum-dark hover:border-plum-dark"
+                className="block w-full text-center bg-ink text-bg py-4 text-sm font-medium border border-ink rounded-full transition-colors duration-[var(--dur-fast)] hover:bg-plum hover:border-plum"
                 onClick={closeCart}
               >
                 بازگشت به پرداخت
@@ -305,7 +305,7 @@ const CartDrawer: FC = () => {
             ) : (
               <a
                 href="/checkout"
-                className="block w-full text-center bg-plum text-bg py-4 text-sm font-medium border border-plum rounded-full transition-colors duration-[var(--dur-fast)] hover:bg-plum-dark hover:border-plum-dark"
+                className="block w-full text-center bg-ink text-bg py-4 text-sm font-medium border border-ink rounded-full transition-colors duration-[var(--dur-fast)] hover:bg-plum hover:border-plum"
                 onClick={closeCart}
               >
                 تکمیل سفارش

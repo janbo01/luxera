@@ -1,6 +1,5 @@
 import { type FC, type ChangeEvent, useState, useRef, useEffect } from 'react'
 import Icon from '../icons/Icon'
-import Wordmark from '../shared/Wordmark'
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
 import { useAuthStore } from '../../store/authStore'
@@ -166,20 +165,13 @@ const LoginModal: FC<Props> = ({ onClose, message, initialPhone }) => {
         <Icon name="close" size={16} />
       </button>
 
-      {/* h-[1lh] keeps the line box the text had, so the mark sits where its glyphs did */}
-      <div className="flex justify-center items-center h-[1lh] text-[26px] text-plum mb-1.5">
-        <Wordmark weight={500} tracking={0.2} />
-      </div>
-      <div className="text-[13px] text-muted mb-6">لوکسرا</div>
-      <div className="w-8 h-px bg-dust-rose mx-auto mb-6" />
-
       {message && (
         <p className="text-[13px] text-ink-2 bg-bg-2 border border-rule rounded-sm px-3 py-2 -mt-2 mb-4 text-center leading-[1.7]">
           {message}
         </p>
       )}
 
-      <h2 id="login-title" className="font-heading text-[18px] font-bold text-ink m-0 mb-2">
+      <h2 id="login-title" className="t-h3 text-ink m-0 mb-2 mt-2">
         {step === 'phone' ? 'ورود یا ثبت‌نام' : 'تأیید شماره'}
       </h2>
       <p className="text-[13px] text-muted m-0 mb-7 leading-[1.8]">
@@ -231,7 +223,7 @@ const LoginModal: FC<Props> = ({ onClose, message, initialPhone }) => {
             )}
           </div>
           <Button
-            className="w-full justify-center h-[50px] border-plum bg-plum hover:bg-plum-2 hover:border-plum-2"
+            className="w-full justify-center h-[50px]"
             onClick={handlePhoneSubmit}
             isLoading={loading}
           >
@@ -255,7 +247,7 @@ const LoginModal: FC<Props> = ({ onClose, message, initialPhone }) => {
                 value={toFa(digit)}
                 onChange={(e) => handleOtpChange(i, e.target.value)}
                 onKeyDown={(e) => handleOtpKeyDown(i, e)}
-                className={`w-16 h-[68px] text-center text-[26px] [font-feature-settings:'tnum'] border-[1.5px] border-field rounded-[var(--radius)] bg-bg text-plum outline-none transition-[border-color,box-shadow] duration-[var(--dur-fast)] font-semibold focus:border-plum focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-plum)_14%,transparent)] max-[640px]:w-14 max-[640px]:h-[60px] max-[640px]:text-[22px]${loading ? ' opacity-40' : ''}`}
+                className={`w-14 h-[56px] text-center text-[22px] [font-feature-settings:'tnum'] border-[1.5px] border-field rounded-[var(--radius)] bg-bg text-plum outline-none transition-[border-color,box-shadow] duration-[var(--dur-fast)] font-semibold focus:border-plum focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-plum)_14%,transparent)] max-[640px]:w-12 max-[640px]:h-[52px] max-[640px]:text-[20px]${loading ? ' opacity-40' : ''}`}
                 // readOnly, not disabled: a wrong code can put focus (and the phone keyboard)
                 // straight back in the first box.
                 readOnly={loading}
