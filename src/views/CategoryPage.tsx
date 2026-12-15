@@ -487,7 +487,6 @@ const CategoryPage: FC<CategoryPageProps> = ({
   // lands on another.
   const restoreKey = `lx-cat:${id}?${sort}|${colorKey}|${priceMin}-${priceMax}|${viewMode}`
   const restoredRef = useRef(false)
-  const sortRefs = useRef<Partial<Record<SortKey, HTMLButtonElement | null>>>({})
   useEffect(() => {
     // Once a navigation away starts, ScrollToTop may glide the page up: keep the last real offset.
     let leaving = false
@@ -558,23 +557,6 @@ const CategoryPage: FC<CategoryPageProps> = ({
   const currentSortLabel = SORT_OPTIONS.find((o) => o.key === sort)?.label ?? ''
 
   // Radio-group keys: arrows pick the next/previous sort; in RTL the left arrow goes forward.
-  const onSortKeyDown = (e: React.KeyboardEvent) => {
-    const n = sortOptions.length
-    const i = Math.max(
-      0,
-      sortOptions.findIndex((o) => o.key === sort),
-    )
-    let to: number
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') to = (i + 1) % n
-    else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') to = (i - 1 + n) % n
-    else if (e.key === 'Home') to = 0
-    else if (e.key === 'End') to = n - 1
-    else return
-    e.preventDefault()
-    const next = sortOptions[to].key
-    handleSort(next)
-    sortRefs.current[next]?.focus()
-  }
 
   return (
     <PullToRefresh onRefresh={handleRefresh}>
@@ -601,34 +583,28 @@ const CategoryPage: FC<CategoryPageProps> = ({
 
             <div className="flex-1" />
 
-            {/* Sort — visible options instead of a hidden dropdown (desktop) */}
-            <div
-              role="radiogroup"
-              aria-label="مرتب‌سازی"
-              className="flex items-center gap-1 max-[1100px]:hidden"
-              onKeyDown={onSortKeyDown}
-            >
-              <span className="text-[12.5px] text-muted me-1" aria-hidden="true">
-                مرتب‌سازی:
-              </span>
-              {sortOptions.map((opt) => (
-                <button
-                  key={opt.key}
-                  type="button"
-                  ref={(el) => {
-                    sortRefs.current[opt.key] = el
-                  }}
-                  role="radio"
-                  aria-checked={sort === opt.key}
-                  // Roving tabindex: one Tab stop for the group, arrows move the choice.
-                  tabIndex={sort === opt.key ? 0 : -1}
-                  onClick={() => handleSort(opt.key)}
-                  className={`min-h-11 px-3.5 rounded-full text-[13px] transition-colors duration-[var(--dur-fast)] cursor-pointer ${sort === opt.key ? 'bg-ink text-bg' : 'text-ink-2 hover:bg-bg-2'}`}
+            {/* Sort (desktop): one labelled native select, as in the design. Phones use the sheet. */}
+            <label className="flex items-center gap-2 text-[13.5px] text-ink-2 max-[1100px]:hidden">
+              مرتب‌سازی
+              <span className="relative inline-flex">
+                <select
+                  value={sort}
+                  onChange={(e) => handleSort(e.target.value as SortKey)}
+                  className="appearance-none min-h-11 ps-4 pe-10 rounded-full border border-field bg-surface text-[14px] text-ink cursor-pointer outline-none focus-visible:border-ink"
                 >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+                  {sortOptions.map((opt) => (
+                    <option key={opt.key} value={opt.key}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+                <Icon
+                  name="chevron-down"
+                  size={14}
+                  className="absolute end-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted"
+                />
+              </span>
+            </label>
           </div>
 
           {/* Applied filter chips */}
