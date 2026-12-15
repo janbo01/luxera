@@ -6,6 +6,7 @@ import HomeCategories from '../components/home/HomeCategories'
 import GiftBanner from '../components/home/GiftBanner'
 import RecentlyViewed from '../components/product/RecentlyViewed'
 import { splitHomeLists } from '../components/home/homePicks'
+import { POOL_KEY } from '../utils/stock'
 import BlogCarousel from '../components/home/BlogCarousel'
 import {
   fetchHomeData,
@@ -30,6 +31,13 @@ const footerScript = buildFooterScript(footerData)
 
 // Each island gets only the rows it renders (the full lists were ~180 products of props).
 const homeSplit = splitHomeLists(homeLists.data)
+
+// Two photos for the gift band: the last in-stock pieces of the pool, so they differ from the
+// new-arrivals row near the top.
+const giftImages = (homeSplit.upper?.carousels?.[POOL_KEY] ?? [])
+  .filter((p) => p.image_url && p.stock_count !== 0)
+  .slice(-2)
+  .map((p) => p.image_url as string)
 
 const BASE_TITLE = 'Luxera · لوکسرا'
 
@@ -70,7 +78,7 @@ const homeJsonLd = safeJson([
   <div id="lx-fold" hidden></div>
   <HomeCategories client:idle lists={homeSplit.categories} />
   <HomePage client:load lists={homeSplit.upper} />
-  <GiftBanner />
+  <GiftBanner images={giftImages} />
   <RecentlyViewed client:idle min={3} />
   <BlogCarousel client:visible initial={homeLists.data?.blog} />
 </BaseLayout>

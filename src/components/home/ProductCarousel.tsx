@@ -33,11 +33,9 @@ interface ProductCarouselProps {
   panel?: { id: string; labelledBy: string }
 }
 
-// ~2.2 cards visible on phones (the peek signals the row scrolls), ~4.5 on desktop.
-const CARD_W = 'clamp(150px,42vw,272px)'
-
 const SkeletonCard = () => (
-  <div className="animate-pulse flex-shrink-0" style={{ width: CARD_W }}>
+  // ~2.2 cards visible on phones (the peek signals the row scrolls); four per row from md up.
+  <div className="animate-pulse flex-shrink-0 w-[clamp(150px,42vw,272px)] md:w-auto md:[&:nth-child(n+5)]:hidden">
     <div className="aspect-square bg-plate rounded-[var(--radius)]" />
     <div className="pt-3.5 flex flex-col gap-2.5">
       <div className="h-4 bg-plate rounded w-4/5" />
@@ -143,13 +141,16 @@ const ProductCarousel: FC<ProductCarouselProps> = ({
           aside={
             <>
               {link && <ViewAllLink href={link}>مشاهده‌ی همه</ViewAllLink>}
-              <CarouselArrows
-                canPrev={canPrev}
-                canNext={canNext}
-                onScroll={scroll}
-                prevLabel="محصول قبلی"
-                nextLabel="محصول بعدی"
-              />
+              {/* Desktop shows the first row as a grid, so the arrows are for the phone rail. */}
+              <span className="contents md:hidden">
+                <CarouselArrows
+                  canPrev={canPrev}
+                  canNext={canNext}
+                  onScroll={scroll}
+                  prevLabel="محصول قبلی"
+                  nextLabel="محصول بعدی"
+                />
+              </span>
             </>
           }
         />
@@ -187,15 +188,16 @@ const ProductCarousel: FC<ProductCarouselProps> = ({
               'aria-labelledby': panel.labelledBy,
               tabIndex: 0,
             })}
-            className="flex gap-3.5 sm:gap-5 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-2 -mx-[var(--pad)] px-[var(--pad)] scroll-px-[var(--pad)] [direction:rtl]"
+            // Phones: a swipeable rail. md and up: one row of four in a grid, as in the design;
+            // «مشاهده‌ی همه» leads to the rest.
+            className="flex gap-3.5 sm:gap-5 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-2 -mx-[var(--pad)] px-[var(--pad)] scroll-px-[var(--pad)] [direction:rtl] md:grid md:grid-cols-4 md:gap-x-5 md:overflow-visible md:mx-0 md:px-0 md:pb-0"
           >
             {loading
               ? SKELETONS
               : products.map((product, i) => (
                   <div
                     key={product.id}
-                    className="snap-start flex-shrink-0"
-                    style={{ width: CARD_W }}
+                    className="snap-start flex-shrink-0 w-[clamp(150px,42vw,272px)] md:w-auto md:[&:nth-child(n+5)]:hidden"
                   >
                     <ProductCard product={product} onAdd={addItem} priority={i < 2} />
                   </div>

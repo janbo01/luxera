@@ -7,7 +7,6 @@ import { useCarousel } from '../../hooks'
 import ViewAllLink from '../shared/ViewAllLink'
 import type { HomeInitialData } from './homeInitial'
 import { imgSet } from '../../utils/cdnImage'
-import Icon from '../icons/Icon'
 import { LABELS } from '../../data/navigation'
 
 const VISIBLE = 3
@@ -23,21 +22,18 @@ const BlogCard = memo(function BlogCard({ post }: { post: ApiBlogPost }) {
     : null
 
   return (
-    <a
-      href={`/blog/${post.slug}`}
-      className="group flex-shrink-0 w-[clamp(260px,30vw,360px)] flex flex-col border border-rule hover:border-plum rounded-[var(--radius)] overflow-hidden card-lift animate-rise bg-surface"
-    >
-      <div className="aspect-[3/2] overflow-hidden bg-plate flex-shrink-0">
+    <a href={`/blog/${post.slug}`} className="group flex flex-col gap-3 rounded-[var(--radius)]">
+      <div className="aspect-[16/10] overflow-hidden bg-plate rounded-[var(--radius)] flex-shrink-0">
         {post.featured_image_url ? (
           <img
             {...imgSet(post.featured_image_url, {
               widths: [320, 480, 640],
-              ratio: 3 / 2,
-              sizes: '(max-width: 720px) 80vw, 360px',
+              ratio: 16 / 10,
+              sizes: '(max-width: 767px) 80vw, 31vw',
             })}
             alt=""
-            width={360}
-            height={240}
+            width={480}
+            height={300}
             loading="lazy"
             decoding="async"
             className="w-full h-full object-cover transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] group-hover:scale-[1.04]"
@@ -46,37 +42,21 @@ const BlogCard = memo(function BlogCard({ post }: { post: ApiBlogPost }) {
           <div className="w-full h-full blog-placeholder-art" />
         )}
       </div>
-      <div className="p-5 flex flex-col gap-2 flex-1">
-        {date && <span className="text-[12px] text-muted">{date}</span>}
-        <h3 className="font-heading font-bold text-[clamp(14px,1.6vw,17px)] leading-[1.55] text-ink group-hover:text-plum transition-colors duration-[var(--dur-fast)] flex-1 line-clamp-2">
+      <div className="flex flex-col gap-1.5 px-0.5">
+        {date && <span className="text-[12.5px] font-medium text-copper-dark">{date}</span>}
+        <h3 className="font-heading font-bold text-[17px] md:text-[19px] leading-[1.6] text-ink group-hover:text-plum transition-colors duration-[var(--dur-fast)] line-clamp-2 m-0">
           {post.title}
         </h3>
-        {post.excerpt ? (
-          <p className="text-[13px] leading-[1.8] text-ink-2 line-clamp-2">{post.excerpt}</p>
-        ) : null}
-        <span className="mt-2 inline-flex items-center gap-1.5 text-[13px] text-plum font-medium">
-          ادامه مطلب
-          <span
-            aria-hidden="true"
-            className="transition-transform duration-[var(--dur-fast)] group-hover:-translate-x-1"
-          >
-            <Icon name="arrow-left" size={14} strokeWidth={1.8} />
-          </span>
-        </span>
       </div>
     </a>
   )
 })
 
 const SkeletonCard = () => (
-  <div className="animate-pulse flex-shrink-0 w-[clamp(260px,30vw,360px)] border border-rule rounded-[var(--radius)] overflow-hidden bg-surface">
-    <div className="aspect-[3/2] bg-plate" />
-    <div className="p-5 flex flex-col gap-3">
-      <div className="h-2.5 bg-plate w-20 rounded" />
-      <div className="h-4 bg-plate w-5/6 rounded" />
-      <div className="h-3 bg-plate w-full rounded" />
-      <div className="h-3 bg-plate w-4/5 rounded" />
-    </div>
+  <div className="animate-pulse flex-shrink-0 w-[clamp(240px,80vw,360px)] md:w-auto flex flex-col gap-3">
+    <div className="aspect-[16/10] bg-plate rounded-[var(--radius)]" />
+    <div className="h-2.5 bg-plate w-20 rounded" />
+    <div className="h-4 bg-plate w-5/6 rounded" />
   </div>
 )
 
@@ -121,31 +101,37 @@ const BlogCarousel: FC<BlogCarouselProps> = ({ initial }) => {
       <SectionHeader
         title={
           <>
-            تازه‌های <em>{LABELS.blog}</em>
+            {LABELS.blog}‌ی <em>لوکسرا</em>
           </>
         }
         aside={
           <>
-            <ViewAllLink href="/blog">همه‌ی مطالب {LABELS.blog}</ViewAllLink>
-            <CarouselArrows
-              canPrev={canPrev}
-              canNext={canNext}
-              onScroll={scroll}
-              prevLabel="مقاله قبلی"
-              nextLabel="مقاله بعدی"
-            />
+            <ViewAllLink href="/blog">همه‌ی مقاله‌ها</ViewAllLink>
+            <span className="contents md:hidden">
+              <CarouselArrows
+                canPrev={canPrev}
+                canNext={canNext}
+                onScroll={scroll}
+                prevLabel="مقاله قبلی"
+                nextLabel="مقاله بعدی"
+              />
+            </span>
           </>
         }
       />
 
       <div
         ref={trackRef}
-        className="flex gap-4 sm:gap-6 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-2 -mx-[var(--pad)] px-[var(--pad)] scroll-px-[var(--pad)] [direction:rtl]"
+        // Phones: a swipeable row. md and up: the three newest side by side, as in the design.
+        className="flex gap-4 sm:gap-6 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-2 -mx-[var(--pad)] px-[var(--pad)] scroll-px-[var(--pad)] [direction:rtl] md:grid md:grid-cols-3 md:overflow-visible md:mx-0 md:px-0 md:pb-0"
       >
         {showSkeletons
           ? SKELETONS
           : posts.map((post) => (
-              <div key={post.id} className="snap-start">
+              <div
+                key={post.id}
+                className="snap-start flex-shrink-0 w-[clamp(240px,80vw,360px)] md:w-auto md:[&:nth-child(n+4)]:hidden"
+              >
                 <BlogCard post={post} />
               </div>
             ))}
