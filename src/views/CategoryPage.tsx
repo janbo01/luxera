@@ -26,7 +26,6 @@ import Icon from '../components/icons/Icon'
 import SoldStrip from '../components/category/SoldStrip'
 import LoadError from '../components/shared/LoadError'
 import { Modal } from '../components/ui/Modal'
-import { LayoutGrid, Grid3x3, List, Columns4 } from 'lucide-react'
 import { lastNavigationType } from '../components/layout/ScrollToTop'
 
 declare global {
@@ -88,12 +87,8 @@ export const PER_PAGE = 12
 const EMPTY_MATERIALS: string[] = []
 const EMPTY_MATERIAL_COUNTS: Record<string, number> = {}
 
-const VIEW_MODES = [
-  { mode: 'cols-2', title: '۲ ستون', Icon: LayoutGrid },
-  { mode: '', title: '۳ ستون', Icon: Grid3x3 },
-  { mode: 'cols-4', title: '۴ ستون', Icon: Columns4 },
-  { mode: 'list', title: 'نمای فهرستی', Icon: List },
-] as const
+/** Grid layouts an old ?view= link may ask for (the toggle that set them is gone). */
+const VIEW_MODES: readonly string[] = ['cols-2', '', 'cols-4', 'list']
 
 /** Sort, filters and view as they live in the query string (?sort=&colors=&min=&max=&view=). */
 export interface CategoryQuery {
@@ -128,7 +123,7 @@ export function parseCategoryQuery(params: URLSearchParams): CategoryQuery {
   const max = clampPrice(params.get('max'), preset?.max ?? MAX_PRICE)
   if (min > max) min = 0
   const rawView = params.get('view') ?? ''
-  const view = VIEW_MODES.some((v) => v.mode === rawView) ? rawView : ''
+  const view = VIEW_MODES.includes(rawView) ? rawView : ''
   return { sort, colors, min, max, view }
 }
 
@@ -206,7 +201,8 @@ const CategoryPage: FC<CategoryPageProps> = ({
   const [sort, setSort] = useState<SortKey>(initialQuery.sort)
   const [sortOpen, setSortOpen] = useState(false)
   const [filterOpen, setFilterOpen] = useState(false)
-  const [viewMode, setViewMode] = useState<string>(initialQuery.view)
+  // Old links may still carry ?view=list; the toggle is gone, the layout still honours it.
+  const viewMode = initialQuery.view
   const [page, setPage] = useState(initialPage)
 
   const [priceMin, setPriceMin] = useState(initialQuery.min)
@@ -587,10 +583,10 @@ const CategoryPage: FC<CategoryPageProps> = ({
       </div>
 
       <section className="max-w-[1480px] mx-auto px-[clamp(20px,4vw,56px)]">
-        {/* ── Toolbar: result count · visible sort options · view mode ── */}
+        {/* ── Toolbar: result count · sort options ── */}
         <div className="mt-6 md:mt-8 mb-6 pb-4 border-b border-rule">
           <div className="flex items-center gap-4 flex-wrap">
-            <h2 className="m-0 text-[14px] font-body font-normal text-muted">
+            <p className="m-0 text-[14px] text-muted" aria-live="polite">
               {loading ? (
                 'در حال بارگذاری…'
               ) : (
@@ -601,7 +597,7 @@ const CategoryPage: FC<CategoryPageProps> = ({
                   محصول موجود
                 </>
               )}
-            </h2>
+            </p>
 
             <div className="flex-1" />
 
@@ -630,26 +626,6 @@ const CategoryPage: FC<CategoryPageProps> = ({
                   className={`min-h-11 px-3.5 rounded-full text-[13px] transition-colors duration-[var(--dur-fast)] cursor-pointer ${sort === opt.key ? 'bg-ink text-bg' : 'text-ink-2 hover:bg-bg-2'}`}
                 >
                   {opt.label}
-                </button>
-              ))}
-            </div>
-
-            {/* View mode */}
-            <div
-              role="group"
-              aria-label="نحوه‌ی نمایش"
-              className="inline-flex gap-0.5 bg-surface ring-1 ring-inset ring-rule rounded-full p-1 max-sm:hidden"
-            >
-              {VIEW_MODES.map(({ mode, title, Icon: ModeIcon }) => (
-                <button
-                  key={mode || 'default'}
-                  className={`w-11 h-11 rounded-full grid place-items-center cursor-pointer transition-colors duration-[var(--dur-fast)] ${viewMode === mode ? 'bg-ink text-bg' : 'text-muted hover:text-ink'}`}
-                  onClick={() => setViewMode(mode)}
-                  title={title}
-                  aria-label={title}
-                  aria-pressed={viewMode === mode}
-                >
-                  <ModeIcon size={15} strokeWidth={1.6} />
                 </button>
               ))}
             </div>

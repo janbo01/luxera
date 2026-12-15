@@ -127,7 +127,7 @@ const OwnWishlist: FC = () => {
       {items.length === 0 ? (
         /* Empty state */
         <div className="flex flex-col items-center justify-center py-20 px-6 pb-[120px] text-center">
-          <div className="w-[88px] h-[88px] bg-plate rounded-full flex items-center justify-center text-muted mb-7 animate-[wishlist-pulse_3s_ease-in-out_infinite]">
+          <div className="w-[88px] h-[88px] bg-plate rounded-full flex items-center justify-center text-muted mb-7">
             <Icon name="heart" size={48} />
           </div>
           <h2 className="t-h3 m-0 mb-3">هنوز قطعه‌ای ذخیره نکرده‌اید</h2>

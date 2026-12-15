@@ -210,17 +210,6 @@
   }
 }
 
-@keyframes wishlist-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(1.06);
-  }
-}
-
 @keyframes sg-fade-in {
   from {
     opacity: 0;
