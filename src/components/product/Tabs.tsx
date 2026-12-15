@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, Fragment, type FC, type KeyboardEvent } from 'react'
+import { useEffect, useState, Fragment, type FC, type ReactNode } from 'react'
 import Icon from '../icons/Icon'
 import { DELIVERY_PROMISE, SHIPPING, SHIPPING_LABEL, SHIPPING_NOTE } from '../../data/shipping'
 import { PRODUCT_DETAIL } from '../../data/productDetail'
@@ -22,16 +22,47 @@ const TAB_LABELS: { id: TabId; label: string }[] = [
   { id: 'shipping', label: 'ارسال و بازگشت' },
 ]
 
+/** One fold-out section: the summary is the section's heading. */
+const FoldSection: FC<{
+  id: TabId
+  open: boolean
+  onToggle: (open: boolean) => void
+  children: ReactNode
+}> = ({ id, open, onToggle, children }) => (
+  <details
+    open={open}
+    onToggle={(e) => onToggle(e.currentTarget.open)}
+    className="group border-b border-rule"
+  >
+    <summary className="flex items-center justify-between gap-3 min-h-14 py-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+      <h2 className="m-0 font-body text-[15.5px] font-semibold text-ink">
+        {TAB_LABELS.find((t) => t.id === id)!.label}
+      </h2>
+      <Icon
+        name="chevron-down"
+        size={16}
+        className="text-muted transition-transform duration-[var(--dur-fast)] group-open:rotate-180"
+      />
+    </summary>
+    <div className="pb-6">{children}</div>
+  </details>
+)
+
 const Tabs: FC<TabsProps> = ({ product }) => {
-  const [activeTab, setActiveTab] = useState<TabId>('desc')
-  const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({})
+  // Which sections are open; the description starts open, the rest folded.
+  const [open, setOpen] = useState<Record<TabId, boolean>>({
+    desc: true,
+    specs: false,
+    care: false,
+    shipping: false,
+  })
   const p = product ?? PRODUCT_DETAIL
 
-  // «توضیحات کامل» in the info panel (and a #details link) open the description tab,
-  // whichever tab was showing, then bring the section into view.
+  // «توضیحات کامل» in the info panel (and a #details link) open the description and bring
+  // it into view.
   useEffect(() => {
     const showDesc = () => {
-      setActiveTab('desc')
+      setOpen((o) => ({ ...o, desc: true }))
       requestAnimationFrame(() =>
         document
           .getElementById('details')
@@ -49,32 +80,12 @@ const Tabs: FC<TabsProps> = ({ product }) => {
     }
   }, [])
 
-  // RTL: the left arrow goes to the next tab.
-  const onTabKey = (e: KeyboardEvent) => {
-    const i = TAB_LABELS.findIndex((t) => t.id === activeTab)
-    const n = TAB_LABELS.length
-    const to =
-      e.key === 'ArrowLeft'
-        ? (i + 1) % n
-        : e.key === 'ArrowRight'
-          ? (i - 1 + n) % n
-          : e.key === 'Home'
-            ? 0
-            : e.key === 'End'
-              ? n - 1
-              : -1
-    if (to < 0) return
-    e.preventDefault()
-    const id = TAB_LABELS[to].id
-    setActiveTab(id)
-    tabRefs.current[id]?.focus()
-  }
-  const panelProps = (id: TabId) => ({
-    role: 'tabpanel' as const,
-    id: `tab-panel-${id}`,
-    'aria-labelledby': `tab-${id}`,
-    tabIndex: 0,
+  const sec = (id: TabId) => ({
+    id,
+    open: open[id],
+    onToggle: (isOpen: boolean) => setOpen((o) => (o[id] === isOpen ? o : { ...o, [id]: isOpen })),
   })
+
   // Reference data moved here from the top of the info panel.
   const specs: string[][] = [
     ...p.specs,
@@ -83,42 +94,15 @@ const Tabs: FC<TabsProps> = ({ product }) => {
   ]
 
   return (
-    <section id="details" className="pt-8 md:pt-[72px] px-[var(--pad)] mb-0 scroll-mt-24">
-      {/* Four short tabs share the width on phones, so none is cut off. */}
-      <div
-        role="tablist"
-        aria-label="جزئیات محصول"
-        className="grid grid-cols-4 md:flex md:items-center border-b border-rule"
-        onKeyDown={onTabKey}
-      >
-        {TAB_LABELS.map(({ id, label }) => (
-          <button
-            key={id}
-            ref={(el) => {
-              tabRefs.current[id] = el
-            }}
-            type="button"
-            role="tab"
-            id={`tab-${id}`}
-            aria-selected={activeTab === id}
-            aria-controls={`tab-panel-${id}`}
-            tabIndex={activeTab === id ? 0 : -1}
-            className={`px-1 md:px-[22px] py-4 md:py-[18px] font-body text-[13.5px] md:text-[14px] border-b-2 -mb-px transition-colors duration-[var(--dur-fast)] relative whitespace-nowrap text-center ${activeTab === id ? 'border-b-ink text-ink font-semibold' : 'border-b-transparent text-muted font-medium hover:text-ink-2'}`}
-            onClick={() => setActiveTab(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <div className="py-10">
-        {/* Description */}
-        <div
-          className={`${p.highlights.length > 0 ? 'grid-cols-2' : 'grid-cols-1'} gap-12 items-start max-md:grid-cols-1 max-md:gap-8 ${activeTab === 'desc' ? 'grid' : 'hidden'}`}
-          {...panelProps('desc')}
-        >
+    <section
+      id="details"
+      aria-label="جزئیات محصول"
+      className="mt-6 border-t border-rule scroll-mt-24"
+    >
+      {/* Description */}
+      <FoldSection {...sec('desc')}>
+        <div className="grid grid-cols-1 gap-6">
           <div>
-            <h2 className="t-h3 m-0 mb-4 flex items-center gap-2.5">درباره‌ی این محصول</h2>
             {p.description.split('\n\n').map((para, i) => (
               <p key={i} className="m-0 mb-3.5 text-[15px] leading-[1.95] text-ink-2 max-w-[68ch]">
                 {para}
@@ -151,12 +135,10 @@ const Tabs: FC<TabsProps> = ({ product }) => {
         </div>
 
         {/* Specs */}
-        <div
-          className={`grid-cols-2 gap-12 items-start max-md:grid-cols-1 max-md:gap-8 ${activeTab === 'specs' ? 'grid' : 'hidden'}`}
-          {...panelProps('specs')}
-        >
+      </FoldSection>
+      <FoldSection {...sec('specs')}>
+        <div className="grid grid-cols-1 gap-6">
           <div>
-            <h2 className="t-h3 m-0 mb-4 flex items-center gap-2.5">مشخصات فنی</h2>
             <div className="grid [grid-template-columns:auto_1fr] border-t border-rule text-[14px]">
               {specs.map(([k, v], i) => (
                 <Fragment key={i}>
@@ -202,12 +184,10 @@ const Tabs: FC<TabsProps> = ({ product }) => {
         </div>
 
         {/* Care */}
-        <div
-          className={`grid-cols-2 gap-12 items-start max-md:grid-cols-1 max-md:gap-8 ${activeTab === 'care' ? 'grid' : 'hidden'}`}
-          {...panelProps('care')}
-        >
+      </FoldSection>
+      <FoldSection {...sec('care')}>
+        <div className="grid grid-cols-1 gap-6">
           <div>
-            <h2 className="t-h3 m-0 mb-4 flex items-center gap-2.5">نگهداری</h2>
             <p className="m-0 mb-3.5 text-[15px] leading-[1.95] text-ink-2 max-w-[55ch]">
               پیش از حمام، شنا یا ورزش زیورآلاتتان را دربیاورید. نگذارید عطر، اسپری مو یا مواد
               شوینده با آن‌ها تماس پیدا کند. پس از هر بار استفاده، با پارچه‌ای نرم تمیزشان کنید و در
@@ -245,12 +225,10 @@ const Tabs: FC<TabsProps> = ({ product }) => {
         </div>
 
         {/* Shipping */}
-        <div
-          className={`grid-cols-2 gap-12 items-start max-md:grid-cols-1 max-md:gap-8 ${activeTab === 'shipping' ? 'grid' : 'hidden'}`}
-          {...panelProps('shipping')}
-        >
+      </FoldSection>
+      <FoldSection {...sec('shipping')}>
+        <div className="grid grid-cols-1 gap-6">
           <div>
-            <h2 className="t-h3 m-0 mb-4 flex items-center gap-2.5">ارسال و بازگشت</h2>
             <p className="m-0 mb-3.5 text-[15px] leading-[1.95] text-ink-2 max-w-[55ch]">
               {DELIVERY_PROMISE.tehran}. {DELIVERY_PROMISE.iran}. ارسال {SHIPPING_LABEL} است.{' '}
               {SHIPPING_NOTE}
@@ -282,7 +260,7 @@ const Tabs: FC<TabsProps> = ({ product }) => {
             </ul>
           </div>
         </div>
-      </div>
+      </FoldSection>
     </section>
   )
 }

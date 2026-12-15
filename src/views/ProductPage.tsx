@@ -9,7 +9,6 @@ import InfoPanel from '../components/product/InfoPanel'
 import Tabs from '../components/product/Tabs'
 import Reviews from '../components/product/Reviews'
 import Related from '../components/product/Related'
-import CompleteTheLook from '../components/product/CompleteTheLook'
 import RecentlyViewed from '../components/product/RecentlyViewed'
 import SizeGuideModal from '../components/product/SizeGuideModal'
 import { useCartStore } from '../store/cartStore'
@@ -92,14 +91,12 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
     productComments,
     productCommentsTotal,
     productRelated,
-    productLook,
   } = initialData ?? {}
   const initialApiDetail = getInitialApiDetail(id, serverProduct)
   // The server's first page of reviews, when it belongs to this product.
   const seededComments = initialApiDetail ? productCommentsTotal : undefined
   // The server's rails, only while they belong to the product being shown.
   const seededRelated = initialApiDetail ? (productRelated as ApiProduct[] | undefined) : undefined
-  const seededLook = initialApiDetail ? (productLook as ApiProduct[] | undefined) : undefined
 
   // Initialise from server-provided data so SSR and first client render match
   const [product, setProduct] = useState<ProductDetail | null>(() =>
@@ -224,15 +221,19 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
       >
         <div className="grid grid-cols-1 lg:grid-cols-[52%_1fr] gap-8 lg:gap-12 items-start">
           <Gallery images={apiDetail?.images} productName={product.fa} />
-          <InfoPanel
-            product={product.cat || !category ? product : { ...product, cat: category.fa }}
-            apiColors={apiDetail?.colors}
-            apiSizes={apiDetail?.sizes}
-            apiVariants={apiDetail?.variants}
-            onAdd={addItem}
-            onSizeGuide={sizeGuide ? handleSizeGuide : undefined}
-            categoryHref={category ? `/category/${category.id}` : undefined}
-          />
+          {/* The buy box, then the fold-out details (description, specs, care, shipping). */}
+          <div className="min-w-0">
+            <InfoPanel
+              product={product.cat || !category ? product : { ...product, cat: category.fa }}
+              apiColors={apiDetail?.colors}
+              apiSizes={apiDetail?.sizes}
+              apiVariants={apiDetail?.variants}
+              onAdd={addItem}
+              onSizeGuide={sizeGuide ? handleSizeGuide : undefined}
+              categoryHref={category ? `/category/${category.id}` : undefined}
+            />
+            <Tabs product={product} />
+          </div>
         </div>
       </section>
       {/* A sold piece keeps its page (and its search ranking); what's buyable comes first. */}
@@ -246,18 +247,12 @@ const ProductPage: FC<ProductPageProps> = ({ id, initialData }) => {
           initialItems={seededRelated}
         />
       )}
-      <Tabs product={product} />
       <Reviews
         productId={apiDetail?.id ?? id!}
         rating={product.rating}
         reviewCount={product.reviewCount}
         initialComments={productComments as ApiCommentResponse[] | undefined}
         initialTotal={seededComments}
-      />
-      <CompleteTheLook
-        categoryId={product.catId}
-        excludeId={apiDetail?.id ?? id}
-        initialPicks={seededLook}
       />
       {!soldOut && (
         <Related

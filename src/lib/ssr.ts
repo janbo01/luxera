@@ -5,7 +5,6 @@
 import { createHash } from 'node:crypto'
 import { deriveThemeCSS } from '../utils/themeTokens'
 import { CATEGORIES } from '../data/categories'
-import { lookSlugs } from '../data/lookPairs'
 import { CLAIMS } from '../data/claims'
 import { imgSet, HERO_LCP } from '../utils/cdnImage'
 import { hasPrice, isApiSoldOut, POOL_FETCH, POOL_KEY, RAIL_FETCH } from '../utils/stock'
@@ -421,27 +420,14 @@ async function fetchCategoryPage(categoryId: string, limit: number): Promise<Sli
   }
 }
 
-/** The product page's lower rails, so they're in the HTML instead of 4–5 client requests:
- *  the category list for «محصولات مشابه» and one in-stock piece per paired category for
- *  «با این قطعه ست کنید». Undefined (not []) when unavailable, so the islands fetch on their own. */
+/** The product page's «محصولات مشابه» row, so it's in the HTML instead of a client request.
+ *  Undefined (not []) when unavailable, so the island fetches on its own. */
 async function fetchProductRails(
-  productId: string,
   categoryId: string | undefined,
-  cats: Array<{ id: string; name: string }>,
-  categorySlug: string | null,
-): Promise<{ related?: SlimProduct[]; look?: SlimProduct[] }> {
+): Promise<{ related?: SlimProduct[] }> {
   if (!categoryId) return {}
-  const lookIds = lookSlugs(categorySlug ?? '')
-    .map((slug) => cats.find((c) => c.name === CATEGORIES.find((l) => l.id === slug)?.fa)?.id)
-    .filter((id): id is string => !!id)
-  const [related, ...lookPages] = await Promise.all([
-    fetchCategoryPage(categoryId, 16),
-    ...lookIds.map((id) => fetchCategoryPage(id, 4)),
-  ])
-  const look = lookPages
-    .map((items) => items.find((p) => p.id !== productId && p.stock_count !== 0))
-    .filter((p): p is SlimProduct => !!p)
-  return { related: related.length ? related : undefined, look: look.length ? look : undefined }
+  const related = await fetchCategoryPage(categoryId, 16)
+  return { related: related.length ? related : undefined }
 }
 
 async function loadHomeLists(): Promise<HomeInitialData | null> {
@@ -676,7 +662,7 @@ export async function fetchProductData(idOrSlug: string) {
       const cats = categoryId ? await fetchCategories() : []
       const apiCategory = cats.find((c) => c.id === categoryId)
       const slug = (apiCategory && CATEGORIES.find((c) => c.fa === apiCategory.name)?.id) ?? null
-      const rails = productId ? await fetchProductRails(productId, categoryId, cats, slug) : {}
+      const rails = productId ? await fetchProductRails(categoryId) : {}
       return { slug, rails }
     }
     const [, { slug: productCategorySlug, rails }] = await Promise.all([
@@ -690,7 +676,6 @@ export async function fetchProductData(idOrSlug: string) {
         productCommentsTotal,
         productCategorySlug,
         productRelated: rails.related,
-        productLook: rails.look,
       },
       initialScript: jsonIsland('__PRODUCT_INITIAL__', product),
       // React already emits a preload for the gallery's first <img> (fetchPriority="high")
