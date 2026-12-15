@@ -10,6 +10,8 @@ import { imgUrl } from '../../utils/cdnImage'
 import { formatNumber, formatToman, toFa, toLatinDigits, UNIT_SPACE } from '../../utils/format'
 import type { CartVariant, Order, Product } from '../../types'
 import LoadError from '../shared/LoadError'
+import Icon from '../icons/Icon'
+import { BTN_CLS } from '../ui/Button'
 import {
   BTN_MUTE,
   BTN_PRIMARY,
@@ -243,6 +245,24 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry, focusOrderId }) => {
     [orders],
   )
 
+  // No orders yet: a search box and status filters over nothing are noise; point to the shop.
+  if (state === 'ready' && orders.length === 0) {
+    return (
+      <div className="flex flex-col items-center gap-3 text-center bg-surface border border-rule rounded-[var(--radius)] px-6 py-14">
+        <span className="w-14 h-14 rounded-full bg-bg-2 grid place-items-center text-plum">
+          <Icon name="bag" size={22} />
+        </span>
+        <h2 className="t-h3 m-0 text-ink">هنوز سفارشی ثبت نکرده‌اید</h2>
+        <p className="m-0 text-[14px] text-muted max-w-[36ch] leading-[1.8]">
+          سفارش‌هایتان با وضعیت ارسال و کد رهگیری این‌جا دیده می‌شوند.
+        </p>
+        <a href="/category/new" className={`${BTN_CLS} mt-2`}>
+          دیدن تازه‌ترین مدل‌ها
+        </a>
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col gap-3.5">
       {/* Toolbar */}
@@ -295,9 +315,7 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry, focusOrderId }) => {
           <LoadError what="سفارش‌ها" onRetry={onRetry} />
         )}
         {state === 'ready' && filtered.length === 0 && (
-          <div className="text-center py-14 text-muted text-sm">
-            {orders.length === 0 ? 'هنوز سفارشی ثبت نکرده‌اید.' : 'سفارشی با این فیلتر پیدا نشد.'}
-          </div>
+          <div className="text-center py-14 text-muted text-sm">سفارشی با این فیلتر پیدا نشد.</div>
         )}
         {filtered.map((order) => {
           const isOpen = expanded === order.id

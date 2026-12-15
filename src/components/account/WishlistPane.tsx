@@ -7,6 +7,8 @@ import { isSoldOut, soldOutLast } from '../../utils/stock'
 import { needsChoice } from '../../utils/productChoice'
 import ProductCard from '../product/ProductCard'
 import UndoToast from '../shared/UndoToast'
+import Icon from '../icons/Icon'
+import { BTN_CLS } from '../ui/Button'
 import { BTN_MUTE, BTN_SM, CARD, IC_SECT, IcoHeart, SECTION_B, SECTION_H } from './shared'
 
 const WishlistPane: FC = () => {
@@ -59,8 +61,16 @@ const WishlistPane: FC = () => {
         </div>
         <div className={SECTION_B}>
           {items.length === 0 ? (
-            <div className="text-center py-14 text-muted text-sm">
-              هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌اید.
+            <div className="flex flex-col items-center gap-3 text-center py-12">
+              <span className="w-14 h-14 rounded-full bg-bg-2 grid place-items-center text-plum">
+                <Icon name="heart" size={22} />
+              </span>
+              <p className="m-0 text-[14.5px] text-ink-2 max-w-[36ch] leading-[1.8]">
+                هنوز چیزی ذخیره نکرده‌اید. روی قلب هر محصول بزنید تا این‌جا بماند.
+              </p>
+              <a href="/category/new" className={`${BTN_CLS} mt-1`}>
+                دیدن تازه‌ترین مدل‌ها
+              </a>
             </div>
           ) : (
             <div className="products grid grid-cols-3 gap-x-3.5 gap-y-7 max-[640px]:grid-cols-2">

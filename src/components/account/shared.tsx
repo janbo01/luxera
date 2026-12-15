@@ -110,8 +110,10 @@ export function orderLabel(order: { id: string; number?: number }) {
   return order.number ? toFa(order.number) : order.id.slice(0, 8)
 }
 
+/** The avatar's letter, or a person icon before the customer has set a name (it used to show «؟»). */
 export function firstLetter(name?: string | null) {
-  return name?.trim()?.[0] ?? '؟'
+  const letter = name?.trim()?.[0]
+  return letter ?? <User size={22} strokeWidth={SW} aria-hidden="true" />
 }
 
 export function illusSvg(illus: string) {
