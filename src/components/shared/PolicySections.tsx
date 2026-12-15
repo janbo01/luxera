@@ -1,4 +1,5 @@
 import type { FC, ReactNode } from 'react'
+import ContactCta from './ContactCta'
 import { toFa } from '../../utils/format'
 import Breadcrumb from './Breadcrumb'
 import Icon from '../icons/Icon'
@@ -156,21 +157,9 @@ export const PolicyPage: FC<PolicyPageProps> = ({
 
       <PolicySections sections={sections} />
 
-      <aside className="mt-[clamp(28px,3.5vw,48px)] rounded-[var(--radius-lg)] bg-ink text-bg p-[clamp(22px,3vw,36px)] flex items-center justify-between gap-6 max-[640px]:flex-col max-[640px]:items-start">
-        <div className="flex flex-col gap-1.5">
-          <h2 className="t-h3 m-0">توضیح بیشتری می‌خواهید؟</h2>
-          <p className="m-0 text-[14.5px] leading-[1.8] opacity-75">
-            تیم پشتیبانی لوکسرا هر روز از {SUPPORT_HOURS_FA} پاسخگوی شماست.
-          </p>
-        </div>
-        <a
-          href="/contact"
-          className="inline-flex items-center gap-2.5 min-h-12 px-6 rounded-full bg-bg text-ink text-[15px] font-medium shrink-0 transition-colors duration-[var(--dur-fast)] hover:bg-copper-2 hover:text-bg max-[640px]:w-full max-[640px]:justify-center"
-        >
-          تماس با ما
-          <Icon name="arrow-left" size={16} />
-        </a>
-      </aside>
+      <ContactCta title="توضیح بیشتری می‌خواهید؟" className="mt-[clamp(28px,3.5vw,48px)]">
+        تیم پشتیبانی لوکسرا هر روز از {SUPPORT_HOURS_FA} پاسخگوی شماست.
+      </ContactCta>
     </div>
   </div>
 )
