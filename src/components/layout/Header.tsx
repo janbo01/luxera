@@ -1,8 +1,6 @@
-import { createPortal } from 'react-dom'
 import { type FC, Fragment, useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from '../../hooks/useNavigate'
 import Icon from '../icons/Icon'
-import CategoryIcon from '../icons/CategoryIcon'
 import Wordmark from '../shared/Wordmark'
 import LogoMark from '../shared/LogoMark'
 import CountBadge from '../shared/CountBadge'
@@ -16,8 +14,7 @@ import { useSettingsStore } from '../../store/settingsStore'
 import { useDialog } from '../../hooks/useDialog'
 import { useHydrated } from '../../hooks/useHydrated'
 import { usePathname } from '../../hooks/usePathname'
-import { HELP_LINKS, LABELS, NAV_LINKS, isCategoryLink, type NavLink } from '../../data/navigation'
-import { CATEGORIES } from '../../data/categories'
+import { HELP_LINKS, NAV_LINKS, isCategoryLink, type NavLink } from '../../data/navigation'
 import { CLAIMS } from '../../data/claims'
 import { SHIPPING_LABEL } from '../../data/shipping'
 
@@ -105,171 +102,22 @@ function isActive(pathname: string, to: string): boolean {
   return pathname === to || pathname.startsWith(`${to}/`)
 }
 
-const MEGA_CATS = CATEGORIES.filter((c) => !['new', 'bridal', 'mens'].includes(c.id))
-const DESKTOP_LINKS = NAV_LINKS.filter((l) => !isCategoryLink(l))
+/** Desktop: new arrivals, every category and the two guides, written out (no drop-down).
+ *  Collections stay in the menu drawer and the footer. */
+const DESKTOP_LINKS = NAV_LINKS.filter((l) => l.to !== '/collections')
+/** Menu groups below read the non-category links. */
+const PAGE_LINKS = NAV_LINKS.filter((l) => !isCategoryLink(l))
 
 /** Mobile menu: shop, then categories, then help — each under its own label. */
 const MENU_GROUPS = [
   {
     label: 'خرید',
-    links: DESKTOP_LINKS.filter((l) => l.to === '/category/new' || l.to === '/collections'),
+    links: PAGE_LINKS.filter((l) => l.to === '/category/new' || l.to === '/collections'),
   },
   { label: 'دسته‌بندی‌ها', links: NAV_LINKS.filter(isCategoryLink) },
-  { label: 'بیشتر', links: DESKTOP_LINKS.filter((l) => l.to === '/gift' || l.to === '/blog') },
+  { label: 'بیشتر', links: PAGE_LINKS.filter((l) => l.to === '/gift' || l.to === '/blog') },
   { label: 'راهنما', links: HELP_LINKS },
 ]
-
-/** Desktop "all categories" panel. Opens on click or hover; Escape and outside clicks close it. */
-function MegaMenu({
-  headerRef,
-  active,
-  activePath,
-}: {
-  headerRef: React.RefObject<HTMLElement | null>
-  active: boolean
-  activePath: string
-}) {
-  const [open, setOpen] = useState(false)
-  const [top, setTop] = useState(78)
-  const triggerRef = useRef<HTMLButtonElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
-  const timer = useRef<number | undefined>(undefined)
-  // Opened from the keyboard: focus moves into the panel, which is portalled after the footer.
-  const focusOnOpen = useRef(false)
-
-  const show = useCallback(() => {
-    window.clearTimeout(timer.current)
-    setTop(headerRef.current?.getBoundingClientRect().bottom ?? 78)
-    setOpen(true)
-  }, [headerRef])
-  const hideSoon = useCallback(() => {
-    window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => setOpen(false), 140)
-  }, [])
-
-  useEffect(() => {
-    if (!open) return
-    if (focusOnOpen.current) {
-      focusOnOpen.current = false
-      panelRef.current?.querySelector<HTMLElement>('a')?.focus()
-    }
-    const onDown = (e: MouseEvent) => {
-      const t = e.target as Node
-      if (!panelRef.current?.contains(t) && !triggerRef.current?.contains(t)) setOpen(false)
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpen(false)
-        triggerRef.current?.focus()
-      }
-    }
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open])
-
-  // The panel sits at the end of <body>, so Tab out of it would land after the footer:
-  // send it back to the header, before or after the trigger.
-  const onPanelKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key !== 'Tab' || !panelRef.current) return
-    const links = Array.from(panelRef.current.querySelectorAll<HTMLElement>('a'))
-    const first = links[0]
-    const last = links[links.length - 1]
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault()
-      setOpen(false)
-      triggerRef.current?.focus()
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault()
-      setOpen(false)
-      const nav = triggerRef.current?.closest('nav')
-      const items = nav ? Array.from(nav.querySelectorAll<HTMLElement>('a, button')) : []
-      const next = items[items.indexOf(triggerRef.current!) + 1]
-      ;(next ?? triggerRef.current)?.focus()
-    }
-  }
-
-  return (
-    <>
-      <button
-        ref={triggerRef}
-        type="button"
-        aria-expanded={open}
-        aria-controls="mega-panel"
-        onClick={(e) => {
-          if (open) return setOpen(false)
-          focusOnOpen.current = e.detail === 0
-          show()
-        }}
-        onMouseEnter={() => window.matchMedia('(hover:hover)').matches && show()}
-        onMouseLeave={hideSoon}
-        className={`inline-flex items-center gap-1.5 h-11 cursor-pointer transition-colors duration-[var(--dur-fast)] hover:text-plum ${active || open ? 'text-plum font-medium' : 'text-ink'}`}
-      >
-        دسته‌بندی‌ها
-        <Icon
-          name="chevron-down"
-          size={14}
-          className={`transition-transform duration-[var(--dur-fast)] ${open ? 'rotate-180' : ''}`}
-        />
-      </button>
-      {open &&
-        createPortal(
-          <div
-            id="mega-panel"
-            ref={panelRef}
-            dir="rtl"
-            onMouseEnter={show}
-            onMouseLeave={hideSoon}
-            onKeyDown={onPanelKeyDown}
-            style={{ top }}
-            className="fixed inset-x-0 z-[calc(var(--z-header)-1)] bg-bg border-b border-rule shadow-[0_24px_48px_-24px_color-mix(in_srgb,var(--color-ink)_30%,transparent)] animate-panel-drop"
-          >
-            <div className="max-w-[1480px] mx-auto px-[var(--pad)] py-6 grid grid-cols-[1fr_240px] gap-10">
-              <ul className="m-0 p-0 list-none grid grid-cols-3 gap-x-6 gap-y-1 content-start">
-                {MEGA_CATS.map((c) => (
-                  <li key={c.id}>
-                    <a
-                      href={`/category/${c.id}`}
-                      aria-current={activePath === `/category/${c.id}` ? 'page' : undefined}
-                      className="group flex items-center gap-3.5 rounded-[var(--radius)] p-2 min-h-14 aria-[current=page]:bg-bg-2 transition-colors duration-[var(--dur-fast)] hover:bg-bg-2"
-                    >
-                      <span className="w-12 h-12 shrink-0 rounded-full bg-plate grid place-items-center text-ink transition-colors duration-[var(--dur-fast)] group-hover:text-plum">
-                        <CategoryIcon id={c.id} size={24} />
-                      </span>
-                      <span className="text-[15px] text-ink transition-colors duration-[var(--dur-fast)] group-hover:text-plum">
-                        {c.fa}
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <div className="border-s border-rule ps-8 flex flex-col gap-1 text-[14.5px]">
-                <span className="label-fa mb-2">میانبرها</span>
-                {[
-                  ['/category/new', LABELS.newArrivals],
-                  ['/collections', LABELS.collections],
-                  ['/gift', LABELS.gift],
-                  ['/wishlist', 'علاقه‌مندی‌های من'],
-                ].map(([to, label]) => (
-                  <a
-                    key={to}
-                    href={to}
-                    className="min-h-11 inline-flex items-center text-ink-2 hover:text-plum"
-                  >
-                    {label}
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>,
-          document.body,
-        )}
-    </>
-  )
-}
 
 const ICON_BTN =
   'w-[48px] h-[48px] rounded-full grid place-items-center text-ink transition-colors duration-[var(--dur-fast)] hover:bg-bg-2 relative border-none bg-transparent cursor-pointer [&>svg]:w-[18px] [&>svg]:h-[18px]'
@@ -366,20 +214,11 @@ const Header: FC = () => {
 
           {/* Desktop nav — centred between logo and actions */}
           <nav
-            className="focus-hide flex-1 flex justify-center max-[1100px]:hidden gap-[22px] items-center text-[14.5px] font-normal min-w-0"
+            className="focus-hide flex-1 flex justify-center max-[1279px]:hidden gap-5 items-center text-[14.5px] font-normal min-w-0 whitespace-nowrap"
             aria-label="منوی اصلی"
           >
             {DESKTOP_LINKS.map((link) => (
-              <Fragment key={link.to}>
-                <NavLinkItem {...link} active={isActive(activePath, link.to)} />
-                {link.to === '/collections' && (
-                  <MegaMenu
-                    headerRef={headerRef}
-                    active={activePath.startsWith('/category/') && activePath !== '/category/new'}
-                    activePath={activePath}
-                  />
-                )}
-              </Fragment>
+              <NavLinkItem key={link.to} {...link} active={isActive(activePath, link.to)} />
             ))}
           </nav>
 
@@ -461,7 +300,7 @@ const Header: FC = () => {
             </div>
             {/* Hamburger — below 1100px, at the reading end */}
             <button
-              className="focus-hide flex min-[1100px]:hidden items-center justify-center w-[48px] h-[48px] text-ink -me-1"
+              className="focus-hide flex min-[1280px]:hidden items-center justify-center w-[48px] h-[48px] text-ink -me-1"
               onClick={() => setMenuOpen(true)}
               aria-label="منو"
               aria-expanded={menuOpen}

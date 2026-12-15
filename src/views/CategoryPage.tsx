@@ -679,6 +679,8 @@ const CategoryPage: FC<CategoryPageProps> = ({
           />
 
           <section>
+            {/* Product cards use h3 titles; this keeps the outline h1 → h2 → h3. */}
+            <h2 className="sr-only">محصولات</h2>
             {loading ? (
               PRODUCT_SKELETON
             ) : loadFailed && allProducts.length === 0 ? (

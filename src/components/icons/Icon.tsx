@@ -46,6 +46,7 @@ import {
   Info,
   Link,
   MessageCircle,
+  Moon,
   type LucideProps,
 } from 'lucide-react'
 import { SPRITE_ICONS, spriteId } from './IconSprite'
@@ -111,6 +112,7 @@ const ICONS: Record<string, LucideIcon> = {
   whatsapp: MessageCircle,
   message: MessageCircle,
   star: Star,
+  moon: Moon,
 }
 
 const FILLED = new Set(['heart-filled', 'star'])

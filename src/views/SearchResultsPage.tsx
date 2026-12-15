@@ -185,8 +185,9 @@ const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp, sort: sortPro
             {/* Product cards use h3 titles; this keeps the heading outline h1 → h2 → h3. */}
             <h2 className="sr-only">نتایج جست‌وجو</h2>
             <div className={`products ${RESULTS_GRID_CLS}`}>
-              {sorted.map((p) => (
-                <ProductCard key={p.id} product={p} onAdd={addItem} />
+              {/* The first row is in view on load (and holds the LCP image): fetch it eagerly. */}
+              {sorted.map((p, i) => (
+                <ProductCard key={p.id} product={p} onAdd={addItem} priority={i < 4} />
               ))}
             </div>
           </>

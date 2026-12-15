@@ -88,9 +88,10 @@ const FeaturedPostCard = memo(function FeaturedPostCard({ post }: { post: ApiBlo
         {post.featured_image_url ? (
           <img
             {...imgSet(post.featured_image_url, {
-              widths: [480, 640, 960],
+              widths: [480, 640, 720, 960],
               ratio: 4 / 3,
-              sizes: '(max-width: 768px) 100vw, 50vw',
+              // Phones: the card sits inside the page gutters, not edge to edge.
+              sizes: '(max-width: 768px) calc(100vw - 40px), 50vw',
             })}
             // The link already reads the title; repeating it as alt says it twice.
             alt=""

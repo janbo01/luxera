@@ -145,12 +145,22 @@ const HeroSlider: FC<HeroSliderProps> = ({ onSlide, banners, held = false, swipe
     return () => document.removeEventListener('visibilitychange', onVis)
   }, [])
   const autoplay = total > 1 && !reducedMotion
+  // Rotation waits for the visitor's first scroll, tap, key or pointer move: the first screen
+  // stays still while it loads and is read (a slide swap mid-load also cost Speed Index).
+  const [engaged, setEngaged] = useState(false)
+  useEffect(() => {
+    if (!autoplay || engaged) return
+    const events = ['scroll', 'pointermove', 'pointerdown', 'keydown', 'touchstart'] as const
+    const on = () => setEngaged(true)
+    events.forEach((e) => window.addEventListener(e, on, { once: true, passive: true }))
+    return () => events.forEach((e) => window.removeEventListener(e, on))
+  }, [autoplay, engaged])
 
   useEffect(() => {
-    if (!autoplay || stopped || held || tabHidden) return
+    if (!autoplay || !engaged || stopped || held || tabHidden) return
     const t = setInterval(() => setIdx((i) => (i + 1) % total), 5500)
     return () => clearInterval(t)
-  }, [autoplay, stopped, held, tabHidden, total])
+  }, [autoplay, engaged, stopped, held, tabHidden, total])
 
   useLayoutEffect(() => {
     const s = slides[idx]

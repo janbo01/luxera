@@ -314,9 +314,9 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
           <figure className="mb-12 overflow-hidden rounded-[var(--radius-lg)] ring-1 ring-rule shadow-[var(--shadow-lift)] md:-mx-[min(8vw,120px)]">
             <img
               {...imgSet(post.featured_image_url, {
-                widths: [640, 960, 1280],
+                widths: [480, 640, 720, 960, 1280],
                 ratio: 16 / 9,
-                sizes: '(max-width: 900px) 100vw, 820px',
+                sizes: '(max-width: 900px) calc(100vw - 40px), 820px',
               })}
               alt={post.title}
               width={1280}
