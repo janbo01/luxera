@@ -204,7 +204,7 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
                   products
                     .filter((p) => p.imageUrl)
                     .slice(0, 3)
-                    .map((p, i) => (
+                    .map((p) => (
                       <img
                         key={p.id}
                         {...imgSet(p.imageUrl!, {
@@ -216,7 +216,7 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
                         height={320}
                         alt=""
                         decoding="async"
-                        className={`flex-1 min-w-0 aspect-[3/4] object-cover rounded-[var(--radius)] ring-1 ring-rule ${i === 1 ? 'translate-y-4' : ''}`}
+                        className="flex-1 min-w-0 aspect-[3/4] object-cover rounded-[var(--radius)] ring-1 ring-rule"
                       />
                     ))
                 )}

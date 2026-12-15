@@ -76,14 +76,15 @@ const Group: FC<{
     </legend>
     {/* Toggle buttons, not radios: every answer is optional and a second tap clears it,
         which a radio group can't do. The fieldset's legend names the group. */}
-    <div className="flex flex-wrap gap-2">
+    {/* Phones: one swipeable row per question, so all three fit above the results. */}
+    <div className="flex flex-wrap gap-2 max-md:flex-nowrap max-md:overflow-x-auto scrollbar-none max-md:-mx-[var(--pad)] max-md:px-[var(--pad)]">
       {options.map((o) => (
         <button
           key={o.id}
           type="button"
           aria-pressed={value === o.id}
           onClick={() => onChange(value === o.id ? '' : o.id)}
-          className={`min-h-11 px-5 rounded-full text-[14px] cursor-pointer transition-colors duration-[var(--dur-fast)] ${value === o.id ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-rule text-ink-2 hover:ring-ink'}`}
+          className={`shrink-0 whitespace-nowrap min-h-11 px-5 rounded-full text-[14px] cursor-pointer transition-colors duration-[var(--dur-fast)] ${value === o.id ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-rule text-ink-2 hover:ring-ink'}`}
         >
           {o.label}
         </button>
@@ -281,8 +282,9 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '', initialData }) =
         description="لازم نیست به هر سه سؤال پاسخ دهید. برای برداشتن یک انتخاب، دوباره روی همان گزینه بزنید."
       />
       <div className="max-w-[var(--maxw)] mx-auto px-[var(--pad)] pb-[clamp(56px,7vw,96px)]">
-        {/* Phones: the extra bottom room lets the last chips scroll clear of the floating pill. */}
-        <div className="grid gap-8 pb-10 max-md:pb-32 border-b border-rule">
+        {/* Three questions side by side from lg up; stacked rows below. Phones keep a little
+            extra bottom room so the last row scrolls clear of the floating pill. */}
+        <div className="grid gap-8 lg:grid-cols-3 lg:gap-10 pb-10 max-md:gap-6 max-md:pb-20 border-b border-rule">
           <Group
             step={1}
             title="هدیه برای چه کسی است؟"
@@ -308,7 +310,7 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '', initialData }) =
 
         {/* Phones: the results sit below three questions, so offer a jump to them. */}
         {touched && !loading && results.length > 0 && (
-          <div className="md:hidden sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-20 flex justify-center pointer-events-none -mt-4 mb-4">
+          <div className="md:hidden sticky bottom-[calc(var(--nav-bar)+12px)] z-20 flex justify-center pointer-events-none -mt-4 mb-4">
             <a
               href="#gift-results"
               className="pointer-events-auto inline-flex items-center gap-2 min-h-12 px-6 rounded-full bg-ink text-bg text-[14px] font-medium shadow-[var(--shadow-lift)]"
