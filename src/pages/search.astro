@@ -1,9 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
-import SearchResultsPage, { parseSearchSort } from '../views/SearchResultsPage'
+import SearchResultsPage, { parseSearchSort, RESULT_LIMIT } from '../views/SearchResultsPage'
+import { fetchSearchData } from '../lib/ssr'
+import { normalizeQuery } from '../utils/format'
+import { SEARCH_MIN_QUERY_LENGTH } from '../utils/constants'
 const q = Astro.url.searchParams.get('q') ?? ''
 const sort = parseSearchSort(Astro.url.searchParams.get('sort'))
 const BASE_TITLE = 'Luxera · لوکسرا'
+const term = normalizeQuery(q)
+const initial =
+  term.length >= SEARCH_MIN_QUERY_LENGTH ? await fetchSearchData(term, RESULT_LIMIT) : null
 ---
 
 <BaseLayout
@@ -11,5 +17,5 @@ const BASE_TITLE = 'Luxera · لوکسرا'
   noIndex
   canonical="/search"
 >
-  <SearchResultsPage client:load q={q} sort={sort} />
+  <SearchResultsPage client:load q={q} sort={sort} initial={initial} />
 </BaseLayout>

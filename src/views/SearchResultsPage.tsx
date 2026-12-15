@@ -13,7 +13,7 @@ import { skeletonCards } from '../components/shared/ProductSkeleton'
 import { Illustration } from '../illustrations'
 import { normalizeQuery, toFa } from '../utils/format'
 import { SEARCH_MIN_QUERY_LENGTH } from '../utils/constants'
-import { listProducts, adaptProduct } from '../api/product'
+import { listProducts, adaptProduct, type ApiProduct } from '../api/product'
 import { soldOutLast } from '../utils/stock'
 import type { Product } from '../types'
 
@@ -27,6 +27,8 @@ interface SearchResultsPageProps {
   q?: string
   /** ?sort= read on the server (pages/search.astro), so Back from a product keeps the order. */
   sort?: string
+  /** Matches fetched on the server (pages/search.astro); null when that fetch failed. */
+  initial?: unknown[] | null
 }
 
 const SORTS: { key: SortKey; label: string }[] = [
@@ -36,12 +38,12 @@ const SORTS: { key: SortKey; label: string }[] = [
 ]
 
 /** The whole catalogue is about a hundred pieces, so one request returns every match. */
-const RESULT_LIMIT = 100
+export const RESULT_LIMIT = 100
 
 export const parseSearchSort = (raw: string | null | undefined): SortKey =>
   SORTS.some((s) => s.key === raw) ? (raw as SortKey) : 'relevance'
 
-const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp, sort: sortProp }) => {
+const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp, sort: sortProp, initial }) => {
   usePageMeta({ title: 'نتایج جست‌وجو', noIndex: true })
   const q =
     qProp ??
@@ -52,10 +54,14 @@ const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp, sort: sortPro
   const addItem = useCartStore((s) => s.addItem)
   const { commit } = useSearchStore()
 
-  const [products, setProducts] = useState<Product[]>([])
+  // With server results the first paint is the grid itself; the island doesn't refetch.
+  const seeded = canSearch && Array.isArray(initial)
+  const [products, setProducts] = useState<Product[]>(() =>
+    seeded ? (initial as ApiProduct[]).map((p) => adaptProduct(p)) : [],
+  )
   // Start in the loading state when there's a query to run: starting at false painted the
   // "no results" block for a frame, then the skeleton, then the results — each swap a jump.
-  const [loading, setLoading] = useState(canSearch)
+  const [loading, setLoading] = useState(canSearch && !seeded)
   const [failed, setFailed] = useState(false)
   const [sort, setSort] = useState<SortKey>(() =>
     parseSearchSort(
@@ -97,10 +103,11 @@ const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp, sort: sortPro
 
   useEffect(() => {
     if (q) commit(q)
+    if (seeded) return
     // load() sets state after an await; the rule can't see that it's asynchronous.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load(q)
-  }, [q, commit, load])
+  }, [q, commit, load, seeded])
 
   const sorted = useMemo(() => {
     if (sort === 'relevance') return soldOutLast(products)

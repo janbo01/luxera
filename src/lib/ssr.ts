@@ -621,6 +621,21 @@ export async function fetchGiftData(): Promise<GiftInitialData | null> {
   }
 }
 
+/** Search results rendered on the server, so the first row of photos is in the HTML
+ *  (the browser starts fetching them before any script runs). null = let the island fetch. */
+export async function fetchSearchData(q: string, limit: number): Promise<SlimProduct[] | null> {
+  if (!productApiBase || !q) return null
+  try {
+    const qs = new URLSearchParams({ q, limit: String(limit) })
+    const r = await fetch(`${productApiBase}/products?${qs}`, { signal: AbortSignal.timeout(3000) })
+    if (!r.ok) return null
+    const data = unwrap(await r.json()) as { items?: Array<Record<string, unknown>> }
+    return (data.items ?? []).map(slimProduct).filter(hasPrice)
+  } catch {
+    return null
+  }
+}
+
 export async function fetchProductData(idOrSlug: string) {
   if (!productApiBase) return { initialData: {}, lcpPreload: '', initialScript: '' }
   try {
