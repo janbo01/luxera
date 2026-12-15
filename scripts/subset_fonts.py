@@ -18,19 +18,21 @@ LATIN_RANGE = (
     "U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
 )
 
-# Persian/Arabic fonts: Narengi & IRANSans X
-# Arabic block + Arabic Presentation Forms A & B + basic Latin + punctuation
+# Persian fonts: Narengi & IRANSans X. Only what Persian pages type: printable ASCII, the
+# Arabic block (letters, Persian digits, ٬ ٫), guillemets, ZWNJ and direction marks, common
+# punctuation, and the rial sign. Presentation forms are not listed: shaping reaches the
+# joined forms through GSUB, which subsetting keeps.
 PERSIAN_RANGE = (
-    "U+0000-00FF,"          # Basic Latin + Latin-1
-    "U+0600-06FF,"          # Arabic
-    "U+0750-077F,"          # Arabic Supplement
-    "U+08A0-08FF,"          # Arabic Extended-A
-    "U+200C-200F,"          # Zero-width joiners / dir marks
-    "U+2010-2027,"          # Punctuation
-    "U+FB50-FDFF,"          # Arabic Presentation Forms-A
-    "U+FE70-FEFF,"          # Arabic Presentation Forms-B
-    "U+1EE00-1EEFF"         # Arabic Mathematical
+    "U+0020-007E,U+00A0,U+00AB,U+00BB,U+00D7,"
+    "U+0600-06FF,"
+    "U+200C-200F,U+2010-2027,U+2030,U+2039-203A,U+2212,"
+    "U+FB50-FB51,U+FDFC"
 )
+
+# OpenType features the site needs: Arabic shaping, ligatures, kerning, mark placement and
+# tabular digits (prices use font-feature-settings: 'tnum'). The decorative ones (salt, swsh,
+# ss01–ss05, dlig, aalt, …) roughly doubled Narengi's size and nothing turns them on.
+PERSIAN_FEATURES = "ccmp,locl,isol,init,medi,fina,rlig,rclt,calt,liga,tnum,kern,mark,mkmk,curs"
 
 FONT_UNICODE_MAP: dict[str, str] = {
     "JetBrainsMono-Regular.woff2":                        LATIN_RANGE,
@@ -42,9 +44,11 @@ FONT_UNICODE_MAP: dict[str, str] = {
 
 # Variable fonts built from the vendor's file on every run, with the axes the site
 # never moves pinned (the dot-style axes), so the output carries only the weight axis.
-VARIABLE_SOURCES: dict[str, tuple[str, dict[str, float]]] = {
-    "Narengi-VF.woff2": ("NarengiVF.ttf", {"DOTS": 0}),
-    "IRANSansX-VF.woff2": ("IRANSansXV.woff2", {"dots": 0}),
+# The weight axis is cut to 400–700, the range the site uses (lighter or heavier requests
+# snap to the nearest end).
+VARIABLE_SOURCES: dict[str, tuple[str, dict[str, str]]] = {
+    "Narengi-VF.woff2": ("NarengiVF.ttf", {"DOTS": "0", "wght": "400:700"}),
+    "IRANSansX-VF.woff2": ("IRANSansXV.woff2", {"dots": "0", "wght": "400:700"}),
 }
 
 
@@ -72,7 +76,7 @@ def pin_axes(name: str) -> Path | None:
     return out
 
 
-def subset(font_path: Path, unicodes: str, source: Path | None = None) -> None:
+def subset(font_path: Path, unicodes: str, source: Path | None = None, features: str = "*") -> None:
     """Subset `source` (default: the font itself) into `font_path` as woff2."""
     src = source or font_path
     tmp = font_path.with_suffix(".subset.woff2")
@@ -81,7 +85,7 @@ def subset(font_path: Path, unicodes: str, source: Path | None = None) -> None:
         str(src),
         f"--unicodes={unicodes}",
         "--flavor=woff2",
-        "--layout-features=*",   # keep all OT features (ligatures, mark, etc.)
+        f"--layout-features={features}",
         "--glyph-names",
         "--no-hinting",           # drop TT hinting — saves space, irrelevant on screen
         f"--output-file={tmp}",
@@ -106,6 +110,9 @@ def subset(font_path: Path, unicodes: str, source: Path | None = None) -> None:
         print(f"  {font_path.name}: already optimal ({human(before)}), skipped")
 
 
+# Rebuilt Persian fonts are served under a versioned name: /fonts/*.woff2 is cached for a year
+# as immutable, so a changed file must change its URL. After a rebuild, copy each output to
+# public/fonts under a new name and update index.css and BaseLayout's preloads.
 def main() -> None:
     if not FONTS_DIR.exists():
         sys.exit(f"Fonts directory not found: {FONTS_DIR}")
@@ -120,7 +127,7 @@ def main() -> None:
             if not pinned:
                 continue
             total_before += (FONTS_DIR / VARIABLE_SOURCES[name][0]).stat().st_size
-            subset(path, unicodes, source=pinned)
+            subset(path, unicodes, source=pinned, features=PERSIAN_FEATURES)
             pinned.unlink()
             total_after += path.stat().st_size
             continue

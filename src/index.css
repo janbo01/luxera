@@ -62,8 +62,8 @@
 /* Static tokens: fonts, radii, animations — baked at build time, not per-theme */
 @theme {
   /* Fonts */
-  --font-heading: 'Narengi', 'Tahoma', sans-serif;
-  --font-body: 'IRANSans X', 'Tahoma', sans-serif;
+  --font-heading: 'Narengi', 'Narengi Fallback', 'Tahoma', sans-serif;
+  --font-body: 'IRANSans X', 'IRANSans X Fallback', 'Tahoma', sans-serif;
   /* Two families carry the whole store: Narengi for headings and prices, IRANSans X
      for text. The "Luxera" wordmark is SVG outlines (Wordmark.tsx); font-wordmark
      (upright Cormorant) only draws the blog quote mark.
@@ -71,8 +71,8 @@
      families. IRANSans X has no tabular Persian digits, so font-mono numbers are
      proportional; Narengi's are tabular (tnum), which keeps heading-font prices aligned. */
   --font-wordmark: 'Cormorant Garamond', 'Times New Roman', serif;
-  --font-display: 'Narengi', 'Tahoma', sans-serif;
-  --font-mono: 'IRANSans X', 'Tahoma', sans-serif;
+  --font-display: 'Narengi', 'Narengi Fallback', 'Tahoma', sans-serif;
+  --font-mono: 'IRANSans X', 'IRANSans X Fallback', 'Tahoma', sans-serif;
 
   /* Border radius */
   --radius-xs: 4px;
@@ -125,18 +125,63 @@
   --color-warn: var(--lx-warn);
 }
 
-/* ── Font loading: optional, never swap ────────────────────── */
-/* Every face is font-display: optional. With swap, text first painted in Tahoma and
-   re-flowed when Narengi / IRANSans X arrived — their widths and metrics differ, so
-   headings, tables and whole page bodies jumped 10–30px (a layout shift on most first
-   visits). optional never swaps: the faces BaseLayout preloads are almost always ready
-   for the first paint (Chrome holds that paint up to ~100ms for preloaded optional
-   fonts), and if one isn't, that page view keeps the fallback and the next full load
-   gets the font from cache. Don't switch back to swap; preload a face instead. */
+/* ── Font loading: swap, onto a metric-matched fallback ────── */
+/* Narengi and IRANSans X use font-display: swap, so every visitor ends up with them. They
+   used to be `optional`, which drops a face that isn't ready within ~100ms of first paint:
+   a first visit (or a hard reload) on a slow connection kept Tahoma for the whole page.
+   To keep the swap from moving the page, the fallback is Tahoma resized and re-spaced to the
+   web font (the «… Fallback» faces below): size-adjust matches the width of shaped Persian
+   text (measured with HarfBuzz on sentences from the site), and the ascent/descent overrides
+   give the same line box, so lines wrap and sit where they will after the swap. Both files
+   are cut to weights 400–700 and to the characters and features the site uses
+   (scripts/subset_fonts.py): Narengi 147 → 71 KB, IRANSans X 62 → 41 KB. They are served
+   for a year as immutable, so a rebuilt file gets a new name (…-400-700.woff2); the old
+   *-VF.woff2 files stay in public/ only for pages cached before the rename. BaseLayout
+   preloads both. Devices without Tahoma (Android) fall through to the system sans. */
+
+/* Fallback faces. size-adjust also scales the overrides, so each is target ÷ size-adjust.
+   Narengi's target box is ascent 106% / descent 49% (see its face below); Narengi sets ~5%
+   narrower than Tahoma Bold. IRANSans X: ascent 100% / descent 50%, ~4% narrower than Tahoma. */
+@font-face {
+  font-family: 'Narengi Fallback';
+  src: local('Tahoma');
+  font-weight: 100 549;
+  size-adjust: 95%;
+  ascent-override: 111.6%;
+  descent-override: 51.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Narengi Fallback';
+  src: local('Tahoma Bold'), local('Tahoma-Bold');
+  font-weight: 550 900;
+  size-adjust: 95%;
+  ascent-override: 111.6%;
+  descent-override: 51.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'IRANSans X Fallback';
+  src: local('Tahoma');
+  font-weight: 100 549;
+  size-adjust: 96%;
+  ascent-override: 104.2%;
+  descent-override: 52.1%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'IRANSans X Fallback';
+  src: local('Tahoma Bold'), local('Tahoma-Bold');
+  font-weight: 550 900;
+  size-adjust: 96%;
+  ascent-override: 104.2%;
+  descent-override: 52.1%;
+  line-gap-override: 0%;
+}
 
 /* ── Narengi (Persian Heading) ─────────────────────────────── */
-/* Variable, one file for every weight (100–900). CSS weights map straight onto its
-   wght axis; its named styles are Regular 330, Medium 450, SemiBold 600, Bold 700.
+/* Variable, weights 400–700 (cut from the vendor's 100–900). CSS weights map straight onto
+   its wght axis; the site uses 400 (two-tone accents), 600 and 700.
    The vendor's DOTS axis is pinned to 0 at build time (scripts/subset_fonts.py).
    Its own metrics (ascent 1.00 / descent 0.60 / gap 0.10) centre the line box 0.2em
    above the baseline while digits and letters centre at ~0.3em, so text would sit
@@ -144,25 +189,25 @@
    move its centre onto the glyphs; Safari ignores them. */
 @font-face {
   font-family: 'Narengi';
-  src: url('/fonts/Narengi-VF.woff2') format('woff2');
+  src: url('/fonts/Narengi-400-700.woff2') format('woff2');
   ascent-override: 106%;
   descent-override: 49%;
   line-gap-override: 0%;
-  font-weight: 100 900;
+  font-weight: 400 700;
   font-style: normal;
-  font-display: optional;
+  font-display: swap;
 }
 
 /* ── IRANSans X (Persian Body) ─────────────────────────────── */
-/* Variable, 100–900 with standard weights (400 Regular, 500 Medium, 600 DemiBold,
-   700 Bold). Its glyphs already sit within 0.02em of the line box centre, so no
+/* Variable, weights 400–700 (400 Regular, 500 Medium, 600 DemiBold, 700 Bold; the few
+   font-light uses render at 400). Its glyphs already sit within 0.02em of the line box centre, so no
    metric overrides. */
 @font-face {
   font-family: 'IRANSans X';
-  src: url('/fonts/IRANSansX-VF.woff2') format('woff2');
-  font-weight: 100 900;
+  src: url('/fonts/IRANSansX-400-700.woff2') format('woff2');
+  font-weight: 400 700;
   font-style: normal;
-  font-display: optional;
+  font-display: swap;
 }
 
 /* ── Cormorant Garamond (Latin Display) ─────────────────────── */

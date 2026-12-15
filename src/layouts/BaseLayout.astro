@@ -85,13 +85,11 @@ const isErrorPage = (Astro.response.status ?? 200) >= 400
     <link rel="dns-prefetch" href="https://api.luxera.ir" />
 
     <!-- Preload both faces: every page's first screen draws them. Each is one variable
-         file covering all weights (Narengi ~144 KB for headings and prices, IRANSans X
-         ~62 KB for text). The faces are font-display: optional (index.css), so a face
-         that isn't ready for the first paint is skipped for that page view rather than
-         swapped in later — the swap was the store's biggest layout shift.
-         URLs must match the @font-face src in index.css exactly. -->
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/Narengi-VF.woff2" crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/IRANSansX-VF.woff2" crossorigin />
+         file for weights 400–700 (Narengi ~71 KB for headings and prices, IRANSans X ~41 KB
+         for text). They swap in over a metric-matched Tahoma (index.css), so the swap barely
+         moves the page. URLs must match the @font-face src in index.css exactly. -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/Narengi-400-700.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/IRANSansX-400-700.woff2" crossorigin />
 
     <!-- Hold the first paint until the header's markup is parsed (and, on pages that
          pass foldId, their first screen). On a slow connection the browser otherwise
