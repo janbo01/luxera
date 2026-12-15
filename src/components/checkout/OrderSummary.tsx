@@ -55,9 +55,6 @@ const OrderSummary: FC<OrderSummaryProps> = ({
   return (
     <aside className="sticky top-[98px] self-start flex flex-col gap-3.5 max-[1100px]:static max-[1100px]:top-0">
       <div className="bg-surface rounded-[var(--radius)] border border-rule overflow-hidden">
-        {/* Gradient band */}
-        <div className="h-[5px] bg-[linear-gradient(90deg,var(--copper)_0%,var(--copper)_40%,var(--gold)_100%)]" />
-
         <div className="px-6 pt-6 pb-[22px]">
           {/* Header */}
           <div className="flex items-center justify-between gap-2.5 mb-[18px] pb-4 border-b border-rule">

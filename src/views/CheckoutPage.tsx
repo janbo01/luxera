@@ -639,10 +639,10 @@ const CheckoutPage: FC = () => {
     return (
       <div className="flex flex-col items-center gap-3.5 text-center py-24 px-[var(--pad)] text-muted">
         <Icon name="bag" size={40} strokeWidth={1.5} />
-        <h1 className="font-heading font-bold text-[24px] text-ink m-0">سبد خرید شما خالی است</h1>
+        <h1 className="t-h1 text-ink m-0">سبد خرید شما خالی است</h1>
         <p className="text-sm max-w-[30ch] m-0">محصولی به سبد اضافه کنید تا بتوانید سفارش دهید.</p>
-        <a href="/" className={BTN_CLS}>
-          بازگشت به فروشگاه
+        <a href="/category/new" className={BTN_CLS}>
+          دیدن تازه‌ترین مدل‌ها
         </a>
       </div>
     )
@@ -745,58 +745,43 @@ const CheckoutPage: FC = () => {
           </div>
         )}
 
-        <div className="my-7">
-          <div className="grid grid-cols-3 bg-surface rounded-[var(--radius)] border border-rule p-2 max-[640px]:p-1 max-[640px]:gap-1">
+        {/* A thin text stepper: done steps stay clickable, the current one is underlined. */}
+        <nav aria-label="مراحل خرید" className="my-7">
+          <ol className="m-0 p-0 list-none flex gap-7 max-[640px]:gap-4 border-b border-rule">
             {STEP_LABELS.map(({ name }, i) => {
               const isActive = i === step
               const isDone = i < step
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  disabled={!isActive && !isDone}
-                  aria-current={isActive ? 'step' : undefined}
-                  className={`flex items-center gap-3.5 px-[18px] py-3.5 rounded-sm transition-colors relative max-[640px]:flex-col max-[640px]:gap-1.5 max-[640px]:px-1 max-[640px]:py-2.5 max-[640px]:text-center disabled:cursor-not-allowed ${
-                    isActive
-                      ? 'bg-ink text-bg cursor-default'
-                      : isDone
-                        ? 'hover:bg-bg-2 cursor-pointer'
-                        : 'opacity-60'
-                  }`}
-                  onClick={() => {
-                    if (isDone) goStep(i as CheckoutStep)
-                  }}
-                >
-                  <span
-                    className={`w-9 h-9 max-[640px]:w-8 max-[640px]:h-8 rounded-full border-[1.5px] grid place-items-center text-sm font-semibold shrink-0 transition-all ${
-                      isActive
-                        ? 'bg-copper text-bg border-copper'
-                        : isDone
-                          ? 'bg-ok text-bg border-ok'
-                          : 'border-rule bg-bg'
-                    }`}
-                  >
-                    {isDone ? <Icon name="check" size={16} strokeWidth={2.5} /> : toFa(i + 1)}
-                  </span>
-                  <span className="flex flex-col gap-0.5 min-w-0">
-                    <span
-                      className={`font-heading text-[15px] max-[640px]:text-[13.5px] font-semibold leading-[1.2] transition-colors ${
-                        isActive ? 'text-bg' : 'text-ink'
-                      }`}
-                    >
-                      {name}
-                    </span>
-                  </span>
-                  {isActive && (
-                    <span className="mr-auto text-bg opacity-60 transition-opacity max-[640px]:hidden">
-                      <Icon name="arrow-left" size={14} strokeWidth={1.8} />
-                    </span>
+              const label = (
+                <>
+                  {isDone ? (
+                    <Icon name="check" size={15} strokeWidth={2.4} className="text-ok" />
+                  ) : (
+                    <span className="[font-feature-settings:'tnum']">{toFa(i + 1)}.</span>
                   )}
-                </button>
+                  {name}
+                </>
+              )
+              const cls = `inline-flex items-center gap-1.5 min-h-11 -mb-px border-b-2 text-[14.5px] max-[640px]:text-[13.5px] ${
+                isActive
+                  ? 'border-ink text-ink font-semibold'
+                  : isDone
+                    ? 'border-transparent text-ok hover:text-ink'
+                    : 'border-transparent text-muted'
+              }`
+              return (
+                <li key={i} aria-current={isActive ? 'step' : undefined}>
+                  {isDone ? (
+                    <button type="button" className={cls} onClick={() => goStep(i as CheckoutStep)}>
+                      {label}
+                    </button>
+                  ) : (
+                    <span className={cls}>{label}</span>
+                  )}
+                </li>
               )
             })}
-          </div>
-        </div>
+          </ol>
+        </nav>
 
         <div className="grid grid-cols-[1fr_380px] max-[1100px]:grid-cols-1 gap-6 items-start">
           <div className="min-w-0" ref={stepPane}>

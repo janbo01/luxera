@@ -74,7 +74,7 @@ const ShippingStep: FC<ShippingStepProps> = ({
   onBack,
   onNext,
 }) => (
-  <section className="bg-surface rounded-[var(--radius)] border border-rule px-9 pt-9 pb-8 max-[640px]:px-5 max-[640px]:py-6">
+  <section className="bg-surface rounded-[var(--radius)] border border-rule p-7 max-[640px]:p-5">
     {/* Pane header */}
     <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 mb-7 pb-5 border-b border-rule">
       <h2 className="t-h3 font-semibold m-0 flex items-center gap-3 whitespace-nowrap">
