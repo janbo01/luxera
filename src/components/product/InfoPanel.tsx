@@ -120,6 +120,18 @@ const InfoPanel: FC<InfoPanelProps> = ({
     return () => io.disconnect()
   }, [])
   const { wishlisted, toggle } = useWishlist(p)
+  // Save for later sits beside the CTA as an icon, the way shoppers expect it.
+  const heartButton = (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-pressed={wishlisted}
+      aria-label={wishlisted ? 'حذف از علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها'}
+      className={`shrink-0 w-[56px] min-h-[56px] rounded-full border grid place-items-center transition-colors duration-[var(--dur-fast)] ${wishlisted ? 'border-plum text-plum bg-plum/[.06]' : 'border-rule text-ink bg-surface hover:border-ink'}`}
+    >
+      <Icon name={wishlisted ? 'heart-filled' : 'heart'} size={20} />
+    </button>
+  )
   // One-size products are stored with a placeholder size ("-"); a picker showing a
   // lone dash is noise, so only render it when a size has a real label.
   const hasRealSizes = sizeOptions.some((s) => isRealSize(s.label))
@@ -165,9 +177,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
       </div>
 
       {/* Product name */}
-      <h1 className="font-heading font-bold leading-[1.45] text-[clamp(26px,2.7vw,40px)] m-0 text-ink text-balance">
-        {p.fa}
-      </h1>
+      <h1 className="t-h1 m-0 text-ink">{p.fa}</h1>
 
       {/* Price block: straight under the name, so a phone shows it in the first screen */}
       <div className="mt-3 flex flex-col gap-1">
@@ -205,11 +215,6 @@ const InfoPanel: FC<InfoPanelProps> = ({
             </span>
           )}
         </div>
-        {hasDiscount && (
-          <span className="text-[12.5px] text-ok mt-1">
-            تخفیف این محصول: {formatToman(p.oldPrice! - p.price)}
-          </span>
-        )}
       </div>
 
       {/* Short description */}
@@ -430,7 +435,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
                 />
               )}
               <button
-                className="flex-1 min-w-0 bg-plum text-bg px-4 sm:px-[26px] flex items-center justify-center sm:justify-between gap-3 rounded-full transition-all duration-[var(--dur-fast)] hover:bg-plum-2 active:scale-[0.99] min-h-[56px] shadow-[0_10px_24px_-12px_var(--color-plum)]"
+                className="flex-1 min-w-0 bg-ink text-bg px-4 sm:px-[26px] flex items-center justify-center sm:justify-between gap-3 rounded-full transition-all duration-[var(--dur-fast)] hover:bg-plum active:scale-[0.99] min-h-[56px]"
                 onClick={handleAdd}
               >
                 <span className="font-medium text-[14.5px] inline-flex items-center gap-2.5 whitespace-nowrap">
@@ -443,34 +448,33 @@ const InfoPanel: FC<InfoPanelProps> = ({
               </button>
             </>
           )}
+          {heartButton}
         </div>
       )}
 
-      {/* Perks — one grouped card with hairline dividers */}
-      <div className="mt-5 flex flex-col bg-surface rounded-[var(--radius)] ring-1 ring-inset ring-rule divide-y divide-rule">
-        {PERKS.map(({ icon, heading, body }) => (
-          <div key={icon} className="flex items-center gap-3.5 px-4 py-3.5">
-            <span className="w-10 h-10 rounded-full bg-copper/10 grid place-items-center text-copper-dark flex-shrink-0">
-              <Icon name={icon} size={17} />
-            </span>
-            <div className="flex flex-col gap-0.5 min-w-0">
-              <span className="font-heading text-[13.5px] font-semibold leading-[1.3] text-ink">
-                {heading}
-              </span>
-              <span className="text-[13px] text-muted leading-[1.5]">{body}</span>
-            </div>
-          </div>
-        ))}
-      </div>
+      {/* Sold out or unpriced: no CTA row to hold the heart, so it gets its own line. */}
+      {(outOfStock || !priced) && (
+        <button
+          className={`mt-2.5 flex items-center gap-2 min-h-12 px-[18px] bg-surface border rounded-full text-[13.5px] w-full justify-center transition-colors duration-[var(--dur-fast)] ${wishlisted ? 'border-plum text-plum' : 'border-rule text-ink-2 hover:border-ink'}`}
+          onClick={toggle}
+        >
+          <Icon name={wishlisted ? 'heart-filled' : 'heart'} size={15} />
+          {wishlisted ? 'در علاقه‌مندی‌ها ذخیره شد' : 'افزودن به علاقه‌مندی‌ها'}
+        </button>
+      )}
 
-      {/* Wishlist */}
-      <button
-        className={`mt-2.5 flex items-center gap-2 py-[13px] px-[18px] bg-surface border rounded-full text-[13px] w-full justify-center transition-all duration-[var(--dur-fast)] font-body ${wishlisted ? 'border-plum text-plum' : 'border-rule text-ink-2 hover:border-ink hover:bg-bg'}`}
-        onClick={toggle}
-      >
-        <Icon name={wishlisted ? 'heart-filled' : 'heart'} size={15} />
-        {wishlisted ? 'در علاقه‌مندی‌ها ذخیره شد' : 'افزودن به علاقه‌مندی‌ها'}
-      </button>
+      {/* Delivery, returns and material: one quiet list under the buy area, not a card. */}
+      <ul className="list-none m-0 mt-5 p-0 pt-4 border-t border-rule flex flex-col gap-2 text-[13.5px] text-ink-2">
+        {PERKS.map(({ icon, heading, body }) => (
+          <li key={icon} className="flex items-start gap-2.5">
+            <Icon name={icon} size={16} className="text-copper shrink-0 mt-[3px]" />
+            <span>
+              <span className="text-ink font-medium">{heading}</span>
+              <span className="text-muted"> · {body}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
 
       <ShareRow productName={p.fa} />
 
@@ -505,7 +509,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
             </a>
           ) : (
             <button
-              className="shrink-0 bg-plum text-bg px-5 min-h-[48px] rounded-full inline-flex items-center gap-2 font-medium text-[14px] whitespace-nowrap transition-colors hover:bg-plum-2 active:scale-[0.98]"
+              className="shrink-0 bg-ink text-bg px-5 min-h-[48px] rounded-full inline-flex items-center gap-2 font-medium text-[14px] whitespace-nowrap transition-colors hover:bg-plum active:scale-[0.98]"
               onClick={handleAdd}
               tabIndex={ctaOffscreen ? 0 : -1}
             >
