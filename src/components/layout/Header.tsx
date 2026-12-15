@@ -31,7 +31,8 @@ function AnnouncementBar() {
     </span>
   )
   return (
-    <div className="focus-hide bg-ink text-petal text-[12.5px]">
+    // A labelled <aside> so the line sits in a landmark like the rest of the page.
+    <aside aria-label="خدمات فروشگاه" className="focus-hide bg-ink text-petal text-[12.5px]">
       <div className="relative flex items-center justify-center h-9 px-4 max-w-[1480px] mx-auto md:px-[var(--pad)]">
         {supportPhones.length ? (
           <span className="absolute start-[var(--pad)] max-lg:hidden opacity-85">
@@ -55,7 +56,7 @@ function AnnouncementBar() {
           </span>
         </p>
       </div>
-    </div>
+    </aside>
   )
 }
 

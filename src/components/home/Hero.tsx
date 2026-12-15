@@ -54,14 +54,14 @@ const Hero: FC<{ banners?: ApiBanner[] }> = ({ banners }) => {
             گردنبند، گوشواره، دستبند و انگشتر از {CLAIMS.material}. {CLAIMS.tested}.
           </p>
 
-          <div className="flex items-center gap-3 flex-wrap mt-1">
-            <a href="/category/new" className={`${BTN_CLS} max-sm:flex-1 max-sm:justify-center`}>
+          <div className="flex items-center gap-3 flex-wrap mt-1 max-sm:flex-col max-sm:items-stretch">
+            <a href="/category/new" className={`${BTN_CLS} max-sm:justify-center`}>
               دیدن تازه‌ترین مدل‌ها
               <span className="arr">
                 <Icon name="arrow-left" size={16} />
               </span>
             </a>
-            <a href="/gift" className={`${BTN_GHOST_CLS} max-sm:flex-1 max-sm:justify-center`}>
+            <a href="/gift" className={`${BTN_GHOST_CLS} max-sm:justify-center`}>
               راهنمای انتخاب هدیه
             </a>
           </div>

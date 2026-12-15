@@ -147,19 +147,12 @@ const FilterPanel: FC<FilterPanelProps> = ({
   // The sheet is a modal dialog only on phones and tablets; on desktop it's a sidebar. Set
   // from an effect so the server render (which can't know the width) stays the sidebar.
   const isSheet = useMediaQuery(SHEET_QUERY)
-  const asideRef = useRef<HTMLElement>(null)
+  const asideRef = useRef<HTMLDivElement>(null)
   const backdropRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = asideRef.current
     if (!el) return
     el.inert = isSheet && !isOpen
-    if (isSheet) {
-      el.setAttribute('role', 'dialog')
-      el.setAttribute('aria-modal', 'true')
-    } else {
-      el.removeAttribute('role')
-      el.removeAttribute('aria-modal')
-    }
   }, [isSheet, isOpen])
   useDialog(asideRef, isSheet && isOpen, onClose, { keep: [backdropRef] })
 
@@ -209,8 +202,12 @@ const FilterPanel: FC<FilterPanelProps> = ({
         aria-hidden="true"
       />
 
-      <aside
+      {/* A div, not <aside>: as a phone sheet it is a dialog, a role <aside> may not take. On
+          desktop it is a labelled region, so it stays a landmark. */}
+      <div
         ref={asideRef}
+        role={isSheet ? 'dialog' : 'region'}
+        aria-modal={isSheet || undefined}
         aria-label="فیلترها"
         className={[
           // Desktop: sticky open column on the page background (controls, not an object)
@@ -238,14 +235,14 @@ const FilterPanel: FC<FilterPanelProps> = ({
 
         {/* Header */}
         <div className="flex items-center justify-between gap-3 pb-3 border-b border-rule">
-          <h3 className="font-heading text-[16px] font-bold m-0 text-ink flex items-center gap-2">
+          <h2 className="font-heading text-[16px] font-bold m-0 text-ink flex items-center gap-2">
             فیلترها
             {activeCount > 0 && (
               <span className="min-w-5 h-5 px-1.5 rounded-full bg-plum text-bg text-[12px] font-body grid place-items-center">
                 {toFa(activeCount)}
               </span>
             )}
-          </h3>
+          </h2>
           <div className="flex items-center gap-1">
             {activeCount > 0 && (
               <button
@@ -429,7 +426,7 @@ const FilterPanel: FC<FilterPanelProps> = ({
             {resultCount !== undefined ? `نمایش ${toFa(resultCount)} محصول` : 'نمایش نتایج'}
           </button>
         </div>
-      </aside>
+      </div>
     </>
   )
 }
