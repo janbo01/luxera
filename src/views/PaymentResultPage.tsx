@@ -344,7 +344,7 @@ const PaymentResultPage: FC = () => {
 
   return (
     <div className="max-w-[640px] mx-auto px-[var(--pad)] pt-10 pb-24 max-sm:pt-6">
-      <article className="relative bg-surface border border-rule rounded-lg overflow-hidden animate-rise">
+      <article className="relative bg-surface border border-rule rounded-[var(--radius-lg)] overflow-hidden animate-rise">
         <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 ${tone.bar}`} />
 
         <header className="px-8 pt-10 pb-8 text-center flex flex-col items-center gap-4 max-sm:px-5 max-sm:pt-8">
@@ -360,11 +360,7 @@ const PaymentResultPage: FC = () => {
             aria-atomic="true"
             className="flex flex-col gap-2.5"
           >
-            <h1
-              ref={headingRef}
-              tabIndex={-1}
-              className="font-heading text-[clamp(22px,3.2vw,28px)] font-bold leading-[1.35] m-0 text-ink [text-wrap:balance] outline-none"
-            >
+            <h1 ref={headingRef} tabIndex={-1} className="t-h2 m-0 text-ink outline-none">
               {title}
             </h1>
             <p className="m-0 text-[14.5px] leading-[1.9] text-ink-2 max-w-[46ch] mx-auto [text-wrap:pretty]">
@@ -373,11 +369,7 @@ const PaymentResultPage: FC = () => {
           </div>
         </header>
 
-        {/* Ticket perforation between the verdict and the receipt. */}
-        <div aria-hidden="true" className="relative h-0 border-t border-dashed border-rule mx-6">
-          <span className="absolute -right-[34px] -top-[10px] w-5 h-5 rounded-full bg-bg border border-rule" />
-          <span className="absolute -left-[34px] -top-[10px] w-5 h-5 rounded-full bg-bg border border-rule" />
-        </div>
+        <hr aria-hidden="true" className="h-px bg-rule border-0 mx-8 my-0 max-sm:mx-5" />
 
         <div className="px-8 py-6 max-sm:px-5">
           {loading ? (

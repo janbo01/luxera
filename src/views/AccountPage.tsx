@@ -180,7 +180,9 @@ const AccountPage: FC = () => {
                     key={id}
                     aria-current={tab === id ? 'page' : undefined}
                     className={`flex items-center gap-3 px-[13px] py-[11px] rounded-sm text-sm transition-[background,color] cursor-pointer w-full text-start font-body max-[1100px]:w-auto max-[1100px]:flex-none max-[1100px]:whitespace-nowrap max-[1100px]:py-2 max-[1100px]:gap-2 ${
-                      tab === id ? 'bg-ink text-bg' : 'text-ink-2 hover:bg-bg-2 hover:text-ink'
+                      tab === id
+                        ? 'bg-bg-2 text-ink font-medium'
+                        : 'text-ink-2 hover:bg-bg-2/60 hover:text-ink'
                     }`}
                     onClick={() => {
                       setFocusOrder(null)
@@ -188,19 +190,15 @@ const AccountPage: FC = () => {
                     }}
                   >
                     <span
-                      className={`w-8 h-8 rounded-lg grid place-items-center shrink-0 transition-[color,background] [&_svg]:w-[15px] [&_svg]:h-[15px] ${
-                        tab === id ? 'bg-bg/[.12] text-copper' : 'bg-bg-2 text-ink-2'
+                      className={`grid place-items-center shrink-0 [&_svg]:w-4 [&_svg]:h-4 ${
+                        tab === id ? 'text-plum' : 'text-muted'
                       }`}
                     >
                       {icon}
                     </span>
                     <span className="flex-1">{label}</span>
                     {countKey && counts[countKey] > 0 && (
-                      <span
-                        className={`font-mono text-[12px] px-[7px] py-[2px] rounded-full ${
-                          tab === id ? 'bg-bg/[.18] text-bg' : 'bg-bg-2 text-ink-2'
-                        }`}
-                      >
+                      <span className="text-[13px] text-muted [font-variant-numeric:tabular-nums]">
                         {toFa(counts[countKey])}
                       </span>
                     )}
@@ -213,7 +211,7 @@ const AccountPage: FC = () => {
                   className="max-[1100px]:hidden flex items-center gap-3 px-[13px] py-[11px] rounded-sm text-sm text-sale transition-[background,color] cursor-pointer w-full text-start font-body max-[1100px]:w-auto max-[1100px]:flex-none max-[1100px]:whitespace-nowrap max-[1100px]:py-2 max-[1100px]:gap-2 hover:bg-bg-2"
                   onClick={() => logout()}
                 >
-                  <span className="w-8 h-8 rounded-lg bg-sale/[.08] grid place-items-center text-sale shrink-0 [&_svg]:w-[15px] [&_svg]:h-[15px]">
+                  <span className="grid place-items-center text-sale shrink-0 [&_svg]:w-4 [&_svg]:h-4">
                     <IcoLogout />
                   </span>
                   <span className="flex-1">خروج از حساب</span>
