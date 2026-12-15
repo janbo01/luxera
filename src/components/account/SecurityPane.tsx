@@ -62,7 +62,7 @@ const SecurityPane: FC = () => {
         </div>
       </div>
       <div className="px-7 py-[18px] bg-surface-2 border-t border-rule flex justify-between items-center gap-3 flex-wrap max-[640px]:px-4">
-        <span className="text-[13px] text-muted">
+        <span className="text-[13px] text-ink-2">
           {signedInAt
             ? `زمان ورود با این دستگاه: ${dateFmt.format(new Date(signedInAt))}`
             : 'با این دستگاه وارد حساب شده‌اید.'}

@@ -195,12 +195,12 @@ const OverviewPane: FC<OverviewPaneProps> = ({ setTab, openOrder, ordersState, o
         {/* Recent orders */}
         <section className={CARD} aria-labelledby="recent-orders">
           <div className={CARD_H}>
-            <h3 id="recent-orders" className={CARD_H3}>
+            <h2 id="recent-orders" className={CARD_H3}>
               <span className={IC_CIR}>
                 <IcoClock />
               </span>
               سفارش‌های اخیر
-            </h3>
+            </h2>
             {orders.length > 0 && (
               <button
                 type="button"
@@ -281,9 +281,9 @@ const OverviewPane: FC<OverviewPaneProps> = ({ setTab, openOrder, ordersState, o
         {/* Quick links */}
         <section className={CARD} aria-labelledby="quick-links">
           <div className={CARD_H}>
-            <h3 id="quick-links" className={CARD_H3}>
+            <h2 id="quick-links" className={CARD_H3}>
               راهنما و میان‌برها
-            </h3>
+            </h2>
           </div>
           <ul className="list-none m-0 p-2">
             {QUICK_LINKS.map((q) => {

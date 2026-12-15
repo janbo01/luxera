@@ -189,7 +189,7 @@ const ProfilePane: FC = () => {
           )}
           <div className="flex-1">
             <h3 className="font-heading text-sm font-semibold m-0">عکس پروفایل</h3>
-            <p className="m-0 mt-0.5 text-[13px] text-muted">
+            <p className="m-0 mt-0.5 text-[13px] text-ink-2">
               JPG یا PNG · حداکثر ۲ مگابایت · ۴۰۰×۴۰۰ پیکسل
             </p>
             {avatarError && (
@@ -383,7 +383,7 @@ const ProfilePane: FC = () => {
           </div>
         </div>
         <div className="px-7 py-[18px] bg-surface-2 border-t border-rule flex justify-between items-center gap-3">
-          <span className="text-[13px] text-muted">
+          <span className="text-[13px] text-ink-2">
             آخرین تغییر:{' '}
             {profile?.updatedAt ? new Date(profile.updatedAt).toLocaleDateString('fa-IR') : '—'}
           </span>
