@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, memo, type FC } from 'react'
+import ContactCta from '../../components/shared/ContactCta'
 import Icon from '../../components/icons/Icon'
 import { formatToman, normalizeQuery, toFa } from '../../utils/format'
 import { CLAIMS, FAQ_AUTHENTIC_ANSWER, RETURN_DAYS } from '../../data/claims'
@@ -393,25 +394,9 @@ const FaqPage: FC = () => {
 
 /** Closing call to action; static HTML (no client directive). */
 export const FaqCta: FC = () => (
-  <aside className="mt-[clamp(40px,5vw,72px)] relative overflow-hidden rounded-[var(--radius-xl)] bg-ink text-bg p-[clamp(28px,4vw,56px)] flex items-center justify-between gap-6 max-[640px]:flex-col max-[640px]:items-start">
-    <div
-      aria-hidden="true"
-      className="absolute inset-0 pointer-events-none bg-[radial-gradient(50%_80%_at_90%_0%,var(--lx-glow-1),transparent_70%)]"
-    />
-    <div className="relative flex flex-col gap-2">
-      <h2 className="t-h2 m-0">پاسخ پرسشتان را پیدا نکردید؟</h2>
-      <p className="m-0 text-[15px] leading-[1.8] opacity-75">
-        تیم پشتیبانی ما در واتس‌اپ و تلفن پاسخگوست.
-      </p>
-    </div>
-    <a
-      href="/contact"
-      className="relative inline-flex items-center gap-2.5 min-h-12 px-6 rounded-full bg-bg text-ink text-[15px] font-medium shrink-0 transition-colors duration-[var(--dur-fast)] hover:bg-copper-2 hover:text-bg max-[640px]:w-full max-[640px]:justify-center"
-    >
-      تماس با ما
-      <Icon name="arrow-left" size={16} />
-    </a>
-  </aside>
+  <ContactCta title="پاسخ پرسشتان را پیدا نکردید؟" className="mt-[clamp(40px,5vw,72px)]">
+    تیم پشتیبانی ما در واتس‌اپ و تلفن پاسخگوست.
+  </ContactCta>
 )
 
 export default FaqPage

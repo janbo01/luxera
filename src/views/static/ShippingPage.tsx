@@ -1,4 +1,5 @@
 import type { FC } from 'react'
+import ContactCta from '../../components/shared/ContactCta'
 import { SHIPPING, SHIPPING_LABEL, SHIPPING_NOTE, type ShippingId } from '../../data/shipping'
 import Breadcrumb from '../../components/shared/Breadcrumb'
 import Icon from '../../components/icons/Icon'
@@ -287,34 +288,13 @@ const ShippingPage: FC = () => {
           </div>
         </section>
 
-        {/* ── CTA ── */}
-        <aside className="mt-[clamp(48px,6vw,88px)] relative overflow-hidden rounded-[var(--radius-xl)] bg-ink text-bg p-[clamp(28px,4vw,56px)] flex items-center justify-between gap-6 max-[640px]:flex-col max-[640px]:items-start">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 pointer-events-none bg-[radial-gradient(50%_80%_at_90%_0%,var(--lx-glow-1),transparent_70%)]"
-          />
-          <div className="relative flex flex-col gap-2">
-            <h2 className="t-h2 m-0">برای بازگشت کالا راهنمایی می‌خواهید؟</h2>
-            <p className="m-0 text-[15px] leading-[1.8] opacity-75">
-              تیم پشتیبانی لوکسرا پاسخگوست.
-            </p>
-          </div>
-          <div className="relative flex gap-3 flex-wrap max-[640px]:w-full">
-            <a
-              href="/contact"
-              className="inline-flex items-center gap-2.5 min-h-12 px-6 rounded-full bg-bg text-ink text-[15px] font-medium transition-colors duration-[var(--dur-fast)] hover:bg-copper-2 hover:text-bg max-[640px]:flex-1 max-[640px]:justify-center"
-            >
-              تماس با ما
-              <Icon name="arrow-left" size={16} />
-            </a>
-            <a
-              href="/faq"
-              className="inline-flex items-center min-h-12 px-6 rounded-full ring-1 ring-bg/40 text-bg text-[15px] transition-colors duration-[var(--dur-fast)] hover:bg-bg hover:text-ink max-[640px]:flex-1 max-[640px]:justify-center"
-            >
-              پرسش‌های متداول
-            </a>
-          </div>
-        </aside>
+        <ContactCta
+          title="برای بازگشت کالا راهنمایی می‌خواهید؟"
+          secondary={{ href: '/faq', label: 'پرسش‌های متداول' }}
+          className="mt-[clamp(48px,6vw,88px)]"
+        >
+          تیم پشتیبانی لوکسرا پاسخگوست.
+        </ContactCta>
       </div>
     </div>
   )

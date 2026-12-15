@@ -1,4 +1,5 @@
 import type { FC } from 'react'
+import ContactCta from '../../components/shared/ContactCta'
 import whyLuxera from '../../assets/images/why-luxera.webp'
 import { BTN_CLS, BTN_GHOST_CLS } from '../../components/ui/Button'
 import Breadcrumb from '../../components/shared/Breadcrumb'
@@ -225,38 +226,14 @@ const AboutPage: FC = () => {
 
 /** Closing call to action, after the reviews island (see pages/about.astro). */
 export const AboutCta: FC = () => (
-  // ── CTA ──
   <section className={`${SECTION} pt-[clamp(40px,5vw,72px)]`}>
-    <div className="relative overflow-hidden rounded-[var(--radius-xl)] bg-ink text-bg text-center py-[clamp(44px,6vw,80px)] px-[clamp(20px,4vw,56px)]">
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none bg-[radial-gradient(50%_70%_at_85%_0%,var(--lx-glow-1),transparent_70%),radial-gradient(45%_60%_at_10%_100%,color-mix(in_srgb,var(--color-plum)_35%,transparent),transparent_70%)]"
-      />
-      <div className="relative flex flex-col items-center gap-4">
-        <h2 className="t-h2 m-0">برای انتخاب زیورآلات راهنمایی می‌خواهید؟</h2>
-        <p className="m-0 text-[15.5px] leading-[1.9] max-w-[52ch] opacity-80">
-          لوکسرا از تهران به سراسر ایران ارسال می‌کند و تیم پشتیبانی روزانه از ساعت{' '}
-          {SUPPORT_HOURS_FA} پاسخگوی شماست.
-        </p>
-        <div className="flex gap-3 justify-center flex-wrap mt-3">
-          <a
-            href="/contact"
-            className={`${BTN_CLS} !bg-bg !text-ink !border-bg hover:!bg-copper-2 hover:!text-bg hover:!border-copper-2`}
-          >
-            تماس با ما
-            <span className="arr">
-              <Icon name="arrow-left" size={16} />
-            </span>
-          </a>
-          <a
-            href="/faq"
-            className={`${BTN_GHOST_CLS} !text-bg !border-bg/40 hover:!bg-bg hover:!text-ink hover:!border-bg`}
-          >
-            پرسش‌های متداول
-          </a>
-        </div>
-      </div>
-    </div>
+    <ContactCta
+      title="برای انتخاب زیورآلات راهنمایی می‌خواهید؟"
+      secondary={{ href: '/faq', label: 'پرسش‌های متداول' }}
+    >
+      لوکسرا از تهران به سراسر ایران ارسال می‌کند و تیم پشتیبانی روزانه از ساعت {SUPPORT_HOURS_FA}{' '}
+      پاسخگوی شماست.
+    </ContactCta>
   </section>
 )
 
