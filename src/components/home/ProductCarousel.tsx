@@ -194,12 +194,14 @@ const ProductCarousel: FC<ProductCarouselProps> = ({
           >
             {loading
               ? SKELETONS
-              : products.map((product, i) => (
+              : products.map((product) => (
                   <div
                     key={product.id}
                     className="snap-start flex-shrink-0 w-[clamp(150px,42vw,272px)] md:w-auto md:[&:nth-child(n+5)]:hidden"
                   >
-                    <ProductCard product={product} onAdd={addItem} priority={i < 2} />
+                    {/* Below the hero and the category tiles at every width: never preloaded at high
+                        priority, so they don't compete with the hero photo (the LCP). */}
+                    <ProductCard product={product} onAdd={addItem} />
                   </div>
                 ))}
           </div>

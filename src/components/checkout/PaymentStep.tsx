@@ -108,13 +108,30 @@ const PaymentStep: FC<PaymentStepProps> = ({
                 className={`w-[9px] h-[9px] rounded-full bg-ink transition-transform duration-[var(--dur-fast)] ${isOn ? 'scale-100' : 'scale-0'}`}
               />
             </span>
-            {/* Wordmark tile; decorative, the name is in the label. */}
-            <span
-              aria-hidden="true"
-              className={`w-[76px] h-[42px] px-1.5 rounded-sm grid place-items-center font-heading text-[13px] font-bold leading-none tracking-[-0.01em] whitespace-nowrap shrink-0 border border-current/15 ${PAY_LOGO_STYLE[p.logoClass] ?? 'bg-bg-2 text-ink-2'}`}
-            >
-              {p.logoText}
-            </span>
+            {/* Logo tile (the provider's own logo when there is a file, else a wordmark);
+                decorative, the name is in the label. */}
+            {p.logoSrc ? (
+              <span
+                aria-hidden="true"
+                className="w-[76px] h-[42px] rounded-sm grid place-items-center shrink-0 bg-white border border-rule"
+              >
+                <img
+                  src={p.logoSrc}
+                  alt=""
+                  width={26}
+                  height={38}
+                  className="h-[34px] w-auto"
+                  decoding="async"
+                />
+              </span>
+            ) : (
+              <span
+                aria-hidden="true"
+                className={`w-[76px] h-[42px] px-1.5 rounded-sm grid place-items-center font-heading text-[13px] font-bold leading-none tracking-[-0.01em] whitespace-nowrap shrink-0 border border-current/15 ${PAY_LOGO_STYLE[p.logoClass] ?? 'bg-bg-2 text-ink-2'}`}
+              >
+                {p.logoText}
+              </span>
+            )}
             {/* Info */}
             <span className="flex-1 flex flex-col gap-0.5 min-w-0">
               <span className="font-heading text-[15px] font-semibold flex items-center gap-2.5">

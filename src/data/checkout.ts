@@ -9,8 +9,10 @@ export const STEP_LABELS = [{ name: 'آدرس تحویل' }, { name: 'روش ا�
 export interface PaymentOption {
   id: PaymentGateway
   logoClass: string
-  /** Wordmark shown in the gateway tile until official logo files are added to public/. */
+  /** Wordmark shown in the gateway tile when there is no logo file. */
   logoText: string
+  /** The provider's logo in public/, shown in the tile in place of logoText. */
+  logoSrc?: string
   name: string
   en: string
   sub: string
@@ -30,6 +32,7 @@ export const ALL_PAYMENT_OPTS: PaymentOption[] = [
     id: 'zarinpal',
     logoClass: 'zp',
     logoText: 'زرین‌پال',
+    logoSrc: '/payment/zarinpal.svg',
     name: 'زرین‌پال',
     en: 'Zarinpal',
     sub: 'پرداخت آنی با همه کارت‌های عضو شتاب',

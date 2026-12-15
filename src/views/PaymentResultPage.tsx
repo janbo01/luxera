@@ -487,6 +487,14 @@ const PaymentResultPage: FC = () => {
                     checked={retryProvider === o.id}
                     onChange={() => setRetryProvider(o.id)}
                   />
+                  {o.logoSrc && (
+                    <span
+                      aria-hidden="true"
+                      className="w-7 h-7 rounded-full bg-white grid place-items-center shrink-0"
+                    >
+                      <img src={o.logoSrc} alt="" width={14} height={20} className="h-5 w-auto" />
+                    </span>
+                  )}
                   {o.name}
                   {o.id === payment?.provider && (
                     <span className="text-[12px] opacity-75">(پرداخت قبلی)</span>
