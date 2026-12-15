@@ -42,67 +42,47 @@ const CategoriesSection: FC = () => {
   const apiByName = useMemo(() => new Map(apiCats.map((c) => [c.name, c])), [apiCats])
 
   return (
-    <section className="page-section cv-auto">
-      <SectionHeader
-        kicker="خرید بر اساس دسته"
-        title={
-          <>
-            دسته‌بندی <em>محصولات</em>
-          </>
-        }
-      />
+    <section className="page-section page-section--compact" aria-labelledby="home-cats">
+      <SectionHeader id="home-cats" title="خرید بر اساس دسته" />
 
-      {/* Phones: one swipeable row of portrait tiles (a bento there cost ~800px of scroll).
-          Desktop keeps the 4-column bento with the featured tile spanning 2×2. */}
-      <div className="flex gap-2.5 overflow-x-auto scrollbar-none snap-x snap-mandatory -mx-[var(--pad)] px-[var(--pad)] scroll-px-[var(--pad)] md:grid md:grid-cols-4 md:gap-3.5 md:overflow-visible md:m-0 md:p-0">
-        {VISIBLE_CATS.map((cat, index) => {
-          const apiCat = apiByName.get(cat.fa)
-          const imgSrc = apiCat?.image_url
+      {/* One even row: a swipeable strip on phones, five equal tiles from md up. */}
+      <div className="flex gap-3 overflow-x-auto scrollbar-none snap-x snap-mandatory -mx-[var(--pad)] px-[var(--pad)] scroll-px-[var(--pad)] md:grid md:grid-cols-5 md:gap-4 md:overflow-visible md:m-0 md:p-0">
+        {VISIBLE_CATS.map((cat) => {
+          const imgSrc = apiByName.get(cat.fa)?.image_url
           const bg = CAT_BG[cat.id] ?? 'bg-plum'
-          const isFeatured = index === 0
-
           return (
             <a
               key={cat.id}
               href={`/category/${cat.id}`}
-              className={`group relative rounded-[var(--radius)] overflow-hidden flex flex-col justify-end isolate card-lift cursor-pointer focus-visible:outline-2 focus-visible:outline-plum focus-visible:outline-offset-2 ${bg} max-md:w-[38vw] max-md:max-w-[170px] max-md:shrink-0 max-md:snap-start max-md:aspect-[3/4] ${isFeatured ? 'md:col-span-2 md:row-span-2' : 'md:aspect-square'}`}
+              className="group flex flex-col gap-2.5 shrink-0 max-md:w-[36vw] max-md:max-w-[160px] max-md:snap-start rounded-[var(--radius)] focus-visible:outline-2 focus-visible:outline-plum focus-visible:outline-offset-4"
             >
-              {imgSrc ? (
-                <img
-                  {...imgSet(imgSrc, {
-                    widths: isFeatured ? [480, 720, 960, 1280] : [240, 320, 400, 480, 640],
-                    ratio: 1,
-                    // Bento: featured spans 2×2 of a 4-col grid on desktop (≈ half the
-                    // container, square), full width at 16:10 on mobile; small tiles are
-                    // square quarters (desktop) or halves (mobile). Capped by --maxw 1480.
-                    sizes: isFeatured
-                      ? '(max-width: 767px) 38vw, (max-width: 1480px) 46vw, 680px'
-                      : '(max-width: 767px) 38vw, (max-width: 1480px) 23vw, 336px',
-                  })}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 w-full h-full object-cover pointer-events-none transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] group-hover:scale-[1.06]"
-                  width={isFeatured ? 680 : 336}
-                  height={isFeatured ? 680 : 336}
-                />
-              ) : null}
-
-              {/* Label pill — frosted surface, so pale photos stay clean (no dark scrim) */}
-              <div
-                className={`relative z-[2] flex items-end justify-between gap-2 ${isFeatured ? 'p-2.5 md:p-5' : 'p-2.5 md:p-3.5'}`}
+              <span
+                className={`relative block aspect-[4/5] rounded-[var(--radius)] overflow-hidden isolate ${bg}`}
               >
-                <span
-                  className={`inline-flex items-center min-w-0 rounded-full bg-surface/90 backdrop-blur-[8px] text-ink shadow-[var(--shadow-soft)] font-heading font-semibold leading-[1.3] px-3.5 py-1.5 text-[15px] ${isFeatured ? 'md:px-5 md:py-2 md:text-[22px]' : 'md:text-[17px]'}`}
-                >
-                  {cat.fa}
-                </span>
-
-                {/* Arrow */}
-                <span className="max-md:hidden flex-shrink-0 w-9 h-9 rounded-full bg-surface/90 backdrop-blur-[8px] shadow-[var(--shadow-soft)] grid place-items-center text-ink transition-all duration-[var(--dur-fast)] group-hover:bg-ink group-hover:text-bg group-hover:-translate-x-0.5">
-                  <Icon name="arrow-left" size={13} />
-                </span>
-              </div>
+                {imgSrc ? (
+                  <img
+                    {...imgSet(imgSrc, {
+                      widths: [240, 320, 400, 480, 640],
+                      ratio: 0.8,
+                      sizes: '(max-width: 767px) 36vw, (max-width: 1480px) 19vw, 280px',
+                    })}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] group-hover:scale-[1.04]"
+                    width={280}
+                    height={350}
+                  />
+                ) : null}
+              </span>
+              <span className="flex items-center justify-center gap-1.5 text-[15px] font-medium text-ink transition-colors duration-[var(--dur-fast)] group-hover:text-plum">
+                {cat.fa}
+                <Icon
+                  name="arrow-left"
+                  size={13}
+                  className="opacity-0 -translate-x-0 transition-all duration-[var(--dur-fast)] group-hover:opacity-100 group-hover:-translate-x-0.5 max-md:hidden"
+                />
+              </span>
             </a>
           )
         })}
