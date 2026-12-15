@@ -27,7 +27,7 @@ Use the 4px Tailwind scale. Page gutters come from `--pad`, section rhythm from 
 
 - Headings and prices: Narengi, variable (`font-heading`; `font-display` is an alias)
 - Body, UI and small numbers: IRANSans X, variable (`font-body`; `font-mono` is an alias)
-- Blog quote mark only: Cormorant Garamond (`font-wordmark`)
+- Blog quote mark only: system serif, Georgia (`font-wordmark`)
 - IRANSans X has no tabular Persian digits; Narengi does (`tnum`)
 - Persian text sizes: 12 / 13 / 14.5 / 18 / 24 / 32+ with line-height 1.7 for running text
 

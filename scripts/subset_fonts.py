@@ -11,7 +11,7 @@ from pathlib import Path
 FONTS_DIR = Path(__file__).parent.parent / "src" / "assets" / "fonts"
 
 # Unicode ranges per font family
-# Latin-only fonts: JetBrains Mono & Cormorant Garamond
+# Latin-only fonts: JetBrains Mono
 LATIN_RANGE = (
     "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,"
     "U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,"
@@ -36,8 +36,6 @@ PERSIAN_FEATURES = "ccmp,locl,isol,init,medi,fina,rlig,rclt,calt,liga,tnum,kern,
 
 FONT_UNICODE_MAP: dict[str, str] = {
     "JetBrainsMono-Regular.woff2":                        LATIN_RANGE,
-    "CormorantGaramond-VariableFont_wght.woff2":           LATIN_RANGE,
-    "CormorantGaramond-Italic-VariableFont_wght.woff2":    LATIN_RANGE,
     "Narengi-VF.woff2":                                    PERSIAN_RANGE,
     "IRANSansX-VF.woff2":                                  PERSIAN_RANGE,
 }

@@ -66,11 +66,11 @@
   --font-body: 'IRANSans X', 'IRANSans X Fallback', 'Tahoma', sans-serif;
   /* Two families carry the whole store: Narengi for headings and prices, IRANSans X
      for text. The "Luxera" wordmark is SVG outlines (Wordmark.tsx); font-wordmark
-     (upright Cormorant) only draws the blog quote mark.
+     (a system serif, no download) only draws the blog quote mark.
      font-display / font-mono are aliases, so older classes render in the Persian
      families. IRANSans X has no tabular Persian digits, so font-mono numbers are
      proportional; Narengi's are tabular (tnum), which keeps heading-font prices aligned. */
-  --font-wordmark: 'Cormorant Garamond', 'Times New Roman', serif;
+  --font-wordmark: Georgia, 'Times New Roman', serif;
   --font-display: 'Narengi', 'Narengi Fallback', 'Tahoma', sans-serif;
   --font-mono: 'IRANSans X', 'IRANSans X Fallback', 'Tahoma', sans-serif;
 
@@ -208,18 +208,6 @@
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
-}
-
-/* ── Cormorant Garamond (Latin Display) ─────────────────────── */
-@font-face {
-  font-family: 'Cormorant Garamond';
-  src: url('/fonts/CormorantGaramond-VariableFont_wght.woff2') format('woff2');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: optional;
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074,
-    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* ── Keyframes ──────────────────────────────────────────────── */
