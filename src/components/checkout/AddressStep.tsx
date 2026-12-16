@@ -30,6 +30,8 @@ interface AddressStepProps {
   onNotesChange: (v: string) => void
   onSaveEdit: () => void
   onNext: () => void
+  /** Guests only: sign in with the number typed into the form. */
+  onSignIn?: (phone: string) => void
 }
 
 const textareaCls =
@@ -58,6 +60,7 @@ const AddressStep: FC<AddressStepProps> = ({
   onNotesChange,
   onSaveEdit,
   onNext,
+  onSignIn,
 }) => {
   const hasSaved = savedAddresses.length > 0
   const editing = savedAddresses.find((a) => a.id === selectedAdr)
@@ -208,6 +211,7 @@ const AddressStep: FC<AddressStepProps> = ({
             onChange={onFieldChange}
             errors={errors}
             showLabel={canSaveLabel}
+            onSignIn={onSignIn}
             className="grid grid-cols-2 gap-[18px] max-[1100px]:grid-cols-1"
           />
         </>

@@ -5,7 +5,14 @@ import { useCartStore } from '../store/cartStore'
 import { useAuthStore } from '../store/authStore'
 import { useUIStore } from '../store/uiStore'
 import { HttpError } from '../api/client'
-import { formatSlot, formatToman, normalizeQuery, relativeDayLabel, toFa } from '../utils/format'
+import {
+  formatSlot,
+  formatToman,
+  isValidMobile,
+  normalizeQuery,
+  relativeDayLabel,
+  toFa,
+} from '../utils/format'
 import { variantLabel } from '../utils/variant'
 import { scrollBehavior } from '../utils/motion'
 import {
@@ -33,6 +40,7 @@ import {
 } from '../api/order'
 import { initiatePayment, getPaymentProviders, paymentErrorMessage } from '../api/payment'
 import { createAddress, getLoyaltyBalance } from '../api/user'
+import ReturningCustomer from '../components/checkout/ReturningCustomer'
 import { getStoreSettings } from '../api/store'
 import { batchProducts } from '../api/product'
 import type { Address, CheckoutStep, CouponState, PaymentGateway, AddressForm } from '../types'
@@ -544,6 +552,18 @@ const CheckoutPage: FC = () => {
     return order.id
   }
 
+  // Signed in from this page (not before it opened): say what changed in the form.
+  const [signedInHere, setSignedInHere] = useState(false)
+  const wasLoggedIn = useRef(isLoggedIn)
+  useEffect(() => {
+    if (isLoggedIn && !wasLoggedIn.current) setSignedInHere(true)
+    wasLoggedIn.current = isLoggedIn
+  }, [isLoggedIn])
+
+  /** From the returning-customer card or the hint under the phone field. */
+  const signInFromCard = (phone?: string) =>
+    openLogin('پس از ورود، آدرس‌های ذخیره‌شده‌ی شما اینجا می‌آید.', phone, !!phone)
+
   const handleSessionEnded = () => {
     // The session ended while paying: sign in again; the form keeps its values.
     setPayAfterLogin(true)
@@ -570,7 +590,11 @@ const CheckoutPage: FC = () => {
       // The address typed here is the one to use, not the account's default.
       autoPicked.current = true
       setPayAfterLogin(true)
-      openLogin('برای ثبت سفارش، شماره‌ی موبایل خود را با کد پیامکی تأیید کنید.', addr.phone)
+      openLogin(
+        'برای ثبت سفارش، شماره‌ی موبایل خود را با کد پیامکی تأیید کنید.',
+        addr.phone,
+        isValidMobile(addr.phone),
+      )
       return
     }
     setPaying(true)
@@ -799,19 +823,23 @@ const CheckoutPage: FC = () => {
         <div className="grid grid-cols-[1fr_380px] max-[1100px]:grid-cols-1 gap-6 items-start">
           <div className="min-w-0" ref={stepPane}>
             {step === 0 && !isLoggedIn && (
-              <p className="m-0 mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[var(--radius)] border border-rule bg-bg-2/60 px-4 py-3 text-[13.5px] leading-[1.8] text-ink-2">
-                <span className="inline-flex items-center gap-2">
-                  <Icon name="user" size={16} className="text-copper-dark shrink-0" />
-                  بدون ثبت‌نام ادامه دهید؛ شماره‌ی موبایل را در مرحله‌ی پرداخت با یک کد پیامکی تأیید
-                  می‌کنید.
-                </span>
-                <button
-                  type="button"
-                  className="min-h-11 text-copper-dark underline underline-offset-4 hover:text-plum"
-                  onClick={() => openLogin('برای دیدن آدرس‌های ذخیره‌شده وارد شوید.')}
-                >
-                  قبلاً خرید کرده‌اید؟ وارد شوید
-                </button>
+              <>
+                <ReturningCustomer onSignIn={signInFromCard} />
+                <p className="flex items-center gap-3.5 my-5 text-[13px] text-muted before:flex-1 before:h-px before:bg-rule after:flex-1 after:h-px after:bg-rule">
+                  اولین خرید است؟ بدون ثبت‌نام ادامه دهید
+                </p>
+              </>
+            )}
+            {step === 0 && isLoggedIn && signedInHere && addressesLoaded && (
+              <p
+                role="status"
+                className="m-0 mb-3 flex items-center gap-2.5 rounded-[var(--radius)] bg-ok/10 px-4 py-3 text-[13.5px] leading-[1.8] text-ink"
+              >
+                <Icon name="check" size={18} strokeWidth={2.2} className="text-ok shrink-0" />
+                {profile?.firstName ? `${profile.firstName}، خوش برگشتید. ` : 'وارد شدید. '}
+                {addresses.length > 0
+                  ? 'آدرس پیش‌فرض شما انتخاب شد.'
+                  : 'آدرس را یک بار وارد کنید؛ برای خریدهای بعد ذخیره می‌شود.'}
               </p>
             )}
             {step === 0 && isLoggedIn && !addressesLoaded && (
@@ -848,6 +876,7 @@ const CheckoutPage: FC = () => {
                 onNotesChange={setOrderNotes}
                 onSaveEdit={saveEditedAddr}
                 onNext={() => addrValid && goStep(1)}
+                onSignIn={isLoggedIn ? undefined : signInFromCard}
               />
             )}
             {step === 1 && (

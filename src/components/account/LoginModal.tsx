@@ -13,6 +13,8 @@ interface Props {
   onClose: () => void
   message?: string
   initialPhone?: string
+  /** Request the code for initialPhone on open, so the dialog lands on the code boxes. */
+  autoSend?: boolean
 }
 
 type Step = 'phone' | 'otp'
@@ -33,7 +35,7 @@ function authErrorMessage(err: unknown, step: Step): string {
     : 'کد تأیید نشد. چند لحظه دیگر دوباره تلاش کنید.'
 }
 
-const LoginModal: FC<Props> = ({ onClose, message, initialPhone }) => {
+const LoginModal: FC<Props> = ({ onClose, message, initialPhone, autoSend = false }) => {
   const [step, setStep] = useState<Step>('phone')
   const [phone, setPhone] = useState(() => normalizePhoneInput(initialPhone ?? ''))
   const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(''))
@@ -82,6 +84,15 @@ const LoginModal: FC<Props> = ({ onClose, message, initialPhone }) => {
       setLoading(false)
     }
   }
+
+  // Once only: React's dev double-mount would otherwise send two codes.
+  const autoSent = useRef(false)
+  useEffect(() => {
+    if (!autoSend || autoSent.current || !/^9[0-9]{9}$/.test(phone)) return
+    autoSent.current = true
+    void handlePhoneSubmit()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoSend])
 
   const handleResend = async () => {
     setError('')

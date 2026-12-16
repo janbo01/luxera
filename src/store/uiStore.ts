@@ -11,10 +11,12 @@ interface UIState {
   loginMessage: string | null
   /** Pre-fills the phone field, e.g. with the number typed into the checkout address form. */
   loginPhone: string | null
+  /** Send the code to loginPhone straight away: the number was already typed elsewhere. */
+  loginAutoSend: boolean
   setPalette: (palette: Palette) => void
   setDensity: (density: Density) => void
   setHeroVariant: (heroVariant: HeroVariant) => void
-  openLogin: (message?: string, phone?: string) => void
+  openLogin: (message?: string, phone?: string, autoSend?: boolean) => void
   closeLogin: () => void
 }
 
@@ -27,12 +29,19 @@ export const useUIStore = create<UIState>()(
       isLoginOpen: false,
       loginMessage: null,
       loginPhone: null,
+      loginAutoSend: false,
       setPalette: (palette) => set({ palette }),
       setDensity: (density) => set({ density }),
       setHeroVariant: (heroVariant) => set({ heroVariant }),
-      openLogin: (message, phone) =>
-        set({ isLoginOpen: true, loginMessage: message ?? null, loginPhone: phone ?? null }),
-      closeLogin: () => set({ isLoginOpen: false, loginMessage: null, loginPhone: null }),
+      openLogin: (message, phone, autoSend) =>
+        set({
+          isLoginOpen: true,
+          loginMessage: message ?? null,
+          loginPhone: phone ?? null,
+          loginAutoSend: !!autoSend && !!phone,
+        }),
+      closeLogin: () =>
+        set({ isLoginOpen: false, loginMessage: null, loginPhone: null, loginAutoSend: false }),
     }),
     {
       name: STORAGE_KEYS.ui,

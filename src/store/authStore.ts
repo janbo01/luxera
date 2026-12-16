@@ -4,6 +4,7 @@ import { STORAGE_KEYS } from '../utils/constants'
 import type { UserProfile, Address, Order } from '../types'
 import * as userApi from '../api/user'
 import * as orderApi from '../api/order'
+import { rememberLastSignIn } from '../utils/lastSignIn'
 
 interface AuthState {
   isLoggedIn: boolean
@@ -61,13 +62,16 @@ export const useAuthStore = create<AuthState>()(
       verifyOTP: async (phone, otp) => {
         const { token } = await userApi.verifyOTP(phone, otp)
         set({ isLoggedIn: true, token, signedInAt: Date.now() })
+        rememberLastSignIn({ phone })
         try {
           const [profile] = await Promise.all([
             userApi.getProfile(),
             get().fetchAddresses(),
             get().fetchOrders(),
           ])
-          set({ profile: adaptProfile(profile) })
+          const adapted = adaptProfile(profile)
+          set({ profile: adapted })
+          rememberLastSignIn({ phone, firstName: adapted.firstName || undefined })
         } catch {
           // profile fetch errors are non-fatal
         }

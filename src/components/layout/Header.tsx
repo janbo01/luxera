@@ -228,8 +228,21 @@ const Header: FC = () => {
             {/* Checkout only: reassurance instead of navigation. */}
             <span className="focus-only items-center gap-2 h-11 px-3 max-sm:px-1.5 text-[13px] text-ink-2">
               <Icon name="lock" size={15} />
-              پرداخت امن
+              <span className={hydrated && !isLoggedIn ? 'max-[420px]:sr-only' : undefined}>
+                پرداخت امن
+              </span>
             </span>
+            {/* Checkout hides the account icon; a returning customer still needs a way in. */}
+            {hydrated && !isLoggedIn && (
+              <button
+                type="button"
+                onClick={() => openLogin('پس از ورود، آدرس‌های ذخیره‌شده‌ی شما در فرم می‌آید.')}
+                className="focus-only items-center gap-1.5 h-11 px-4 max-sm:px-3 rounded-full border border-rule bg-surface text-[13px] text-ink hover:border-ink"
+              >
+                <Icon name="user" size={15} strokeWidth={1.7} />
+                ورود
+              </button>
+            )}
             <a
               href="/"
               className="focus-only items-center gap-1.5 h-11 px-3 max-sm:px-2 rounded-full text-[13px] text-ink-2 hover:bg-bg-2 whitespace-nowrap"

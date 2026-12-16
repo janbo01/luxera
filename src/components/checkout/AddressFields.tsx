@@ -103,6 +103,8 @@ interface AddressFieldsProps {
   showLabel?: boolean
   /** The name input, for a dialog that opens focused on it. */
   nameRef?: Ref<HTMLInputElement>
+  /** Checkout, signed out: offer sign-in once a valid number is typed. */
+  onSignIn?: (phone: string) => void
   className?: string
 }
 
@@ -113,6 +115,7 @@ const AddressFields: FC<AddressFieldsProps> = ({
   errors = {},
   showLabel = false,
   nameRef,
+  onSignIn,
   className = 'grid grid-cols-2 gap-[18px] max-sm:grid-cols-1',
 }) => {
   const id = (f: string) => `${idPrefix}-${f}`
@@ -173,12 +176,25 @@ const AddressFields: FC<AddressFieldsProps> = ({
         </div>
         {errors.phone
           ? message('phone')
-          : isValidMobile(addr.phone) && (
+          : isValidMobile(addr.phone) &&
+            (onSignIn ? (
+              <span className="text-[12.5px] leading-[1.8] text-ink-2 -mt-0.5">
+                با این شماره قبلاً خرید کرده‌اید؟{' '}
+                <button
+                  type="button"
+                  onClick={() => onSignIn(normalizePhoneInput(addr.phone))}
+                  className="min-h-6 text-copper-dark underline underline-offset-4 hover:text-plum"
+                >
+                  با کد پیامکی وارد شوید
+                </button>{' '}
+                تا آدرس ذخیره‌شده بیاید.
+              </span>
+            ) : (
               <span className="flex items-center gap-1.5 text-[12px] text-ok -mt-0.5 [&_svg]:w-3 [&_svg]:h-3">
                 <Icon name="check" size={12} strokeWidth={2} />
                 شماره‌ی موبایل معتبر است
               </span>
-            )}
+            ))}
       </div>
 
       <div className={fieldCls}>

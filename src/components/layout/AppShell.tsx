@@ -27,6 +27,7 @@ function LoginModalContainer() {
   const isLoginOpen = useUIStore((s) => s.isLoginOpen)
   const loginMessage = useUIStore((s) => s.loginMessage)
   const loginPhone = useUIStore((s) => s.loginPhone)
+  const loginAutoSend = useUIStore((s) => s.loginAutoSend)
   const closeLogin = useUIStore((s) => s.closeLogin)
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
   if (!isLoginOpen || isLoggedIn) return null
@@ -35,6 +36,7 @@ function LoginModalContainer() {
       onClose={closeLogin}
       message={loginMessage ?? undefined}
       initialPhone={loginPhone ?? undefined}
+      autoSend={loginAutoSend}
     />
   )
 }

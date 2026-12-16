@@ -7,6 +7,7 @@ export const STORAGE_KEYS = {
   recent: 'luxera-recent',
   pendingPayment: 'luxera-pending-payment',
   netCheck: 'luxera-net-check',
+  lastSignIn: 'luxera-last-sign-in',
 } as const
 
 export const UI_DEFAULTS = {
