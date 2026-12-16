@@ -59,7 +59,20 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
   const handleChange = (field: keyof AddressForm, value: string) =>
     setForm((f) => applyAddressField(f, field, value))
 
+  // `disabled` lands only after a re-render; this stops a double click from
+  // saving the same address twice.
+  const saving = useRef(false)
   const handleSubmit = async () => {
+    if (saving.current) return
+    saving.current = true
+    try {
+      await submitOnce()
+    } finally {
+      saving.current = false
+    }
+  }
+
+  const submitOnce = async () => {
     // Checkout rejects anything less, so an address saved here must already pass its rules.
     if (issues.length > 0) {
       setTried(true)

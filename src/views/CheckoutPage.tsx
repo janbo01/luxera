@@ -551,7 +551,20 @@ const CheckoutPage: FC = () => {
     setPayError('از حساب خارج شده‌اید. پس از ورود دوباره، فرایند پرداخت خودکار ادامه پیدا می‌کند.')
   }
 
+  // The Pay button disables only after a re-render, so two quick clicks could
+  // both start a payment (and save the typed address twice). One run at a time.
+  const payLock = useRef(false)
   const handlePay = async () => {
+    if (payLock.current) return
+    payLock.current = true
+    try {
+      await payOnce()
+    } finally {
+      payLock.current = false
+    }
+  }
+
+  const payOnce = async () => {
     if (!shippingId || !shippingValid || gatewaysUnavailable || soldOutLines.length > 0) return
     if (!isLoggedIn) {
       // The address typed here is the one to use, not the account's default.
