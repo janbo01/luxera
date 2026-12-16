@@ -108,15 +108,17 @@ const ReturningCustomer: FC<Props> = ({ onSignIn }) => {
                 وارد شوید تا آدرس‌های ذخیره‌شده، امتیاز باشگاه و سفارش‌هایتان خودکار بیاید. رمز لازم
                 نیست؛ فقط یک کد پیامکی.
               </p>
-              <form onSubmit={submit} noValidate className="flex flex-wrap gap-2.5 items-start">
-                <div className="flex-[1_1_240px] min-w-0 flex flex-col gap-1.5">
-                  <label htmlFor={`${uid}-phone`} className="sr-only">
-                    شماره‌ی موبایل
-                  </label>
-                  <div
-                    className={`flex items-stretch [direction:ltr] h-12 border rounded-sm overflow-hidden bg-bg transition-[border-color] duration-[var(--dur-fast)] focus-within:border-ink ${error ? 'border-sale' : 'border-field'}`}
-                  >
-                    <span className="flex items-center px-[11px] text-[13px] text-muted bg-surface border-e border-rule select-none shrink-0">
+              {/* One control: the button sits inside the field's border at its end, so the
+                  pair reads as a single step instead of a form plus a big pill. */}
+              <form onSubmit={submit} noValidate className="max-w-[480px] flex flex-col gap-1.5">
+                <label htmlFor={`${uid}-phone`} className="sr-only">
+                  شماره‌ی موبایل
+                </label>
+                <div
+                  className={`flex items-stretch h-[54px] p-1 border rounded-sm bg-bg transition-[border-color,box-shadow] duration-[var(--dur-fast)] focus-within:border-ink focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-ink)_8%,transparent)] ${error ? 'border-sale' : 'border-field'}`}
+                >
+                  <div className="flex-1 min-w-0 flex items-stretch [direction:ltr]">
+                    <span className="flex items-center ps-2.5 pe-2.5 text-[13px] text-muted border-e border-rule select-none shrink-0">
                       +۹۸
                     </span>
                     <input
@@ -134,18 +136,22 @@ const ReturningCustomer: FC<Props> = ({ onSignIn }) => {
                         setPhone(normalizePhoneInput(e.target.value))
                         setError('')
                       }}
-                      className="flex-1 min-w-0 border-none outline-none bg-transparent px-[14px] text-[16px] sm:text-[14px] text-ink [font-feature-settings:'tnum'] placeholder:text-muted placeholder:font-body"
+                      className="flex-1 min-w-0 border-none outline-none bg-transparent px-3 text-[16px] sm:text-[14px] text-ink [font-feature-settings:'tnum'] placeholder:text-muted placeholder:font-body"
                     />
                   </div>
-                  {error && (
-                    <span id={`${uid}-err`} role="alert" className="text-[12.5px] text-sale">
-                      {error}
-                    </span>
-                  )}
+                  <button
+                    type="submit"
+                    className="shrink-0 inline-flex items-center gap-1.5 px-4 max-[400px]:px-3 rounded-[calc(var(--radius-sm)-4px)] bg-ink text-bg text-[13.5px] font-medium whitespace-nowrap transition-colors duration-[var(--dur-fast)] hover:bg-plum focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  >
+                    دریافت کد
+                    <Icon name="arrow-left" size={14} strokeWidth={1.8} />
+                  </button>
                 </div>
-                <Button type="submit" className="max-[480px]:w-full justify-center">
-                  دریافت کد ورود
-                </Button>
+                {error && (
+                  <span id={`${uid}-err`} role="alert" className="text-[12.5px] text-sale">
+                    {error}
+                  </span>
+                )}
               </form>
             </>
           )}
