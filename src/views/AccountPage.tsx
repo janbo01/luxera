@@ -1,10 +1,11 @@
 import { usePageMeta } from '../hooks/usePageMeta'
-import { type FC, lazy, Suspense, useState, useEffect, useMemo, useCallback } from 'react'
+import { type FC, lazy, Suspense, useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useAuthStore } from '../store/authStore'
 import { useWishlistStore } from '../store/wishlistStore'
 import { useUIStore } from '../store/uiStore'
 import { BTN_CLS } from '../components/ui/Button'
 import { toFa } from '../utils/format'
+import { scrollBehavior } from '../utils/motion'
 import { User, MapPin, Heart, Truck } from 'lucide-react'
 import {
   type OrdersLoadState,
@@ -81,6 +82,18 @@ const AccountPage: FC = () => {
     },
     [setTab],
   )
+  // Switching section happens in place, so without this the new pane opens wherever the old
+  // one was scrolled to (often its bottom). An order opened from the overview scrolls itself.
+  const firstTab = useRef(true)
+  useEffect(() => {
+    if (firstTab.current) {
+      firstTab.current = false
+      return
+    }
+    if (focusOrder) return
+    window.scrollTo({ top: 0, behavior: scrollBehavior() })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a tab change should scroll
+  }, [tab])
   useEffect(() => {
     const onHash = () => setTabState(readTabFromHash())
     window.addEventListener('hashchange', onHash)

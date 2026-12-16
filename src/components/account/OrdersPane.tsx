@@ -130,6 +130,17 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry, focusOrderId }) => {
       .getElementById(`order-${focusOrderId}-head`)
       ?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })
   }, [focusOrderId, orders])
+  // Opening an order closes the one above it, so the content shifts: bring the opened order's
+  // head to the top of the view when it ended up hidden under the header or low on the screen.
+  useEffect(() => {
+    if (!picked) return
+    const head = document.getElementById(`order-${picked}-head`)
+    if (!head) return
+    const top = head.getBoundingClientRect().top
+    if (top < 96 || top > window.innerHeight * 0.45) {
+      head.scrollIntoView({ block: 'start', behavior: scrollBehavior() })
+    }
+  }, [picked])
   const [filter, setFilter] = useState<string>('all')
   const [search, setSearch] = useState('')
   const [dateRange, setDateRange] = useState('all')
@@ -333,7 +344,7 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry, focusOrderId }) => {
                 id={`${bodyId}-head`}
                 aria-expanded={isOpen}
                 aria-controls={bodyId}
-                className="w-full text-start grid grid-cols-[auto_1fr_auto_auto_auto] gap-[18px] items-center px-[22px] py-[18px] cursor-pointer transition-colors hover:bg-surface-2 max-[1100px]:grid-cols-[1fr_auto_auto]"
+                className="scroll-mt-28 w-full text-start grid grid-cols-[auto_1fr_auto_auto_auto] gap-[18px] items-center px-[22px] py-[18px] cursor-pointer transition-colors hover:bg-surface-2 max-[1100px]:grid-cols-[1fr_auto_auto]"
                 onClick={() => setExpanded(isOpen ? null : order.id)}
               >
                 <span className="flex max-[1100px]:hidden" aria-hidden="true">
