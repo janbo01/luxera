@@ -4,20 +4,16 @@ Disallow: /checkout
 Disallow: /account
 Disallow: /search
 
-# AI search crawlers — allowed (permits citation in AI search results)
+# AI search crawlers — allowed (permits citation in AI search results).
+# A crawler named in its own group ignores the * group, so the same Disallow
+# lines are repeated here. Googlebot has no group of its own for that reason.
 User-agent: OAI-SearchBot
-Allow: /
-
 User-agent: PerplexityBot
-Allow: /
-
 User-agent: ClaudeBot
-Allow: /
-
 User-agent: Google-Extended
 Allow: /
-
-User-agent: Googlebot
-Allow: /
+Disallow: /checkout
+Disallow: /account
+Disallow: /search
 
 Sitemap: https://luxera.ir/sitemap.xml

@@ -6,7 +6,7 @@ const BLOG_RULES: Array<[RegExp, string]> = [
   [/^best-tarnish-resistant-/, 'best-tarnish-resistant-jewelry-material'],
   [/^necklace-selection-face-shape-neck-length/, 'necklace-selection-face-shape-neck-length'],
   [
-    /^(gold-rose-?gold-silver-plating-difference|differences-in-gold-rose-gold-silver-coating)/,
+    /^(gold-rose-?gold-silver-plating-difference|differences?-(in-)?gold-rose-?gold-silver-coating)/,
     'differences-in-gold-rose-gold-silver-coating',
   ],
   [/^(how-to-)?style-fancy-jewelry-with-cloth/, 'how-to-style-fancy-jewelry-with-clothes'],
@@ -36,6 +36,9 @@ const BLOG_RULES: Array<[RegExp, string]> = [
 const PRODUCT_REDIRECTS: Record<string, string> = {
   'marina-starfish-necklaces': 'marina-starfish-necklace',
   'scarlet-horn-drop-earrings': 'long-red-pepper-drop-earrings',
+  'ivory-glow-crescent-hoops': 'cream-c-shaped-hoop-earrings',
+  'pearl-beads-necklace': 'pearl-shell-necklace',
+  'van-cleef': 'green-clover-pendant-necklace',
   // Renamed by their design, without the jewellery brand they resembled.
   'van-cleef-bracelet': 'double-chain-clover-bracelet',
   'van-cleef-clover-necklace': 'five-flower-station-necklace',
