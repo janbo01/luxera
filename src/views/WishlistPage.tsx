@@ -7,6 +7,7 @@ import { useCartStore } from '../store/cartStore'
 import { useHydrated } from '../hooks/useHydrated'
 import { toFa } from '../utils/format'
 import { CATEGORIES } from '../data/categories'
+import RecentlyViewed from '../components/product/RecentlyViewed'
 import Icon from '../components/icons/Icon'
 import { BTN_CLS, BTN_GHOST_CLS } from '../components/ui/Button'
 import ProductCard from '../components/product/ProductCard'
@@ -126,12 +127,12 @@ const OwnWishlist: FC = () => {
 
       {items.length === 0 ? (
         /* Empty state */
-        <div className="flex flex-col items-center justify-center py-20 px-6 pb-[120px] text-center">
-          <div className="w-[88px] h-[88px] bg-plate rounded-full flex items-center justify-center text-muted mb-7">
+        <div className="flex flex-col items-center justify-center pt-12 pb-10 px-6 text-center">
+          <div className="w-[72px] h-[72px] bg-plate rounded-full flex items-center justify-center text-muted mb-5">
             <Icon name="heart" size={48} />
           </div>
           <h2 className="t-h3 m-0 mb-3">هنوز قطعه‌ای ذخیره نکرده‌اید</h2>
-          <p className="text-muted text-sm leading-[1.85] max-w-[36ch] m-0 mb-9">
+          <p className="text-muted text-sm leading-[1.85] max-w-[36ch] m-0 mb-7">
             برای ذخیره کردن قطعه‌ای که دوست دارید، روی قلب کنار آن بزنید.
           </p>
           <a href="/category/new" className={BTN_CLS}>
@@ -156,6 +157,10 @@ const OwnWishlist: FC = () => {
               </a>
             ))}
           </nav>
+          {/* Pieces opened on this device, so an empty list still offers something to save. */}
+          <div className="w-full text-start mt-12">
+            <RecentlyViewed />
+          </div>
         </div>
       ) : !live ? (
         <div

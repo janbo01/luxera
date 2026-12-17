@@ -76,8 +76,8 @@ const Group: FC<{
     </legend>
     {/* Toggle buttons, not radios: every answer is optional and a second tap clears it,
         which a radio group can't do. The fieldset's legend names the group. */}
-    {/* Phones: one swipeable row per question, so all three fit above the results. */}
-    <div className="flex flex-wrap gap-2 max-md:flex-nowrap max-md:overflow-x-auto scrollbar-none max-md:-mx-[var(--pad)] max-md:px-[var(--pad)]">
+    {/* One question at a time, so the options can wrap on phones too. */}
+    <div className="flex flex-wrap gap-2">
       {options.map((o) => (
         <button
           key={o.id}
@@ -129,6 +129,12 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '', initialData }) =
   const giftWrapOn = useCartStore((s) => s.gift.wrap)
   const setGift = useCartStore((s) => s.setGift)
   const [answers, setAnswers] = useState<Answers>(() => readAnswers(search))
+  // One question at a time. A shared link with answers opens on the last step, so its
+  // choices are all one tap back and the results sit right under it.
+  const [step, setStep] = useState(() => {
+    const a = readAnswers(search)
+    return a.for || a.occasion || a.budget ? 2 : 0
+  })
   const seeded = !!initialData?.products.length
   const [pool, setPool] = useState<Product[]>(() =>
     seeded ? adaptPool(initialData!.products) : [],
@@ -282,31 +288,90 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '', initialData }) =
         description="لازم نیست به هر سه سؤال پاسخ دهید. برای برداشتن یک انتخاب، دوباره روی همان گزینه بزنید."
       />
       <div className="max-w-[var(--maxw)] mx-auto px-[var(--pad)] pb-[clamp(56px,7vw,96px)]">
-        {/* Three questions side by side from lg up; stacked rows below. Phones keep a little
-            extra bottom room so the last row scrolls clear of the floating pill. */}
-        <div className="grid gap-8 lg:grid-cols-3 lg:gap-10 pb-10 max-md:gap-6 max-md:pb-20 border-b border-rule">
-          <Group
-            step={1}
-            title="هدیه برای چه کسی است؟"
-            options={RECIPIENTS}
-            value={answers.for}
-            onChange={(v) => set('for', v)}
-          />
-          <Group
-            step={2}
-            title="برای کدام مناسبت؟"
-            options={OCCASIONS}
-            value={answers.occasion}
-            onChange={(v) => set('occasion', v)}
-          />
-          <Group
-            step={3}
-            title="چند تومان برای هدیه در نظر دارید؟"
-            options={budgets}
-            value={answers.budget}
-            onChange={(v) => set('budget', v)}
-          />
-        </div>
+        {/* One question per step with a progress bar. Every answer stays optional and the
+            results below update with each tap, so «بعدی» never blocks anything. */}
+        <section
+          aria-labelledby="gift-step-label"
+          className="max-w-[760px] mx-auto bg-surface ring-1 ring-rule rounded-[var(--radius-xl)] p-[clamp(20px,4vw,36px)] mb-10 max-md:mb-16"
+        >
+          <div className="flex items-center gap-3 mb-6">
+            <div
+              role="progressbar"
+              aria-valuemin={1}
+              aria-valuemax={3}
+              aria-valuenow={step + 1}
+              aria-label="پیشرفت راهنما"
+              className="flex-1 grid grid-cols-3 gap-1.5"
+            >
+              {[0, 1, 2].map((i) => (
+                <span
+                  key={i}
+                  className={`h-1.5 rounded-full transition-colors duration-[var(--dur-panel)] ${i <= step ? 'bg-plum' : 'bg-plate'}`}
+                />
+              ))}
+            </div>
+            <span id="gift-step-label" className="text-[13px] text-muted shrink-0">
+              مرحله‌ی {toFa(step + 1)} از ۳
+            </span>
+          </div>
+          {step === 0 && (
+            <Group
+              step={1}
+              title="هدیه برای چه کسی است؟"
+              options={RECIPIENTS}
+              value={answers.for}
+              onChange={(v) => set('for', v)}
+            />
+          )}
+          {step === 1 && (
+            <Group
+              step={2}
+              title="برای کدام مناسبت؟"
+              options={OCCASIONS}
+              value={answers.occasion}
+              onChange={(v) => set('occasion', v)}
+            />
+          )}
+          {step === 2 && (
+            <Group
+              step={3}
+              title="چند تومان برای هدیه در نظر دارید؟"
+              options={budgets}
+              value={answers.budget}
+              onChange={(v) => set('budget', v)}
+            />
+          )}
+          <div className="flex items-center justify-between gap-3 mt-7">
+            {step > 0 ? (
+              <button
+                type="button"
+                onClick={() => setStep(step - 1)}
+                className="inline-flex items-center gap-1.5 min-h-11 px-2 text-[14px] text-ink-2 hover:text-ink cursor-pointer"
+              >
+                <Icon name="chevron-right" size={14} />
+                مرحله‌ی قبل
+              </button>
+            ) : (
+              <span />
+            )}
+            {step < 2 ? (
+              <button
+                type="button"
+                onClick={() => setStep(step + 1)}
+                className="min-h-12 px-8 rounded-full bg-plum text-bg text-[15px] font-medium cursor-pointer hover:bg-plum-dark"
+              >
+                بعدی
+              </button>
+            ) : (
+              <a
+                href="#gift-results"
+                className="inline-flex items-center min-h-12 px-8 rounded-full bg-plum text-bg text-[15px] font-medium hover:bg-plum-dark"
+              >
+                دیدن پیشنهادها
+              </a>
+            )}
+          </div>
+        </section>
 
         {/* Phones: the results sit below three questions, so offer a jump to them. */}
         {touched && !loading && results.length > 0 && (
@@ -386,6 +451,19 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '', initialData }) =
                 )}
               </div>
             </div>
+            {touched && (
+              <button
+                type="button"
+                onClick={() => {
+                  KEYS.forEach((k) => set(k, ''))
+                  setStep(0)
+                }}
+                className="ms-auto inline-flex items-center gap-2 min-h-11 px-4 rounded-full ring-1 ring-inset ring-rule bg-surface text-[13.5px] text-ink-2 cursor-pointer hover:ring-ink"
+              >
+                <Icon name="refresh" size={14} />
+                شروع دوباره
+              </button>
+            )}
             {touched && !loading && results.length > 0 && (
               <button
                 type="button"

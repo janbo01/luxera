@@ -344,33 +344,33 @@
      the same coherent theme; the <style id="lx-theme"> tag injected from the store
      settings overrides every value below.                                         */
   :root {
-    --lx-bg: #faf6f1;
-    --lx-bg-2: #ebe7e3;
-    --lx-surface: #fcfaf7;
-    --lx-surface-2: #e6e2de;
-    --lx-plate: #dcd8d4;
-    --lx-ink: #1a0e06;
-    --lx-ink-2: #3c3129;
-    --lx-muted: #6a625c;
-    --lx-rule: rgba(26, 14, 6, 0.1);
-    --lx-plum: #1b6b8a;
-    --lx-plum-2: #185e79;
-    --lx-plum-dark: #145068;
-    --lx-copper: #7c3e0e;
-    --lx-copper-2: #6d370c;
-    --lx-copper-dark: #5d2f0b;
-    --lx-gold: #d97706;
-    --lx-dust-rose: #d7c2b1;
-    --lx-dust-rose-light: #e6d9cd;
-    --lx-petal: #efe5dd;
-    --lx-overlay: rgba(27, 107, 138, 0.5);
-    --lx-sale: #72390d;
-    --lx-ok: #167249;
+    --lx-bg: #fbf4ef;
+    --lx-bg-2: #ece5e1;
+    --lx-surface: #fdf8f5;
+    --lx-surface-2: #e7e0dc;
+    --lx-plate: #ddd7d2;
+    --lx-ink: #2a1518;
+    --lx-ink-2: #493638;
+    --lx-muted: #706362;
+    --lx-rule: rgba(42, 21, 24, 0.1);
+    --lx-plum: #5b2a3c;
+    --lx-plum-2: #502535;
+    --lx-plum-dark: #44202d;
+    --lx-copper: #965446;
+    --lx-copper-2: #844a3e;
+    --lx-copper-dark: #713f35;
+    --lx-gold: #e8b4a0;
+    --lx-dust-rose: #dfc7c0;
+    --lx-dust-rose-light: #ebdad4;
+    --lx-petal: #f2e6e0;
+    --lx-overlay: rgba(91, 42, 60, 0.5);
+    --lx-sale: #8a4d40;
+    --lx-ok: #16744a;
     --lx-info: #3656c9;
-    --lx-warn: #875812;
-    --lx-glow-1: rgba(217, 119, 6, 0.2);
-    --lx-glow-2: rgba(124, 62, 14, 0.08);
-    --lx-glow-3: rgba(27, 107, 138, 0.06);
+    --lx-warn: #8a5a12;
+    --lx-glow-1: rgba(232, 180, 160, 0.2);
+    --lx-glow-2: rgba(150, 84, 70, 0.08);
+    --lx-glow-3: rgba(91, 42, 60, 0.06);
     --lx-grain: 0.05;
     color-scheme: light;
   }
@@ -382,9 +382,9 @@
   body {
     margin: 0;
     padding: 0;
-    background-color: #faf6f1;
+    background-color: #fbf4ef;
     background-color: var(--color-bg);
-    color: #1a0e06;
+    color: #2a1518;
     color: var(--color-ink);
     font-family: var(--font-body);
     /* Regular (400) at 16px: Light body text read as washed-out grey at 15px,
@@ -1221,6 +1221,20 @@ html[data-focus] .focus-only {
   html:not([data-focus]) {
     --nav-bar: calc(56px + env(safe-area-inset-bottom, 0px));
   }
+}
+
+/* Product pages: while the sticky buy bar is up, it takes the bottom nav's place instead of
+   standing on it (InfoPanel sets data-buybar). */
+@media (max-width: 720px) {
+  html[data-buybar]:not([data-focus]) {
+    --nav-bar: 0px;
+  }
+  html[data-buybar] .vt-bottom-nav {
+    transform: translateY(100%);
+  }
+}
+.vt-bottom-nav {
+  transition: transform var(--dur-panel) var(--ease-lux);
 }
 
 /* Lines up Latin digits in codes and counters. font-mono is IRANSans X, which has no

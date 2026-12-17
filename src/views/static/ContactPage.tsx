@@ -119,7 +119,9 @@ const ContactPage: FC<ContactPageProps> = ({ initialSettings, hours, form }) => 
         <div className="flex flex-col items-start gap-4 max-w-[720px] animate-rise">
           <span className="kicker">تماس با لوکسرا</span>
           <h1 className="t-display m-0 text-ink [&_em]:not-italic [&_em]:font-normal [&_em]:text-copper-dark">
-            چطور با <em>پشتیبانی لوکسرا</em> تماس بگیرم؟
+            {/* One colour: an accent in the middle of a question breaks it into three pieces.
+                The other pages accent only the closing phrase. */}
+            چطور با پشتیبانی لوکسرا تماس بگیرم؟
           </h1>
           <p className="m-0 text-ink-2 text-[16px] leading-[1.95] max-w-[56ch]">
             برای راهنمایی خرید یا پیگیری سفارش، در واتس‌اپ پیام بدهید، تلفنی تماس بگیرید یا فرم این

@@ -106,6 +106,9 @@ function isActive(pathname: string, to: string): boolean {
 /** Desktop: new arrivals, every category and the two guides, written out (no drop-down).
  *  Collections stay in the menu drawer and the footer. */
 const DESKTOP_LINKS = NAV_LINKS.filter((l) => l.to !== '/collections')
+/** Laptops (1024–1279px) show the shop links only; the two guides wait in the menu drawer,
+ *  which stays reachable at that width, so the categories are never hidden behind it. */
+const WIDE_ONLY = new Set(['/gift', '/blog'])
 /** Menu groups below read the non-category links. */
 const PAGE_LINKS = NAV_LINKS.filter((l) => !isCategoryLink(l))
 
@@ -162,12 +165,6 @@ const Header: FC = () => {
     else openLogin()
   }, [isLoggedIn, navigate, openLogin])
 
-  // Platform is only knowable in the browser; ⌘K is the SSR/first-render default.
-  const shortcutHint =
-    hydrated && !/Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent)
-      ? 'Ctrl K'
-      : '⌘K'
-
   const closeMenu = useCallback(() => setMenuOpen(false), [])
 
   // `inert` makes the closed drawer invisible to keyboard and assistive tech,
@@ -215,12 +212,18 @@ const Header: FC = () => {
 
           {/* Desktop nav — centred between logo and actions */}
           <nav
-            className="focus-hide flex-1 flex justify-center max-[1279px]:hidden gap-5 items-center text-[14.5px] font-normal min-w-0 whitespace-nowrap"
+            className="focus-hide flex-1 flex justify-center max-[1023px]:hidden gap-4 min-[1280px]:gap-5 items-center text-[14.5px] font-normal min-w-0 whitespace-nowrap"
             aria-label="منوی اصلی"
           >
-            {DESKTOP_LINKS.map((link) => (
-              <NavLinkItem key={link.to} {...link} active={isActive(activePath, link.to)} />
-            ))}
+            {DESKTOP_LINKS.map((link) =>
+              WIDE_ONLY.has(link.to) ? (
+                <span key={link.to} className="contents max-[1279px]:hidden">
+                  <NavLinkItem {...link} active={isActive(activePath, link.to)} />
+                </span>
+              ) : (
+                <NavLinkItem key={link.to} {...link} active={isActive(activePath, link.to)} />
+              ),
+            )}
           </nav>
 
           {/* Actions — reading end */}
@@ -252,30 +255,16 @@ const Header: FC = () => {
             <div className="focus-hide contents">
               {/* Search bar — desktop */}
               <button
-                className="flex items-center gap-2 h-11 ps-4 pe-2.5 me-1 bg-bg-2 rounded-full cursor-pointer text-sm text-ink-2 min-w-[210px] border border-rule font-[inherit] transition-colors duration-[var(--dur-fast)] hover:bg-plate max-[720px]:hidden [&>svg]:w-3.5 [&>svg]:h-3.5 [&>svg]:shrink-0"
+                className="flex items-center gap-2 h-11 ps-4 pe-2.5 me-1 bg-bg-2 rounded-full cursor-pointer text-sm text-ink-2 min-w-[210px] min-[1280px]:min-w-[260px] border border-rule font-[inherit] transition-colors duration-[var(--dur-fast)] hover:bg-plate max-[720px]:hidden min-[1024px]:max-[1279px]:min-w-0 min-[1024px]:max-[1279px]:w-11 min-[1024px]:max-[1279px]:p-0 min-[1024px]:max-[1279px]:justify-center [&>svg]:w-3.5 [&>svg]:h-3.5 [&>svg]:shrink-0"
                 onClick={openSearch}
-                // No aria-label: the name comes from the visible text and shortcut hint, so
-                // voice-control users can say what they see (WCAG 2.5.3).
+                // The label repeats the visible text, so voice-control users can still say what
+                // they see (WCAG 2.5.3); laptops get the icon alone, which needs the name.
+                // ⌘K / Ctrl K still opens search (SearchOverlay); the hint chip only crowded
+                // the pill and meant nothing to most shoppers.
+                aria-label="جست‌وجوی گوشواره، گردنبند…"
               >
                 <Icon name="search" size={16} strokeWidth={1.6} />
-                <span>جست‌وجو در فروشگاه…</span>
-                {/* Both labels share one grid cell, so the pill is as wide as the wider one
-                    from the first paint: swapping ⌘K → Ctrl K after hydration (Windows,
-                    Linux) widened the button and nudged the centred nav on every page. */}
-                <kbd
-                  className="ms-auto inline-grid items-center h-6 px-2 rounded-full border border-rule bg-bg text-[12px] leading-none text-ink-2 [font-family:ui-sans-serif,system-ui,sans-serif]"
-                  dir="ltr"
-                >
-                  {(['⌘K', 'Ctrl K'] as const).map((label) => (
-                    <span
-                      key={label}
-                      className={`col-start-1 row-start-1 text-center ${label === shortcutHint ? '' : 'invisible'}`}
-                      aria-hidden={label !== shortcutHint}
-                    >
-                      {label}
-                    </span>
-                  ))}
-                </kbd>
+                <span className="min-[1024px]:max-[1279px]:hidden">جست‌وجوی گوشواره، گردنبند…</span>
               </button>
 
               {/* Account — hidden on mobile (in BottomNav) */}
@@ -312,7 +301,7 @@ const Header: FC = () => {
                 <CountBadge count={hydrated ? cartCount : 0} className="top-1.5 end-1.5" />
               </button>
             </div>
-            {/* Hamburger — below 1100px, at the reading end */}
+            {/* Hamburger — below 1280px, at the reading end (laptops keep it for the guides) */}
             <button
               className="focus-hide flex min-[1280px]:hidden items-center justify-center w-[48px] h-[48px] text-ink -me-1"
               onClick={() => setMenuOpen(true)}

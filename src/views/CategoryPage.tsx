@@ -583,8 +583,24 @@ const CategoryPage: FC<CategoryPageProps> = ({
 
             <div className="flex-1" />
 
-            {/* Sort (desktop): one labelled native select, as in the design. Phones use the sheet. */}
-            <label className="flex items-center gap-2 text-[13.5px] text-ink-2 max-[1100px]:hidden">
+            {/* Tablets: the filter panel opens from the toolbar, not from a bar fixed to the
+                bottom of a large screen. Phones keep the thumb-reach bar below. */}
+            <button
+              type="button"
+              onClick={() => setFilterOpen(true)}
+              className="hidden min-[721px]:max-[1100px]:inline-flex items-center gap-2 min-h-11 px-4 rounded-full border border-field bg-surface text-[14px] text-ink cursor-pointer hover:border-ink"
+            >
+              <Icon name="sliders" size={14} />
+              فیلترها
+              {appliedChips.length > 0 && (
+                <span className="min-w-5 h-5 px-1 rounded-full bg-plum text-bg text-[12px] grid place-items-center">
+                  {toFa(appliedChips.length)}
+                </span>
+              )}
+            </button>
+
+            {/* Sort (tablet and desktop): one labelled native select. Phones use the sheet. */}
+            <label className="flex items-center gap-2 text-[13.5px] text-ink-2 max-[720px]:hidden">
               مرتب‌سازی
               <span className="relative inline-flex">
                 <select
@@ -634,7 +650,7 @@ const CategoryPage: FC<CategoryPageProps> = ({
         </div>
 
         {/* ── Grid: filter sidebar + product section ───────────────── */}
-        <div className="grid grid-cols-[272px_1fr] gap-10 pb-[88px] max-[1100px]:grid-cols-1 max-[1100px]:pb-[120px]">
+        <div className="grid grid-cols-[272px_1fr] gap-10 pb-[88px] max-[1100px]:grid-cols-1 max-[1100px]:pb-16 max-[720px]:pb-[120px]">
           <FilterPanel
             isOpen={filterOpen}
             onClose={() => setFilterOpen(false)}
@@ -772,9 +788,9 @@ const CategoryPage: FC<CategoryPageProps> = ({
         </div>
       </section>
 
-      {/* ── Mobile sticky action bar ─────────────────────────────── */}
+      {/* ── Phone sticky action bar (≤720px) ─────────────────────── */}
       <div
-        className={`hidden max-[1100px]:flex fixed bottom-[var(--nav-bar)] inset-x-0 z-[var(--z-nav)] bg-bg/95 backdrop-blur-[10px] border-t border-rule px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom,0px))] max-[720px]:pb-2.5 gap-2 transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${filterOpen ? 'translate-y-[calc(100%+var(--nav-bar))] pointer-events-none' : ''}`}
+        className={`hidden max-[720px]:flex fixed bottom-[var(--nav-bar)] inset-x-0 z-[var(--z-nav)] bg-bg/95 backdrop-blur-[10px] border-t border-rule px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom,0px))] max-[720px]:pb-2.5 gap-2 transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${filterOpen ? 'translate-y-[calc(100%+var(--nav-bar))] pointer-events-none' : ''}`}
       >
         {/* Filter button */}
         <button

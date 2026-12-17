@@ -276,19 +276,21 @@ const Reviews: FC<ReviewsProps> = ({
           </div>
         )}
 
-        {/* Empty: one calm card instead of filters with nothing to filter */}
+        {/* Empty: one compact row, not a half-screen card about nothing */}
         {status === 'ready' && total === 0 && !formOpen && (
-          <div className="bg-bg rounded-[var(--radius)] border border-rule px-6 py-10 md:py-12 flex flex-col items-center text-center gap-3">
-            <span className="w-14 h-14 rounded-full bg-bg-2 grid place-items-center text-copper">
-              <Star size={22} strokeWidth={1.4} aria-hidden="true" />
+          <div className="bg-bg rounded-[var(--radius)] border border-rule px-5 py-4 flex items-center gap-4 flex-wrap">
+            <span className="w-11 h-11 shrink-0 rounded-full bg-bg-2 grid place-items-center text-copper">
+              <Star size={18} strokeWidth={1.4} aria-hidden="true" />
             </span>
-            <h3 className="m-0 font-heading text-[19px] font-semibold text-ink">
-              هنوز نظری ثبت نشده
-            </h3>
-            <p className="m-0 max-w-[42ch] text-[14px] leading-[1.8] text-ink-2">
-              اگر این محصول را خریده‌اید، تجربه‌ی خودتان را اینجا بنویسید.
-            </p>
-            <div className="mt-2">{writeButton}</div>
+            <div className="flex-1 min-w-[200px]">
+              <h3 className="m-0 font-heading text-[16px] font-semibold text-ink">
+                هنوز نظری ثبت نشده
+              </h3>
+              <p className="m-0 text-[13.5px] leading-[1.7] text-ink-2">
+                اگر این محصول را خریده‌اید، تجربه‌ی خودتان را بنویسید.
+              </p>
+            </div>
+            {writeButton}
           </div>
         )}
 

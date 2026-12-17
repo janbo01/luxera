@@ -119,6 +119,16 @@ const InfoPanel: FC<InfoPanelProps> = ({
     io.observe(el)
     return () => io.disconnect()
   }, [])
+  // While the buy bar is up, phones hide the bottom nav under it (see [data-buybar] in
+  // index.css): two fixed bars stacked took ~130px of a small screen.
+  useEffect(() => {
+    const root = document.documentElement
+    if (ctaOffscreen) root.dataset.buybar = ''
+    else delete root.dataset.buybar
+    return () => {
+      delete root.dataset.buybar
+    }
+  }, [ctaOffscreen])
   const { wishlisted, toggle } = useWishlist(p)
   // Save for later sits beside the CTA as an icon, the way shoppers expect it.
   const heartButton = (
@@ -255,13 +265,14 @@ const InfoPanel: FC<InfoPanelProps> = ({
             </a>
           </>
         ) : (
-          // An empty five-star row with ۰.۰ reads as a bad rating, not as "no reviews yet".
+          // No reviews yet: no stars at all. An empty row next to the price reads as a bad
+          // rating; the reviews section further down asks for the first one.
           <a
             href="#reviews"
-            className="inline-flex items-center gap-2 min-h-[44px] text-muted underline-offset-4 hover:text-ink hover:underline transition-colors duration-[var(--dur-fast)]"
+            className="inline-flex items-center gap-1.5 min-h-[44px] text-muted underline-offset-4 hover:text-ink hover:underline transition-colors duration-[var(--dur-fast)]"
           >
-            <Stars value={0} size={14} />
-            اولین نظر را شما بنویسید
+            <Icon name="edit" size={13} />
+            هنوز نظری ثبت نشده
           </a>
         )}
       </div>
@@ -463,14 +474,17 @@ const InfoPanel: FC<InfoPanelProps> = ({
         </button>
       )}
 
-      {/* Delivery, returns and material: one quiet list under the buy area, not a card. */}
-      <ul className="list-none m-0 mt-5 p-0 pt-4 border-t border-rule flex flex-col gap-2 text-[13.5px] text-ink-2">
+      {/* Delivery, returns and material: three cells under the buy area, easy to scan. */}
+      <ul className="list-none m-0 mt-5 p-0 grid grid-cols-3 max-[520px]:grid-cols-1 gap-px overflow-hidden rounded-[var(--radius)] bg-rule ring-1 ring-rule text-[13px]">
         {PERKS.map(({ icon, heading, body }) => (
-          <li key={icon} className="flex items-start gap-2.5">
-            <Icon name={icon} size={16} className="text-copper shrink-0 mt-[3px]" />
-            <span>
-              <span className="text-ink font-medium">{heading}</span>
-              <span className="text-muted"> · {body}</span>
+          <li
+            key={icon}
+            className="flex flex-col gap-1 bg-surface px-3.5 py-3 max-[520px]:flex-row max-[520px]:items-start max-[520px]:gap-2.5"
+          >
+            <Icon name={icon} size={16} className="text-copper shrink-0 max-[520px]:mt-[3px]" />
+            <span className="flex flex-col">
+              <span className="text-ink font-medium leading-[1.5]">{heading}</span>
+              <span className="text-muted leading-[1.6]">{body}</span>
             </span>
           </li>
         ))}
@@ -481,7 +495,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
       {/* Sticky buy bar — single-column layouts only; stands on the phone bottom nav */}
       {!outOfStock && (
         <div
-          className={`lg:hidden fixed inset-x-0 bottom-[var(--nav-bar)] z-[var(--z-nav)] bg-bg/95 backdrop-blur-[10px] border-t border-rule px-[var(--pad)] pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] max-[720px]:pb-2.5 flex items-center gap-3 transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${ctaOffscreen ? 'translate-y-0' : 'translate-y-[calc(100%+var(--nav-bar)+80px)]'}`}
+          className={`lg:hidden fixed inset-x-0 bottom-[var(--nav-bar)] z-[var(--z-nav)] bg-bg/95 backdrop-blur-[10px] border-t border-rule px-[var(--pad)] pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] flex items-center gap-3 transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${ctaOffscreen ? 'translate-y-0' : 'translate-y-[calc(100%+var(--nav-bar)+80px)]'}`}
           aria-hidden={!ctaOffscreen}
           inert={!ctaOffscreen}
         >

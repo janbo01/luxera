@@ -782,31 +782,39 @@ const CheckoutPage: FC = () => {
           </div>
         )}
 
-        {/* A thin text stepper: done steps stay clickable, the current one is underlined. */}
+        {/* Numbered segments: the current step is filled, done steps show a tick and stay
+            clickable, later steps are outlined. Reads at a glance, unlike a thin underline.
+            Under 480px the circles go, so the three names fit without being cut off. */}
         <nav aria-label="مراحل خرید" className="my-7">
-          <ol className="m-0 p-0 list-none flex gap-7 max-[640px]:gap-4 border-b border-rule">
+          <ol className="m-0 p-0 list-none grid grid-cols-3 gap-2 max-[640px]:gap-1.5">
             {STEP_LABELS.map(({ name }, i) => {
               const isActive = i === step
               const isDone = i < step
               const label = (
                 <>
-                  {isDone ? (
-                    <Icon name="check" size={15} strokeWidth={2.4} className="text-ok" />
-                  ) : (
-                    <span className="[font-feature-settings:'tnum']">{toFa(i + 1)}.</span>
-                  )}
-                  {name}
+                  <span
+                    className={`w-7 h-7 max-[480px]:hidden shrink-0 rounded-full grid place-items-center text-[13px] [font-feature-settings:'tnum'] ${
+                      isActive
+                        ? 'bg-bg text-plum'
+                        : isDone
+                          ? 'bg-ok text-bg'
+                          : 'ring-1 ring-inset ring-ink/40 text-ink-2'
+                    }`}
+                  >
+                    {isDone ? <Icon name="check" size={14} strokeWidth={2.6} /> : toFa(i + 1)}
+                  </span>
+                  <span className="truncate">{name}</span>
                 </>
               )
-              const cls = `inline-flex items-center gap-1.5 min-h-11 -mb-px border-b-2 text-[14.5px] max-[640px]:text-[13.5px] ${
+              const cls = `w-full inline-flex items-center max-[480px]:justify-center gap-2.5 max-[640px]:gap-1.5 min-h-12 px-4 max-[640px]:px-2.5 max-[480px]:px-1.5 rounded-[var(--radius)] text-[14.5px] max-[640px]:text-[13px] transition-colors duration-[var(--dur-fast)] ${
                 isActive
-                  ? 'border-ink text-ink font-semibold'
+                  ? 'bg-plum text-bg font-semibold'
                   : isDone
-                    ? 'border-transparent text-ok hover:text-ink'
-                    : 'border-transparent text-muted'
+                    ? 'bg-surface ring-1 ring-inset ring-rule text-ink hover:ring-ink cursor-pointer'
+                    : 'bg-bg-2 text-ink-2'
               }`
               return (
-                <li key={i} aria-current={isActive ? 'step' : undefined}>
+                <li key={i} aria-current={isActive ? 'step' : undefined} className="min-w-0">
                   {isDone ? (
                     <button type="button" className={cls} onClick={() => goStep(i as CheckoutStep)}>
                       {label}
