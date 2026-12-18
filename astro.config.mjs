@@ -5,6 +5,10 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   integrations: [react()],
+  markdown: {
+    // No Markdown content on the site; Shiki's inline styles would also clash with the CSP below.
+    syntaxHighlight: false,
+  },
   adapter: node({ mode: 'standalone' }),
   output: 'server',
   build: {

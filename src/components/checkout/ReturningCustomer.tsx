@@ -1,4 +1,4 @@
-import { type FC, type FormEvent, useId, useRef, useState } from 'react'
+import { type FC, type SubmitEvent, useId, useRef, useState } from 'react'
 import Icon from '../icons/Icon'
 import { Button } from '../ui/Button'
 import { normalizePhoneInput, toFa } from '../../utils/format'
@@ -28,7 +28,7 @@ const ReturningCustomer: FC<Props> = ({ onSignIn }) => {
   const [phone, setPhone] = useState('')
   const [error, setError] = useState('')
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: SubmitEvent) => {
     e.preventDefault()
     if (!/^9\d{9}$/.test(phone)) {
       setError('شماره موبایل باید ۱۰ رقمی باشد و با ۹ شروع شود.')
