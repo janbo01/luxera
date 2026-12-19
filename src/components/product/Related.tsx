@@ -93,7 +93,17 @@ const Related: FC<RelatedProps> = ({
         }
         aside={
           <ViewAllLink href={`/category/${categorySlug ?? 'new'}`}>
-            {categorySlug && categoryName ? `محصولات دسته‌ی ${categoryName}` : 'همه‌ی محصولات'}
+            {categorySlug && categoryName ? (
+              <>
+                {/* The long label pushed «محصولات مشابه» onto two lines on phones. */}
+                <span className="sm:hidden" aria-hidden="true">
+                  مشاهده‌ی همه
+                </span>
+                <span className="max-sm:sr-only">محصولات دسته‌ی {categoryName}</span>
+              </>
+            ) : (
+              'همه‌ی محصولات'
+            )}
           </ViewAllLink>
         }
       />

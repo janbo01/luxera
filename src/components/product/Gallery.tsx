@@ -36,14 +36,14 @@ const Gallery: FC<GalleryProps> = ({ images, productName = 'محصول' }) => {
 
   return (
     <div
-      className={`lg:sticky lg:top-[96px] rounded-[var(--radius)] overflow-hidden bg-surface ring-1 ring-inset ring-rule text-ink isolate grid max-lg:relative max-lg:flex max-lg:flex-col ${multiple ? '[grid-template-columns:100px_1fr]' : 'grid-cols-1'}`}
+      className={`lg:sticky lg:top-[96px] rounded-[var(--radius)] overflow-hidden bg-surface ring-1 ring-inset ring-rule text-ink isolate grid max-lg:relative max-lg:flex max-lg:flex-col ${multiple ? '[grid-template-columns:100px_minmax(0,1fr)]' : 'grid-cols-1'}`}
     >
       {/* Main image — 1:1 square at every width: the photos are square, and a shorter box on
           phones would crop the clasp or the foot of a pendant. */}
       {/* Swipe to page through, tap (or click) to open the zoom; the buttons below do the
           same for keyboard users. */}
       <div
-        className={`relative z-[1] aspect-square lg:row-start-1 touch-pan-y ${multiple ? 'lg:col-start-2' : ''} ${hasApiImages ? 'cursor-zoom-in' : ''}`}
+        className={`relative z-[1] min-w-0 aspect-square lg:row-start-1 touch-pan-y ${multiple ? 'lg:col-start-2' : ''} ${hasApiImages ? 'cursor-zoom-in' : ''}`}
         data-vt-hero
         style={{ viewTransitionName: HERO_NAME }}
         {...swipeHandlers}
@@ -127,9 +127,12 @@ const Gallery: FC<GalleryProps> = ({ images, productName = 'محصول' }) => {
       {/* Thumbs come after the photo in the DOM, as they do on screen on phones: first in
           the DOM (and moved down with order-last), a slow connection painted them on top
           until the photo's markup arrived and pushed them 260px down. On desktop they're
-          placed in column 1 (the right, in RTL) explicitly. */}
+          placed in column 1 (the right, in RTL) explicitly. h-0 + min-h-full: the strip
+          scrolls inside the photo's height instead of setting it — six thumbs used to make
+          the row taller than the square, which then widened past its column and clipped
+          the zoom button and the arrows. */}
       <div
-        className={`lg:col-start-1 lg:row-start-1 flex flex-col gap-1.5 overflow-y-auto p-2 scrollbar-none max-lg:flex-row max-lg:overflow-x-auto max-lg:overflow-y-hidden max-lg:py-2 max-lg:px-3 max-lg:border-t max-lg:border-rule ${multiple ? '' : 'hidden'}`}
+        className={`lg:col-start-1 lg:row-start-1 lg:h-0 lg:min-h-full flex flex-col gap-1.5 overflow-y-auto p-2 scrollbar-none max-lg:flex-row max-lg:overflow-x-auto max-lg:overflow-y-hidden max-lg:py-2 max-lg:px-3 max-lg:border-t max-lg:border-rule ${multiple ? '' : 'hidden'}`}
       >
         {hasApiImages
           ? galleryImages.map((img, i) => (

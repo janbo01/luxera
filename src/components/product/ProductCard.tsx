@@ -4,7 +4,7 @@ import { Illustration } from '../../illustrations'
 import { flyToCart } from '../../utils/flyToCart'
 import { startProductMorph, warmProductHero } from '../../utils/productMorph'
 import { useWishlist } from '../../hooks/useWishlist'
-import { formatNumber, UNIT_SPACE } from '../../utils/format'
+import { formatNumber } from '../../utils/format'
 import { imgSet, imgUrl } from '../../utils/cdnImage'
 import Icon from '../icons/Icon'
 import Badge from '../shared/Badge'
@@ -27,6 +27,9 @@ const LIST_IMG_SIZES = '160px'
 
 const QUICK_BAR_CLS =
   'product-quick absolute z-[3] cursor-pointer inset-x-2.5 bottom-2.5 h-10 rounded-full inline-flex items-center justify-center gap-2 bg-ink text-bg text-[13.5px] font-medium shadow-[var(--shadow-soft)] transition-all duration-[var(--dur-fast)] active:scale-[0.97] [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0 [@media(hover:none)]:hidden'
+
+const TOUCH_ADD_CLS =
+  "product-quick hidden [@media(hover:none)]:grid relative z-[2] shrink-0 w-10 h-10 rounded-full place-items-center bg-ink text-bg cursor-pointer transition-transform duration-[var(--dur-fast)] active:scale-[0.92] before:absolute before:-inset-1 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
 
 const ProductCard: FC<ProductCardProps> = ({
   product,
@@ -116,7 +119,7 @@ const ProductCard: FC<ProductCardProps> = ({
   // an <a> (invalid HTML that screen readers announce as one confusing control).
   return (
     <article
-      className={`relative min-w-0 group flex ${isList ? 'product-card-list flex-row items-stretch gap-[clamp(12px,2.5vw,24px)] pb-[clamp(16px,2.5vw,24px)] border-b border-rule' : 'flex-col'}`}
+      className={`relative min-w-0 group flex ${isList ? 'product-card-list flex-row items-stretch gap-[clamp(12px,2.5vw,24px)] pb-[clamp(16px,2.5vw,24px)] border-b border-rule' : 'flex-col flex-1'}`}
       ref={cardRef}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
@@ -272,17 +275,22 @@ const ProductCard: FC<ProductCardProps> = ({
         )}
 
         <div className="flex items-end justify-between gap-2 mt-auto">
-          <div className="min-w-0 flex items-baseline gap-x-2 gap-y-1 flex-wrap [font-feature-settings:'tnum']">
+          <div className="min-w-0 flex items-baseline gap-x-1.5 gap-y-1 flex-wrap [font-feature-settings:'tnum']">
+            {/* Number and unit are siblings so «تومان» can sit under the price on phone grid
+                cards — always, so every card in a row reads the same — instead of a long
+                price running into the bag button. */}
             <span
               className={`font-heading text-[16px] sm:text-[17.5px] font-bold leading-none whitespace-nowrap ${hasDiscount ? 'text-sale' : 'text-ink'}`}
             >
               {priced ? formatNumber(product.price) : '—'}
-              {priced && (
-                <small className="text-[12.5px] font-normal text-muted font-body">
-                  {UNIT_SPACE}تومان
-                </small>
-              )}
             </span>
+            {priced && (
+              <small
+                className={`text-[12.5px] leading-none font-normal text-muted font-body whitespace-nowrap ${isList ? '' : 'max-[480px]:basis-full'}`}
+              >
+                تومان
+              </small>
+            )}
             {hasDiscount && (
               <span className="text-muted line-through text-[13px] leading-none">
                 <span className="sr-only">قیمت قبلی: </span>
@@ -302,12 +310,15 @@ const ProductCard: FC<ProductCardProps> = ({
               onAdd={handleAdd}
             />
           )}
+          {/* Pieces that need a colour or size get the same button, opening their page: a
+              card with no action beside its price looked broken next to one that had it. */}
+          {!isList && !soldOut && needsChoice && (
+            <a href={href} onClick={handleOpen} className={TOUCH_ADD_CLS} aria-label={quickLabel}>
+              <Icon name="bag" size={17} strokeWidth={1.7} />
+            </a>
+          )}
           {!isList && !soldOut && !needsChoice && (
-            <button
-              className="product-quick hidden [@media(hover:none)]:grid relative z-[2] shrink-0 w-10 h-10 rounded-full place-items-center bg-ink text-bg cursor-pointer transition-transform duration-[var(--dur-fast)] active:scale-[0.92] before:absolute before:-inset-1 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
-              onClick={handleAdd}
-              aria-label={quickLabel}
-            >
+            <button className={TOUCH_ADD_CLS} onClick={handleAdd} aria-label={quickLabel}>
               <Icon name="bag" size={17} strokeWidth={1.7} />
             </button>
           )}

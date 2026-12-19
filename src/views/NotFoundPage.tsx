@@ -3,6 +3,7 @@ import Icon from '../components/icons/Icon'
 import { BTN_CLS } from '../components/ui/Button'
 import { imgSet } from '../utils/cdnImage'
 import { formatToman } from '../utils/format'
+import { CATEGORIES } from '../data/categories'
 
 /** A current piece for the «removed product» rail (from the server's newest list). */
 export interface NotFoundPick {
@@ -112,6 +113,22 @@ const NotFoundPage: FC<NotFoundPageProps> = ({ gone, picks }) => {
           </span>
         </a>
       </div>
+      {/* A way on for shoppers browsing rather than searching, so the page isn't a dead end.
+          Same chips as the empty wishlist. */}
+      <nav
+        aria-label="دسته‌بندی‌ها"
+        className="flex flex-wrap gap-2 justify-center max-w-[520px] mt-4"
+      >
+        {CATEGORIES.filter((c) => !['new', 'bridal', 'mens'].includes(c.id)).map((c) => (
+          <a
+            key={c.id}
+            href={`/category/${c.id}`}
+            className="inline-flex items-center min-h-11 px-4 rounded-full border border-rule bg-surface text-[13.5px] text-ink-2 hover:border-ink hover:text-ink"
+          >
+            {c.fa}
+          </a>
+        ))}
+      </nav>
       {isProduct && picks && picks.length > 0 && <PickRail picks={picks} />}
     </div>
   )

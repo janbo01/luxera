@@ -71,7 +71,11 @@ const RecentlyViewed: FC<RecentlyViewedProps> = ({ excludeId, min = 2 }) => {
       />
       <div className="flex gap-3.5 sm:gap-5 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-2 -mx-[var(--pad)] px-[var(--pad)] scroll-px-[var(--pad)] [direction:rtl]">
         {list.map((p) => (
-          <div key={p.id} className="snap-start flex-shrink-0" style={{ width: CARD_W }}>
+          <div
+            key={p.id}
+            className="snap-start flex-shrink-0 flex flex-col"
+            style={{ width: CARD_W }}
+          >
             <ProductCard product={p} onAdd={addItem} />
           </div>
         ))}

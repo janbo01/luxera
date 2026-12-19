@@ -197,7 +197,7 @@ const ProductCarousel: FC<ProductCarouselProps> = ({
               : products.map((product) => (
                   <div
                     key={product.id}
-                    className="snap-start flex-shrink-0 w-[clamp(150px,42vw,272px)] md:w-auto md:[&:nth-child(n+5)]:hidden"
+                    className="snap-start flex-shrink-0 flex flex-col w-[clamp(150px,42vw,272px)] md:w-auto md:[&:nth-child(n+5)]:hidden"
                   >
                     {/* Below the hero and the category tiles at every width: never preloaded at high
                         priority, so they don't compete with the hero photo (the LCP). */}

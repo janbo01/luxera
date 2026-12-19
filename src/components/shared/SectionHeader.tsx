@@ -15,7 +15,7 @@ interface SectionHeaderProps {
 // One header for every rail and section, so the page reads as one template. Title and aside
 // share a row at every width, so the aside never costs phone users an extra line of scroll.
 const SectionHeader: FC<SectionHeaderProps> = ({ kicker, title, aside, headClass, id }) => (
-  <div className={headClass ?? 'flex items-end justify-between gap-4 mb-6 sm:mb-8'}>
+  <div className={headClass ?? 'flex items-end justify-between gap-3 sm:gap-4 mb-6 sm:mb-8'}>
     <div className="min-w-0 flex flex-col items-start gap-2">
       {kicker && <span className="kicker">{kicker}</span>}
       <h2

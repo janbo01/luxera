@@ -262,7 +262,7 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
               // Priority (first-row) cards must paint at once for LCP; only the rest rise in.
               <div
                 key={p.id}
-                className={i < 4 ? undefined : 'animate-rise'}
+                className={i < 4 ? 'flex flex-col' : 'flex flex-col animate-rise'}
                 style={i < 4 ? undefined : { animationDelay: `${Math.min(i - 4, 3) * 60}ms` }}
               >
                 <ProductCard product={p} onAdd={addItem} priority={i < 4} />
