@@ -2,7 +2,7 @@
 # plain JS, so its architecture doesn't matter. Only the runtime stages are
 # linux/amd64 (set with --platform in CI), to match the x86_64 VPS. Before this,
 # the VPS ran an arm64 image under QEMU emulation.
-FROM --platform=$BUILDPLATFORM node:22-alpine AS builder
+FROM --platform=$BUILDPLATFORM node:26-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --legacy-peer-deps
@@ -29,13 +29,15 @@ RUN npm run build
 # to the VPS only when those change; normal deploys send just the built site and
 # the VPS adds it on top of this image (see .github/workflows/deploy.yml). Keep
 # everything the container needs at runtime (ENV, CMD...) in this stage.
-FROM node:22-alpine AS deps
+FROM node:26-alpine AS deps
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev --legacy-peer-deps
 EXPOSE 3000
+# The server only reads its files, so it runs as the image's unprivileged user.
+USER node
 CMD ["node", "dist/server/entry.mjs"]
 
 FROM deps AS runner
