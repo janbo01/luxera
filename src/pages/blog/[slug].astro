@@ -4,11 +4,11 @@ import BlogDetailPage from '../../views/BlogDetailPage'
 import { fetchBlogPostData, fetchFooterData, buildFooterScript, safeJson } from '../../lib/ssr'
 import type { ServerInitialData } from '../../context/initialData'
 import { legacyBlogSlug } from '../../lib/legacyRedirects'
+import { pageTitle } from '../../lib/pageTitle'
 import { extractBlogFaq } from '../../lib/blogFaq'
 import { BLOG_AUTHOR } from '../../data/authors'
 
 const { slug } = Astro.params
-const BASE_TITLE = 'Luxera · لوکسرا'
 
 const [{ initialData, lcpPreload, notFound }, footerData] = await Promise.all([
   fetchBlogPostData(slug!),
@@ -40,7 +40,7 @@ function firstText(...values: unknown[]): string {
 
 const h1Title = firstText(post?.title) || 'مقاله'
 const seoTitle = firstText(post?.seo_title, post?.title) || h1Title
-const title = post ? `${seoTitle} | ${BASE_TITLE}` : `مقاله | ${BASE_TITLE}`
+const title = pageTitle(post ? seoTitle : 'مقاله')
 const description = firstText(post?.seo_description, post?.excerpt)
 const ogImage = firstText(post?.featured_image_url)
 

@@ -13,6 +13,7 @@ import { isRedTone } from '../utils/colorSwatch'
 import { GIFT_WRAP_PRICE } from '../data/checkout'
 import { deadlineLine, occasionDeadline, type OccasionId } from '../data/occasions'
 import { PRICE_BUCKETS, inBucket } from '../data/priceBuckets'
+import { GIFT_PAGE_DESCRIPTION } from '../data/storeCopy'
 import type { Product } from '../types'
 
 interface Option {
@@ -121,8 +122,7 @@ function catIdMap(cats: { id: string; name: string }[]): Record<string, string> 
 const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '', initialData }) => {
   usePageMeta({
     title: 'راهنمای انتخاب هدیه',
-    description:
-      'برای تولد، سالگرد یا حتی بدون مناسبت، از بین زیورآلات لوکسرا هدیه‌ای متناسب با بودجه‌تان پیدا کنید.',
+    description: GIFT_PAGE_DESCRIPTION,
     canonical: '/gift',
   })
   const addItem = useCartStore((s) => s.addItem)

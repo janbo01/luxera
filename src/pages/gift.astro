@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 import GiftFinderPage from '../views/GiftFinderPage'
 import { fetchGiftData } from '../lib/ssr'
+import { GIFT_PAGE_DESCRIPTION } from '../data/storeCopy'
 const BASE_TITLE = 'Luxera · لوکسرا'
 // The pool is fetched here so the first paint (and a shared link) already shows the picks.
 const giftData = await fetchGiftData()
@@ -9,7 +10,7 @@ const giftData = await fetchGiftData()
 
 <BaseLayout
   title={`راهنمای انتخاب هدیه | ${BASE_TITLE}`}
-  description="برای تولد، سالگرد یا حتی بدون مناسبت، از بین زیورآلات لوکسرا هدیه‌ای متناسب با بودجه‌تان پیدا کنید."
+  description={GIFT_PAGE_DESCRIPTION}
   canonical="/gift"
 >
   <GiftFinderPage client:load search={Astro.url.search} initialData={giftData} />

@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react'
 
-const BASE_TITLE = 'Luxera · لوکسرا'
+import { pageTitle, SITE_NAME } from '../lib/pageTitle'
+
 const SITE_URL = 'https://luxera.ir'
 
 interface PageMetaOptions {
@@ -32,7 +33,7 @@ export function usePageMeta({
   const jsonLdString = useMemo(() => (jsonLd ? JSON.stringify(jsonLd) : undefined), [jsonLd])
 
   useEffect(() => {
-    const fullTitle = title ? `${title} | ${BASE_TITLE}` : BASE_TITLE
+    const fullTitle = pageTitle(title)
     const canonicalUrl = canonical
       ? `${SITE_URL}${canonical}`
       : `${SITE_URL}${window.location.pathname}`
@@ -94,7 +95,7 @@ export function usePageMeta({
       // in; resetting then would overwrite the next page's own title and canonical (static,
       // unhydrated pages never set them again). The title no longer being ours means that.
       if (document.title !== fullTitle) return
-      document.title = BASE_TITLE
+      document.title = SITE_NAME
       if (canonicalEl) canonicalEl.href = `${SITE_URL}/`
       if (robotsEl) robotsEl.content = 'index, follow'
       setMetaContent('meta[property="og:type"]', 'website')

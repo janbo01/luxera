@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
 import ProductPage from '../../views/ProductPage'
 import { fetchProductData, fetchFooterData, buildFooterScript, safeJson } from '../../lib/ssr'
 import { legacyProductSlug } from '../../lib/legacyRedirects'
+import { pageTitle } from '../../lib/pageTitle'
 import {
   productSeoTitle,
   productSeoDescription,
@@ -40,11 +41,10 @@ if (typeof product?.slug === 'string' && product.slug && product.slug !== id) {
 
 const footerScript = buildFooterScript(footerData)
 
-const BASE_TITLE = 'Luxera · لوکسرا'
 const h1Title = (product?.title_fa ?? product?.title ?? 'محصول') as string
 const title = product
-  ? `${productSeoTitle(product)} | ${BASE_TITLE}`
-  : `محصول | ${BASE_TITLE}`
+  ? pageTitle(productSeoTitle(product))
+  : pageTitle('محصول')
 const description = product ? productSeoDescription(product) : undefined
 const ogImage = (product?.images as Array<{ url: string }> | undefined)?.[0]?.url
 const inStock = (product?.variants as Array<{ quantity: number }> | undefined)?.some(
