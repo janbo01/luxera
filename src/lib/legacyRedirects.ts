@@ -43,6 +43,14 @@ const PRODUCT_REDIRECTS: Record<string, string> = {
   'van-cleef-bracelet': 'double-chain-clover-bracelet',
   'van-cleef-clover-necklace': 'five-flower-station-necklace',
   'van-cleef-necklace': 'green-clover-pendant-necklace',
+  // "earings" spelling fixed.
+  'cherry-kiss-earings': 'cherry-kiss-earrings',
+  'cherry-pearl-earings': 'cherry-pearl-earrings',
+  'strawberry-earings': 'strawberry-earrings',
+  'strawberry-noir-earings': 'strawberry-noir-earrings',
+  // violet-grape-drop-earrings became violet-cluster-drop-earrings on 2026-12-21, but needs
+  // no entry here: Iran's URL filter matches "rape" in "grape" and redirects the old URL at
+  // the CDN, so the request never gets here. Keep "rape" out of every slug.
 }
 
 /** Replacement slug for a blog post that no longer exists, or null. */
