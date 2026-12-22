@@ -151,7 +151,7 @@ const AddressModal: FC<AddressModalProps> = ({ initial, onClose }) => {
               onChange={(e) => setIsDefault(e.target.checked)}
             />
             <span
-              className={`w-[18px] h-[18px] rounded-xs border-[1.5px] shrink-0 grid place-items-center transition-all ${isDefault ? 'border-ink bg-ink' : 'border-field bg-bg'}`}
+              className={`w-[18px] h-[18px] rounded-xs border-[1.5px] shrink-0 grid place-items-center transition ${isDefault ? 'border-ink bg-ink' : 'border-field bg-bg'}`}
             >
               <span
                 className={`w-[9px] h-[9px] rounded-xs transition-colors ${isDefault ? 'bg-bg' : 'bg-transparent'}`}
@@ -245,7 +245,9 @@ const AddressesPane: FC = () => {
         <AddressModal initial={modal.address} onClose={() => setModal({ open: false })} />
       )}
       <div className={CARD}>
-        <div className={`${SECTION_H} flex justify-between items-end border-b-0`}>
+        <div
+          className={`${SECTION_H} flex justify-between items-end gap-3 border-b-0 max-[640px]:flex-col max-[640px]:items-start`}
+        >
           <div>
             <h2 className="font-heading text-[18px] font-semibold m-0 flex items-center gap-3">
               <span className={IC_SECT}>
@@ -258,7 +260,7 @@ const AddressesPane: FC = () => {
             </p>
           </div>
           <button
-            className={`${BTN_PRIMARY} ${BTN_SM} [&_svg]:w-[14px] [&_svg]:h-[14px]`}
+            className={`${BTN_PRIMARY} ${BTN_SM} min-h-11 [&_svg]:w-[14px] [&_svg]:h-[14px]`}
             onClick={() => setModal({ open: true })}
           >
             <IcoPlus /> آدرس جدید
@@ -316,7 +318,7 @@ const AddressesPane: FC = () => {
                     </span>
                   </div>
                 </div>
-                <div className="flex justify-between items-center gap-2.5 pt-3 border-t border-rule">
+                <div className="flex flex-wrap justify-between items-center gap-x-2.5 pt-3 border-t border-rule">
                   {addr.isDefault ? (
                     <span className="inline-flex items-center min-h-11 text-[13px] text-muted font-body">
                       آدرس پیش‌فرض
@@ -331,14 +333,14 @@ const AddressesPane: FC = () => {
                   )}
                   <div className="flex gap-1.5">
                     <button
-                      className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-lg text-[13px] bg-bg text-ink-2 border border-rule transition-all cursor-pointer font-body hover:bg-ink hover:text-bg hover:border-ink [&_svg]:w-3 [&_svg]:h-3"
+                      className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-lg text-[13px] bg-bg text-ink-2 border border-rule transition cursor-pointer font-body hover:bg-ink hover:text-bg hover:border-ink [&_svg]:w-3 [&_svg]:h-3 [&_svg]:shrink-0"
                       onClick={() => setModal({ open: true, address: addr })}
                     >
                       <IcoEdit />
                       ویرایش
                     </button>
                     <button
-                      className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-lg text-[13px] bg-bg text-ink-2 border border-rule transition-all cursor-pointer font-body hover:bg-sale hover:text-bg hover:border-sale [&_svg]:w-3 [&_svg]:h-3"
+                      className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-lg text-[13px] bg-bg text-ink-2 border border-rule transition cursor-pointer font-body hover:bg-sale hover:text-bg hover:border-sale [&_svg]:w-3 [&_svg]:h-3"
                       onClick={() => startRemoval(addr)}
                       aria-label={`حذف آدرس ${addr.label || addr.street}`}
                     >
@@ -349,7 +351,7 @@ const AddressesPane: FC = () => {
               </div>
             ))}
             <button
-              className="flex items-center justify-center gap-2.5 flex-col border-[1.5px] border-dashed border-rule bg-transparent cursor-pointer min-h-[240px] transition-all text-ink-2 rounded-[var(--radius)] font-body hover:border-ink hover:bg-surface"
+              className="flex items-center justify-center gap-2.5 flex-col border-[1.5px] border-dashed border-rule bg-transparent cursor-pointer min-h-[240px] transition text-ink-2 rounded-[var(--radius)] font-body hover:border-ink hover:bg-surface"
               onClick={() => setModal({ open: true })}
             >
               <span className="w-12 h-12 rounded-full bg-bg-2 grid place-items-center text-copper [&_svg]:w-5 [&_svg]:h-5">

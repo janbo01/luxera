@@ -133,10 +133,10 @@ const AboutPage: FC = () => {
           {STATS.map((s) => (
             <div
               key={s.label}
-              className="bg-surface py-[clamp(24px,3vw,40px)] px-5 text-center flex flex-col-reverse gap-1.5"
+              className="bg-surface py-[clamp(24px,3vw,40px)] px-5 text-center flex flex-col-reverse justify-end gap-1.5"
             >
               <dt className="text-[13px] text-muted leading-[1.6]">{s.label}</dt>
-              <dd className="m-0 font-heading font-bold text-[clamp(24px,2.8vw,38px)] leading-[1.2] text-ink [font-feature-settings:'tnum']">
+              <dd className="m-0 font-heading font-bold text-[clamp(24px,2.8vw,38px)] leading-[1.2] text-ink">
                 {s.value}
               </dd>
             </div>
@@ -165,30 +165,34 @@ const AboutPage: FC = () => {
           </p>
         </div>
 
-        <ol className="m-0 p-0 list-none relative flex flex-col gap-4">
-          {/* connector line between the step badges */}
+        <div className="relative">
+          {/* connector line between the step badges; outside the list, which may only hold items */}
           <span
             aria-hidden="true"
             className="absolute top-8 bottom-8 start-[calc(clamp(20px,2.4vw,28px)+24px)] w-px bg-gradient-to-b from-copper/50 via-rule to-copper/50"
           />
-          {STEPS.map((s, i) => (
-            <li
-              key={s.title}
-              className="relative bg-surface ring-1 ring-rule rounded-[var(--radius-lg)] p-[clamp(20px,2.4vw,28px)] flex gap-5 items-start card-lift"
-            >
-              <span className="relative z-[1] w-12 h-12 shrink-0 rounded-full bg-bg grid place-items-center ring-1 ring-copper/30 text-copper-dark">
-                <Icon name={s.icon} size={20} strokeWidth={1.6} />
-              </span>
-              <div className="min-w-0">
-                <span className="text-[12.5px] text-muted">مرحله‌ی {['اول', 'دوم', 'سوم'][i]}</span>
-                <h3 className="font-heading font-bold text-[20px] m-0 mt-0.5 mb-2 text-ink">
-                  {s.title}
-                </h3>
-                <p className="m-0 text-[14.5px] leading-[1.9] text-ink-2">{s.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+          <ol className="m-0 p-0 list-none relative flex flex-col gap-4">
+            {STEPS.map((s, i) => (
+              <li
+                key={s.title}
+                className="relative bg-surface ring-1 ring-rule rounded-[var(--radius-lg)] p-[clamp(20px,2.4vw,28px)] flex gap-5 items-start"
+              >
+                <span className="relative z-[1] w-12 h-12 shrink-0 rounded-full bg-bg grid place-items-center ring-1 ring-copper/30 text-copper-dark">
+                  <Icon name={s.icon} size={20} strokeWidth={1.6} />
+                </span>
+                <div className="min-w-0">
+                  <span className="text-[12.5px] text-muted">
+                    مرحله‌ی {['اول', 'دوم', 'سوم'][i]}
+                  </span>
+                  <h3 className="font-heading font-bold text-[20px] m-0 mt-0.5 mb-2 text-ink">
+                    {s.title}
+                  </h3>
+                  <p className="m-0 text-[14.5px] leading-[1.9] text-ink-2">{s.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
       {/* ── Values ──────────────────────────────────────── */}
@@ -203,13 +207,13 @@ const AboutPage: FC = () => {
           {VALUES.map((v, i) => (
             <article
               key={v.title}
-              className="relative overflow-hidden bg-surface ring-1 ring-rule rounded-[var(--radius-lg)] p-[clamp(24px,2.6vw,36px)] flex flex-col gap-4 card-lift"
+              className="relative overflow-hidden bg-surface ring-1 ring-rule rounded-[var(--radius-lg)] p-[clamp(24px,2.6vw,36px)] flex flex-col gap-4"
             >
               <span
                 aria-hidden="true"
-                className="absolute top-[clamp(24px,2.6vw,36px)] end-[clamp(24px,2.6vw,36px)] font-heading text-[13px] leading-none text-muted [font-feature-settings:'tnum'] select-none"
+                className="absolute top-[clamp(24px,2.6vw,36px)] end-[clamp(24px,2.6vw,36px)] font-heading text-[13px] leading-none text-muted select-none"
               >
-                {['۰۱', '۰۲', '۰۳'][i]}
+                {['۱', '۲', '۳'][i]}
               </span>
               <span className="w-12 h-12 rounded-full bg-copper/10 grid place-items-center text-copper-dark">
                 <Icon name={v.icon} size={20} strokeWidth={1.6} />

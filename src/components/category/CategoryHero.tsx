@@ -1,5 +1,7 @@
 import { useState, type FC } from 'react'
 
+import { useScrollActiveIntoRow } from '../../hooks/useScrollActiveIntoRow'
+
 import { CATEGORIES } from '../../data/categories'
 import { CATEGORY_HEADINGS } from '../../data/storeCopy'
 import type { Category } from '../../types'
@@ -35,6 +37,7 @@ interface CategoryHeroProps {
 const CategoryHero: FC<CategoryHeroProps> = ({ category, catId }) => {
   const [expanded, setExpanded] = useState(false)
   const description = CAT_DESC[catId] ?? ''
+  const navRef = useScrollActiveIntoRow<HTMLElement>(catId)
 
   return (
     <>
@@ -65,6 +68,7 @@ const CategoryHero: FC<CategoryHeroProps> = ({ category, catId }) => {
 
       {/* Category nav — horizontally scrollable on mobile */}
       <nav
+        ref={navRef}
         aria-label="سایر دسته‌ها"
         className="mt-4 md:mt-5 flex gap-2 items-center pb-1 overflow-x-auto flex-nowrap scrollbar-none [margin-inline:calc(-1*var(--pad))] [padding-inline:var(--pad)] md:m-0 md:p-0 md:flex-wrap"
       >
@@ -75,7 +79,7 @@ const CategoryHero: FC<CategoryHeroProps> = ({ category, catId }) => {
               key={cat.id}
               href={`/category/${cat.id}`}
               aria-current={active ? 'page' : undefined}
-              className={`inline-flex items-center gap-2 min-h-11 px-4 rounded-full text-[13px] border transition-all duration-[var(--dur-fast)] shrink-0 ${active ? 'bg-ink text-bg border-ink' : 'border-rule bg-surface hover:border-ink'}`}
+              className={`inline-flex items-center gap-2 min-h-11 px-4 rounded-full text-[13px] border transition duration-[var(--dur-fast)] shrink-0 ${active ? 'bg-ink text-bg border-ink' : 'border-rule bg-surface hover:border-ink'}`}
             >
               {cat.fa}
             </a>

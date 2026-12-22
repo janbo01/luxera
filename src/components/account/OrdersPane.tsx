@@ -278,13 +278,13 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry, focusOrderId }) => {
     <div className="flex flex-col gap-3.5">
       {/* Toolbar */}
       <div className="flex items-center gap-2.5 flex-wrap bg-surface border border-rule rounded-[var(--radius)] px-[18px] py-3.5">
-        <div className="flex-1 min-w-[220px] flex items-center gap-2 px-3.5 py-2 bg-bg border border-rule rounded-full text-[13px] text-muted">
+        <div className="flex-1 min-w-[220px] flex items-center gap-2 px-3.5 min-h-11 bg-bg border border-field rounded-full text-[13px] text-muted transition-[border-color] focus-within:border-ink [&_svg]:shrink-0">
           <IcoSearch />
           <input
             type="search"
             aria-label="جست‌وجو در سفارش‌ها"
-            className="flex-1 bg-transparent border-0 outline-none text-ink text-[13px] text-start font-body"
-            placeholder="جست‌وجو با شماره سفارش یا نام محصول"
+            className="flex-1 min-w-0 min-h-11 bg-transparent border-0 outline-none text-ink text-[13px] text-start font-body"
+            placeholder="شماره سفارش یا نام محصول"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -293,7 +293,7 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry, focusOrderId }) => {
           {chips.map((c) => (
             <button
               key={c.key}
-              className={`min-h-11 px-[15px] py-2 rounded-full text-[13px] border transition-all cursor-pointer inline-flex items-center gap-1.5 font-body ${
+              className={`min-h-11 px-[15px] py-2 rounded-full text-[13px] border transition cursor-pointer inline-flex items-center gap-1.5 font-body ${
                 filter === c.key
                   ? 'bg-ink text-bg border-ink'
                   : 'bg-bg text-ink-2 border-rule hover:border-ink'
@@ -307,9 +307,9 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry, focusOrderId }) => {
           ))}
         </div>
         <select
-          className={`${SELECT_CLS} w-auto text-[13px]`}
+          className={`${SELECT_CLS} w-auto min-h-11 text-[13px]`}
           aria-label="بازه‌ی زمانی"
-          style={{ backgroundImage: SELECT_BG, padding: '9px 32px 9px 14px' }}
+          style={{ backgroundImage: SELECT_BG, padding: '9px 14px 9px 36px' }}
           value={dateRange}
           onChange={(e) => setDateRange(e.target.value)}
         >
@@ -326,7 +326,20 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry, focusOrderId }) => {
           <LoadError what="سفارش‌ها" onRetry={onRetry} />
         )}
         {state === 'ready' && filtered.length === 0 && (
-          <div className="text-center py-14 text-muted text-sm">سفارشی با این فیلتر پیدا نشد.</div>
+          <div className="flex flex-col items-center gap-3 text-center py-14 text-muted text-sm">
+            سفارشی با این فیلتر پیدا نشد.
+            <button
+              type="button"
+              className={`${BTN_MUTE} ${BTN_SM} min-h-11`}
+              onClick={() => {
+                setFilter('all')
+                setSearch('')
+                setDateRange('all')
+              }}
+            >
+              نمایش همه‌ی سفارش‌ها
+            </button>
+          </div>
         )}
         {filtered.map((order) => {
           const isOpen = expanded === order.id
@@ -393,7 +406,7 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry, focusOrderId }) => {
                 <span className={`${PILL_BASE} ${PILL_COLORS[STATUS_PILL[order.status]]}`}>
                   {STATUS_FA[order.status]}
                 </span>
-                <span className="font-heading text-[16px] font-bold whitespace-nowrap [font-feature-settings:'tnum'] max-[1100px]:col-start-1 max-[1100px]:row-start-2 max-[1100px]:-mt-3 max-[1100px]:text-[14.5px]">
+                <span className="font-heading text-[16px] font-bold whitespace-nowrap max-[1100px]:col-start-1 max-[1100px]:row-start-2 max-[1100px]:-mt-3 max-[1100px]:text-[14.5px]">
                   {formatNumber(order.total)}
                   <small className="text-[13px] font-normal text-muted">{UNIT_SPACE}تومان</small>
                 </span>
@@ -429,7 +442,7 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry, focusOrderId }) => {
 
               {/* Body */}
               {isOpen && (
-                <div id={bodyId} className="border-t border-rule p-6 bg-surface-2">
+                <div id={bodyId} className="border-t border-rule p-6 max-sm:p-4 bg-surface-2">
                   <div className="grid grid-cols-[1fr_280px] gap-7 max-[1100px]:grid-cols-1">
                     {/* Items */}
                     <div>
@@ -440,7 +453,7 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry, focusOrderId }) => {
                         {order.items.map((item, i) => (
                           <div
                             key={i}
-                            className="grid grid-cols-[54px_1fr_auto] gap-3.5 items-center p-3 px-3.5 bg-surface border border-rule rounded-sm"
+                            className="grid grid-cols-[54px_1fr_auto] max-sm:grid-cols-[54px_1fr] gap-x-3.5 gap-y-1.5 items-center p-3 px-3.5 bg-surface border border-rule rounded-sm"
                           >
                             <div className="w-[54px] h-[54px] rounded-sm bg-bg-2 grid place-items-center text-ink-2 relative shrink-0">
                               <span className="absolute -top-1.5 -end-1.5 min-w-5 h-5 rounded-sm bg-ink text-bg font-mono text-[12px] grid place-items-center px-[5px] border-2 border-surface">
@@ -484,7 +497,7 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry, focusOrderId }) => {
                                 </a>
                               )}
                             </div>
-                            <span className="font-heading text-[13px] font-semibold whitespace-nowrap">
+                            <span className="font-heading text-[13px] font-semibold whitespace-nowrap max-sm:col-start-2">
                               {formatToman(item.price)}
                             </span>
                           </div>

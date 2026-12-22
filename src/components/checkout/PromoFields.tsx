@@ -23,7 +23,7 @@ export interface PromoFieldsProps {
 }
 
 const inputCls =
-  'flex-1 min-w-0 min-h-11 bg-bg border border-field rounded-sm px-3.5 py-[11px] text-[14.5px] text-ink font-body outline-none placeholder:text-muted placeholder:font-light transition-all focus:border-ink focus:bg-surface focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-ink)_8%,transparent)]'
+  'flex-1 min-w-0 min-h-11 bg-bg border border-field rounded-sm px-3.5 py-[11px] text-[14.5px] text-ink font-body outline-none placeholder:text-muted placeholder:font-light transition focus:border-ink focus:bg-surface focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-ink)_8%,transparent)]'
 
 /** Coupon code and loyalty points. Rendered in the summary on wide screens and inside the
  *  payment step on phones, where the summary sits below the Pay button. */
@@ -128,7 +128,7 @@ const PromoFields: FC<PromoFieldsProps> = ({
               : `${formatToman(Number(appliedCoupon?.discount_value ?? 0))} تخفیف`}
             <button
               type="button"
-              className="mr-auto text-muted w-11 h-11 -my-2.5 -ml-2 rounded-full grid place-items-center cursor-pointer hover:bg-bg-2 hover:text-ink"
+              className="ms-auto text-muted w-11 h-11 -my-2.5 -me-2 rounded-full grid place-items-center cursor-pointer hover:bg-bg-2 hover:text-ink"
               onClick={onRemoveCoupon}
               aria-label="حذف کد"
             >

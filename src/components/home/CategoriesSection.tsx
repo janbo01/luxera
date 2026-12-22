@@ -80,7 +80,7 @@ const CategoriesSection: FC = () => {
                 <Icon
                   name="arrow-left"
                   size={13}
-                  className="opacity-0 -translate-x-0 transition-all duration-[var(--dur-fast)] group-hover:opacity-100 group-hover:-translate-x-0.5 max-md:hidden"
+                  className="opacity-0 -translate-x-0 transition duration-[var(--dur-fast)] group-hover:opacity-100 group-hover:-translate-x-0.5 max-md:hidden"
                 />
               </span>
             </a>

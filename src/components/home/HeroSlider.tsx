@@ -238,7 +238,7 @@ const HeroSlider: FC<HeroSliderProps> = ({ onSlide, banners, held = false, swipe
       ref={rootRef}
       className="hero-slider"
       role="region"
-      aria-roledescription="carousel"
+      aria-roledescription={total > 1 ? 'carousel' : undefined}
       aria-label="منتخب‌ها"
     >
       {slides.map((slide, i) => (
@@ -246,8 +246,8 @@ const HeroSlider: FC<HeroSliderProps> = ({ onSlide, banners, held = false, swipe
           key={slide.key}
           className={`hero-slide hero-slide--${slide.tone} ${i === idx ? 'is-active' : ''}`}
           role="group"
-          aria-roledescription="slide"
-          aria-label={`اسلاید ${toFa(i + 1)} از ${toFa(total)}`}
+          aria-roledescription={total > 1 ? 'slide' : undefined}
+          aria-label={total > 1 ? `اسلاید ${toFa(i + 1)} از ${toFa(total)}` : slide.caption}
           aria-hidden={i !== idx || undefined}
           inert={i !== idx}
         >

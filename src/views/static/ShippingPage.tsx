@@ -110,7 +110,7 @@ const ShippingPage: FC = () => {
             {TIMELINE.map((row) => (
               <li
                 key={row.id}
-                className="bg-surface ring-1 ring-rule rounded-[var(--radius-lg)] p-[clamp(20px,2.4vw,28px)] flex flex-col gap-5 card-lift max-[900px]:flex-row max-[900px]:items-center max-[900px]:gap-4"
+                className="bg-surface ring-1 ring-rule rounded-[var(--radius-lg)] p-[clamp(20px,2.4vw,28px)] flex flex-col gap-5 max-[900px]:flex-row max-[560px]:flex-wrap max-[900px]:items-center max-[900px]:gap-4"
               >
                 <div className="flex items-center justify-between gap-3 max-[900px]:contents">
                   <span className="w-[88px] h-14 shrink-0 rounded-[var(--radius-sm)] bg-white ring-1 ring-rule grid place-items-center p-2 overflow-hidden max-[900px]:w-16 max-[900px]:h-12">
@@ -136,8 +136,12 @@ const ShippingPage: FC = () => {
                     {row.tracked ? ' · کد رهگیری' : ''}
                   </p>
                 </div>
-                <div className="flex items-center gap-2 text-plum font-heading font-bold text-[clamp(17px,1.6vw,20px)] min-[901px]:pt-4 min-[901px]:border-t min-[901px]:border-rule max-[900px]:text-[15px] max-[900px]:text-end max-[900px]:shrink-0 max-[900px]:max-w-[40%]">
-                  <Icon name="clock" size={18} className="shrink-0 max-[900px]:hidden" />
+                <div className="flex items-center gap-2 text-plum font-heading font-bold text-[clamp(17px,1.6vw,20px)] min-[901px]:pt-4 min-[901px]:border-t min-[901px]:border-rule max-[900px]:text-[15px] max-[900px]:text-end max-[900px]:shrink-0 max-[560px]:basis-full max-[560px]:pt-3 max-[560px]:border-t max-[560px]:border-rule">
+                  <Icon
+                    name="clock"
+                    size={18}
+                    className="shrink-0 max-[900px]:hidden max-[560px]:block"
+                  />
                   {row.time}
                 </div>
               </li>
@@ -213,24 +217,26 @@ const ShippingPage: FC = () => {
               پذیرفته نمی‌شود.
             </p>
           </div>
-          <ol className="relative m-0 p-0 list-none grid grid-cols-4 max-[1000px]:grid-cols-2 max-[560px]:grid-cols-1 gap-[clamp(12px,1.4vw,20px)]">
+          <div className="relative">
             <span
               aria-hidden="true"
               className="absolute top-[calc(clamp(20px,2.4vw,28px)+20px)] inset-x-[12%] h-px bg-gradient-to-l from-copper/50 via-rule to-copper/50 max-[1000px]:hidden"
             />
-            {RETURN_STEPS.map((st) => (
-              <li
-                key={st.n}
-                className="relative bg-surface ring-1 ring-rule rounded-[var(--radius-lg)] p-[clamp(20px,2.4vw,28px)] flex flex-col gap-3"
-              >
-                <span className="relative z-[1] w-10 h-10 rounded-full bg-copper-dark text-bg grid place-items-center font-heading font-bold text-[16px] ring-4 ring-surface">
-                  {st.n}
-                </span>
-                <h3 className="font-heading font-bold text-[18px] m-0 text-ink">{st.title}</h3>
-                <p className="m-0 text-[14.5px] leading-[1.85] text-ink-2">{st.body}</p>
-              </li>
-            ))}
-          </ol>
+            <ol className="relative m-0 p-0 list-none grid grid-cols-4 max-[1000px]:grid-cols-2 max-[560px]:grid-cols-1 gap-[clamp(12px,1.4vw,20px)]">
+              {RETURN_STEPS.map((st) => (
+                <li
+                  key={st.n}
+                  className="relative bg-surface ring-1 ring-rule rounded-[var(--radius-lg)] p-[clamp(20px,2.4vw,28px)] flex flex-col gap-3"
+                >
+                  <span className="relative z-[1] w-10 h-10 rounded-full bg-copper-dark text-bg grid place-items-center font-heading font-bold text-[16px] ring-4 ring-surface">
+                    {st.n}
+                  </span>
+                  <h3 className="font-heading font-bold text-[18px] m-0 text-ink">{st.title}</h3>
+                  <p className="m-0 text-[14.5px] leading-[1.85] text-ink-2">{st.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
         </section>
 
         {/* ── Conditions ── */}

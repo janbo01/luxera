@@ -70,7 +70,7 @@
      (a system serif, no download) only draws the blog quote mark.
      font-display / font-mono are aliases, so older classes render in the Persian
      families. IRANSans X has no tabular Persian digits, so font-mono numbers are
-     proportional; Narengi's are tabular (tnum), which keeps heading-font prices aligned. */
+     proportional; Narengi's tnum opens wide gaps around ۰ and ۱, so prices leave it off. */
   --font-wordmark: Georgia, 'Times New Roman', serif;
   --font-display: 'Narengi', 'Narengi Fallback', 'Tahoma', sans-serif;
   --font-mono: 'IRANSans X', 'IRANSans X Fallback', 'Tahoma', sans-serif;
@@ -1028,8 +1028,18 @@ html[data-vt='product'] [data-vt-chrome] {
 
 .prose-blog ul,
 .prose-blog ol {
-  padding-right: 1.5em;
+  padding-inline-start: 1.5em;
   margin-bottom: 1.4em;
+}
+/* Tailwind's reset removes the markers; an article needs them back. */
+.prose-blog ul {
+  list-style: disc;
+}
+.prose-blog ol {
+  list-style: persian;
+}
+.prose-blog li::marker {
+  color: var(--color-copper-dark);
 }
 
 .prose-blog li {
@@ -1046,7 +1056,7 @@ html[data-vt='product'] [data-vt-chrome] {
   position: relative;
   border-right: 3px solid var(--color-plum);
   border-left: none;
-  padding: 1.2em 2.2em 1.2em 1em;
+  padding: 1.2em 3.2em 1.2em 1.2em;
   margin: 2em 0;
   background: var(--color-surface);
   color: var(--color-ink);
@@ -1056,13 +1066,13 @@ html[data-vt='product'] [data-vt-chrome] {
 .prose-blog blockquote::before {
   content: '\201C';
   font-family: var(--font-wordmark);
-  font-size: 4.5em;
+  font-size: 3.5em;
   line-height: 1;
   color: var(--color-plum);
-  opacity: 0.18;
+  opacity: 0.25;
   position: absolute;
-  top: 0em;
-  right: 0.35em;
+  top: 0.2em;
+  right: 0.25em;
   pointer-events: none;
 }
 
@@ -1109,8 +1119,9 @@ html[data-vt='product'] [data-vt-chrome] {
 
 /* ── prose-blog refinements ─────────────────────────────────── */
 
-/* Lead paragraph — slightly larger, darker */
-.prose-blog > p:first-of-type {
+/* Lead paragraph — slightly larger, darker. Only when the article opens with one: after a
+   quote or heading, the first <p> is ordinary body text. */
+.prose-blog > p:first-child {
   font-size: 18px;
   line-height: 2;
   color: var(--color-ink);

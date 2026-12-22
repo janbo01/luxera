@@ -82,6 +82,8 @@ const SORT_OPTIONS: { key: SortKey; label: string }[] = [
 ]
 
 export const PER_PAGE = 12
+/** A remainder this small is shown at once: a «نمایش بیشتر» for one more piece is a wasted tap. */
+const SMALL_REST = 4
 
 // Stable references — avoids creating new array/object literals on every render
 const EMPTY_MATERIALS: string[] = []
@@ -349,7 +351,8 @@ const CategoryPage: FC<CategoryPageProps> = ({
   // Sold pieces leave the grid for the strip at the end; the grid pages through what's buyable.
   const buyable = useMemo(() => sorted.filter((p) => !isSoldOut(p)), [sorted])
   const soldList = useMemo(() => sorted.filter(isSoldOut), [sorted])
-  const shown = Math.min(buyable.length, page * PER_PAGE)
+  const revealed = page * PER_PAGE
+  const shown = buyable.length - revealed <= SMALL_REST ? buyable.length : revealed
   const paginated = buyable.slice(0, shown)
   const hasMoreLocal = shown < buyable.length
 

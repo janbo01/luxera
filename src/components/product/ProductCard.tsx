@@ -26,7 +26,7 @@ const IMG_SIZES = '(max-width: 720px) 50vw, (max-width: 1100px) 33vw, 370px'
 const LIST_IMG_SIZES = '160px'
 
 const QUICK_BAR_CLS =
-  'product-quick absolute z-[3] cursor-pointer inset-x-2.5 bottom-2.5 h-10 rounded-full inline-flex items-center justify-center gap-2 bg-ink text-bg text-[13.5px] font-medium shadow-[var(--shadow-soft)] transition-all duration-[var(--dur-fast)] active:scale-[0.97] [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0 [@media(hover:none)]:hidden'
+  'product-quick absolute z-[3] cursor-pointer inset-x-2.5 bottom-2.5 h-10 rounded-full inline-flex items-center justify-center gap-2 bg-ink text-bg text-[13.5px] font-medium shadow-[var(--shadow-soft)] transition duration-[var(--dur-fast)] active:scale-[0.97] [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0 [@media(hover:none)]:hidden'
 
 const TOUCH_ADD_CLS =
   "product-quick hidden [@media(hover:none)]:grid relative z-[2] shrink-0 w-10 h-10 rounded-full place-items-center bg-ink text-bg cursor-pointer transition-transform duration-[var(--dur-fast)] active:scale-[0.92] before:absolute before:-inset-1 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
@@ -247,9 +247,7 @@ const ProductCard: FC<ProductCardProps> = ({
               <span className="text-[13px] text-muted [font-feature-settings:'tnum']">
                 {formatNumber(product.reviewCount ?? 0)} نظر
               </span>
-            ) : (
-              <span />
-            )}
+            ) : null}
             {swatches.length > 0 && (
               <span
                 className="inline-flex items-center gap-1"
@@ -275,7 +273,7 @@ const ProductCard: FC<ProductCardProps> = ({
         )}
 
         <div className="flex items-end justify-between gap-2 mt-auto">
-          <div className="min-w-0 flex items-baseline gap-x-1.5 gap-y-1 flex-wrap [font-feature-settings:'tnum']">
+          <div className="min-w-0 flex items-baseline gap-x-1.5 gap-y-1 flex-wrap">
             {/* Number and unit are siblings so «تومان» can sit under the price on phone grid
                 cards — always, so every card in a row reads the same — instead of a long
                 price running into the bag button. */}

@@ -298,7 +298,7 @@ const SearchOverlay: FC = () => {
                             {isSoldOut(p) ? (
                               <span className="text-[13px] text-muted">ناموجود</span>
                             ) : (
-                              <span className="font-heading text-[13.5px] text-ink-2 [font-feature-settings:'tnum']">
+                              <span className="font-heading text-[13.5px] text-ink-2">
                                 {formatToman(p.price)}
                               </span>
                             )}

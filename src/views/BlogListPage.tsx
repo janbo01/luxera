@@ -79,7 +79,6 @@ const FeaturedPostCard = memo(function FeaturedPostCard({ post }: { post: ApiBlo
           >
             <Icon name="arrow-left" size={14} strokeWidth={1.8} />
           </span>
-          <span className="block h-px bg-current opacity-40 transition-all duration-[var(--dur-panel)] ease-[var(--ease-lux)] w-5 group-hover:w-10" />
         </span>
       </div>
 

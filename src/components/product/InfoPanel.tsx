@@ -190,7 +190,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
       <h1 className="t-h1 m-0 text-ink">{p.fa}</h1>
 
       {/* Price block: straight under the name, so a phone shows it in the first screen */}
-      <div className="mt-3 flex flex-col gap-1">
+      <div className="mt-5 flex flex-col gap-1">
         {hasDiscount && (
           <div className="inline-flex items-center gap-2.5">
             <span className="text-[16px] line-through text-muted [font-feature-settings:'tnum']">
@@ -206,7 +206,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
         <div
           className={`${hasDiscount ? 'mt-1.5' : ''} flex items-center justify-between gap-3 flex-wrap`}
         >
-          <span className="font-heading text-[clamp(30px,3vw,38px)] font-bold text-ink leading-none flex items-baseline gap-2 [font-feature-settings:'tnum']">
+          <span className="font-heading text-[clamp(30px,3vw,38px)] font-bold text-ink leading-none flex items-baseline">
             {priced ? formatNumber(p.price) : '—'}
             {priced && (
               <small className="font-body text-[13px] font-normal text-muted">
@@ -423,13 +423,13 @@ const InfoPanel: FC<InfoPanelProps> = ({
           {allInCart ? (
             <a
               href="/checkout"
-              className="flex-1 min-w-0 bg-ink text-bg px-5 sm:px-[26px] flex items-center justify-center sm:justify-between gap-3 rounded-full transition-colors duration-[var(--dur-fast)] hover:bg-plum min-h-[56px]"
+              className="flex-1 min-w-0 bg-ink text-bg px-4 sm:px-[26px] flex items-center justify-center min-[375px]:justify-between gap-2 rounded-full transition-colors duration-[var(--dur-fast)] hover:bg-plum min-h-[56px]"
             >
-              <span className="font-medium text-[14.5px] inline-flex items-center gap-2.5 whitespace-nowrap">
+              <span className="font-medium text-[14.5px] inline-flex items-center gap-2 whitespace-nowrap max-[374px]:sr-only">
                 <Icon name="check" size={16} strokeWidth={2.2} />
                 در سبد شماست
               </span>
-              <span className="text-[13.5px] inline-flex items-center gap-1.5 whitespace-nowrap max-sm:hidden">
+              <span className="text-[13.5px] inline-flex items-center gap-1.5 whitespace-nowrap">
                 تکمیل خرید
                 <Icon name="arrow-left" size={15} />
               </span>
@@ -446,7 +446,7 @@ const InfoPanel: FC<InfoPanelProps> = ({
                 />
               )}
               <button
-                className="flex-1 min-w-0 bg-ink text-bg px-4 sm:px-[26px] flex items-center justify-center sm:justify-between gap-3 rounded-full transition-all duration-[var(--dur-fast)] hover:bg-plum active:scale-[0.99] min-h-[56px]"
+                className="flex-1 min-w-0 bg-ink text-bg px-4 sm:px-[26px] flex items-center justify-center sm:justify-between gap-3 rounded-full transition duration-[var(--dur-fast)] hover:bg-plum active:scale-[0.99] min-h-[56px]"
                 onClick={handleAdd}
               >
                 <span className="font-medium text-[14.5px] inline-flex items-center gap-2.5 whitespace-nowrap">

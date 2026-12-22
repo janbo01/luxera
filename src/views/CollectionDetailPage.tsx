@@ -41,12 +41,20 @@ function getInitialCollection(
 const GRID_CLS =
   'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-[clamp(12px,1.5vw,22px)] gap-y-[clamp(28px,3vw,44px)]'
 
+type CollectionSort = 'default' | 'price-asc' | 'price-desc'
+
 interface CollectionDetailPageProps {
   slug: string
   initialData?: ServerInitialData
+  /** ?sort= read on the server (pages/collections/[slug].astro). */
+  sort?: string
 }
 
-const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData }) => {
+const CollectionDetailPage: FC<CollectionDetailPageProps> = ({
+  slug,
+  initialData,
+  sort: sortProp,
+}) => {
   const addItem = useCartStore((s) => s.addItem)
 
   const { collection: serverCollection } = initialData ?? {}
@@ -79,7 +87,19 @@ const CollectionDetailPage: FC<CollectionDetailPageProps> = ({ slug, initialData
     }
   }, [collection, slug, products])
 
-  const [sort, setSort] = useState<'default' | 'price-asc' | 'price-desc'>('default')
+  const [sort, setSort] = useState<CollectionSort>(
+    sortProp === 'price-asc' || sortProp === 'price-desc' ? sortProp : 'default',
+  )
+  // The order lives in ?sort= (replaceState, no new history entry), as on category and search
+  // pages, so Back from a product keeps it.
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    if (sort === 'default') url.searchParams.delete('sort')
+    else url.searchParams.set('sort', sort)
+    if (url.href !== window.location.href) {
+      window.history.replaceState(window.history.state, '', url)
+    }
+  }, [sort])
   // Whatever the order, sold pieces go last, as on category and search pages.
   const sortedProducts = useMemo(() => {
     if (sort === 'default') return soldOutLast(products)

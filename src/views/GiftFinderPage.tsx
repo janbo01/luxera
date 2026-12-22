@@ -292,7 +292,7 @@ const GiftFinderPage: FC<GiftFinderPageProps> = ({ search = '', initialData }) =
             results below update with each tap, so «بعدی» never blocks anything. */}
         <section
           aria-labelledby="gift-step-label"
-          className="max-w-[760px] mx-auto bg-surface ring-1 ring-rule rounded-[var(--radius-xl)] p-[clamp(20px,4vw,36px)] mb-10 max-md:mb-16"
+          className="max-w-[760px] bg-surface ring-1 ring-rule rounded-[var(--radius-xl)] p-[clamp(20px,4vw,36px)] mb-10 max-md:mb-16"
         >
           <div className="flex items-center gap-3 mb-6">
             <div

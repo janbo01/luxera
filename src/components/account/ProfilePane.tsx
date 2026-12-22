@@ -181,13 +181,13 @@ const ProfilePane: FC = () => {
             این اطلاعات در فاکتورها و رسید تحویل سفارش درج می‌شود.
           </p>
         </div>
-        <div className="flex items-center gap-[18px] px-7 py-5 bg-surface-2 border-b border-rule">
+        <div className="flex items-center flex-wrap gap-[18px] px-7 max-[640px]:px-4 py-5 bg-surface-2 border-b border-rule">
           {profile?.avatarUrl ? (
             <img src={profile.avatarUrl} alt="" className={`${AVA_LG} object-cover`} />
           ) : (
             <span className={AVA_LG}>{firstLetter(profile?.name)}</span>
           )}
-          <div className="flex-1">
+          <div className="flex-1 min-w-[180px]">
             <h3 className="font-heading text-sm font-semibold m-0">عکس پروفایل</h3>
             <p className="m-0 mt-0.5 text-[13px] text-ink-2">
               JPG یا PNG · حداکثر ۲ مگابایت · ۴۰۰×۴۰۰ پیکسل
@@ -361,7 +361,7 @@ const ProfilePane: FC = () => {
                 id="pf-national-id"
                 inputMode="numeric"
                 autoComplete="off"
-                dir="ltr"
+                dir={form.nationalId ? 'ltr' : 'rtl'}
                 className={`${INPUT_CLS} ${tried && nationalIdBad ? 'border-sale' : ''}`}
                 placeholder="۱۰ رقم"
                 value={toFa(form.nationalId)}
@@ -384,8 +384,8 @@ const ProfilePane: FC = () => {
         </div>
         <div className="px-7 py-[18px] bg-surface-2 border-t border-rule flex justify-between items-center gap-3">
           <span className="text-[13px] text-ink-2">
-            آخرین تغییر:{' '}
-            {profile?.updatedAt ? new Date(profile.updatedAt).toLocaleDateString('fa-IR') : '—'}
+            {profile?.updatedAt &&
+              `آخرین تغییر: ${new Date(profile.updatedAt).toLocaleDateString('fa-IR')}`}
           </span>
           <div className="flex gap-2">
             <button className={`${BTN_MUTE} ${BTN_SM} min-h-11`} onClick={handleCancel}>

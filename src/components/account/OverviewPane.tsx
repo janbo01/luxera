@@ -165,7 +165,7 @@ const OverviewPane: FC<OverviewPaneProps> = ({ setTab, openOrder, ordersState, o
                 <span className="text-[13px] text-muted">{s.label}</span>
               </span>
               {s.note && (
-                <span className="ms-auto self-start text-[12px] text-ok bg-ok/10 px-2 py-1 rounded-full">
+                <span className="max-sm:hidden ms-auto self-start text-[12px] text-ok bg-ok/10 px-2 py-1 rounded-full">
                   {s.note}
                 </span>
               )}

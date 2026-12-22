@@ -107,10 +107,8 @@ const NotFoundPage: FC<NotFoundPageProps> = ({ gone, picks }) => {
       </form>
       <div className="flex gap-3 mt-2 flex-wrap justify-center">
         <a href="/" className={BTN_CLS}>
+          <Icon name="arrow-right" size={16} />
           بازگشت به خانه
-          <span className="arr">
-            <Icon name="arrow-left" size={16} />
-          </span>
         </a>
       </div>
       {/* A way on for shoppers browsing rather than searching, so the page isn't a dead end.

@@ -53,6 +53,8 @@ interface WishlistState {
    *  sell-outs and variant changes since saving show. */
   refreshLive: (live: Record<string, LiveFields>) => void
   syncFromServer: () => Promise<void>
+  /** On sign-in: saves the pieces picked as a guest to the account, then loads the account's list. */
+  mergeOnSignIn: () => Promise<void>
 }
 
 export const useWishlistStore = create<WishlistState>()(
@@ -97,7 +99,12 @@ export const useWishlistStore = create<WishlistState>()(
 
       has: (id) => get().items.some((x) => x.id === id),
 
-      clear: () => set({ items: [] }),
+      clear: () => {
+        const ids = get().items.map((x) => x.id)
+        set({ items: [] })
+        // Without this the account's copy brought every piece back at the next sign-in.
+        if (isLoggedIn()) ids.forEach((id) => userApi.removeWishlistItem(id).catch(() => {}))
+      },
 
       refreshLive: (live) =>
         set((state) => ({
@@ -136,6 +143,25 @@ export const useWishlistStore = create<WishlistState>()(
         } catch {
           // Network errors don't clear local wishlist
         }
+      },
+
+      mergeOnSignIn: async () => {
+        const guest = get().items
+        if (guest.length) {
+          let onServer: Set<string>
+          try {
+            onServer = new Set((await userApi.getWishlist()).map((i) => i.product_id))
+          } catch {
+            return
+          }
+          const results = await Promise.allSettled(
+            guest.filter((x) => !onServer.has(x.id)).map((x) => userApi.addWishlistItem(x.id)),
+          )
+          // A piece that didn't reach the account would vanish in the sync below: keep the
+          // local list instead.
+          if (results.some((r) => r.status === 'rejected')) return
+        }
+        await get().syncFromServer()
       },
     }),
     { name: STORAGE_KEYS.wishlist },

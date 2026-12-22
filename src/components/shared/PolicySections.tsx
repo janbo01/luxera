@@ -31,6 +31,29 @@ export const MailLink: FC<{ email: string }> = ({ email }) => (
   </a>
 )
 
+/** `current`: mark the first entry, for the list PolicyTocSpy keeps in step with the page. */
+const TocList: FC<{ sections: PolicySection[]; current?: boolean }> = ({
+  sections,
+  current = false,
+}) => (
+  <ol className="m-0 p-0 list-none flex flex-col">
+    {sections.map((s, i) => (
+      <li key={s.id}>
+        <a
+          href={`#${s.id}`}
+          aria-current={current && i === 0 ? 'location' : undefined}
+          className="group flex items-center gap-3 min-h-11 px-2.5 -mx-2.5 rounded-[var(--radius-sm)] text-[14px] leading-[1.5] transition-colors duration-[var(--dur-fast)] text-ink-2 hover:text-ink hover:bg-bg aria-[current=location]:bg-copper/10 aria-[current=location]:text-ink aria-[current=location]:font-medium"
+        >
+          <span className="w-6 h-6 shrink-0 rounded-full grid place-items-center text-[12px] [font-feature-settings:'tnum'] transition-colors duration-[var(--dur-fast)] bg-bg ring-1 ring-rule text-muted group-aria-[current=location]:bg-copper-dark group-aria-[current=location]:text-bg group-aria-[current=location]:ring-0">
+            {toFa(i + 1)}
+          </span>
+          {s.title}
+        </a>
+      </li>
+    ))}
+  </ol>
+)
+
 /**
  * Numbered legal sections beside a contents list that stays in view on wide screens.
  * Static markup: the pages render without hydrating. PolicyTocSpy (a small island next to the
@@ -40,9 +63,25 @@ export const MailLink: FC<{ email: string }> = ({ email }) => (
 const PolicySections: FC<{ sections: PolicySection[] }> = ({ sections }) => {
   return (
     <div className="grid grid-cols-[280px_minmax(0,1fr)] gap-[clamp(24px,4vw,64px)] items-start max-[960px]:grid-cols-1">
+      {/* Phones and tablets: folded, so the text itself starts within the first screens. */}
+      <details className="group min-[961px]:hidden rounded-[var(--radius-lg)] bg-surface ring-1 ring-rule">
+        <summary className="flex items-center gap-2 min-h-14 px-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden font-heading font-bold text-[15px] text-ink">
+          <Icon name="invoice" size={16} className="text-copper-dark" />
+          فهرست مطالب
+          <Icon
+            name="chevron-down"
+            size={15}
+            className="ms-auto text-muted transition-transform duration-[var(--dur-fast)] group-open:rotate-180"
+          />
+        </summary>
+        <nav aria-label="فهرست مطالب" className="px-5 pb-4">
+          <TocList sections={sections} />
+        </nav>
+      </details>
+
       <nav
         aria-labelledby="policy-toc"
-        className="sticky top-[110px] max-[960px]:static rounded-[var(--radius-lg)] bg-surface ring-1 ring-rule p-5"
+        className="max-[960px]:hidden sticky top-[110px] rounded-[var(--radius-lg)] bg-surface ring-1 ring-rule p-5"
       >
         <h2
           id="policy-toc"
@@ -51,22 +90,7 @@ const PolicySections: FC<{ sections: PolicySection[] }> = ({ sections }) => {
           <Icon name="invoice" size={16} className="text-copper-dark" />
           فهرست مطالب
         </h2>
-        <ol className="m-0 p-0 list-none flex flex-col max-[960px]:grid max-[960px]:grid-cols-2 max-[480px]:grid-cols-1 max-[960px]:gap-x-4">
-          {sections.map((s, i) => (
-            <li key={s.id}>
-              <a
-                href={`#${s.id}`}
-                aria-current={i === 0 ? 'location' : undefined}
-                className="group flex items-center gap-3 min-h-11 px-2.5 -mx-2.5 rounded-[var(--radius-sm)] text-[14px] leading-[1.5] transition-colors duration-[var(--dur-fast)] text-ink-2 hover:text-ink hover:bg-bg aria-[current=location]:bg-copper/10 aria-[current=location]:text-ink aria-[current=location]:font-medium"
-              >
-                <span className="w-6 h-6 shrink-0 rounded-full grid place-items-center text-[12px] [font-feature-settings:'tnum'] transition-colors duration-[var(--dur-fast)] bg-bg ring-1 ring-rule text-muted group-aria-[current=location]:bg-copper-dark group-aria-[current=location]:text-bg group-aria-[current=location]:ring-0">
-                  {toFa(i + 1)}
-                </span>
-                {s.title}
-              </a>
-            </li>
-          ))}
-        </ol>
+        <TocList sections={sections} current />
       </nav>
 
       <div className="flex flex-col gap-[clamp(12px,1.4vw,18px)] min-w-0">

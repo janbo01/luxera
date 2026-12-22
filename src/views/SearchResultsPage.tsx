@@ -14,7 +14,7 @@ import { Illustration } from '../illustrations'
 import { normalizeQuery, toFa } from '../utils/format'
 import { SEARCH_MIN_QUERY_LENGTH } from '../utils/constants'
 import { listProducts, adaptProduct, type ApiProduct } from '../api/product'
-import { soldOutLast } from '../utils/stock'
+import { isSoldOut, soldOutLast } from '../utils/stock'
 import type { Product } from '../types'
 
 // Results and their loading placeholders share one grid, so nothing jumps when they arrive.
@@ -108,6 +108,28 @@ const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp, sort: sortPro
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load(q)
   }, [q, commit, load, seeded])
+
+  // Nothing matched: show the newest pieces under the message, so the page isn't a dead end.
+  const nothingFound = canSearch && !loading && !failed && products.length === 0
+  const [newest, setNewest] = useState<Product[]>([])
+  useEffect(() => {
+    if (!nothingFound) return
+    let cancelled = false
+    listProducts({ limit: 12 })
+      .then(({ items }) => {
+        if (!cancelled)
+          setNewest(
+            items
+              .map((p) => adaptProduct(p))
+              .filter((p) => !isSoldOut(p))
+              .slice(0, 4),
+          )
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [nothingFound])
 
   const sorted = useMemo(() => {
     if (sort === 'relevance') return soldOutLast(products)
@@ -203,10 +225,10 @@ const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp, sort: sortPro
             <div className="w-36 h-36 text-muted opacity-[0.55]">
               <Illustration name="SearchEmpty" />
             </div>
-            <p className="text-[20px] text-ink m-0" role="status">
+            <p className="text-[20px] leading-[1.6] text-ink m-0" role="status">
               {canSearch ? `نتیجه‌ای برای «${q}» پیدا نشد` : 'دنبال چه محصولی می‌گردید؟'}
             </p>
-            <p className="text-sm text-muted m-0">
+            <p className="text-sm leading-[1.8] text-muted m-0">
               {canSearch
                 ? 'با عبارت کوتاه‌تری جست‌وجو کنید یا یکی از دسته‌ها را ببینید.'
                 : `برای جست‌وجو دست‌کم ${toFa(SEARCH_MIN_QUERY_LENGTH)} حرف بنویسید یا یکی از دسته‌ها را انتخاب کنید.`}
@@ -226,6 +248,18 @@ const SearchResultsPage: FC<SearchResultsPageProps> = ({ q: qProp, sort: sortPro
               دیدن همه‌ی محصولات
             </a>
           </div>
+        )}
+        {nothingFound && newest.length > 0 && (
+          <section aria-labelledby="search-newest" className="mt-4">
+            <h2 id="search-newest" className="t-h2 m-0 mb-6 text-ink">
+              تازه‌ترین مدل‌ها
+            </h2>
+            <div className={`products ${RESULTS_GRID_CLS}`}>
+              {newest.map((p) => (
+                <ProductCard key={p.id} product={p} onAdd={addItem} />
+              ))}
+            </div>
+          </section>
         )}
       </section>
     </PullToRefresh>

@@ -66,7 +66,7 @@ const ReviewForm: FC<ReviewFormProps> = ({ productId, onCancel, onSaved }) => {
               <label
                 key={n}
                 className={`w-11 h-11 grid place-items-center cursor-pointer transition-colors duration-[var(--dur-fast)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ink rounded-full ${
-                  n <= shown ? 'text-copper' : 'text-rule'
+                  n <= shown ? 'text-copper' : 'text-field'
                 }`}
                 onMouseEnter={() => setHover(n)}
               >
@@ -104,7 +104,7 @@ const ReviewForm: FC<ReviewFormProps> = ({ productId, onCancel, onSaved }) => {
           onChange={(e) => setContent(e.target.value)}
           rows={4}
           placeholder="از کیفیت، اندازه یا بسته‌بندی بگویید…"
-          className="w-full border border-rule rounded-[var(--radius-sm)] p-3 font-body text-[15px] leading-[1.8] text-ink bg-surface resize-y outline-none focus:border-ink transition-colors duration-[var(--dur-fast)] placeholder:text-muted"
+          className="w-full border border-field rounded-[var(--radius-sm)] p-3 font-body text-[15px] leading-[1.8] text-ink bg-surface resize-y outline-none focus:border-ink transition-colors duration-[var(--dur-fast)] placeholder:text-muted"
         />
       </div>
 

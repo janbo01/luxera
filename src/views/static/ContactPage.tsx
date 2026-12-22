@@ -441,7 +441,8 @@ export const ContactForm: FC = () => {
                 ref={phoneRef}
                 id="cf-phone"
                 type="text"
-                dir="auto"
+                // The placeholder is Persian; a typed number or email sets its own direction.
+                dir={form.phone ? 'auto' : 'rtl'}
                 value={form.phone}
                 onChange={set('phone')}
                 placeholder="برای پاسخ‌دادن به شما"

@@ -129,18 +129,18 @@ const Hero: FC<{ banners?: ApiBanner[] }> = ({ banners }) => {
               {slide.href ? (
                 <a
                   href={slide.href}
-                  className="font-medium text-[14.5px] md:text-[15.5px] text-ink truncate hover:text-plum"
+                  className="font-medium text-[14.5px] md:text-[15.5px] text-ink leading-[1.5] line-clamp-2 md:line-clamp-1 hover:text-plum"
                 >
                   {slide.name}
                 </a>
               ) : (
-                <span className="font-medium text-[14.5px] md:text-[15.5px] text-ink truncate">
+                <span className="font-medium text-[14.5px] md:text-[15.5px] text-ink leading-[1.5] line-clamp-2 md:line-clamp-1">
                   {slide.name}
                 </span>
               )}
             </div>
             {slide.price ? (
-              <div className="flex flex-col items-end gap-0.5 shrink-0 [font-feature-settings:'tnum']">
+              <div className="flex flex-col items-end gap-0.5 shrink-0">
                 {slide.oldPrice ? (
                   <span className="text-[12.5px] line-through text-muted leading-none">
                     {fmtPrice(slide.oldPrice)}

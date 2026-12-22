@@ -43,13 +43,14 @@ const LoginModal: FC<Props> = ({ onClose, message, initialPhone, autoSend = fals
   const [loading, setLoading] = useState(false)
   const requestOTP = useAuthStore((s) => s.requestOTP)
   const verifyOTP = useAuthStore((s) => s.verifyOTP)
-  const syncWishlist = useWishlistStore((s) => s.syncFromServer)
+  const syncWishlist = useWishlistStore((s) => s.mergeOnSignIn)
   const localCartItems = useCartStore((s) => s.items)
   const otpRefs = useRef<Array<HTMLInputElement | null>>(Array(OTP_LENGTH).fill(null))
   const phoneRef = useRef<HTMLInputElement>(null)
   // Seconds until another code may be requested; the user service rate-limits OTPs.
   const [resendIn, setResendIn] = useState(0)
   const [resent, setResent] = useState(false)
+  const [resending, setResending] = useState(false)
 
   useEffect(() => {
     if (step === 'otp') otpRefs.current[0]?.focus()
@@ -97,6 +98,7 @@ const LoginModal: FC<Props> = ({ onClose, message, initialPhone, autoSend = fals
   const handleResend = async () => {
     setError('')
     setResent(false)
+    setResending(true)
     try {
       await requestOTP(phone)
       setResendIn(RESEND_SECONDS)
@@ -105,6 +107,8 @@ const LoginModal: FC<Props> = ({ onClose, message, initialPhone, autoSend = fals
       otpRefs.current[0]?.focus()
     } catch (e) {
       setError(authErrorMessage(e, 'phone'))
+    } finally {
+      setResending(false)
     }
   }
 
@@ -284,11 +288,13 @@ const LoginModal: FC<Props> = ({ onClose, message, initialPhone, autoSend = fals
               type="button"
               className="text-[13px] text-ink-2 min-h-11 cursor-pointer underline underline-offset-4 transition-colors duration-[var(--dur-fast)] hover:text-plum disabled:no-underline disabled:text-muted disabled:cursor-default"
               onClick={handleResend}
-              disabled={resendIn > 0 || loading}
+              disabled={resendIn > 0 || loading || resending}
             >
-              {resendIn > 0
-                ? `ارسال مجدد کد (${toFa(Math.floor(resendIn / 60))}:${toFa(String(resendIn % 60).padStart(2, '0'))})`
-                : 'ارسال مجدد کد'}
+              {resending
+                ? 'در حال ارسال…'
+                : resendIn > 0
+                  ? `ارسال مجدد کد (${toFa(Math.floor(resendIn / 60))}:${toFa(String(resendIn % 60).padStart(2, '0'))})`
+                  : 'ارسال مجدد کد'}
             </button>
             <button
               type="button"
@@ -297,6 +303,8 @@ const LoginModal: FC<Props> = ({ onClose, message, initialPhone, autoSend = fals
                 setStep('phone')
                 setOtp(Array(OTP_LENGTH).fill(''))
                 setError('')
+                // The pressed button is gone with this step; hand focus to the number.
+                requestAnimationFrame(() => phoneRef.current?.focus())
               }}
             >
               ویرایش شماره

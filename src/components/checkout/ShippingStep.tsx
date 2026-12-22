@@ -190,7 +190,7 @@ const ShippingStep: FC<ShippingStepProps> = ({
                         type="button"
                         aria-pressed={snappDayIdx === i}
                         key={d.date}
-                        className={`flex-1 min-w-[120px] max-[640px]:min-w-0 px-3.5 py-3 border rounded-sm cursor-pointer transition-all flex flex-col gap-0.5 text-start ${
+                        className={`flex-1 min-w-[120px] max-[640px]:min-w-0 px-3.5 py-3 border rounded-sm cursor-pointer transition flex flex-col gap-0.5 text-start ${
                           snappDayIdx === i
                             ? 'bg-ink text-bg border-ink'
                             : 'bg-bg border-rule hover:border-ink-2'
@@ -229,7 +229,7 @@ const ShippingStep: FC<ShippingStepProps> = ({
                         type="button"
                         aria-pressed={snappTimeIdx === i}
                         key={t.label}
-                        className={`min-h-11 px-3.5 py-2.5 border rounded-sm text-[13px] font-mono transition-all cursor-pointer ${
+                        className={`min-h-11 px-3.5 py-2.5 border rounded-sm text-[13px] font-mono transition cursor-pointer ${
                           snappTimeIdx === i
                             ? 'bg-ink text-bg border-ink'
                             : 'bg-bg border-rule hover:border-ink-2'
@@ -284,7 +284,7 @@ const ShippingStep: FC<ShippingStepProps> = ({
         </span>
         <span
           aria-hidden="true"
-          className={`w-[22px] h-[22px] rounded-xs border-[1.5px] grid place-items-center transition-all peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-ink ${
+          className={`w-[22px] h-[22px] rounded-xs border-[1.5px] grid place-items-center transition peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-ink ${
             giftWrap
               ? 'bg-copper border-copper text-bg'
               : 'bg-surface border-field text-transparent'

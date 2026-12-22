@@ -35,7 +35,7 @@ interface AddressStepProps {
 }
 
 const textareaCls =
-  'bg-bg border border-field rounded-sm px-4 py-[13px] text-[15px] text-ink transition-all font-body w-full outline-none placeholder:text-muted placeholder:font-light focus:border-ink focus:bg-surface focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-ink)_8%,transparent)] resize-y min-h-24 leading-[1.7]'
+  'bg-bg border border-field rounded-sm px-4 py-[13px] text-[15px] text-ink transition font-body w-full outline-none placeholder:text-muted placeholder:font-light focus:border-ink focus:bg-surface focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-ink)_8%,transparent)] resize-y min-h-24 leading-[1.7]'
 const fieldCls = 'flex flex-col gap-2 min-w-0'
 const labelCls = 'text-[14px] font-medium text-ink flex items-center gap-1.5'
 const optCls = 'text-[12px] text-muted font-normal'
@@ -136,7 +136,7 @@ const AddressStep: FC<AddressStepProps> = ({
                   />
                   {/* Check circle */}
                   <span
-                    className={`absolute top-3 end-3 w-5 h-5 rounded-full border-[1.5px] grid place-items-center transition-all [&_svg]:w-2.5 [&_svg]:h-2.5 [&_svg]:stroke-[2.5] ${
+                    className={`absolute top-3 end-3 w-5 h-5 rounded-full border-[1.5px] grid place-items-center transition [&_svg]:w-2.5 [&_svg]:h-2.5 [&_svg]:stroke-[2.5] ${
                       isOn
                         ? 'bg-ink border-ink text-bg [&_svg]:opacity-100'
                         : 'bg-surface border-field text-surface [&_svg]:opacity-0'
@@ -239,9 +239,9 @@ const AddressStep: FC<AddressStepProps> = ({
       {/* Actions */}
       <div className="flex justify-between items-center gap-3.5 mt-7 pt-6 border-t border-rule max-[640px]:flex-col-reverse max-[640px]:items-stretch">
         {mode === 'new' && hasSaved ? (
-          <label className="flex items-center gap-2.5 min-h-11 text-[13px] text-muted cursor-pointer select-none group">
+          <label className="flex items-center gap-2.5 min-h-11 text-[13px] text-muted cursor-pointer select-none group rounded-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink">
             <span
-              className={`w-[18px] h-[18px] rounded-xs border flex-shrink-0 grid place-items-center transition-all duration-[var(--dur-fast)] [&_svg]:w-[10px] [&_svg]:h-[10px] ${saveDefault ? 'bg-ink border-ink text-bg' : 'bg-bg border-field group-hover:border-ink-2'}`}
+              className={`w-[18px] h-[18px] rounded-xs border flex-shrink-0 grid place-items-center transition duration-[var(--dur-fast)] [&_svg]:w-[10px] [&_svg]:h-[10px] ${saveDefault ? 'bg-ink border-ink text-bg' : 'bg-bg border-field group-hover:border-ink-2'}`}
             >
               {saveDefault && <Icon name="check" size={12} strokeWidth={2.5} />}
             </span>

@@ -115,7 +115,7 @@ function readQuery() {
 const ReceiptRow: FC<{ label: string; children: ReactNode }> = ({ label, children }) => (
   <div className="flex items-center justify-between gap-4 py-3.5 border-b border-dashed border-rule last:border-b-0">
     <dt className="text-[13px] text-muted shrink-0">{label}</dt>
-    <dd className="m-0 text-[14.5px] text-ink text-left min-w-0">{children}</dd>
+    <dd className="m-0 text-[14.5px] text-ink text-end min-w-0">{children}</dd>
   </div>
 )
 
@@ -337,7 +337,7 @@ const PaymentResultPage: FC = () => {
   usePageMeta({ title, noIndex: true })
 
   const gatewayName = payment ? (GATEWAY_NAMES[payment.provider] ?? payment.provider) : ''
-  const orderLabel = order?.order_number ? `#${toFa(order.order_number)}` : null
+  const orderLabel = order?.order_number ? toFa(order.order_number) : null
   const settledAt = payment?.verified_at ?? (status !== 'pending' ? payment?.updated_at : undefined)
   const canRetry = (status === 'failed' || status === 'canceled') && !orderClosed
   const supportHref = supportPhone ? `tel:0${toLocalPhone(supportPhone)}` : '/contact'
@@ -408,7 +408,7 @@ const PaymentResultPage: FC = () => {
               {orderLabel && <ReceiptRow label="شماره سفارش">{orderLabel}</ReceiptRow>}
               {payment && (
                 <ReceiptRow label="مبلغ">
-                  <span className="font-heading font-semibold [font-feature-settings:'tnum']">
+                  <span className="font-heading font-semibold">
                     {formatToman(Number(payment.amount))}
                   </span>
                 </ReceiptRow>

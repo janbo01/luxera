@@ -5,6 +5,7 @@ import type { ServerInitialData } from '../context/initialData'
 import { getBlogPostBySlug, getBlogPosts, type ApiBlogPost } from '../api/blog'
 import Icon from '../components/icons/Icon'
 import ViewAllLink from '../components/shared/ViewAllLink'
+import LoadError from '../components/shared/LoadError'
 import Breadcrumb from '../components/shared/Breadcrumb'
 import { BTN_CLS } from '../components/ui/Button'
 import { imgSet } from '../utils/cdnImage'
@@ -118,7 +119,9 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
   const { blogPost: serverPost } = initialData ?? {}
 
   const [post, setPost] = useState<ApiBlogPost | null>(() => getInitialPost(slug, serverPost))
-  const [notFound, setNotFound] = useState(false)
+  // 'missing' = the API said 404; 'failed' = anything else, which a retry may fix.
+  const [error, setError] = useState<'' | 'missing' | 'failed'>('')
+  const [reload, setReload] = useState(0)
   const [isPending, startTransition] = useTransition()
   const progressBarRef = useRef<HTMLDivElement>(null)
 
@@ -170,16 +173,16 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
     if (post?.slug === slug || !slug) return
     startTransition(async () => {
       setPost(null)
-      setNotFound(false)
+      setError('')
       try {
         const data = await getBlogPostBySlug(slug)
         setPost(data)
-      } catch {
-        setNotFound(true)
+      } catch (e) {
+        setError((e as { status?: number })?.status === 404 ? 'missing' : 'failed')
       }
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug]) // post?.slug intentionally excluded — checked as early-exit guard only
+  }, [slug, reload]) // post?.slug intentionally excluded — checked as early-exit guard only
 
   // Reading progress bar — updates DOM directly to avoid re-renders on scroll
   useEffect(() => {
@@ -187,8 +190,8 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
     const update = () => {
       const el = document.documentElement
       const h = el.scrollHeight - el.clientHeight
-      const p = h > 0 ? (window.scrollY / h) * 100 : 0
-      if (progressBarRef.current) progressBarRef.current.style.width = `${p}%`
+      const p = h > 0 ? window.scrollY / h : 0
+      if (progressBarRef.current) progressBarRef.current.style.transform = `scaleX(${p})`
     }
     window.addEventListener('scroll', update, { passive: true })
     update()
@@ -221,7 +224,16 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
     )
   }
 
-  if (notFound || !post) {
+  if (error === 'failed') {
+    return (
+      <div className="max-w-[780px] mx-auto px-[var(--pad)] py-20">
+        <h1 className="sr-only">مجله‌ی لوکسرا</h1>
+        <LoadError what="مقاله" onRetry={() => setReload((n) => n + 1)} />
+      </div>
+    )
+  }
+
+  if (error || !post) {
     return (
       <div className="max-w-[780px] mx-auto px-[clamp(20px,4vw,56px)] pb-[100px] pt-20 text-center">
         <p
@@ -235,7 +247,7 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
         >
           404
         </p>
-        <h2 className="t-h2 text-ink mb-4">مقاله یافت نشد</h2>
+        <h1 className="t-h2 text-ink mb-4">مقاله یافت نشد</h1>
         <p className="text-ink-2 mb-10 text-[15px] leading-[1.8]">
           مقاله‌ای با این آدرس منتشر نشده یا حذف شده است.
         </p>
@@ -256,8 +268,8 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
       <div
         ref={progressBarRef}
         aria-hidden="true"
-        className="fixed top-0 start-0 h-[2px] bg-plum z-50 pointer-events-none"
-        style={{ width: '0%', transition: 'width 80ms linear' }}
+        className="fixed top-0 inset-x-0 h-[2px] bg-plum z-[var(--z-nav)] pointer-events-none origin-right"
+        style={{ transform: 'scaleX(0)' }}
       />
 
       <div className="max-w-[780px] mx-auto px-[clamp(20px,4vw,56px)] pb-[100px]">
@@ -272,7 +284,7 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
 
         {/* Article header */}
         <header className="mb-10 pb-10 border-b border-rule">
-          <div className="flex items-center flex-wrap gap-x-3 gap-y-2 mb-6 text-[12.5px] text-muted">
+          <div className="flex items-center flex-wrap gap-x-5 gap-y-2 mb-6 text-[12.5px] text-muted">
             <span className="kicker">مجله‌ی لوکسرا</span>
             {BLOG_AUTHOR && (
               <span className="text-ink-2">
@@ -285,23 +297,11 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
               </time>
             )}
             {updatedDate !== null && (
-              <>
-                <span aria-hidden="true" className="opacity-40">
-                  ·
-                </span>
-                <span>
-                  به‌روزرسانی <time dateTime={post.updated_at}>{updatedDate}</time>
-                </span>
-              </>
+              <span>
+                به‌روزرسانی <time dateTime={post.updated_at}>{updatedDate}</time>
+              </span>
             )}
-            {readMinutes > 0 && (
-              <>
-                <span aria-hidden="true" className="opacity-40">
-                  ·
-                </span>
-                <span>{toFa(readMinutes)} دقیقه مطالعه</span>
-              </>
-            )}
+            {readMinutes > 0 && <span>{toFa(readMinutes)} دقیقه مطالعه</span>}
           </div>
           <h1 className="t-display text-ink mb-5">{post.title}</h1>
           {post.excerpt && (
@@ -336,7 +336,7 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
             <h2 id="toc-title" className="font-heading font-bold text-[15px] m-0 mb-2 text-ink">
               در این مطلب
             </h2>
-            <ol className="m-0 ps-5 grid gap-1 text-[14px] leading-[1.8] text-ink-2 marker:text-muted">
+            <ol className="m-0 ps-5 list-[persian] grid gap-1 text-[14px] leading-[1.8] text-ink-2 marker:text-muted">
               {article.toc.map((h) => (
                 <li key={h.id}>
                   <a

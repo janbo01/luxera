@@ -698,15 +698,19 @@ const CheckoutPage: FC = () => {
         </div>
 
         {/* Phones: the summary sits below the form, so keep the basket one tap away. */}
-        <details className="min-[1100px]:hidden mt-4 rounded-[var(--radius)] border border-rule bg-surface">
-          <summary className="flex items-center justify-between gap-3 min-h-12 px-4 cursor-pointer list-none text-[14px]">
+        <details className="group min-[1100px]:hidden mt-4 rounded-[var(--radius)] border border-rule bg-surface">
+          <summary className="flex items-center justify-between gap-3 min-h-12 px-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-[14px]">
             <span className="flex items-center gap-2 text-ink">
               <Icon name="bag" size={16} />
               {toFa(items.reduce((n, it) => n + it.qty, 0))} قطعه
             </span>
             <span className="flex items-center gap-2 font-medium text-ink [font-variant-numeric:tabular-nums]">
               {formatToman(total)}
-              <Icon name="chevron-down" size={14} className="text-muted" />
+              <Icon
+                name="chevron-down"
+                size={14}
+                className="text-muted transition-transform duration-[var(--dur-fast)] group-open:rotate-180"
+              />
             </span>
           </summary>
           <ul className="m-0 p-0 list-none border-t border-rule">

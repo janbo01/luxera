@@ -81,7 +81,7 @@ const SELECT_BG = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/20
 
 const FOCUS =
   'focus:border-ink focus:bg-surface focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-ink)_8%,transparent)]'
-const inputCls = `bg-bg border rounded-sm px-4 py-[13px] text-[15px] text-ink transition-all font-body w-full outline-none placeholder:text-muted placeholder:font-light ${FOCUS}`
+const inputCls = `bg-bg border rounded-sm px-4 py-[13px] text-[15px] text-ink transition font-body w-full outline-none placeholder:text-muted placeholder:font-light ${FOCUS}`
 const selectCls = `appearance-none bg-bg border rounded-sm px-4 py-[13px] pe-[38px] text-[15px] text-ink font-body w-full outline-none cursor-pointer bg-no-repeat bg-[position:left_14px_center] bg-[length:14px] disabled:opacity-50 ${FOCUS}`
 const fieldCls = 'flex flex-col gap-2 min-w-0'
 const labelCls = 'text-[14px] font-medium text-ink flex items-center gap-1.5'
@@ -272,7 +272,7 @@ const AddressFields: FC<AddressFieldsProps> = ({
           inputMode="numeric"
           autoComplete="postal-code"
           placeholder="بدون خط تیره"
-          dir="ltr"
+          dir={addr.postal ? 'ltr' : 'rtl'}
         />
         {message('postal')}
       </div>

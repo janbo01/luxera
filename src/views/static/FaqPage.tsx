@@ -114,8 +114,19 @@ const SECTIONS: FaqSection[] = [
   },
 ]
 
-const AccordionItem = memo<{ q: string; a: string; id?: string }>(({ q, a, id }) => {
+const AccordionItem = memo<{
+  q: string
+  a: string
+  id?: string
+  /** Opened by the search, so the matching words are on screen; it can still be closed. */
+  autoOpen?: boolean
+}>(({ q, a, id, autoOpen = false }) => {
   const [open, setOpen] = useState(false)
+  const [wasAuto, setWasAuto] = useState(false)
+  if (autoOpen !== wasAuto) {
+    setWasAuto(autoOpen)
+    setOpen(autoOpen)
+  }
   const panelId = useId()
   // A deep link (/faq#delivery) opens its answer, on load and when the hash changes.
   useEffect(() => {
@@ -247,6 +258,14 @@ const FaqPage: FC = () => {
     [q],
   )
   const total = visible.reduce((a, b) => a + b, 0)
+  // The first few matches open by themselves: the searched word is often only in the answer.
+  const found = useMemo(
+    () =>
+      new Set(
+        q ? SECTIONS.flatMap((s) => s.items.filter((item) => matches(item, q))).slice(0, 3) : [],
+      ),
+    [q],
+  )
 
   return (
     <>
@@ -351,7 +370,7 @@ const FaqPage: FC = () => {
               <div className="flex flex-col gap-2.5">
                 {sec.items.map((item) => (
                   <div key={item.q} className={matches(item, q) ? '' : 'hidden'}>
-                    <AccordionItem q={item.q} a={item.a} id={item.id} />
+                    <AccordionItem q={item.q} a={item.a} id={item.id} autoOpen={found.has(item)} />
                   </div>
                 ))}
               </div>

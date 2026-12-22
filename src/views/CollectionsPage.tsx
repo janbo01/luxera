@@ -4,6 +4,7 @@ import Breadcrumb from '../components/shared/Breadcrumb'
 import { toFa } from '../utils/format'
 import { listCollections, getCollectionBySlug, type ApiCollection } from '../api/product'
 import PageIntro from '../components/shared/PageIntro'
+import { BTN_CLS } from '../components/ui/Button'
 import Icon from '../components/icons/Icon'
 import { toneStyle, toneClass } from '../utils/toneStyle'
 import { imgSet } from '../utils/cdnImage'
@@ -84,7 +85,7 @@ const CollectionsPage: FC<CollectionsPageProps> = ({ initialData }) => {
           }
           description="در هر کالکشن، زیورآلاتی با طرح و رنگ هماهنگ کنار هم گذاشته‌ایم تا برای خودتان یا برای هدیه راحت‌تر انتخاب کنید."
           meta={
-            !loading && collections.length > 0 ? (
+            !loading && collections.length > 1 ? (
               <span>{toFa(collections.length)} کالکشن</span>
             ) : undefined
           }
@@ -242,7 +243,7 @@ const CollectionCard: FC<CollectionCardProps> = ({ col, index, featured = false 
       </div>
 
       <div
-        className={`flex items-start justify-between gap-3 pt-4${featured ? ' md:flex-col md:items-start md:gap-6 md:pt-0' : ''}`}
+        className={`flex items-start pt-4 ${featured ? 'flex-col gap-5 md:gap-6 md:pt-0' : 'justify-between gap-3'}`}
       >
         <div className="min-w-0">
           <h3
@@ -264,12 +265,21 @@ const CollectionCard: FC<CollectionCardProps> = ({ col, index, featured = false 
             </p>
           ) : null}
         </div>
-        <span
-          className="shrink-0 mt-1 w-11 h-11 rounded-full border border-rule bg-surface grid place-items-center text-ink transition-all duration-[var(--dur-fast)] group-hover:bg-ink group-hover:text-bg group-hover:border-ink group-hover:-translate-x-1"
-          aria-hidden
-        >
-          <Icon name="arrow-left" size={16} />
-        </span>
+        {featured ? (
+          <span className={BTN_CLS}>
+            دیدن کالکشن
+            <span className="arr">
+              <Icon name="arrow-left" size={16} />
+            </span>
+          </span>
+        ) : (
+          <span
+            className="shrink-0 mt-1 w-11 h-11 rounded-full border border-rule bg-surface grid place-items-center text-ink transition duration-[var(--dur-fast)] group-hover:bg-ink group-hover:text-bg group-hover:border-ink group-hover:-translate-x-1"
+            aria-hidden
+          >
+            <Icon name="arrow-left" size={16} />
+          </span>
+        )}
       </div>
     </a>
   )

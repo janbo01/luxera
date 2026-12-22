@@ -6,6 +6,7 @@ import { useUIStore } from '../store/uiStore'
 import { BTN_CLS } from '../components/ui/Button'
 import { toFa } from '../utils/format'
 import { scrollBehavior } from '../utils/motion'
+import { useScrollActiveIntoRow } from '../hooks/useScrollActiveIntoRow'
 import { User, MapPin, Heart, Truck } from 'lucide-react'
 import {
   type OrdersLoadState,
@@ -138,6 +139,8 @@ const AccountPage: FC = () => {
     [orders.length, addresses.length, wishCount],
   )
 
+  const navRef = useScrollActiveIntoRow<HTMLElement>(`${tab}-${isLoggedIn}`)
+
   // Signed-out visitors get a clear sign-in screen rather than an empty dashboard
   // full of "…" placeholders behind a modal.
   if (!isLoggedIn) return <GuestAccount />
@@ -185,6 +188,7 @@ const AccountPage: FC = () => {
             {/* Sidebar */}
             <aside className="sticky top-24 bg-surface rounded-[var(--radius)] border border-rule overflow-hidden max-[1100px]:static max-[1100px]:-mx-[clamp(20px,4vw,56px)] max-[1100px]:rounded-none max-[1100px]:border-x-0">
               <nav
+                ref={navRef}
                 aria-label="بخش‌های حساب"
                 className="p-2 max-[1100px]:flex max-[1100px]:gap-1 max-[1100px]:overflow-x-auto max-[1100px]:[scrollbar-width:none] max-[1100px]:px-[clamp(12px,4vw,48px)]"
               >

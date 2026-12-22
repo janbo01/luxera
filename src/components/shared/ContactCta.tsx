@@ -22,10 +22,10 @@ const ContactCta: FC<ContactCtaProps> = ({ title, children, secondary, className
       <h2 className="t-h2 m-0">{title}</h2>
       <p className="m-0 text-[15px] leading-[1.8] text-ink-2 max-w-[52ch]">{children}</p>
     </div>
-    <div className="flex gap-3 flex-wrap shrink-0 max-[640px]:w-full">
+    <div className="flex gap-3 flex-wrap shrink-0 max-[640px]:w-full max-[640px]:flex-col">
       <a
         href="/contact"
-        className="inline-flex items-center justify-center gap-2.5 min-h-12 px-6 rounded-full bg-ink text-bg text-[15px] font-medium transition-colors duration-[var(--dur-fast)] hover:bg-plum max-[640px]:flex-1"
+        className="inline-flex items-center justify-center gap-2.5 min-h-12 px-6 rounded-full bg-ink text-bg text-[15px] font-medium transition-colors duration-[var(--dur-fast)] hover:bg-plum"
       >
         تماس با ما
         <Icon name="arrow-left" size={16} />
@@ -33,7 +33,7 @@ const ContactCta: FC<ContactCtaProps> = ({ title, children, secondary, className
       {secondary && (
         <a
           href={secondary.href}
-          className="inline-flex items-center justify-center min-h-12 px-6 rounded-full ring-1 ring-inset ring-ink/30 text-ink text-[15px] transition-colors duration-[var(--dur-fast)] hover:ring-ink max-[640px]:flex-1"
+          className="inline-flex items-center justify-center min-h-12 px-6 rounded-full ring-1 ring-inset ring-ink/30 text-ink text-[15px] transition-colors duration-[var(--dur-fast)] hover:ring-ink"
         >
           {secondary.label}
         </a>

@@ -1,9 +1,11 @@
 import { usePageMeta } from '../hooks/usePageMeta'
-import { useEffect, useState, type FC } from 'react'
+import { useEffect, useRef, useState, type FC } from 'react'
 import { adaptChoiceFields, batchProducts } from '../api/product'
 import { StockNotifyForm } from '../components/product/StockNotifyForm'
 import { useWishlistStore } from '../store/wishlistStore'
 import { useCartStore } from '../store/cartStore'
+import { useAuthStore } from '../store/authStore'
+import { useUIStore } from '../store/uiStore'
 import { useHydrated } from '../hooks/useHydrated'
 import { toFa } from '../utils/format'
 import { CATEGORIES } from '../data/categories'
@@ -51,7 +53,9 @@ const WishlistPlaceholder: FC = () => (
 )
 
 const OwnWishlist: FC = () => {
-  const { items, clear, refreshLive } = useWishlistStore()
+  const { items, refreshLive } = useWishlistStore()
+  const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
+  const openLogin = useUIStore((s) => s.openLogin)
   const addItem = useCartStore((s) => s.addItem)
   const undo = useWishlistUndo()
 
@@ -77,7 +81,12 @@ const OwnWishlist: FC = () => {
       .finally(() => setLive(true))
   }, [refreshLive])
 
-  const [confirmClear, setConfirmClear] = useState(false)
+  // «حذف همه» disappears with the list; focus goes to the message that replaces it.
+  const emptyRef = useRef<HTMLHeadingElement>(null)
+  const clearAll = () => {
+    undo.clearAll()
+    requestAnimationFrame(() => emptyRef.current?.focus())
+  }
 
   const [shared, setShared] = useState(false)
   const shareList = async () => {
@@ -121,6 +130,21 @@ const OwnWishlist: FC = () => {
               <Icon name={shared ? 'check' : 'gift'} size={15} />
               {shared ? 'لینک کپی شد؛ برای عزیزانتان بفرستید' : 'فرستادن فهرست برای عزیزان'}
             </button>
+            <span className="sr-only" role="status">
+              {shared ? 'لینک فهرست کپی شد' : ''}
+            </span>
+            {!isLoggedIn && (
+              <p className="m-0 mt-2 text-[13px] leading-[1.8] text-muted">
+                این فهرست فقط روی همین دستگاه است.{' '}
+                <button
+                  type="button"
+                  className="min-h-11 text-ink underline underline-offset-4 hover:text-plum"
+                  onClick={() => openLogin('برای نگه‌داشتن علاقه‌مندی‌ها در حساب خود وارد شوید.')}
+                >
+                  برای نگه‌داشتن آن وارد شوید
+                </button>
+              </p>
+            )}
           </div>
         )}
       </div>
@@ -131,7 +155,9 @@ const OwnWishlist: FC = () => {
           <div className="w-[72px] h-[72px] bg-plate rounded-full flex items-center justify-center text-muted mb-5">
             <Icon name="heart" size={48} />
           </div>
-          <h2 className="t-h3 m-0 mb-3">هنوز قطعه‌ای ذخیره نکرده‌اید</h2>
+          <h2 ref={emptyRef} tabIndex={-1} className="t-h3 m-0 mb-3 outline-none">
+            هنوز قطعه‌ای ذخیره نکرده‌اید
+          </h2>
           <p className="text-muted text-sm leading-[1.85] max-w-[36ch] m-0 mb-7">
             برای ذخیره کردن قطعه‌ای که دوست دارید، روی قلب کنار آن بزنید.
           </p>
@@ -203,39 +229,13 @@ const OwnWishlist: FC = () => {
             <a href="/category/new" className={BTN_GHOST_CLS}>
               ادامه‌ی خرید
             </a>
-            {confirmClear ? (
-              <span
-                className="inline-flex items-center gap-2 text-[13.5px] text-ink-2"
-                role="group"
-              >
-                همه‌ی {toFa(items.length)} قطعه حذف شود؟
-                <button
-                  type="button"
-                  className="min-h-11 px-4 rounded-full bg-ink text-bg"
-                  onClick={() => {
-                    clear()
-                    setConfirmClear(false)
-                  }}
-                >
-                  بله، حذف شود
-                </button>
-                <button
-                  type="button"
-                  className="min-h-11 px-4 rounded-full border border-rule"
-                  onClick={() => setConfirmClear(false)}
-                >
-                  انصراف
-                </button>
-              </span>
-            ) : (
-              <button
-                type="button"
-                className="min-h-11 px-2 text-[13.5px] text-muted underline underline-offset-4 hover:text-ink"
-                onClick={() => setConfirmClear(true)}
-              >
-                حذف همه
-              </button>
-            )}
+            <button
+              type="button"
+              className="min-h-11 px-2 text-[13.5px] text-muted underline underline-offset-4 hover:text-ink"
+              onClick={clearAll}
+            >
+              حذف همه
+            </button>
           </div>
         </>
       )}

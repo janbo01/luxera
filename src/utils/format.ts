@@ -66,8 +66,10 @@ const FA_NUMBER = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 })
 /** Number with Farsi digits and the Persian thousands separator («۵۱۹٬۹۰۰»), no unit. */
 export const formatNumber = (n: number): string => (Number.isFinite(n) ? FA_NUMBER.format(n) : '—')
 
-/** Narrow no-break space between an amount and its unit: reads as two words, never wraps apart. */
-export const UNIT_SPACE = '\u202f'
+/** The gap between an amount and its unit: a normal space held by two word joiners, so it never
+ *  wraps. Not U+00A0 or U+202F: IRANSans X draws them 0.05em and 0.17em wide (a space is
+ *  0.35em), so «۳۴۹٬۹۰۰تومان» ran together. */
+export const UNIT_SPACE = '\u2060 \u2060'
 
 /** Number with Farsi digits, thousands separators, and the «تومان» unit. */
 export const formatToman = (n: number): string => `${formatNumber(n)}${UNIT_SPACE}تومان`

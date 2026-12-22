@@ -57,7 +57,7 @@ const collectionJsonLd = col ? safeJson({
   {/* Page data reaches the island as props (serialized by Astro), so it isn't
       written a second time as a JSON script; only the footer data is. */}
   <Fragment set:html={footerScript} />
-  <CollectionDetailPage client:load slug={slug!} initialData={initialData} />
+  <CollectionDetailPage client:load slug={slug!} initialData={initialData} sort={Astro.url.searchParams.get('sort') ?? undefined} />
   {col && (
     <AboutBlock
       id="collection-about"

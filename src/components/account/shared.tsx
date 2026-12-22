@@ -87,7 +87,7 @@ export const AVA_LG =
 export const INPUT_CLS =
   'bg-bg border border-field rounded-sm px-4 py-3 text-[15px] text-ink outline-none w-full transition-[border-color] focus:border-ink placeholder:text-muted placeholder:font-light disabled:opacity-50 disabled:cursor-not-allowed'
 export const SELECT_BG = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237A6555' stroke-width='1.8' stroke-linecap='round'><path d='m6 9 6 6 6-6'/></svg>")`
-export const SELECT_CLS = `${INPUT_CLS} appearance-none cursor-pointer bg-no-repeat bg-[position:left_14px_center] bg-[length:14px] pl-[38px]`
+export const SELECT_CLS = `${INPUT_CLS} appearance-none cursor-pointer bg-no-repeat bg-[position:left_14px_center] bg-[length:14px] pe-[38px]`
 
 export const CARD = 'bg-surface border border-rule rounded-[var(--radius)] overflow-hidden'
 export const CARD_H =
@@ -99,9 +99,9 @@ export const F_FIELD = 'flex flex-col gap-[7px] min-w-0'
 export const F_LABEL = 'text-[14px] font-medium text-ink flex items-center gap-1.5'
 
 export const BTN_PRIMARY =
-  'inline-flex items-center gap-2.5 px-[22px] py-[13px] rounded-full bg-ink text-bg font-medium text-sm border-0 cursor-pointer transition-[transform,background] hover:bg-plum hover:-translate-y-px font-body whitespace-nowrap'
+  'inline-flex items-center gap-2.5 px-[22px] py-[13px] rounded-full bg-ink text-bg font-medium text-sm border-0 cursor-pointer transition-[transform,background] hover:bg-plum hover:-translate-y-px font-body whitespace-nowrap [&_svg]:shrink-0'
 export const BTN_MUTE =
-  'inline-flex items-center gap-2.5 px-[22px] py-[13px] rounded-full bg-bg-2 text-ink-2 font-medium text-sm border border-rule cursor-pointer transition-all hover:bg-bg hover:text-ink hover:border-ink font-body whitespace-nowrap'
+  'inline-flex items-center gap-2.5 px-[22px] py-[13px] rounded-full bg-bg-2 text-ink-2 font-medium text-sm border border-rule cursor-pointer transition hover:bg-bg hover:text-ink hover:border-ink font-body whitespace-nowrap [&_svg]:shrink-0'
 export const BTN_SM = 'px-3.5 py-2 text-xs'
 
 /** "۱۰۴۸" when the order has a number, otherwise the first 8 characters of its id.

@@ -55,6 +55,7 @@ const Gallery: FC<GalleryProps> = ({ images, productName = 'محصول' }) => {
           ? galleryImages.map((img, i) => (
               <div
                 key={img.id}
+                aria-hidden={i !== activeIdx || undefined}
                 className={`absolute inset-0 flex items-center justify-center transition-opacity duration-[var(--dur-panel)] ease-[var(--ease-lux)] ${i === activeIdx ? 'opacity-100 pointer-events-auto z-[1]' : 'opacity-0 pointer-events-none z-0'}`}
               >
                 <span className="absolute inset-0 bg-[radial-gradient(50%_60%_at_50%_40%,color-mix(in_srgb,var(--color-copper)_8%,transparent),transparent_70%)] pointer-events-none" />
@@ -138,8 +139,9 @@ const Gallery: FC<GalleryProps> = ({ images, productName = 'محصول' }) => {
           ? galleryImages.map((img, i) => (
               <button
                 key={img.id}
-                className={`w-full aspect-square flex-shrink-0 rounded-sm overflow-hidden border-2 transition-all duration-[var(--dur-fast)] max-lg:w-[58px] max-lg:h-[58px] ${i === activeIdx ? 'border-ink' : 'border-transparent opacity-70 hover:opacity-100 hover:border-rule'}`}
+                className={`w-full aspect-square flex-shrink-0 rounded-sm overflow-hidden border-2 transition duration-[var(--dur-fast)] max-lg:w-[58px] max-lg:h-[58px] ${i === activeIdx ? 'border-ink' : 'border-transparent opacity-70 hover:opacity-100 hover:border-rule'}`}
                 onClick={() => selectThumb(i)}
+                aria-current={i === activeIdx || undefined}
                 aria-label={`تصویر ${formatPaddedIndex(i + 1)}`}
               >
                 <img
@@ -156,8 +158,9 @@ const Gallery: FC<GalleryProps> = ({ images, productName = 'محصول' }) => {
           : PRODUCT_GALLERY.map((item, i) => (
               <button
                 key={item.tone}
-                className={`w-full aspect-square flex-shrink-0 rounded-sm overflow-hidden border-2 transition-all duration-[var(--dur-fast)] flex items-center justify-center [&>svg]:w-[60%] [&>svg]:h-auto max-lg:w-[58px] max-lg:h-[58px] ${TONE_BG[item.tone] ?? ''} ${i === activeIdx ? 'border-ink' : 'border-transparent opacity-70 hover:opacity-100 hover:border-rule'}`}
+                className={`w-full aspect-square flex-shrink-0 rounded-sm overflow-hidden border-2 transition duration-[var(--dur-fast)] flex items-center justify-center [&>svg]:w-[60%] [&>svg]:h-auto max-lg:w-[58px] max-lg:h-[58px] ${TONE_BG[item.tone] ?? ''} ${i === activeIdx ? 'border-ink' : 'border-transparent opacity-70 hover:opacity-100 hover:border-rule'}`}
                 onClick={() => selectThumb(i)}
+                aria-current={i === activeIdx || undefined}
                 aria-label={`تصویر ${formatPaddedIndex(i + 1)}`}
               >
                 <Illustration name={item.illus} />

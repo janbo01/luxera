@@ -87,7 +87,7 @@ const PaymentStep: FC<PaymentStepProps> = ({
         return (
           <label
             key={p.id}
-            className={`relative px-5 py-[18px] border rounded-[var(--radius)] cursor-pointer transition-all flex items-center gap-3.5 hover:border-ink-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink has-[:focus-visible]:ring-offset-1 ${
+            className={`relative px-5 py-[18px] border rounded-[var(--radius)] cursor-pointer transition flex items-center gap-3.5 hover:border-ink-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink has-[:focus-visible]:ring-offset-1 ${
               isOn ? 'border-ink shadow-[0_0_0_1px_var(--ink)] bg-surface-2' : 'bg-bg border-rule'
             }`}
           >
@@ -127,7 +127,7 @@ const PaymentStep: FC<PaymentStepProps> = ({
             ) : (
               <span
                 aria-hidden="true"
-                className={`w-[76px] h-[42px] px-1.5 rounded-sm grid place-items-center font-heading text-[13px] font-bold leading-none tracking-[-0.01em] whitespace-nowrap shrink-0 border border-current/15 ${PAY_LOGO_STYLE[p.logoClass] ?? 'bg-bg-2 text-ink-2'}`}
+                className={`w-[76px] h-[42px] px-1.5 rounded-sm grid place-items-center font-heading text-[13px] font-bold leading-none whitespace-nowrap shrink-0 border border-current/15 ${PAY_LOGO_STYLE[p.logoClass] ?? 'bg-bg-2 text-ink-2'}`}
               >
                 {p.logoText}
               </span>

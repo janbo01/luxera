@@ -113,7 +113,7 @@ const Section: FC<SectionProps> = ({ id, title, meta, open, onToggle, children }
       aria-expanded={open}
     >
       <span className="font-heading text-[14px] font-semibold text-ink">
-        {title}
+        {title}{' '}
         {meta && <span className="font-body font-normal text-[13px] text-muted ms-2">{meta}</span>}
       </span>
       <Icon
