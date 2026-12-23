@@ -15,7 +15,8 @@ interface GalleryLightboxProps {
   onClose: () => void
 }
 
-/** Full-screen viewer. Tap the photo to zoom in and scroll to pan; arrows and Escape work too. */
+/** Full-screen viewer. Tap the photo (or use the zoom button) to zoom in and scroll to pan;
+ *  arrows and Escape work too. */
 const GalleryLightbox: FC<GalleryLightboxProps> = ({
   images,
   index,
@@ -53,13 +54,15 @@ const GalleryLightbox: FC<GalleryLightboxProps> = ({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // On the zoomed photo the arrows pan it, like any scroll area.
+      if (zoomed && e.target === scrollerRef.current) return
       // The page is RTL, so "next" is the left arrow.
       if (e.key === 'ArrowLeft') go(Math.min(images.length - 1, index + 1))
       if (e.key === 'ArrowRight') go(Math.max(0, index - 1))
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [index, images.length, go])
+  }, [index, images.length, go, zoomed])
 
   const img = images[index]
   const nav =
@@ -79,20 +82,36 @@ const GalleryLightbox: FC<GalleryLightboxProps> = ({
         <span className="font-mono text-[13px]">
           {toFa(index + 1)} / {toFa(images.length)}
         </span>
-        <button
-          ref={closeRef}
-          onClick={onClose}
-          aria-label="بستن"
-          className="w-12 h-12 rounded-full grid place-items-center hover:bg-bg/10"
-        >
-          <Icon name="close" size={20} />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={toggleZoom}
+            aria-pressed={zoomed}
+            aria-label="بزرگ‌نمایی"
+            className="w-12 h-12 rounded-full grid place-items-center hover:bg-bg/10"
+          >
+            <Icon name={zoomed ? 'minus' : 'plus'} size={20} />
+          </button>
+          <button
+            type="button"
+            ref={closeRef}
+            onClick={onClose}
+            aria-label="بستن"
+            className="w-12 h-12 rounded-full grid place-items-center hover:bg-bg/10"
+          >
+            <Icon name="close" size={20} />
+          </button>
+        </div>
       </div>
 
       <div className="relative flex-1 min-h-0">
         <div
           ref={scrollerRef}
-          className={`absolute inset-0 overflow-auto ${zoomed ? 'cursor-zoom-out' : 'cursor-zoom-in grid place-items-center'}`}
+          // Focusable while zoomed, so the arrow keys can pan the photo.
+          tabIndex={zoomed ? 0 : undefined}
+          role={zoomed ? 'group' : undefined}
+          aria-label={zoomed ? 'تصویر بزرگ‌شده؛ با کلیدهای جهت جابه‌جا کنید' : undefined}
+          className={`absolute inset-0 overflow-auto ${zoomed ? 'cursor-zoom-out' : 'cursor-zoom-in'}`}
           onClick={toggleZoom}
           {...swipeHandlers}
         >
@@ -102,7 +121,7 @@ const GalleryLightbox: FC<GalleryLightboxProps> = ({
             className={
               zoomed
                 ? 'max-w-none w-[220%] sm:w-[160%] h-auto'
-                : 'max-w-full max-h-full object-contain'
+                : 'absolute inset-0 m-auto max-w-full max-h-full'
             }
             draggable={false}
           />

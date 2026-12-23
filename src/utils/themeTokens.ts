@@ -85,7 +85,7 @@ const MIN_TEXT = 4.5
 //   light   highlight ("gold")         → badges and soft fills
 //
 // Roles that carry text (ink, muted, plum, copper, sale, ok) are corrected until they read at
-// ≥4.5:1 on bg, bg-2 AND surface, so `text-bg` on top of a `bg-plum`/`bg-copper` fill is always
+// ≥4.5:1 on bg, bg-2, surface AND surface-2, so `text-bg` on top of a `bg-plum`/`bg-copper` fill is always
 // legible too. Variants (hover/dark) move in the theme's own direction: deeper on light themes,
 // brighter on dark ones, so a hover state never sinks into a dark page.
 // Returns a minified CSS string ready to inject as a <style> block.
@@ -120,7 +120,7 @@ export function deriveThemeCSS(
       ]
   const rgba = (hex: string, a: number) => `rgba(${hexToRgb(hex).join(',')},${a})`
   // Each glow's centre is part of the page text sits on, so text roles are checked there too.
-  const surfaces = [bg, bg2, surface, ...glows.map(([c, a]) => mix(bg, c, a))]
+  const surfaces = [bg, bg2, surface, surface2, ...glows.map(([c, a]) => mix(bg, c, a))]
 
   const ink = ensureContrast(text, surfaces, MIN_INK, lightBg)
   const [tr, tg, tb] = hexToRgb(ink)

@@ -37,6 +37,8 @@ const BottomNav: FC = () => {
   const tab = (active: boolean) =>
     `flex-1 flex flex-col items-center justify-center gap-[3px] font-body text-[13px] transition-colors duration-[var(--dur-fast)] text-decoration-none cursor-pointer [-webkit-tap-highlight-color:transparent] active:scale-[0.88] ${active ? 'text-plum' : 'text-muted'}`
 
+  // The cart and wishlist tabs are named by their own text plus a hidden count, not an
+  // aria-label, so voice control still matches the words on screen (WCAG 2.5.3).
   return (
     <nav
       className="vt-bottom-nav hidden max-[720px]:flex fixed bottom-0 inset-x-0 h-[calc(56px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] bg-bg border-t border-plate z-[var(--z-nav)] shadow-[0_-2px_12px_color-mix(in_srgb,var(--color-ink)_6%,transparent)]"
@@ -58,29 +60,26 @@ const BottomNav: FC = () => {
         <span>جست‌وجو</span>
       </button>
 
-      <button
-        className={tab(false)}
-        onClick={openCart}
-        aria-label={cartCount > 0 ? `سبد خرید، ${toFa(cartCount)} قطعه` : 'سبد خرید'}
-      >
+      <button className={tab(false)} onClick={openCart}>
         <span className="relative flex items-center justify-center">
           <Icon name="bag" size={22} />
           <CountBadge count={cartCount} className="-top-[5px] -end-2" />
         </span>
         <span>سبد</span>
+        <span className="sr-only">{cartCount > 0 ? `خرید، ${toFa(cartCount)} قطعه` : 'خرید'}</span>
       </button>
 
       <a
         href="/wishlist"
         className={tab(wishActive)}
         aria-current={wishActive ? 'page' : undefined}
-        aria-label={wishCount > 0 ? `علاقه‌مندی‌ها، ${toFa(wishCount)} قطعه` : 'علاقه‌مندی‌ها'}
       >
         <span className="relative flex items-center justify-center">
           <Icon name={wishActive ? 'heart-filled' : 'heart'} size={22} />
           <CountBadge count={wishCount} className="-top-[5px] -end-2" />
         </span>
         <span>علاقه‌مندی</span>
+        {wishCount > 0 && <span className="sr-only">{`، ${toFa(wishCount)} قطعه`}</span>}
       </a>
 
       <button className={tab(accountActive)} onClick={handleAccount} aria-label="حساب کاربری">

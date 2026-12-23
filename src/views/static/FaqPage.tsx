@@ -314,11 +314,13 @@ const FaqPage: FC = () => {
                 <li key={sec.id} className="shrink-0">
                   <a
                     href={`#${sec.id}`}
-                    className={`flex items-center gap-3 min-h-12 px-3 rounded-[var(--radius-sm)] text-[14.5px] text-ink-2 transition-colors duration-[var(--dur-fast)] hover:bg-bg hover:text-ink max-[960px]:min-h-11 max-[960px]:rounded-full max-[960px]:bg-surface max-[960px]:ring-1 max-[960px]:ring-rule max-[960px]:pe-4 ${
-                      visible[i] ? '' : 'opacity-40'
+                    className={`flex items-center gap-3 min-h-12 px-3 rounded-[var(--radius-sm)] text-[14.5px] transition-colors duration-[var(--dur-fast)] hover:bg-bg hover:text-ink max-[960px]:min-h-11 max-[960px]:rounded-full max-[960px]:bg-surface max-[960px]:ring-1 max-[960px]:ring-rule max-[960px]:pe-4 ${
+                      visible[i] ? 'text-ink-2' : 'text-muted'
                     }`}
                   >
-                    <span className="w-8 h-8 shrink-0 rounded-full bg-copper/10 grid place-items-center text-copper-dark max-[960px]:w-7 max-[960px]:h-7">
+                    <span
+                      className={`w-8 h-8 shrink-0 rounded-full bg-copper/10 grid place-items-center text-copper-dark max-[960px]:w-7 max-[960px]:h-7 ${visible[i] ? '' : 'opacity-40'}`}
+                    >
                       <Icon name={sec.icon} size={15} />
                     </span>
                     <span className="flex-1 whitespace-nowrap">{sec.title}</span>

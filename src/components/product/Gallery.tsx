@@ -145,7 +145,7 @@ const Gallery: FC<GalleryProps> = ({ images, productName = 'محصول' }) => {
                 aria-label={`تصویر ${formatPaddedIndex(i + 1)}`}
               >
                 <img
-                  src={imgUrl(img.url, 200, 200)}
+                  src={imgUrl(img.url, 160, 160)}
                   alt={`${productName}، تصویر ${formatPaddedIndex(i + 1)}`}
                   width={100}
                   height={100}

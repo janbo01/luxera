@@ -183,7 +183,13 @@ const ProfilePane: FC = () => {
         </div>
         <div className="flex items-center flex-wrap gap-[18px] px-7 max-[640px]:px-4 py-5 bg-surface-2 border-b border-rule">
           {profile?.avatarUrl ? (
-            <img src={profile.avatarUrl} alt="" className={`${AVA_LG} object-cover`} />
+            <img
+              width={96}
+              height={96}
+              src={profile.avatarUrl}
+              alt=""
+              className={`${AVA_LG} object-cover`}
+            />
           ) : (
             <span className={AVA_LG}>{firstLetter(profile?.name)}</span>
           )}

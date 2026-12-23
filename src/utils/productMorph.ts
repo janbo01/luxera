@@ -19,8 +19,9 @@ export const HERO_NAME = 'product-hero'
 
 /** The gallery's main <img> candidates — shared so hover-warming fetches the exact same file. */
 export const GALLERY_HERO_IMG: ImgSetOptions = {
-  widths: [480, 640, 960, 1280],
-  sizes: '(max-width: 1024px) 100vw, 45vw',
+  widths: [480, 720, 960, 1280],
+  // The photo's measured width: the page padding on phones and tablets, then the gallery column.
+  sizes: '(max-width: 500px) calc(100vw - 40px), (max-width: 1023px) 92vw, min(41vw, 612px)',
 }
 
 /**

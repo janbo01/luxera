@@ -446,9 +446,9 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry, focusOrderId }) => {
                   <div className="grid grid-cols-[1fr_280px] gap-7 max-[1100px]:grid-cols-1">
                     {/* Items */}
                     <div>
-                      <h3 className="font-heading text-[13px] m-0 mb-2.5 flex items-center gap-2 [&_svg]:w-[13px] [&_svg]:h-[13px]">
+                      <h2 className="font-heading text-[13px] m-0 mb-2.5 flex items-center gap-2 [&_svg]:w-[13px] [&_svg]:h-[13px]">
                         <IcoBag /> محصولات سفارش
-                      </h3>
+                      </h2>
                       <div className="flex flex-col gap-2.5">
                         {order.items.map((item, i) => (
                           <div
@@ -545,9 +545,9 @@ const OrdersPane: FC<OrdersPaneProps> = ({ state, onRetry, focusOrderId }) => {
                     {/* Timeline */}
                     <div>
                       <div className="bg-surface border border-rule rounded-sm p-[18px_20px]">
-                        <h3 className="font-heading text-[13px] font-semibold m-0 mb-3 flex items-center gap-2 [&_svg]:w-[13px] [&_svg]:h-[13px] [&_svg]:text-copper">
+                        <h2 className="font-heading text-[13px] font-semibold m-0 mb-3 flex items-center gap-2 [&_svg]:w-[13px] [&_svg]:h-[13px] [&_svg]:text-copper">
                           <IcoTruck /> وضعیت ارسال
-                        </h3>
+                        </h2>
                         {steps.map((step, i) => {
                           const isDone = i <= doneIdx
                           return (

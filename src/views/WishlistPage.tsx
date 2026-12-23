@@ -203,6 +203,8 @@ const OwnWishlist: FC = () => {
         </div>
       ) : (
         <>
+          {/* The cards are h3, so the page needs an h2 between them and its title. */}
+          <h2 className="sr-only">قطعه‌های ذخیره‌شده</h2>
           {/* The same card as every other grid; a price drop since saving shows as a sale. */}
           <div className="products grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-[clamp(12px,1.5vw,22px)] gap-y-[clamp(28px,3vw,44px)]">
             {soldOutLast(items).map((product) => {

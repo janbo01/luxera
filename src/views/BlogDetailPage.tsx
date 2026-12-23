@@ -414,6 +414,8 @@ const BlogDetailPage: FC<BlogDetailPageProps> = ({ slug, initialData }) => {
                           sizes: '(max-width: 720px) 100vw, 33vw',
                         })}
                         alt=""
+                        width={640}
+                        height={427}
                         loading="lazy"
                         decoding="async"
                         className="w-full h-full object-cover transition-transform duration-[var(--dur-panel)] ease-[var(--ease-lux)] group-hover:scale-[1.04]"

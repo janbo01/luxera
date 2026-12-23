@@ -261,6 +261,8 @@ const HeroSlider: FC<HeroSliderProps> = ({ onSlide, banners, held = false, swipe
                     sizes: HERO_LCP.sizes,
                   })}
                   alt={slide.caption}
+                  width={960}
+                  height={960}
                   className="w-full h-full object-cover"
                   draggable={false}
                   loading={i === 0 ? 'eager' : 'lazy'}

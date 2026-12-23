@@ -152,7 +152,13 @@ const AccountPage: FC = () => {
         <div className="max-w-[1480px] mx-auto px-[clamp(20px,4vw,56px)] flex items-center gap-4 md:gap-5">
           <div className={AVA_MD}>
             {profile?.avatarUrl ? (
-              <img src={profile.avatarUrl} alt="" className="w-full h-full object-cover" />
+              <img
+                width={96}
+                height={96}
+                src={profile.avatarUrl}
+                alt=""
+                className="w-full h-full object-cover"
+              />
             ) : (
               firstLetter(profile?.name)
             )}
