@@ -106,7 +106,7 @@ jobs:
       # ArvanCloud keeps storefront HTML for 1 hour (the Basic plan's minimum), so
       # without this a deploy can stay hidden behind cached pages. Clear the VPS's
       # nginx page cache first, or Arvan would refetch the old copy from it, then
-      # purge every page in the sitemap. Images (img./image. subdomains) are untouched.
+      # purge every page in the sitemap plus the noindex pages it leaves out. Images (img./image. subdomains) are untouched.
       - name: Purge cached pages
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
@@ -125,7 +125,9 @@ jobs:
           AUTH="$AUTH" python3 - <<'PY'
           import json, os, re, urllib.request
           urls = re.findall(r"<loc>([^<]+)</loc>", open("sitemap.xml").read())
-          urls = sorted(set(urls) | {"https://luxera.ir/"})
+          # Cached pages the sitemap leaves out on purpose (noindex).
+          extra = ["/", "/wishlist", "/checkout", "/account", "/search", "/payment/result"]
+          urls = sorted(set(urls) | {"https://luxera.ir" + p for p in extra})
           failed = 0
           for i in range(0, len(urls), 50):
               body = json.dumps({"purge": "individual", "purge_urls": urls[i:i + 50]}).encode()
