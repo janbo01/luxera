@@ -25,6 +25,12 @@
       "runtimeExecutable": "npx",
       "runtimeArgs": ["vite", "--port", "5174"],
       "port": 5174
+    },
+    {
+      "name": "luxera-prodapi",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["astro", "dev", "--mode", "production", "--port", "3001"],
+      "port": 3001
     }
   ]
 }
